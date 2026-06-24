@@ -1,0 +1,57 @@
+# DarkEden ServerInfo File
+
+@电信专区
+HomeDir : .
+TempDir : Update
+UpdateServerAddress : 219.133.42.130
+UpdateServerPort : 3000
+PatchInfoFile : PatchInfo.inf
+MaxLoginServerAddress : 1
+LoginServerAddress : 219.133.42.148
+LoginServerPortNum : 10
+LoginServerPort : 9999
+LoginServerCheckPort : 9997
+LoginServerBasePort : 9900
+@END
+
+@网通专区
+HomeDir : .
+TempDir : Update
+UpdateServerAddress : 218.7.132.136
+UpdateServerPort : 3000
+PatchInfoFile : PatchInfo.inf
+MaxLoginServerAddress : 1
+LoginServerAddress : 218.7.132.137
+LoginServerPortNum : 10
+LoginServerPort : 9999
+LoginServerCheckPort : 9997
+LoginServerBasePort : 9900
+@END
+
+@联通专区
+HomeDir : .
+TempDir : Update
+UpdateServerAddress : 218.7.132.136
+UpdateServerPort : 3000
+PatchInfoFile : PatchInfo.inf
+MaxLoginServerAddress : 1
+LoginServerAddress : 211.95.79.68
+LoginServerPortNum : 10
+LoginServerPort : 9999
+LoginServerCheckPort : 9997
+LoginServerBasePort : 9900
+@END
+
+@互联星空
+HomeDir : .
+TempDir : Update
+UpdateServerAddress : 219.133.42.130
+UpdateServerPort : 3000
+PatchInfoFile : PatchInfo.inf
+MaxLoginServerAddress : 1
+LoginServerAddress : 221.238.16.44
+LoginServerPortNum : 10
+LoginServerPort : 9999
+LoginServerCheckPort : 9997
+LoginServerBasePort : 9900
+@END

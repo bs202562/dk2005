@@ -1,0 +1,7 @@
+MaxLoginServerAddress : 2
+LoginServerAddress : 61.129.55.195
+LoginServerAddress1 : 61.129.55.196
+LoginServerPortNum : 10
+LoginServerPort : 9991
+LoginServerCheckPort : 9997
+LoginServerBasePort : 9900
