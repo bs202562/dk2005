@@ -1,0 +1,46 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+
+###############################################################################
+
+Project: "NewUpdater2"=.\NewUpdater2.dsp
+
+Package=<5>
+{{{
+
+}}}
+
+Package=<4>
+{{{
+
+}}}
+
+###############################################################################
+
+Project: "SPKFileLib"=.\SPKFileLib\SPKFileLib.dsp
+
+Package=<5>
+{{{
+
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+
+}}}
+
+Package=<3>
+{{{
+    {8856F961-340A-11D0-A96B-00C04FD705A2}
+}}}
+
+###############################################################################
+

@@ -1,0 +1,2 @@
+*.ispk filter=lfs diff=lfs merge=lfs -text
+*.spk filter=lfs diff=lfs merge=lfs -text

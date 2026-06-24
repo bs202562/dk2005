@@ -1,0 +1,67 @@
+<html>
+<body>
+<pre>
+<h1>Build Log</h1>
+<h3>
+--------------------Configuration: NewUpdater2 - Win32 Release--------------------
+</h3>
+<h3>Command Lines</h3>
+Creating temporary file "C:\DOCUME~1\SOBEIT~1\LOCALS~1\Temp\RSP279.tmp" with contents
+[
+Shlwapi.lib wininet.lib msimg32.lib Ws2_32.lib WinMM.lib /nologo /subsystem:windows /incremental:no /pdb:"Release/Updater2R.pdb" /map:"Release/Updater2R.map" /machine:I386 /force /out:"c:\darkeden\darkedentest\Updater2R.exe" 
+.\Release\Assert.obj
+.\Release\CUBeginUpdate.obj
+.\Release\CUBeginUpdateHandler.obj
+.\Release\CUEndUpdate.obj
+.\Release\CUEndUpdateHandler.obj
+.\Release\CURequest.obj
+.\Release\CURequestHandler.obj
+.\Release\FileAPI.obj
+.\Release\GameTime.obj
+.\Release\Player.obj
+.\Release\Properties.obj
+.\Release\Resource.obj
+.\Release\ResourceManager.obj
+.\Release\Socket.obj
+.\Release\SocketAPI.obj
+.\Release\SocketImpl.obj
+.\Release\SocketInputStream.obj
+.\Release\SocketOutputStream.obj
+.\Release\StringStream.obj
+.\Release\UCUpdate.obj
+.\Release\UCUpdateHandler.obj
+.\Release\UCUpdateList.obj
+.\Release\UCUpdateListHandler.obj
+.\Release\Update.obj
+.\Release\UpdateClient.obj
+.\Release\UpdateClientPlayer.obj
+.\Release\UpdateManager.obj
+.\Release\CFileIndexTable.obj
+.\Release\CMessageArray.obj
+.\Release\MInternetConnection.obj
+.\Release\MString.obj
+.\Release\NewUpdater2.obj
+.\Release\NewUpdater2Dlg.obj
+.\Release\NewUpdater3Dlg.obj
+.\Release\PatchInfo.obj
+.\Release\ProgressST.obj
+.\Release\StdAfx.obj
+.\Release\UpdateUtility.obj
+.\Release\webbrowser2.obj
+.\Release\NewUpdater2.res
+.\SPKFileLib\Release\SPKFileLib.lib
+]
+Creating command line "link.exe @C:\DOCUME~1\SOBEIT~1\LOCALS~1\Temp\RSP279.tmp"
+<h3>Output Window</h3>
+Linking...
+nafxcw.lib(afxmem.obj) : warning LNK4006: "void * __cdecl operator new(unsigned int)" (??2@YAPAXI@Z) already defined in LIBCMT.lib(new.obj); second definition ignored
+nafxcw.lib(afxmem.obj) : warning LNK4006: "void __cdecl operator delete(void *)" (??3@YAXPAX@Z) already defined in libcpmt.lib(delop.obj); second definition ignored
+c:\darkeden\darkedentest\Updater2R.exe : warning LNK4088: image being generated due to /FORCE option; image may not run
+
+
+
+<h3>Results</h3>
+Updater2R.exe - 0 error(s), 3 warning(s)
+</pre>
+</body>
+</html>

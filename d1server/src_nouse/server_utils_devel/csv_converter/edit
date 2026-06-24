@@ -1,0 +1,30 @@
+# !/bin/sh 
+
+1 아이언티쓰.csv ./txt/아이언티쓰.txt 50 50
+1 반델라이저.csv ./txt/반델라이저.txt 50 50
+1 헬위자드.csv ./txt/헬위자드.txt 50 50
+1 골레머.csv ./txt/골레머.txt 50 50
+1 크림슨슬로터.csv ./txt/크림슨슬로터.txt 50 50
+1 헬가디언.csv ./txt/헬가디언.txt 50 50
+1 더디스트라이더.csv ./txt/더디스트라이더.txt 50 50
+1 알칸.csv  ./txt/알칸.txt 50 50
+1 카오스나이트.csv ./txt/카오스나이트.txt 50 50
+1 모데라스.csv ./txt/모데라스.txt 50 50
+1 블러드워록.csv ./txt/블러드워록.txt 50 50
+1 쉐도우윙.csv ./txt/쉐도우윙.txt 50 50
+1 카오스가디언.csv ./txt/카오스가디언.txt 50 50
+1 호블.csv ./txt/호블.txt 50 50
+1 빅팽.csv ./txt/빅팽.txt 50 50
+1 호블.csv ./txt/호블.txt 50 50
+1 솔져.csv ./txt/솔져.txt 50 50
+1 리퍼.csv ./txt/리퍼.txt 50 50
+1 로드카오스.csv ./txt/로드카오스.txt 50 50
+1 다크스크리머.csv ./txt/다크스크리머.txt 50 50
+1 레드아이.csv ./txt/레드아이.txt 50 50
+1 위도우스.csv  ./txt/위도우스.txt 50 50
+1 로드헬.csv  ./txt/로드헬.txt 50 50
+1 다크가디언.csv ./txt/다크가디언.txt 50 50
+1 뮤탄트.csv  ./txt/뮤탄트.txt 50 50
+1 터닝데드.csv  ./txt/터닝데드.txt 50 50
+1 로드다크니스.csv ./txt/로드다크니스.txt 50 50
+

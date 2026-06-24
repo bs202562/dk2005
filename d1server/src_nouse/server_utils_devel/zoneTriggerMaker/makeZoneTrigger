@@ -1,0 +1,8 @@
+#! /bin/sh
+
+echo
+echo '# 드로남서 --> 티모르북서'
+zoneTriggerMaker 700 34 0 250 127 255 width 52 0 6 127 6
+echo
+echo '# 드로남서 --> 티모르북서'
+zoneTriggerMaker 828 34 128 250 255 255 width 52 0 6 127 6

@@ -1,0 +1,2523 @@
+Potion info loading begin...
+Potion info loading end...
+Magazine info loading begin...
+Magazine info loading end...
+Ring info loading begin...
+Ring info loading end...
+Bracelet info loading begin...
+Bracelet info loading end...
+Nacklace info loading begin...
+Nacklace info loading end...
+Coat info loading begin...
+Coat info loading end...
+Trouser info loading begin...
+Trouser info loading end...
+Shoes info loading begin...
+Shoes info loading end...
+Sword info loading begin...
+Sword info loading end...
+Blade info loading begin...
+Blade info loading end...
+Shield info loading begin...
+Shield info loading end...
+Cross info loading begin...
+Cross info loading end...
+Glove info loading begin...
+Glove info loading end...
+Helm info loading begin...
+Helm info loading end...
+SG info loading begin...
+SG info loading end...
+SMG info loading begin...
+SMG info loading end...
+AR info loading begin...
+AR info loading end...
+SR info loading begin...
+SR info loading end...
+Belt info loading begin...
+Belt info loading end...
+VampireRing info loading begin...
+VampireRing info loading end...
+VampireBracelet info loading begin...
+VampireBracelet info loading end...
+VampireNecklace info loading begin...
+VampireNecklace info loading end...
+VampireCoat info loading begin...
+VampireCoat info loading end...
+Skull info loading begin...
+Skull info loading end...
+Mace info loading begin...
+Mace info loading end...
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:4,MonsterName:데드바디
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.208333%
+	Potion(5)	미니 마나 앰플	0.208333%
+	Magazine(0)	SG 쉘-8	0.208333%
+	Magazine(2)	AR 탄창-20	0.208333%
+	Magazine(4)	SMG 탄창-60	0.208333%
+	Magazine(6)	SR 탄창-10	0.208333%
+	Ring(0)	브론즈 링	0.416667%
+	Bracelet(0)	메탈 브레이슬릿	0.416667%
+	Nacklace(0)	크로스 팬던트	0.416667%
+	Shoes(0)	라이트 슈즈	0.833333%
+	Sword(0)	라이트 소드	1.166667%
+	Blade(0)	커틀래스	1.041667%
+	Shield(0)	라운드 쉴드	0.416667%
+	Cross(0)	실버 크로스	0.833333%
+	Glove(0)	블랙 글러브	0.833333%
+	Helm(0)	후드	0.833333%
+	SG(0)	MT-10 슈팅 스타	1.000000%
+	SMG(0)	MD-4	1.083333%
+	AR(0)	MK-74 비셔스	0.916667%
+	SR(0)	X-31M 밀라노	0.666667%
+	Belt(0)	라이트 벨트	0.083333%
+	VampireRing(0)	아이언 링	0.416667%
+	VampireBracelet(0)	레이스 브레이슬릿	0.416667%
+	VampireNecklace(0)	부메랑 네크리스	0.416667%
+	Mace(0)	아이언 메이스	0.833333%
+PossibleOptions:
+<<< TotalItemRatio : 14.2917% >>> 
+<<< TotalOptionRatio : 0% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(11)	데드바디 머리	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:5,MonsterName:터닝데드
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.208333%
+	Potion(5)	미니 마나 앰플	0.208333%
+	Magazine(0)	SG 쉘-8	0.208333%
+	Magazine(2)	AR 탄창-20	0.208333%
+	Magazine(4)	SMG 탄창-60	0.208333%
+	Magazine(6)	SR 탄창-10	0.208333%
+	Ring(0)	브론즈 링	0.416667%
+	Bracelet(0)	메탈 브레이슬릿	0.416667%
+	Nacklace(0)	크로스 팬던트	0.416667%
+	Shoes(0)	라이트 슈즈	0.833333%
+	Sword(0)	라이트 소드	1.166667%
+	Blade(0)	커틀래스	1.041667%
+	Shield(0)	라운드 쉴드	0.416667%
+	Cross(0)	실버 크로스	0.833333%
+	Glove(0)	블랙 글러브	0.833333%
+	Helm(0)	후드	0.833333%
+	SG(0)	MT-10 슈팅 스타	1.000000%
+	SMG(0)	MD-4	1.083333%
+	AR(0)	MK-74 비셔스	0.916667%
+	SR(0)	X-31M 밀라노	0.666667%
+	Belt(0)	라이트 벨트	0.083333%
+	VampireRing(0)	아이언 링	0.416667%
+	VampireBracelet(0)	레이스 브레이슬릿	0.416667%
+	VampireNecklace(0)	부메랑 네크리스	0.416667%
+	Mace(0)	아이언 메이스	0.833333%
+PossibleOptions:
+	HP+3	8.000000%
+	MP+3	8.000000%
+	TOHIT+1	8.000000%
+	DAMAGE+1	8.000000%
+	DEFENSE+1	8.000000%
+	PROTECTION+1	8.000000%
+	DURABILITY+120%	6.250000%
+	VISION+1	8.000000%
+<<< TotalItemRatio : 14.2917% >>> 
+<<< TotalOptionRatio : 62.25% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(5)	터닝데드 머리	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:7,MonsterName:터닝소울
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.312500%
+	Potion(5)	미니 마나 앰플	0.312500%
+	Magazine(0)	SG 쉘-8	0.312500%
+	Magazine(2)	AR 탄창-20	0.312500%
+	Magazine(4)	SMG 탄창-60	0.312500%
+	Magazine(6)	SR 탄창-10	0.312500%
+	Ring(0)	브론즈 링	0.625000%
+	Bracelet(0)	메탈 브레이슬릿	0.625000%
+	Nacklace(0)	크로스 팬던트	0.625000%
+	Shoes(0)	라이트 슈즈	1.250000%
+	Sword(0)	라이트 소드	1.750000%
+	Blade(0)	커틀래스	1.562500%
+	Shield(0)	라운드 쉴드	0.625000%
+	Cross(0)	실버 크로스	1.250000%
+	Glove(0)	블랙 글러브	1.250000%
+	Helm(0)	후드	1.250000%
+	SG(0)	MT-10 슈팅 스타	1.500000%
+	SMG(0)	MD-4	1.625000%
+	AR(0)	MK-74 비셔스	1.375000%
+	SR(0)	X-31M 밀라노	1.000000%
+	Belt(0)	라이트 벨트	0.125000%
+	VampireRing(0)	아이언 링	0.625000%
+	VampireBracelet(0)	레이스 브레이슬릿	0.625000%
+	VampireNecklace(0)	부메랑 네크리스	0.625000%
+	Mace(0)	아이언 메이스	1.250000%
+PossibleOptions:
+	STR+1	5.333333%
+	DEX+1	5.333333%
+	INT+1	5.333333%
+	HP+3	5.333333%
+	HP+6	2.666667%
+	MP+3	5.333333%
+	MP+6	2.666667%
+	TOHIT+1	5.333333%
+	TOHIT+2	2.666667%
+	DAMAGE+1	5.333333%
+	DEFENSE+1	5.333333%
+	DEFENSE+2	2.666667%
+	PROTECTION+1	5.333333%
+	DURABILITY+120%	4.166667%
+	DURABILITY+140%	3.333333%
+	VISION+1	5.333333%
+	VISION+2	2.666667%
+	ATTACKSPEED+5	5.333333%
+<<< TotalItemRatio : 21.4375% >>> 
+<<< TotalOptionRatio : 79.5% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(4)	터닝소울 머리	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:6,MonsterName:키드
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.156250%
+	Potion(1)	라이트 힐링 앰플	0.039062%
+	Potion(5)	미니 마나 앰플	0.156250%
+	Potion(6)	라이트 마나 앰플	0.039062%
+	Magazine(0)	SG 쉘-8	0.156250%
+	Magazine(1)	SG 쉘-16	0.117188%
+	Magazine(2)	AR 탄창-20	0.156250%
+	Magazine(3)	AR 탄창-40	0.117188%
+	Magazine(4)	SMG 탄창-60	0.156250%
+	Magazine(5)	SMG 탄창-120	0.117188%
+	Magazine(6)	SR 탄창-10	0.156250%
+	Magazine(7)	SR 탄창-20	0.117188%
+	Ring(0)	브론즈 링	0.312500%
+	Ring(1)	블랙 링	0.156250%
+	Bracelet(0)	메탈 브레이슬릿	0.312500%
+	Bracelet(1)	스틸 브레이슬릿	0.156250%
+	Nacklace(0)	크로스 팬던트	0.312500%
+	Nacklace(1)	에머럴드 팬던트	0.156250%
+	Coat(0)	플랫 재킷	0.062500%
+	Coat(1)	플랫 재킷	0.062500%
+	Trouser(0)	슬랙	0.062500%
+	Trouser(1)	슬랙	0.062500%
+	Shoes(0)	라이트 슈즈	1.250000%
+	Sword(0)	라이트 소드	0.875000%
+	Sword(1)	워 소드	0.291669%
+	Blade(0)	커틀래스	0.781250%
+	Blade(1)	롱 샴셔	0.260419%
+	Shield(0)	라운드 쉴드	0.625000%
+	Cross(0)	실버 크로스	1.250000%
+	Glove(0)	블랙 글러브	1.250000%
+	Helm(0)	후드	1.250000%
+	SG(0)	MT-10 슈팅 스타	0.750000%
+	SG(1)	MT-21 자이언트 스타	0.250000%
+	SMG(0)	MD-4	0.812500%
+	SMG(1)	IS-100 지그	0.270831%
+	AR(0)	MK-74 비셔스	0.687500%
+	AR(1)	P-1A 폴란	0.229169%
+	SR(0)	X-31M 밀라노	0.500000%
+	SR(1)	X-55 V2	0.166669%
+	Belt(0)	라이트 벨트	0.125000%
+	VampireRing(0)	아이언 링	0.312500%
+	VampireRing(1)	실버 링	0.156250%
+	VampireBracelet(0)	레이스 브레이슬릿	0.312500%
+	VampireBracelet(1)	아머리얼 브레이슬릿	0.156250%
+	VampireNecklace(0)	부메랑 네크리스	0.312500%
+	VampireNecklace(1)	스컬 네크리스	0.156250%
+	Mace(0)	아이언 메이스	1.250000%
+PossibleOptions:
+	HP+3	12.000000%
+	MP+3	12.000000%
+	TOHIT+1	12.000000%
+	DAMAGE+1	12.000000%
+	DEFENSE+1	12.000000%
+	PROTECTION+1	12.000000%
+	DURABILITY+120%	9.375000%
+	VISION+1	12.000000%
+<<< TotalItemRatio : 17.4219% >>> 
+<<< TotalOptionRatio : 93.375% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(6)	키드 머리	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:9,MonsterName:솔져
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.208333%
+	Potion(1)	라이트 힐링 앰플	0.052083%
+	Potion(5)	미니 마나 앰플	0.208333%
+	Potion(6)	라이트 마나 앰플	0.052083%
+	Magazine(0)	SG 쉘-8	0.208333%
+	Magazine(1)	SG 쉘-16	0.156250%
+	Magazine(2)	AR 탄창-20	0.208333%
+	Magazine(3)	AR 탄창-40	0.156250%
+	Magazine(4)	SMG 탄창-60	0.208333%
+	Magazine(5)	SMG 탄창-120	0.156250%
+	Magazine(6)	SR 탄창-10	0.208333%
+	Magazine(7)	SR 탄창-20	0.156250%
+	Ring(0)	브론즈 링	0.416667%
+	Ring(1)	블랙 링	0.208333%
+	Bracelet(0)	메탈 브레이슬릿	0.416667%
+	Bracelet(1)	스틸 브레이슬릿	0.208333%
+	Nacklace(0)	크로스 팬던트	0.416667%
+	Nacklace(1)	에머럴드 팬던트	0.208333%
+	Coat(0)	플랫 재킷	0.083333%
+	Coat(1)	플랫 재킷	0.083333%
+	Trouser(0)	슬랙	0.083333%
+	Trouser(1)	슬랙	0.083333%
+	Shoes(0)	라이트 슈즈	1.666667%
+	Sword(0)	라이트 소드	1.166667%
+	Sword(1)	워 소드	0.388892%
+	Blade(0)	커틀래스	1.041667%
+	Blade(1)	롱 샴셔	0.347225%
+	Shield(0)	라운드 쉴드	0.833333%
+	Cross(0)	실버 크로스	1.666667%
+	Glove(0)	블랙 글러브	1.666667%
+	Helm(0)	후드	1.666667%
+	SG(0)	MT-10 슈팅 스타	1.000000%
+	SG(1)	MT-21 자이언트 스타	0.333333%
+	SMG(0)	MD-4	1.083333%
+	SMG(1)	IS-100 지그	0.361108%
+	AR(0)	MK-74 비셔스	0.916667%
+	AR(1)	P-1A 폴란	0.305558%
+	SR(0)	X-31M 밀라노	0.666667%
+	SR(1)	X-55 V2	0.222225%
+	Belt(0)	라이트 벨트	0.166667%
+	VampireRing(0)	아이언 링	0.416667%
+	VampireRing(1)	실버 링	0.208333%
+	VampireBracelet(0)	레이스 브레이슬릿	0.416667%
+	VampireBracelet(1)	아머리얼 브레이슬릿	0.208333%
+	VampireNecklace(0)	부메랑 네크리스	0.416667%
+	VampireNecklace(1)	스컬 네크리스	0.208333%
+	Mace(0)	아이언 메이스	1.666667%
+PossibleOptions:
+	STR+1	5.555555%
+	DEX+1	5.555555%
+	INT+1	5.555555%
+	HP+3	5.555555%
+	HP+6	3.555556%
+	MP+3	5.555555%
+	MP+6	3.555556%
+	TOHIT+1	5.555555%
+	TOHIT+2	3.555556%
+	DAMAGE+1	5.555555%
+	DEFENSE+1	5.555555%
+	DEFENSE+2	3.555556%
+	PROTECTION+1	5.555555%
+	DURABILITY+120%	5.555555%
+	DURABILITY+140%	4.444445%
+	VISION+1	5.555555%
+	VISION+2	3.555556%
+	ATTACKSPEED+5	5.555555%
+<<< TotalItemRatio : 23.2292% >>> 
+<<< TotalOptionRatio : 88.8889% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(9)	솔져 머리	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:8,MonsterName:캡틴
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.208333%
+	Potion(1)	라이트 힐링 앰플	0.052083%
+	Potion(5)	미니 마나 앰플	0.208333%
+	Potion(6)	라이트 마나 앰플	0.052083%
+	Magazine(0)	SG 쉘-8	0.208333%
+	Magazine(1)	SG 쉘-16	0.156250%
+	Magazine(2)	AR 탄창-20	0.208333%
+	Magazine(3)	AR 탄창-40	0.156250%
+	Magazine(4)	SMG 탄창-60	0.208333%
+	Magazine(5)	SMG 탄창-120	0.156250%
+	Magazine(6)	SR 탄창-10	0.208333%
+	Magazine(7)	SR 탄창-20	0.156250%
+	Ring(0)	브론즈 링	0.416667%
+	Ring(1)	블랙 링	0.208333%
+	Bracelet(0)	메탈 브레이슬릿	0.416667%
+	Bracelet(1)	스틸 브레이슬릿	0.208333%
+	Nacklace(0)	크로스 팬던트	0.416667%
+	Nacklace(1)	에머럴드 팬던트	0.208333%
+	Coat(0)	플랫 재킷	0.083333%
+	Coat(1)	플랫 재킷	0.083333%
+	Trouser(0)	슬랙	0.083333%
+	Trouser(1)	슬랙	0.083333%
+	Shoes(0)	라이트 슈즈	1.666667%
+	Sword(0)	라이트 소드	1.166667%
+	Sword(1)	워 소드	0.388892%
+	Blade(0)	커틀래스	1.041667%
+	Blade(1)	롱 샴셔	0.347225%
+	Shield(0)	라운드 쉴드	0.833333%
+	Cross(0)	실버 크로스	1.666667%
+	Glove(0)	블랙 글러브	1.666667%
+	Helm(0)	후드	1.666667%
+	SG(0)	MT-10 슈팅 스타	1.000000%
+	SG(1)	MT-21 자이언트 스타	0.333333%
+	SMG(0)	MD-4	1.083333%
+	SMG(1)	IS-100 지그	0.361108%
+	AR(0)	MK-74 비셔스	0.916667%
+	AR(1)	P-1A 폴란	0.305558%
+	SR(0)	X-31M 밀라노	0.666667%
+	SR(1)	X-55 V2	0.222225%
+	Belt(0)	라이트 벨트	0.166667%
+	VampireRing(0)	아이언 링	0.416667%
+	VampireRing(1)	실버 링	0.208333%
+	VampireBracelet(0)	레이스 브레이슬릿	0.416667%
+	VampireBracelet(1)	아머리얼 브레이슬릿	0.208333%
+	VampireNecklace(0)	부메랑 네크리스	0.416667%
+	VampireNecklace(1)	스컬 네크리스	0.208333%
+	Mace(0)	아이언 메이스	1.666667%
+PossibleOptions:
+	STR+1	4.166667%
+	DEX+1	4.166667%
+	INT+1	4.166667%
+	HP+3	4.166667%
+	HP+6	2.666667%
+	HP+9	1.333333%
+	MP+3	4.166667%
+	MP+6	2.666667%
+	MP+9	1.333333%
+	TOHIT+1	4.166667%
+	TOHIT+2	2.666667%
+	TOHIT+3	1.333333%
+	DAMAGE+1	4.166667%
+	DEFENSE+1	4.166667%
+	DEFENSE+2	2.666667%
+	DEFENSE+3	1.333333%
+	PROTECTION+1	4.166667%
+	DURABILITY+120%	4.166667%
+	DURABILITY+140%	3.333333%
+	DURABILITY+160%	2.666667%
+	VISION+1	4.166667%
+	VISION+2	2.666667%
+	VISION+3	1.333333%
+	ATTACKSPEED+5	4.166667%
+<<< TotalItemRatio : 23.2292% >>> 
+<<< TotalOptionRatio : 76% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(7)	캡틴 머리	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:106,MonsterName:알칸
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.173611%
+	Potion(1)	라이트 힐링 앰플	0.043403%
+	Potion(2)	하프 힐링 앰플	0.008681%
+	Potion(5)	미니 마나 앰플	0.173611%
+	Potion(6)	라이트 마나 앰플	0.043403%
+	Potion(7)	하프 마나 앰플	0.008681%
+	Magazine(0)	SG 쉘-8	0.173611%
+	Magazine(1)	SG 쉘-16	0.130208%
+	Magazine(2)	AR 탄창-20	0.173611%
+	Magazine(3)	AR 탄창-40	0.130208%
+	Magazine(4)	SMG 탄창-60	0.173611%
+	Magazine(5)	SMG 탄창-120	0.130208%
+	Magazine(6)	SR 탄창-10	0.173611%
+	Magazine(7)	SR 탄창-20	0.130208%
+	Magazine(8)	은제 SG 쉘-8	0.017361%
+	Magazine(10)	은제 AR 탄창-20	0.017361%
+	Magazine(12)	은제 SMG 탄창-60	0.017361%
+	Magazine(14)	은제 SR 탄창-10	0.017361%
+	Ring(0)	브론즈 링	0.347222%
+	Ring(1)	블랙 링	0.173611%
+	Ring(2)	프리스트 링	0.086806%
+	Bracelet(0)	메탈 브레이슬릿	0.347222%
+	Bracelet(1)	스틸 브레이슬릿	0.173611%
+	Bracelet(2)	링 브레이슬릿	0.086806%
+	Nacklace(0)	크로스 팬던트	0.347222%
+	Nacklace(1)	에머럴드 팬던트	0.173611%
+	Nacklace(2)	프레티넘 팬던트	0.086806%
+	Coat(0)	플랫 재킷	0.104167%
+	Coat(1)	플랫 재킷	0.104167%
+	Trouser(0)	슬랙	0.104167%
+	Trouser(1)	슬랙	0.104167%
+	Shoes(0)	라이트 슈즈	2.083333%
+	Sword(0)	라이트 소드	0.972222%
+	Sword(1)	워 소드	0.324076%
+	Sword(2)	브로드 소드	0.108028%
+	Blade(0)	커틀래스	0.868056%
+	Blade(1)	롱 샴셔	0.289354%
+	Blade(2)	펄쳔	0.096451%
+	Shield(0)	라운드 쉴드	0.520833%
+	Shield(1)	브론즈 쉴드	0.312500%
+	Cross(0)	실버 크로스	1.041667%
+	Cross(1)	라틴 크로스	0.173615%
+	Glove(0)	블랙 글러브	1.041667%
+	Glove(1)	브론즈 건틀렛	0.520833%
+	Helm(0)	후드	1.041667%
+	Helm(1)	아이언 헬멧	0.520833%
+	SG(0)	MT-10 슈팅 스타	0.833333%
+	SG(1)	MT-21 자이언트 스타	0.277778%
+	SG(2)	MTB-11 코멧 테일	0.092590%
+	SMG(0)	MD-4	0.902778%
+	SMG(1)	IS-100 지그	0.300924%
+	SMG(2)	M-INTER	0.100306%
+	AR(0)	MK-74 비셔스	0.763889%
+	AR(1)	P-1A 폴란	0.254632%
+	AR(2)	MK-101 구스	0.084875%
+	SR(0)	X-31M 밀라노	0.555556%
+	SR(1)	X-55 V2	0.185188%
+	SR(2)	페룬	0.061729%
+	Belt(0)	라이트 벨트	0.208333%
+	VampireRing(0)	아이언 링	0.347222%
+	VampireRing(1)	실버 링	0.173611%
+	VampireRing(2)	윙클 링	0.086806%
+	VampireBracelet(0)	레이스 브레이슬릿	0.347222%
+	VampireBracelet(1)	아머리얼 브레이슬릿	0.173611%
+	VampireBracelet(2)	쥬얼 브레이슬릿	0.086806%
+	VampireNecklace(0)	부메랑 네크리스	0.347222%
+	VampireNecklace(1)	스컬 네크리스	0.173611%
+	VampireNecklace(2)	커스피드 네크리스	0.086806%
+	VampireCoat(0)	스윙 코트	0.000000%
+	VampireCoat(1)	바디 슈트	0.000000%
+	Mace(0)	아이언 메이스	1.041667%
+	Mace(1)	실버 메이스	0.173615%
+PossibleOptions:
+	STR+1	5.555555%
+	DEX+1	5.555555%
+	INT+1	5.555555%
+	HP+3	5.555555%
+	HP+6	4.444445%
+	MP+3	5.555555%
+	MP+6	4.444445%
+	TOHIT+1	5.555555%
+	TOHIT+2	4.444445%
+	DAMAGE+1	5.555555%
+	DEFENSE+1	5.555555%
+	DEFENSE+2	4.444445%
+	PROTECTION+1	5.555555%
+	DURABILITY+120%	5.555555%
+	DURABILITY+140%	5.555555%
+	VISION+1	5.555555%
+	VISION+2	4.444445%
+	ATTACKSPEED+5	5.555555%
+<<< TotalItemRatio : 21.5509% >>> 
+<<< TotalOptionRatio : 94.4445% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(8)	알칸 머리	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:107,MonsterName:레드아이
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.173611%
+	Potion(1)	라이트 힐링 앰플	0.043403%
+	Potion(2)	하프 힐링 앰플	0.008681%
+	Potion(5)	미니 마나 앰플	0.173611%
+	Potion(6)	라이트 마나 앰플	0.043403%
+	Potion(7)	하프 마나 앰플	0.008681%
+	Magazine(0)	SG 쉘-8	0.173611%
+	Magazine(1)	SG 쉘-16	0.130208%
+	Magazine(2)	AR 탄창-20	0.173611%
+	Magazine(3)	AR 탄창-40	0.130208%
+	Magazine(4)	SMG 탄창-60	0.173611%
+	Magazine(5)	SMG 탄창-120	0.130208%
+	Magazine(6)	SR 탄창-10	0.173611%
+	Magazine(7)	SR 탄창-20	0.130208%
+	Magazine(8)	은제 SG 쉘-8	0.017361%
+	Magazine(10)	은제 AR 탄창-20	0.017361%
+	Magazine(12)	은제 SMG 탄창-60	0.017361%
+	Magazine(14)	은제 SR 탄창-10	0.017361%
+	Ring(0)	브론즈 링	0.347222%
+	Ring(1)	블랙 링	0.173611%
+	Ring(2)	프리스트 링	0.086806%
+	Bracelet(0)	메탈 브레이슬릿	0.347222%
+	Bracelet(1)	스틸 브레이슬릿	0.173611%
+	Bracelet(2)	링 브레이슬릿	0.086806%
+	Nacklace(0)	크로스 팬던트	0.347222%
+	Nacklace(1)	에머럴드 팬던트	0.173611%
+	Nacklace(2)	프레티넘 팬던트	0.086806%
+	Coat(0)	플랫 재킷	0.104167%
+	Coat(1)	플랫 재킷	0.104167%
+	Trouser(0)	슬랙	0.104167%
+	Trouser(1)	슬랙	0.104167%
+	Shoes(0)	라이트 슈즈	2.083333%
+	Sword(0)	라이트 소드	0.972222%
+	Sword(1)	워 소드	0.324076%
+	Sword(2)	브로드 소드	0.108028%
+	Blade(0)	커틀래스	0.868056%
+	Blade(1)	롱 샴셔	0.289354%
+	Blade(2)	펄쳔	0.096451%
+	Shield(0)	라운드 쉴드	0.520833%
+	Shield(1)	브론즈 쉴드	0.312500%
+	Cross(0)	실버 크로스	1.041667%
+	Cross(1)	라틴 크로스	0.173615%
+	Glove(0)	블랙 글러브	1.041667%
+	Glove(1)	브론즈 건틀렛	0.520833%
+	Helm(0)	후드	1.041667%
+	Helm(1)	아이언 헬멧	0.520833%
+	SG(0)	MT-10 슈팅 스타	0.833333%
+	SG(1)	MT-21 자이언트 스타	0.277778%
+	SG(2)	MTB-11 코멧 테일	0.092590%
+	SMG(0)	MD-4	0.902778%
+	SMG(1)	IS-100 지그	0.300924%
+	SMG(2)	M-INTER	0.100306%
+	AR(0)	MK-74 비셔스	0.763889%
+	AR(1)	P-1A 폴란	0.254632%
+	AR(2)	MK-101 구스	0.084875%
+	SR(0)	X-31M 밀라노	0.555556%
+	SR(1)	X-55 V2	0.185188%
+	SR(2)	페룬	0.061729%
+	Belt(0)	라이트 벨트	0.208333%
+	VampireRing(0)	아이언 링	0.347222%
+	VampireRing(1)	실버 링	0.173611%
+	VampireRing(2)	윙클 링	0.086806%
+	VampireBracelet(0)	레이스 브레이슬릿	0.347222%
+	VampireBracelet(1)	아머리얼 브레이슬릿	0.173611%
+	VampireBracelet(2)	쥬얼 브레이슬릿	0.086806%
+	VampireNecklace(0)	부메랑 네크리스	0.347222%
+	VampireNecklace(1)	스컬 네크리스	0.173611%
+	VampireNecklace(2)	커스피드 네크리스	0.086806%
+	VampireCoat(0)	스윙 코트	0.000000%
+	VampireCoat(1)	바디 슈트	0.000000%
+	Mace(0)	아이언 메이스	1.041667%
+	Mace(1)	실버 메이스	0.173615%
+PossibleOptions:
+	STR+1	4.166667%
+	DEX+1	4.166667%
+	INT+1	4.166667%
+	HP+3	4.166667%
+	HP+6	3.333333%
+	HP+9	1.666667%
+	MP+3	4.166667%
+	MP+6	3.333333%
+	MP+9	1.666667%
+	TOHIT+1	4.166667%
+	TOHIT+2	3.333333%
+	TOHIT+3	1.666667%
+	DAMAGE+1	4.166667%
+	DEFENSE+1	4.166667%
+	DEFENSE+2	3.333333%
+	DEFENSE+3	1.666667%
+	PROTECTION+1	4.166667%
+	DURABILITY+120%	4.166667%
+	DURABILITY+140%	4.166667%
+	DURABILITY+160%	3.333333%
+	VISION+1	4.166667%
+	VISION+2	3.333333%
+	VISION+3	1.666667%
+	ATTACKSPEED+5	4.166667%
+<<< TotalItemRatio : 21.5509% >>> 
+<<< TotalOptionRatio : 82.5% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(10)	레드아이 머리	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:165,MonsterName:호블
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.166667%
+	Potion(1)	라이트 힐링 앰플	0.041667%
+	Potion(2)	하프 힐링 앰플	0.008333%
+	Potion(3)	라지 힐링 앰플	0.001667%
+	Potion(4)	풀 힐링 앰플	0.000333%
+	Potion(5)	미니 마나 앰플	0.166667%
+	Potion(6)	라이트 마나 앰플	0.041667%
+	Potion(7)	하프 마나 앰플	0.008333%
+	Potion(8)	라지 마나 앰플	0.001667%
+	Potion(9)	풀 마나 앰플	0.000333%
+	Magazine(0)	SG 쉘-8	0.208333%
+	Magazine(1)	SG 쉘-16	0.156250%
+	Magazine(2)	AR 탄창-20	0.208333%
+	Magazine(3)	AR 탄창-40	0.156250%
+	Magazine(4)	SMG 탄창-60	0.208333%
+	Magazine(5)	SMG 탄창-120	0.156250%
+	Magazine(6)	SR 탄창-10	0.208333%
+	Magazine(7)	SR 탄창-20	0.156250%
+	Magazine(8)	은제 SG 쉘-8	0.020833%
+	Magazine(9)	은제 SG 쉘-16	0.010417%
+	Magazine(10)	은제 AR 탄창-20	0.020833%
+	Magazine(11)	은제 AR 탄창-40	0.010417%
+	Magazine(12)	은제 SMG 탄창-60	0.020833%
+	Magazine(13)	은제 SMG 탄창-120	0.010417%
+	Magazine(14)	은제 SR 탄창-10	0.020833%
+	Magazine(15)	은제 SR 탄창-20	0.010417%
+	Ring(0)	브론즈 링	0.333333%
+	Ring(1)	블랙 링	0.166667%
+	Ring(2)	프리스트 링	0.083333%
+	Ring(3)	골드 링	0.041667%
+	Ring(4)	오러스 링	0.020833%
+	Bracelet(0)	메탈 브레이슬릿	0.333333%
+	Bracelet(1)	스틸 브레이슬릿	0.166667%
+	Bracelet(2)	링 브레이슬릿	0.083333%
+	Bracelet(3)	플레이트 브레이슬릿	0.041667%
+	Bracelet(4)	오러스 브레이슬릿	0.020833%
+	Nacklace(0)	크로스 팬던트	0.416667%
+	Nacklace(1)	에머럴드 팬던트	0.208333%
+	Nacklace(2)	프레티넘 팬던트	0.104167%
+	Nacklace(4)	크레센트 네크리스	0.026042%
+	Coat(0)	플랫 재킷	0.083333%
+	Coat(1)	플랫 재킷	0.083333%
+	Coat(2)	베스트	0.041667%
+	Coat(3)	베스트	0.041667%
+	Trouser(0)	슬랙	0.083333%
+	Trouser(1)	슬랙	0.083333%
+	Trouser(2)	트라우저	0.041667%
+	Trouser(3)	트라우저	0.041667%
+	Shoes(0)	라이트 슈즈	1.666667%
+	Shoes(1)	레더 슈즈	0.833333%
+	Sword(0)	라이트 소드	0.833333%
+	Sword(1)	워 소드	0.311113%
+	Sword(2)	브로드 소드	0.103707%
+	Sword(3)	바스타드 소드	0.034567%
+	Sword(4)	브로드 레이피어	0.011520%
+	Blade(0)	커틀래스	0.833333%
+	Blade(1)	롱 샴셔	0.277780%
+	Blade(2)	펄쳔	0.092593%
+	Blade(3)	세버드 블레이드	0.030867%
+	Blade(4)	문 블레이드	0.010287%
+	Shield(0)	라운드 쉴드	0.555556%
+	Shield(1)	브론즈 쉴드	0.333333%
+	Shield(2)	훨 쉴드	0.111111%
+	Cross(0)	실버 크로스	1.111111%
+	Cross(1)	라틴 크로스	0.185189%
+	Cross(2)	패션 크로스	0.030867%
+	Glove(0)	블랙 글러브	1.111111%
+	Glove(1)	브론즈 건틀렛	0.555556%
+	Glove(2)	프리스트 글러브	0.111111%
+	Helm(0)	후드	1.111111%
+	Helm(1)	아이언 헬멧	0.555556%
+	Helm(2)	인프라레드 헬멧	0.111111%
+	SG(0)	MT-10 슈팅 스타	0.800000%
+	SG(1)	MT-21 자이언트 스타	0.266667%
+	SG(2)	MTB-11 코멧 테일	0.088887%
+	SG(3)	AM-99 맘모스99	0.029627%
+	SG(4)	TND-5 아이언피스트	0.009873%
+	SMG(0)	MD-4	0.833333%
+	SMG(1)	IS-100 지그	0.288887%
+	SMG(2)	M-INTER	0.096293%
+	SMG(3)	B-INTER	0.032100%
+	SMG(4)	VK-45 드래곤플라이	0.010700%
+	AR(0)	MK-74 비셔스	0.733333%
+	AR(1)	P-1A 폴란	0.244447%
+	AR(2)	MK-101 구스	0.081480%
+	AR(3)	MK-2 G2	0.027160%
+	AR(4)	MK-2000 G2000	0.009053%
+	SR(0)	X-31M 밀라노	0.533333%
+	SR(1)	X-55 V2	0.177780%
+	SR(2)	페룬	0.059260%
+	SR(3)	X-45T 토마호크	0.019753%
+	SR(4)	IS-99 하피	0.006587%
+	Belt(0)	라이트 벨트	0.166667%
+	Belt(1)	벨트	0.083333%
+	VampireRing(0)	아이언 링	0.333333%
+	VampireRing(1)	실버 링	0.166667%
+	VampireRing(2)	윙클 링	0.083333%
+	VampireRing(3)	길트 링	0.041667%
+	VampireRing(4)	앤티 썬 링	0.020833%
+	VampireBracelet(0)	레이스 브레이슬릿	0.333333%
+	VampireBracelet(1)	아머리얼 브레이슬릿	0.166667%
+	VampireBracelet(2)	쥬얼 브레이슬릿	0.083333%
+	VampireBracelet(3)	마스터 브레이슬릿	0.041667%
+	VampireBracelet(4)	모거나이트 브레이슬릿	0.020833%
+	VampireNecklace(0)	부메랑 네크리스	0.333333%
+	VampireNecklace(1)	스컬 네크리스	0.166667%
+	VampireNecklace(2)	커스피드 네크리스	0.083333%
+	VampireNecklace(3)	젯 네크리스	0.041667%
+	VampireNecklace(4)	아이돌 팬던트	0.020833%
+	VampireCoat(0)	스윙 코트	0.000000%
+	VampireCoat(1)	바디 슈트	0.000000%
+	VampireCoat(2)	프록 코트	0.000000%
+	VampireCoat(3)	점프 슈트	0.000000%
+	Mace(0)	아이언 메이스	1.111111%
+	Mace(1)	실버 메이스	0.185189%
+	Mace(2)	그릭 메이스	0.030867%
+PossibleOptions:
+	STR+1	3.333333%
+	STR+2	3.333333%
+	DEX+1	3.333333%
+	DEX+2	3.333333%
+	INT+1	3.333333%
+	INT+2	3.333333%
+	HP+3	3.333333%
+	HP+6	3.333333%
+	HP+9	2.133333%
+	MP+3	3.333333%
+	MP+6	3.333333%
+	MP+9	2.133333%
+	TOHIT+1	3.333333%
+	TOHIT+2	3.333333%
+	TOHIT+3	2.133333%
+	DAMAGE+1	3.333333%
+	DAMAGE+2	3.333333%
+	DEFENSE+1	3.333333%
+	DEFENSE+2	3.333333%
+	DEFENSE+3	2.133333%
+	PROTECTION+1	3.333333%
+	PROTECTION+2	3.333333%
+	DURABILITY+120%	3.333333%
+	DURABILITY+140%	3.333333%
+	DURABILITY+160%	3.333333%
+	VISION+1	3.333333%
+	VISION+2	3.333333%
+	VISION+3	2.133333%
+	ATTACKSPEED+5	3.333333%
+	ATTACKSPEED+10	3.333333%
+<<< TotalItemRatio : 23.3526% >>> 
+<<< TotalOptionRatio : 94% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(0)	해골	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:166,MonsterName:쉐도우윙
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.187500%
+	Potion(1)	라이트 힐링 앰플	0.046875%
+	Potion(2)	하프 힐링 앰플	0.009375%
+	Potion(3)	라지 힐링 앰플	0.001875%
+	Potion(4)	풀 힐링 앰플	0.000375%
+	Potion(5)	미니 마나 앰플	0.187500%
+	Potion(6)	라이트 마나 앰플	0.046875%
+	Potion(7)	하프 마나 앰플	0.009375%
+	Potion(8)	라지 마나 앰플	0.001875%
+	Potion(9)	풀 마나 앰플	0.000375%
+	Magazine(0)	SG 쉘-8	0.234375%
+	Magazine(1)	SG 쉘-16	0.175781%
+	Magazine(2)	AR 탄창-20	0.234375%
+	Magazine(3)	AR 탄창-40	0.175781%
+	Magazine(4)	SMG 탄창-60	0.234375%
+	Magazine(5)	SMG 탄창-120	0.175781%
+	Magazine(6)	SR 탄창-10	0.234375%
+	Magazine(7)	SR 탄창-20	0.175781%
+	Magazine(8)	은제 SG 쉘-8	0.023438%
+	Magazine(9)	은제 SG 쉘-16	0.011719%
+	Magazine(10)	은제 AR 탄창-20	0.023438%
+	Magazine(11)	은제 AR 탄창-40	0.011719%
+	Magazine(12)	은제 SMG 탄창-60	0.023438%
+	Magazine(13)	은제 SMG 탄창-120	0.011719%
+	Magazine(14)	은제 SR 탄창-10	0.023438%
+	Magazine(15)	은제 SR 탄창-20	0.011719%
+	Ring(0)	브론즈 링	0.312500%
+	Ring(1)	블랙 링	0.156250%
+	Ring(2)	프리스트 링	0.078125%
+	Ring(3)	골드 링	0.039062%
+	Ring(4)	오러스 링	0.019531%
+	Ring(5)	행운의 반지	0.009769%
+	Bracelet(0)	메탈 브레이슬릿	0.312500%
+	Bracelet(1)	스틸 브레이슬릿	0.156250%
+	Bracelet(2)	링 브레이슬릿	0.078125%
+	Bracelet(3)	플레이트 브레이슬릿	0.039062%
+	Bracelet(4)	오러스 브레이슬릿	0.019531%
+	Bracelet(5)	로럴 브레이슬릿	0.009769%
+	Nacklace(0)	크로스 팬던트	0.375000%
+	Nacklace(1)	에머럴드 팬던트	0.187500%
+	Nacklace(2)	프레티넘 팬던트	0.093750%
+	Nacklace(4)	크레센트 네크리스	0.023438%
+	Nacklace(5)	블루 센스	0.011723%
+	Coat(0)	플랫 재킷	0.062500%
+	Coat(1)	플랫 재킷	0.062500%
+	Coat(2)	베스트	0.031250%
+	Coat(3)	베스트	0.031250%
+	Coat(4)	배틀 슈트	0.006250%
+	Coat(5)	배틀 슈트	0.006250%
+	Trouser(0)	슬랙	0.062500%
+	Trouser(1)	슬랙	0.062500%
+	Trouser(2)	트라우저	0.031250%
+	Trouser(3)	트라우저	0.031250%
+	Trouser(4)	레깅즈	0.006250%
+	Trouser(5)	레깅즈	0.006250%
+	Shoes(0)	라이트 슈즈	1.875000%
+	Shoes(1)	레더 슈즈	0.937500%
+	Sword(0)	라이트 소드	0.694444%
+	Sword(1)	워 소드	0.291669%
+	Sword(2)	브로드 소드	0.097225%
+	Sword(3)	바스타드 소드	0.032406%
+	Sword(4)	브로드 레이피어	0.010800%
+	Sword(5)	고딕 소드	0.003600%
+	Blade(0)	커틀래스	0.694444%
+	Blade(1)	롱 샴셔	0.260419%
+	Blade(2)	펄쳔	0.086806%
+	Blade(3)	세버드 블레이드	0.028938%
+	Blade(4)	문 블레이드	0.009644%
+	Blade(5)	세이버	0.003213%
+	Shield(0)	라운드 쉴드	0.625000%
+	Shield(1)	브론즈 쉴드	0.375000%
+	Shield(2)	훨 쉴드	0.125000%
+	Cross(0)	실버 크로스	1.250000%
+	Cross(1)	라틴 크로스	0.208338%
+	Cross(2)	패션 크로스	0.034725%
+	Glove(0)	블랙 글러브	1.250000%
+	Glove(1)	브론즈 건틀렛	0.625000%
+	Glove(2)	프리스트 글러브	0.125000%
+	Helm(0)	후드	1.250000%
+	Helm(1)	아이언 헬멧	0.625000%
+	Helm(2)	인프라레드 헬멧	0.125000%
+	SG(0)	MT-10 슈팅 스타	0.694444%
+	SG(1)	MT-21 자이언트 스타	0.250000%
+	SG(2)	MTB-11 코멧 테일	0.083331%
+	SG(3)	AM-99 맘모스99	0.027775%
+	SG(4)	TND-5 아이언피스트	0.009256%
+	SG(5)	SS-10 노크다운	0.003088%
+	SMG(0)	MD-4	0.694444%
+	SMG(1)	IS-100 지그	0.270831%
+	SMG(2)	M-INTER	0.090275%
+	SMG(3)	B-INTER	0.030094%
+	SMG(4)	VK-45 드래곤플라이	0.010031%
+	SMG(5)	MD-9 스콜피언	0.003344%
+	AR(0)	MK-74 비셔스	0.687500%
+	AR(1)	P-1A 폴란	0.229169%
+	AR(2)	MK-101 구스	0.076388%
+	AR(3)	MK-2 G2	0.025463%
+	AR(4)	MK-2000 G2000	0.008488%
+	AR(5)	P-61S 미네르바	0.002831%
+	SR(0)	X-31M 밀라노	0.500000%
+	SR(1)	X-55 V2	0.166669%
+	SR(2)	페룬	0.055556%
+	SR(3)	X-45T 토마호크	0.018519%
+	SR(4)	IS-99 하피	0.006175%
+	SR(5)	SR-1 톨스토이	0.002056%
+	Belt(0)	라이트 벨트	0.187500%
+	Belt(1)	벨트	0.093750%
+	VampireRing(0)	아이언 링	0.312500%
+	VampireRing(1)	실버 링	0.156250%
+	VampireRing(2)	윙클 링	0.078125%
+	VampireRing(3)	길트 링	0.039062%
+	VampireRing(4)	앤티 썬 링	0.019531%
+	VampireRing(5)	블루 시듀선	0.009769%
+	VampireBracelet(0)	레이스 브레이슬릿	0.312500%
+	VampireBracelet(1)	아머리얼 브레이슬릿	0.156250%
+	VampireBracelet(2)	쥬얼 브레이슬릿	0.078125%
+	VampireBracelet(3)	마스터 브레이슬릿	0.039062%
+	VampireBracelet(4)	모거나이트 브레이슬릿	0.019531%
+	VampireBracelet(5)	블루 모노아이	0.009769%
+	VampireNecklace(0)	부메랑 네크리스	0.312500%
+	VampireNecklace(1)	스컬 네크리스	0.156250%
+	VampireNecklace(2)	커스피드 네크리스	0.078125%
+	VampireNecklace(3)	젯 네크리스	0.039062%
+	VampireNecklace(4)	아이돌 팬던트	0.019531%
+	VampireNecklace(5)	앤티 크로스	0.009769%
+	VampireCoat(0)	스윙 코트	0.000000%
+	VampireCoat(1)	바디 슈트	0.000000%
+	VampireCoat(2)	프록 코트	0.000000%
+	VampireCoat(3)	점프 슈트	0.000000%
+	Mace(0)	아이언 메이스	1.250000%
+	Mace(1)	실버 메이스	0.208338%
+	Mace(2)	그릭 메이스	0.034725%
+PossibleOptions:
+	STR+1	3.333333%
+	STR+2	3.333333%
+	DEX+1	3.333333%
+	DEX+2	3.333333%
+	INT+1	3.333333%
+	INT+2	3.333333%
+	HP+3	3.333333%
+	HP+6	3.333333%
+	HP+9	2.400000%
+	MP+3	3.333333%
+	MP+6	3.333333%
+	MP+9	2.400000%
+	TOHIT+1	3.333333%
+	TOHIT+2	3.333333%
+	TOHIT+3	2.400000%
+	DAMAGE+1	3.333333%
+	DAMAGE+2	3.333333%
+	DEFENSE+1	3.333333%
+	DEFENSE+2	3.333333%
+	DEFENSE+3	2.400000%
+	PROTECTION+1	3.333333%
+	PROTECTION+2	3.333333%
+	DURABILITY+120%	3.333333%
+	DURABILITY+140%	3.333333%
+	DURABILITY+160%	3.333333%
+	VISION+1	3.333333%
+	VISION+2	3.333333%
+	VISION+3	2.400000%
+	ATTACKSPEED+5	3.333333%
+	ATTACKSPEED+10	3.333333%
+<<< TotalItemRatio : 23.8051% >>> 
+<<< TotalOptionRatio : 95.3334% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(0)	해골	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:28,MonsterName:블러드워록
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.187500%
+	Potion(1)	라이트 힐링 앰플	0.046875%
+	Potion(2)	하프 힐링 앰플	0.009375%
+	Potion(3)	라지 힐링 앰플	0.001875%
+	Potion(4)	풀 힐링 앰플	0.000375%
+	Potion(5)	미니 마나 앰플	0.187500%
+	Potion(6)	라이트 마나 앰플	0.046875%
+	Potion(7)	하프 마나 앰플	0.009375%
+	Potion(8)	라지 마나 앰플	0.001875%
+	Potion(9)	풀 마나 앰플	0.000375%
+	Magazine(0)	SG 쉘-8	0.234375%
+	Magazine(1)	SG 쉘-16	0.175781%
+	Magazine(2)	AR 탄창-20	0.234375%
+	Magazine(3)	AR 탄창-40	0.175781%
+	Magazine(4)	SMG 탄창-60	0.234375%
+	Magazine(5)	SMG 탄창-120	0.175781%
+	Magazine(6)	SR 탄창-10	0.234375%
+	Magazine(7)	SR 탄창-20	0.175781%
+	Magazine(8)	은제 SG 쉘-8	0.023438%
+	Magazine(9)	은제 SG 쉘-16	0.011719%
+	Magazine(10)	은제 AR 탄창-20	0.023438%
+	Magazine(11)	은제 AR 탄창-40	0.011719%
+	Magazine(12)	은제 SMG 탄창-60	0.023438%
+	Magazine(13)	은제 SMG 탄창-120	0.011719%
+	Magazine(14)	은제 SR 탄창-10	0.023438%
+	Magazine(15)	은제 SR 탄창-20	0.011719%
+	Ring(0)	브론즈 링	0.375000%
+	Ring(1)	블랙 링	0.187500%
+	Ring(2)	프리스트 링	0.093750%
+	Ring(3)	골드 링	0.046875%
+	Ring(4)	오러스 링	0.023438%
+	Bracelet(0)	메탈 브레이슬릿	0.375000%
+	Bracelet(1)	스틸 브레이슬릿	0.187500%
+	Bracelet(2)	링 브레이슬릿	0.093750%
+	Bracelet(3)	플레이트 브레이슬릿	0.046875%
+	Bracelet(4)	오러스 브레이슬릿	0.023438%
+	Nacklace(0)	크로스 팬던트	0.468750%
+	Nacklace(1)	에머럴드 팬던트	0.234375%
+	Nacklace(2)	프레티넘 팬던트	0.117188%
+	Nacklace(4)	크레센트 네크리스	0.029297%
+	Coat(0)	플랫 재킷	0.093750%
+	Coat(1)	플랫 재킷	0.093750%
+	Coat(2)	베스트	0.046875%
+	Coat(3)	베스트	0.046875%
+	Trouser(0)	슬랙	0.093750%
+	Trouser(1)	슬랙	0.093750%
+	Trouser(2)	트라우저	0.046875%
+	Trouser(3)	트라우저	0.046875%
+	Shoes(0)	라이트 슈즈	1.875000%
+	Shoes(1)	레더 슈즈	0.937500%
+	Sword(0)	라이트 소드	0.833333%
+	Sword(1)	워 소드	0.350002%
+	Sword(2)	브로드 소드	0.116670%
+	Sword(3)	바스타드 소드	0.038888%
+	Sword(4)	브로드 레이피어	0.012960%
+	Blade(0)	커틀래스	0.833333%
+	Blade(1)	롱 샴셔	0.312503%
+	Blade(2)	펄쳔	0.104167%
+	Blade(3)	세버드 블레이드	0.034725%
+	Blade(4)	문 블레이드	0.011572%
+	Shield(0)	라운드 쉴드	0.625000%
+	Shield(1)	브론즈 쉴드	0.375000%
+	Shield(2)	훨 쉴드	0.125000%
+	Cross(0)	실버 크로스	1.250000%
+	Cross(1)	라틴 크로스	0.208338%
+	Cross(2)	패션 크로스	0.034725%
+	Glove(0)	블랙 글러브	1.250000%
+	Glove(1)	브론즈 건틀렛	0.625000%
+	Glove(2)	프리스트 글러브	0.125000%
+	Helm(0)	후드	1.250000%
+	Helm(1)	아이언 헬멧	0.625000%
+	Helm(2)	인프라레드 헬멧	0.125000%
+	SG(0)	MT-10 슈팅 스타	0.833333%
+	SG(1)	MT-21 자이언트 스타	0.300000%
+	SG(2)	MTB-11 코멧 테일	0.099997%
+	SG(3)	AM-99 맘모스99	0.033330%
+	SG(4)	TND-5 아이언피스트	0.011107%
+	SMG(0)	MD-4	0.833333%
+	SMG(1)	IS-100 지그	0.324998%
+	SMG(2)	M-INTER	0.108330%
+	SMG(3)	B-INTER	0.036112%
+	SMG(4)	VK-45 드래곤플라이	0.012037%
+	AR(0)	MK-74 비셔스	0.825000%
+	AR(1)	P-1A 폴란	0.275003%
+	AR(2)	MK-101 구스	0.091665%
+	AR(3)	MK-2 G2	0.030555%
+	AR(4)	MK-2000 G2000	0.010185%
+	SR(0)	X-31M 밀라노	0.600000%
+	SR(1)	X-55 V2	0.200002%
+	SR(2)	페룬	0.066668%
+	SR(3)	X-45T 토마호크	0.022222%
+	SR(4)	IS-99 하피	0.007410%
+	Belt(0)	라이트 벨트	0.187500%
+	Belt(1)	벨트	0.093750%
+	VampireRing(0)	아이언 링	0.375000%
+	VampireRing(1)	실버 링	0.187500%
+	VampireRing(2)	윙클 링	0.093750%
+	VampireRing(3)	길트 링	0.046875%
+	VampireRing(4)	앤티 썬 링	0.023438%
+	VampireBracelet(0)	레이스 브레이슬릿	0.375000%
+	VampireBracelet(1)	아머리얼 브레이슬릿	0.187500%
+	VampireBracelet(2)	쥬얼 브레이슬릿	0.093750%
+	VampireBracelet(3)	마스터 브레이슬릿	0.046875%
+	VampireBracelet(4)	모거나이트 브레이슬릿	0.023438%
+	VampireNecklace(0)	부메랑 네크리스	0.375000%
+	VampireNecklace(1)	스컬 네크리스	0.187500%
+	VampireNecklace(2)	커스피드 네크리스	0.093750%
+	VampireNecklace(3)	젯 네크리스	0.046875%
+	VampireNecklace(4)	아이돌 팬던트	0.023438%
+	VampireCoat(0)	스윙 코트	0.000000%
+	VampireCoat(1)	바디 슈트	0.000000%
+	VampireCoat(2)	프록 코트	0.000000%
+	VampireCoat(3)	점프 슈트	0.000000%
+	Mace(0)	아이언 메이스	1.250000%
+	Mace(1)	실버 메이스	0.208338%
+	Mace(2)	그릭 메이스	0.034725%
+PossibleOptions:
+	STR+1	3.333333%
+	STR+2	3.333333%
+	DEX+1	3.333333%
+	DEX+2	3.333333%
+	INT+1	3.333333%
+	INT+2	3.333333%
+	HP+3	3.333333%
+	HP+6	3.333333%
+	HP+9	2.400000%
+	MP+3	3.333333%
+	MP+6	3.333333%
+	MP+9	2.400000%
+	TOHIT+1	3.333333%
+	TOHIT+2	3.333333%
+	TOHIT+3	2.400000%
+	DAMAGE+1	3.333333%
+	DAMAGE+2	3.333333%
+	DEFENSE+1	3.333333%
+	DEFENSE+2	3.333333%
+	DEFENSE+3	2.400000%
+	PROTECTION+1	3.333333%
+	PROTECTION+2	3.333333%
+	DURABILITY+120%	3.333333%
+	DURABILITY+140%	3.333333%
+	DURABILITY+160%	3.333333%
+	VISION+1	3.333333%
+	VISION+2	3.333333%
+	VISION+3	2.400000%
+	ATTACKSPEED+5	3.333333%
+	ATTACKSPEED+10	3.333333%
+<<< TotalItemRatio : 25.8925% >>> 
+<<< TotalOptionRatio : 95.3334% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(0)	해골	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:104,MonsterName:골레머
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.187500%
+	Potion(1)	라이트 힐링 앰플	0.046875%
+	Potion(2)	하프 힐링 앰플	0.009375%
+	Potion(3)	라지 힐링 앰플	0.001875%
+	Potion(4)	풀 힐링 앰플	0.000375%
+	Potion(5)	미니 마나 앰플	0.187500%
+	Potion(6)	라이트 마나 앰플	0.046875%
+	Potion(7)	하프 마나 앰플	0.009375%
+	Potion(8)	라지 마나 앰플	0.001875%
+	Potion(9)	풀 마나 앰플	0.000375%
+	Magazine(0)	SG 쉘-8	0.234375%
+	Magazine(1)	SG 쉘-16	0.175781%
+	Magazine(2)	AR 탄창-20	0.234375%
+	Magazine(3)	AR 탄창-40	0.175781%
+	Magazine(4)	SMG 탄창-60	0.234375%
+	Magazine(5)	SMG 탄창-120	0.175781%
+	Magazine(6)	SR 탄창-10	0.234375%
+	Magazine(7)	SR 탄창-20	0.175781%
+	Magazine(8)	은제 SG 쉘-8	0.023438%
+	Magazine(9)	은제 SG 쉘-16	0.011719%
+	Magazine(10)	은제 AR 탄창-20	0.023438%
+	Magazine(11)	은제 AR 탄창-40	0.011719%
+	Magazine(12)	은제 SMG 탄창-60	0.023438%
+	Magazine(13)	은제 SMG 탄창-120	0.011719%
+	Magazine(14)	은제 SR 탄창-10	0.023438%
+	Magazine(15)	은제 SR 탄창-20	0.011719%
+	Ring(0)	브론즈 링	0.312500%
+	Ring(1)	블랙 링	0.156250%
+	Ring(2)	프리스트 링	0.078125%
+	Ring(3)	골드 링	0.039062%
+	Ring(4)	오러스 링	0.019531%
+	Ring(5)	행운의 반지	0.009769%
+	Bracelet(0)	메탈 브레이슬릿	0.312500%
+	Bracelet(1)	스틸 브레이슬릿	0.156250%
+	Bracelet(2)	링 브레이슬릿	0.078125%
+	Bracelet(3)	플레이트 브레이슬릿	0.039062%
+	Bracelet(4)	오러스 브레이슬릿	0.019531%
+	Bracelet(5)	로럴 브레이슬릿	0.009769%
+	Nacklace(0)	크로스 팬던트	0.375000%
+	Nacklace(1)	에머럴드 팬던트	0.187500%
+	Nacklace(2)	프레티넘 팬던트	0.093750%
+	Nacklace(4)	크레센트 네크리스	0.023438%
+	Nacklace(5)	블루 센스	0.011723%
+	Coat(0)	플랫 재킷	0.062500%
+	Coat(1)	플랫 재킷	0.062500%
+	Coat(2)	베스트	0.031250%
+	Coat(3)	베스트	0.031250%
+	Coat(4)	배틀 슈트	0.006250%
+	Coat(5)	배틀 슈트	0.006250%
+	Trouser(0)	슬랙	0.062500%
+	Trouser(1)	슬랙	0.062500%
+	Trouser(2)	트라우저	0.031250%
+	Trouser(3)	트라우저	0.031250%
+	Trouser(4)	레깅즈	0.006250%
+	Trouser(5)	레깅즈	0.006250%
+	Shoes(0)	라이트 슈즈	1.875000%
+	Shoes(1)	레더 슈즈	0.937500%
+	Sword(0)	라이트 소드	0.694444%
+	Sword(1)	워 소드	0.291669%
+	Sword(2)	브로드 소드	0.097225%
+	Sword(3)	바스타드 소드	0.032406%
+	Sword(4)	브로드 레이피어	0.010800%
+	Sword(5)	고딕 소드	0.003600%
+	Blade(0)	커틀래스	0.694444%
+	Blade(1)	롱 샴셔	0.260419%
+	Blade(2)	펄쳔	0.086806%
+	Blade(3)	세버드 블레이드	0.028938%
+	Blade(4)	문 블레이드	0.009644%
+	Blade(5)	세이버	0.003213%
+	Shield(0)	라운드 쉴드	0.625000%
+	Shield(1)	브론즈 쉴드	0.375000%
+	Shield(2)	훨 쉴드	0.125000%
+	Cross(0)	실버 크로스	1.250000%
+	Cross(1)	라틴 크로스	0.208338%
+	Cross(2)	패션 크로스	0.034725%
+	Glove(0)	블랙 글러브	1.250000%
+	Glove(1)	브론즈 건틀렛	0.625000%
+	Glove(2)	프리스트 글러브	0.125000%
+	Helm(0)	후드	1.250000%
+	Helm(1)	아이언 헬멧	0.625000%
+	Helm(2)	인프라레드 헬멧	0.125000%
+	SG(0)	MT-10 슈팅 스타	0.694444%
+	SG(1)	MT-21 자이언트 스타	0.250000%
+	SG(2)	MTB-11 코멧 테일	0.083331%
+	SG(3)	AM-99 맘모스99	0.027775%
+	SG(4)	TND-5 아이언피스트	0.009256%
+	SG(5)	SS-10 노크다운	0.003088%
+	SMG(0)	MD-4	0.694444%
+	SMG(1)	IS-100 지그	0.270831%
+	SMG(2)	M-INTER	0.090275%
+	SMG(3)	B-INTER	0.030094%
+	SMG(4)	VK-45 드래곤플라이	0.010031%
+	SMG(5)	MD-9 스콜피언	0.003344%
+	AR(0)	MK-74 비셔스	0.687500%
+	AR(1)	P-1A 폴란	0.229169%
+	AR(2)	MK-101 구스	0.076388%
+	AR(3)	MK-2 G2	0.025463%
+	AR(4)	MK-2000 G2000	0.008488%
+	AR(5)	P-61S 미네르바	0.002831%
+	SR(0)	X-31M 밀라노	0.500000%
+	SR(1)	X-55 V2	0.166669%
+	SR(2)	페룬	0.055556%
+	SR(3)	X-45T 토마호크	0.018519%
+	SR(4)	IS-99 하피	0.006175%
+	SR(5)	SR-1 톨스토이	0.002056%
+	Belt(0)	라이트 벨트	0.187500%
+	Belt(1)	벨트	0.093750%
+	VampireRing(0)	아이언 링	0.312500%
+	VampireRing(1)	실버 링	0.156250%
+	VampireRing(2)	윙클 링	0.078125%
+	VampireRing(3)	길트 링	0.039062%
+	VampireRing(4)	앤티 썬 링	0.019531%
+	VampireRing(5)	블루 시듀선	0.009769%
+	VampireBracelet(0)	레이스 브레이슬릿	0.312500%
+	VampireBracelet(1)	아머리얼 브레이슬릿	0.156250%
+	VampireBracelet(2)	쥬얼 브레이슬릿	0.078125%
+	VampireBracelet(3)	마스터 브레이슬릿	0.039062%
+	VampireBracelet(4)	모거나이트 브레이슬릿	0.019531%
+	VampireBracelet(5)	블루 모노아이	0.009769%
+	VampireNecklace(0)	부메랑 네크리스	0.312500%
+	VampireNecklace(1)	스컬 네크리스	0.156250%
+	VampireNecklace(2)	커스피드 네크리스	0.078125%
+	VampireNecklace(3)	젯 네크리스	0.039062%
+	VampireNecklace(4)	아이돌 팬던트	0.019531%
+	VampireNecklace(5)	앤티 크로스	0.009769%
+	VampireCoat(0)	스윙 코트	0.000000%
+	VampireCoat(1)	바디 슈트	0.000000%
+	VampireCoat(2)	프록 코트	0.000000%
+	VampireCoat(3)	점프 슈트	0.000000%
+	Mace(0)	아이언 메이스	1.250000%
+	Mace(1)	실버 메이스	0.208338%
+	Mace(2)	그릭 메이스	0.034725%
+PossibleOptions:
+	STR+1	3.333333%
+	STR+2	3.333333%
+	DEX+1	3.333333%
+	DEX+2	3.333333%
+	INT+1	3.333333%
+	INT+2	3.333333%
+	HP+3	3.333333%
+	HP+6	3.333333%
+	HP+9	2.400000%
+	MP+3	3.333333%
+	MP+6	3.333333%
+	MP+9	2.400000%
+	TOHIT+1	3.333333%
+	TOHIT+2	3.333333%
+	TOHIT+3	2.400000%
+	DAMAGE+1	3.333333%
+	DAMAGE+2	3.333333%
+	DEFENSE+1	3.333333%
+	DEFENSE+2	3.333333%
+	DEFENSE+3	2.400000%
+	PROTECTION+1	3.333333%
+	PROTECTION+2	3.333333%
+	DURABILITY+120%	3.333333%
+	DURABILITY+140%	3.333333%
+	DURABILITY+160%	3.333333%
+	VISION+1	3.333333%
+	VISION+2	3.333333%
+	VISION+3	2.400000%
+	ATTACKSPEED+5	3.333333%
+	ATTACKSPEED+10	3.333333%
+<<< TotalItemRatio : 23.8051% >>> 
+<<< TotalOptionRatio : 95.3334% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(0)	해골	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:105,MonsterName:더티스트라이더
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.182292%
+	Potion(1)	라이트 힐링 앰플	0.045573%
+	Potion(2)	하프 힐링 앰플	0.009115%
+	Potion(3)	라지 힐링 앰플	0.001823%
+	Potion(5)	미니 마나 앰플	0.182292%
+	Potion(6)	라이트 마나 앰플	0.045573%
+	Potion(7)	하프 마나 앰플	0.009115%
+	Potion(8)	라지 마나 앰플	0.001823%
+	Magazine(0)	SG 쉘-8	0.182292%
+	Magazine(1)	SG 쉘-16	0.136719%
+	Magazine(2)	AR 탄창-20	0.182292%
+	Magazine(3)	AR 탄창-40	0.136719%
+	Magazine(4)	SMG 탄창-60	0.182292%
+	Magazine(5)	SMG 탄창-120	0.136719%
+	Magazine(6)	SR 탄창-10	0.182292%
+	Magazine(7)	SR 탄창-20	0.136719%
+	Magazine(8)	은제 SG 쉘-8	0.018229%
+	Magazine(9)	은제 SG 쉘-16	0.009115%
+	Magazine(10)	은제 AR 탄창-20	0.018229%
+	Magazine(11)	은제 AR 탄창-40	0.009115%
+	Magazine(12)	은제 SMG 탄창-60	0.018229%
+	Magazine(13)	은제 SMG 탄창-120	0.009115%
+	Magazine(14)	은제 SR 탄창-10	0.018229%
+	Magazine(15)	은제 SR 탄창-20	0.009115%
+	Ring(0)	브론즈 링	0.364583%
+	Ring(1)	블랙 링	0.182292%
+	Ring(2)	프리스트 링	0.091146%
+	Ring(3)	골드 링	0.045573%
+	Bracelet(0)	메탈 브레이슬릿	0.364583%
+	Bracelet(1)	스틸 브레이슬릿	0.182292%
+	Bracelet(2)	링 브레이슬릿	0.091146%
+	Bracelet(3)	플레이트 브레이슬릿	0.045573%
+	Nacklace(0)	크로스 팬던트	0.486111%
+	Nacklace(1)	에머럴드 팬던트	0.243056%
+	Nacklace(2)	프레티넘 팬던트	0.121528%
+	Coat(0)	플랫 재킷	0.072917%
+	Coat(1)	플랫 재킷	0.072917%
+	Coat(2)	베스트	0.036458%
+	Coat(3)	베스트	0.036458%
+	Trouser(0)	슬랙	0.072917%
+	Trouser(1)	슬랙	0.072917%
+	Trouser(2)	트라우저	0.036458%
+	Trouser(3)	트라우저	0.036458%
+	Shoes(0)	라이트 슈즈	1.458333%
+	Shoes(1)	레더 슈즈	0.729167%
+	Sword(0)	라이트 소드	1.020833%
+	Sword(1)	워 소드	0.340280%
+	Sword(2)	브로드 소드	0.113429%
+	Sword(3)	바스타드 소드	0.037807%
+	Blade(0)	커틀래스	0.911458%
+	Blade(1)	롱 샴셔	0.303822%
+	Blade(2)	펄쳔	0.101274%
+	Blade(3)	세버드 블레이드	0.033760%
+	Shield(0)	라운드 쉴드	0.729167%
+	Shield(1)	브론즈 쉴드	0.437500%
+	Cross(0)	실버 크로스	1.458333%
+	Cross(1)	라틴 크로스	0.243060%
+	Glove(0)	블랙 글러브	1.458333%
+	Glove(1)	브론즈 건틀렛	0.729167%
+	Helm(0)	후드	1.458333%
+	Helm(1)	아이언 헬멧	0.729167%
+	SG(0)	MT-10 슈팅 스타	0.875000%
+	SG(1)	MT-21 자이언트 스타	0.291667%
+	SG(2)	MTB-11 코멧 테일	0.097220%
+	SG(3)	AM-99 맘모스99	0.032404%
+	SMG(0)	MD-4	0.947917%
+	SMG(1)	IS-100 지그	0.315970%
+	SMG(2)	M-INTER	0.105321%
+	SMG(3)	B-INTER	0.035109%
+	AR(0)	MK-74 비셔스	0.802083%
+	AR(1)	P-1A 폴란	0.267364%
+	AR(2)	MK-101 구스	0.089119%
+	AR(3)	MK-2 G2	0.029706%
+	SR(0)	X-31M 밀라노	0.583333%
+	SR(1)	X-55 V2	0.194447%
+	SR(2)	페룬	0.064816%
+	SR(3)	X-45T 토마호크	0.021605%
+	Belt(0)	라이트 벨트	0.145833%
+	Belt(1)	벨트	0.072917%
+	VampireRing(0)	아이언 링	0.364583%
+	VampireRing(1)	실버 링	0.182292%
+	VampireRing(2)	윙클 링	0.091146%
+	VampireRing(3)	길트 링	0.045573%
+	VampireBracelet(0)	레이스 브레이슬릿	0.364583%
+	VampireBracelet(1)	아머리얼 브레이슬릿	0.182292%
+	VampireBracelet(2)	쥬얼 브레이슬릿	0.091146%
+	VampireBracelet(3)	마스터 브레이슬릿	0.045573%
+	VampireNecklace(0)	부메랑 네크리스	0.364583%
+	VampireNecklace(1)	스컬 네크리스	0.182292%
+	VampireNecklace(2)	커스피드 네크리스	0.091146%
+	VampireNecklace(3)	젯 네크리스	0.045573%
+	VampireCoat(0)	스윙 코트	0.000000%
+	VampireCoat(1)	바디 슈트	0.000000%
+	Mace(0)	아이언 메이스	1.458333%
+	Mace(1)	실버 메이스	0.243060%
+PossibleOptions:
+	STR+1	3.333333%
+	STR+2	3.333333%
+	DEX+1	3.333333%
+	DEX+2	3.333333%
+	INT+1	3.333333%
+	INT+2	3.333333%
+	HP+3	3.333333%
+	HP+6	3.333333%
+	HP+9	1.866667%
+	MP+3	3.333333%
+	MP+6	3.333333%
+	MP+9	1.866667%
+	TOHIT+1	3.333333%
+	TOHIT+2	3.333333%
+	TOHIT+3	1.866667%
+	DAMAGE+1	3.333333%
+	DAMAGE+2	3.333333%
+	DEFENSE+1	3.333333%
+	DEFENSE+2	3.333333%
+	DEFENSE+3	1.866667%
+	PROTECTION+1	3.333333%
+	PROTECTION+2	3.333333%
+	DURABILITY+120%	3.333333%
+	DURABILITY+140%	3.333333%
+	DURABILITY+160%	3.333333%
+	VISION+1	3.333333%
+	VISION+2	3.333333%
+	VISION+3	1.866667%
+	ATTACKSPEED+5	3.333333%
+	ATTACKSPEED+10	3.333333%
+<<< TotalItemRatio : 25.5356% >>> 
+<<< TotalOptionRatio : 92.6667% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(1)	더티스트라이더 머리	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:147,MonsterName:카오스가디언
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.187500%
+	Potion(1)	라이트 힐링 앰플	0.046875%
+	Potion(2)	하프 힐링 앰플	0.009375%
+	Potion(3)	라지 힐링 앰플	0.001875%
+	Potion(4)	풀 힐링 앰플	0.000375%
+	Potion(5)	미니 마나 앰플	0.187500%
+	Potion(6)	라이트 마나 앰플	0.046875%
+	Potion(7)	하프 마나 앰플	0.009375%
+	Potion(8)	라지 마나 앰플	0.001875%
+	Potion(9)	풀 마나 앰플	0.000375%
+	Magazine(0)	SG 쉘-8	0.234375%
+	Magazine(1)	SG 쉘-16	0.175781%
+	Magazine(2)	AR 탄창-20	0.234375%
+	Magazine(3)	AR 탄창-40	0.175781%
+	Magazine(4)	SMG 탄창-60	0.234375%
+	Magazine(5)	SMG 탄창-120	0.175781%
+	Magazine(6)	SR 탄창-10	0.234375%
+	Magazine(7)	SR 탄창-20	0.175781%
+	Magazine(8)	은제 SG 쉘-8	0.023438%
+	Magazine(9)	은제 SG 쉘-16	0.011719%
+	Magazine(10)	은제 AR 탄창-20	0.023438%
+	Magazine(11)	은제 AR 탄창-40	0.011719%
+	Magazine(12)	은제 SMG 탄창-60	0.023438%
+	Magazine(13)	은제 SMG 탄창-120	0.011719%
+	Magazine(14)	은제 SR 탄창-10	0.023438%
+	Magazine(15)	은제 SR 탄창-20	0.011719%
+	Ring(0)	브론즈 링	0.312500%
+	Ring(1)	블랙 링	0.156250%
+	Ring(2)	프리스트 링	0.078125%
+	Ring(3)	골드 링	0.039062%
+	Ring(4)	오러스 링	0.019531%
+	Ring(5)	행운의 반지	0.009769%
+	Bracelet(0)	메탈 브레이슬릿	0.312500%
+	Bracelet(1)	스틸 브레이슬릿	0.156250%
+	Bracelet(2)	링 브레이슬릿	0.078125%
+	Bracelet(3)	플레이트 브레이슬릿	0.039062%
+	Bracelet(4)	오러스 브레이슬릿	0.019531%
+	Bracelet(5)	로럴 브레이슬릿	0.009769%
+	Nacklace(0)	크로스 팬던트	0.375000%
+	Nacklace(1)	에머럴드 팬던트	0.187500%
+	Nacklace(2)	프레티넘 팬던트	0.093750%
+	Nacklace(4)	크레센트 네크리스	0.023438%
+	Nacklace(5)	블루 센스	0.011723%
+	Coat(0)	플랫 재킷	0.062500%
+	Coat(1)	플랫 재킷	0.062500%
+	Coat(2)	베스트	0.031250%
+	Coat(3)	베스트	0.031250%
+	Coat(4)	배틀 슈트	0.006250%
+	Coat(5)	배틀 슈트	0.006250%
+	Trouser(0)	슬랙	0.062500%
+	Trouser(1)	슬랙	0.062500%
+	Trouser(2)	트라우저	0.031250%
+	Trouser(3)	트라우저	0.031250%
+	Trouser(4)	레깅즈	0.006250%
+	Trouser(5)	레깅즈	0.006250%
+	Shoes(0)	라이트 슈즈	1.875000%
+	Shoes(1)	레더 슈즈	0.937500%
+	Sword(0)	라이트 소드	0.694444%
+	Sword(1)	워 소드	0.291669%
+	Sword(2)	브로드 소드	0.097225%
+	Sword(3)	바스타드 소드	0.032406%
+	Sword(4)	브로드 레이피어	0.010800%
+	Sword(5)	고딕 소드	0.003600%
+	Blade(0)	커틀래스	0.694444%
+	Blade(1)	롱 샴셔	0.260419%
+	Blade(2)	펄쳔	0.086806%
+	Blade(3)	세버드 블레이드	0.028938%
+	Blade(4)	문 블레이드	0.009644%
+	Blade(5)	세이버	0.003213%
+	Shield(0)	라운드 쉴드	0.625000%
+	Shield(1)	브론즈 쉴드	0.375000%
+	Shield(2)	훨 쉴드	0.125000%
+	Cross(0)	실버 크로스	1.250000%
+	Cross(1)	라틴 크로스	0.208338%
+	Cross(2)	패션 크로스	0.034725%
+	Glove(0)	블랙 글러브	1.250000%
+	Glove(1)	브론즈 건틀렛	0.625000%
+	Glove(2)	프리스트 글러브	0.125000%
+	Helm(0)	후드	1.250000%
+	Helm(1)	아이언 헬멧	0.625000%
+	Helm(2)	인프라레드 헬멧	0.125000%
+	SG(0)	MT-10 슈팅 스타	0.694444%
+	SG(1)	MT-21 자이언트 스타	0.250000%
+	SG(2)	MTB-11 코멧 테일	0.083331%
+	SG(3)	AM-99 맘모스99	0.027775%
+	SG(4)	TND-5 아이언피스트	0.009256%
+	SG(5)	SS-10 노크다운	0.003088%
+	SMG(0)	MD-4	0.694444%
+	SMG(1)	IS-100 지그	0.270831%
+	SMG(2)	M-INTER	0.090275%
+	SMG(3)	B-INTER	0.030094%
+	SMG(4)	VK-45 드래곤플라이	0.010031%
+	SMG(5)	MD-9 스콜피언	0.003344%
+	AR(0)	MK-74 비셔스	0.687500%
+	AR(1)	P-1A 폴란	0.229169%
+	AR(2)	MK-101 구스	0.076388%
+	AR(3)	MK-2 G2	0.025463%
+	AR(4)	MK-2000 G2000	0.008488%
+	AR(5)	P-61S 미네르바	0.002831%
+	SR(0)	X-31M 밀라노	0.500000%
+	SR(1)	X-55 V2	0.166669%
+	SR(2)	페룬	0.055556%
+	SR(3)	X-45T 토마호크	0.018519%
+	SR(4)	IS-99 하피	0.006175%
+	SR(5)	SR-1 톨스토이	0.002056%
+	Belt(0)	라이트 벨트	0.187500%
+	Belt(1)	벨트	0.093750%
+	VampireRing(0)	아이언 링	0.312500%
+	VampireRing(1)	실버 링	0.156250%
+	VampireRing(2)	윙클 링	0.078125%
+	VampireRing(3)	길트 링	0.039062%
+	VampireRing(4)	앤티 썬 링	0.019531%
+	VampireRing(5)	블루 시듀선	0.009769%
+	VampireBracelet(0)	레이스 브레이슬릿	0.312500%
+	VampireBracelet(1)	아머리얼 브레이슬릿	0.156250%
+	VampireBracelet(2)	쥬얼 브레이슬릿	0.078125%
+	VampireBracelet(3)	마스터 브레이슬릿	0.039062%
+	VampireBracelet(4)	모거나이트 브레이슬릿	0.019531%
+	VampireBracelet(5)	블루 모노아이	0.009769%
+	VampireNecklace(0)	부메랑 네크리스	0.312500%
+	VampireNecklace(1)	스컬 네크리스	0.156250%
+	VampireNecklace(2)	커스피드 네크리스	0.078125%
+	VampireNecklace(3)	젯 네크리스	0.039062%
+	VampireNecklace(4)	아이돌 팬던트	0.019531%
+	VampireNecklace(5)	앤티 크로스	0.009769%
+	VampireCoat(0)	스윙 코트	0.000000%
+	VampireCoat(1)	바디 슈트	0.000000%
+	VampireCoat(2)	프록 코트	0.000000%
+	VampireCoat(3)	점프 슈트	0.000000%
+	Mace(0)	아이언 메이스	1.250000%
+	Mace(1)	실버 메이스	0.208338%
+	Mace(2)	그릭 메이스	0.034725%
+PossibleOptions:
+	STR+1	2.857143%
+	STR+2	2.857143%
+	DEX+1	2.857143%
+	DEX+2	2.857143%
+	INT+1	2.857143%
+	INT+2	2.857143%
+	HP+3	2.857143%
+	HP+6	2.857143%
+	HP+9	2.057143%
+	HP+12	1.028571%
+	MP+3	2.857143%
+	MP+6	2.857143%
+	MP+9	2.057143%
+	MP+12	1.028571%
+	TOHIT+1	2.857143%
+	TOHIT+2	2.857143%
+	TOHIT+3	2.057143%
+	TOHIT+4	1.028571%
+	DAMAGE+1	2.857143%
+	DAMAGE+2	2.857143%
+	DEFENSE+1	2.857143%
+	DEFENSE+2	2.857143%
+	DEFENSE+3	2.057143%
+	DEFENSE+4	1.028571%
+	PROTECTION+1	2.857143%
+	PROTECTION+2	2.857143%
+	DURABILITY+120%	2.857143%
+	DURABILITY+140%	2.857143%
+	DURABILITY+160%	2.857143%
+	DURABILITY+180%	2.057143%
+	VISION+1	2.857143%
+	VISION+2	2.857143%
+	VISION+3	2.057143%
+	ATTACKSPEED+5	2.857143%
+	ATTACKSPEED+10	2.857143%
+<<< TotalItemRatio : 23.8051% >>> 
+<<< TotalOptionRatio : 87.8857% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(0)	해골	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:187,MonsterName:뮤턴트
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.208333%
+	Potion(1)	라이트 힐링 앰플	0.052083%
+	Potion(2)	하프 힐링 앰플	0.010417%
+	Potion(5)	미니 마나 앰플	0.208333%
+	Potion(6)	라이트 마나 앰플	0.052083%
+	Potion(7)	하프 마나 앰플	0.010417%
+	Magazine(0)	SG 쉘-8	0.208333%
+	Magazine(1)	SG 쉘-16	0.156250%
+	Magazine(2)	AR 탄창-20	0.208333%
+	Magazine(3)	AR 탄창-40	0.156250%
+	Magazine(4)	SMG 탄창-60	0.208333%
+	Magazine(5)	SMG 탄창-120	0.156250%
+	Magazine(6)	SR 탄창-10	0.208333%
+	Magazine(7)	SR 탄창-20	0.156250%
+	Magazine(8)	은제 SG 쉘-8	0.020833%
+	Magazine(10)	은제 AR 탄창-20	0.020833%
+	Magazine(12)	은제 SMG 탄창-60	0.020833%
+	Magazine(14)	은제 SR 탄창-10	0.020833%
+	Ring(0)	브론즈 링	0.416667%
+	Ring(1)	블랙 링	0.208333%
+	Ring(2)	프리스트 링	0.104167%
+	Bracelet(0)	메탈 브레이슬릿	0.416667%
+	Bracelet(1)	스틸 브레이슬릿	0.208333%
+	Bracelet(2)	링 브레이슬릿	0.104167%
+	Nacklace(0)	크로스 팬던트	0.416667%
+	Nacklace(1)	에머럴드 팬던트	0.208333%
+	Nacklace(2)	프레티넘 팬던트	0.104167%
+	Coat(0)	플랫 재킷	0.125000%
+	Coat(1)	플랫 재킷	0.125000%
+	Trouser(0)	슬랙	0.125000%
+	Trouser(1)	슬랙	0.125000%
+	Shoes(0)	라이트 슈즈	2.500000%
+	Sword(0)	라이트 소드	1.166667%
+	Sword(1)	워 소드	0.388892%
+	Sword(2)	브로드 소드	0.129633%
+	Blade(0)	커틀래스	1.041667%
+	Blade(1)	롱 샴셔	0.347225%
+	Blade(2)	펄쳔	0.115742%
+	Shield(0)	라운드 쉴드	0.625000%
+	Shield(1)	브론즈 쉴드	0.375000%
+	Cross(0)	실버 크로스	1.250000%
+	Cross(1)	라틴 크로스	0.208338%
+	Glove(0)	블랙 글러브	1.250000%
+	Glove(1)	브론즈 건틀렛	0.625000%
+	Helm(0)	후드	1.250000%
+	Helm(1)	아이언 헬멧	0.625000%
+	SG(0)	MT-10 슈팅 스타	1.000000%
+	SG(1)	MT-21 자이언트 스타	0.333333%
+	SG(2)	MTB-11 코멧 테일	0.111108%
+	SMG(0)	MD-4	1.083333%
+	SMG(1)	IS-100 지그	0.361108%
+	SMG(2)	M-INTER	0.120367%
+	AR(0)	MK-74 비셔스	0.916667%
+	AR(1)	P-1A 폴란	0.305558%
+	AR(2)	MK-101 구스	0.101850%
+	SR(0)	X-31M 밀라노	0.666667%
+	SR(1)	X-55 V2	0.222225%
+	SR(2)	페룬	0.074075%
+	Belt(0)	라이트 벨트	0.250000%
+	VampireRing(0)	아이언 링	0.416667%
+	VampireRing(1)	실버 링	0.208333%
+	VampireRing(2)	윙클 링	0.104167%
+	VampireBracelet(0)	레이스 브레이슬릿	0.416667%
+	VampireBracelet(1)	아머리얼 브레이슬릿	0.208333%
+	VampireBracelet(2)	쥬얼 브레이슬릿	0.104167%
+	VampireNecklace(0)	부메랑 네크리스	0.416667%
+	VampireNecklace(1)	스컬 네크리스	0.208333%
+	VampireNecklace(2)	커스피드 네크리스	0.104167%
+	VampireCoat(0)	스윙 코트	0.000000%
+	VampireCoat(1)	바디 슈트	0.000000%
+	Mace(0)	아이언 메이스	1.250000%
+	Mace(1)	실버 메이스	0.208338%
+PossibleOptions:
+	STR+1	3.333333%
+	STR+2	3.200000%
+	DEX+1	3.333333%
+	DEX+2	3.200000%
+	INT+1	3.333333%
+	INT+2	3.200000%
+	HP+3	3.333333%
+	HP+6	3.200000%
+	HP+9	1.600000%
+	MP+3	3.333333%
+	MP+6	3.200000%
+	MP+9	1.600000%
+	TOHIT+1	3.333333%
+	TOHIT+2	3.200000%
+	TOHIT+3	1.600000%
+	DAMAGE+1	3.333333%
+	DAMAGE+2	3.200000%
+	DEFENSE+1	3.333333%
+	DEFENSE+2	3.200000%
+	DEFENSE+3	1.600000%
+	PROTECTION+1	3.333333%
+	PROTECTION+2	3.200000%
+	DURABILITY+120%	3.333333%
+	DURABILITY+140%	3.333333%
+	DURABILITY+160%	3.200000%
+	VISION+1	3.333333%
+	VISION+2	3.200000%
+	VISION+3	1.600000%
+	ATTACKSPEED+5	3.333333%
+	ATTACKSPEED+10	3.200000%
+<<< TotalItemRatio : 25.8611% >>> 
+<<< TotalOptionRatio : 89.7333% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(3)	뮤턴트 머리	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:221,MonsterName:모데라스
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.156250%
+	Potion(1)	라이트 힐링 앰플	0.039062%
+	Potion(2)	하프 힐링 앰플	0.007812%
+	Potion(3)	라지 힐링 앰플	0.001563%
+	Potion(5)	미니 마나 앰플	0.156250%
+	Potion(6)	라이트 마나 앰플	0.039062%
+	Potion(7)	하프 마나 앰플	0.007812%
+	Potion(8)	라지 마나 앰플	0.001563%
+	Magazine(0)	SG 쉘-8	0.156250%
+	Magazine(1)	SG 쉘-16	0.117188%
+	Magazine(2)	AR 탄창-20	0.156250%
+	Magazine(3)	AR 탄창-40	0.117188%
+	Magazine(4)	SMG 탄창-60	0.156250%
+	Magazine(5)	SMG 탄창-120	0.117188%
+	Magazine(6)	SR 탄창-10	0.156250%
+	Magazine(7)	SR 탄창-20	0.117188%
+	Magazine(8)	은제 SG 쉘-8	0.015625%
+	Magazine(9)	은제 SG 쉘-16	0.007812%
+	Magazine(10)	은제 AR 탄창-20	0.015625%
+	Magazine(11)	은제 AR 탄창-40	0.007812%
+	Magazine(12)	은제 SMG 탄창-60	0.015625%
+	Magazine(13)	은제 SMG 탄창-120	0.007812%
+	Magazine(14)	은제 SR 탄창-10	0.015625%
+	Magazine(15)	은제 SR 탄창-20	0.007812%
+	Ring(0)	브론즈 링	0.312500%
+	Ring(1)	블랙 링	0.156250%
+	Ring(2)	프리스트 링	0.078125%
+	Ring(3)	골드 링	0.039062%
+	Bracelet(0)	메탈 브레이슬릿	0.312500%
+	Bracelet(1)	스틸 브레이슬릿	0.156250%
+	Bracelet(2)	링 브레이슬릿	0.078125%
+	Bracelet(3)	플레이트 브레이슬릿	0.039062%
+	Nacklace(0)	크로스 팬던트	0.416667%
+	Nacklace(1)	에머럴드 팬던트	0.208333%
+	Nacklace(2)	프레티넘 팬던트	0.104167%
+	Coat(0)	플랫 재킷	0.062500%
+	Coat(1)	플랫 재킷	0.062500%
+	Coat(2)	베스트	0.031250%
+	Coat(3)	베스트	0.031250%
+	Trouser(0)	슬랙	0.062500%
+	Trouser(1)	슬랙	0.062500%
+	Trouser(2)	트라우저	0.031250%
+	Trouser(3)	트라우저	0.031250%
+	Shoes(0)	라이트 슈즈	1.250000%
+	Shoes(1)	레더 슈즈	0.625000%
+	Sword(0)	라이트 소드	0.875000%
+	Sword(1)	워 소드	0.291669%
+	Sword(2)	브로드 소드	0.097225%
+	Sword(3)	바스타드 소드	0.032406%
+	Blade(0)	커틀래스	0.781250%
+	Blade(1)	롱 샴셔	0.260419%
+	Blade(2)	펄쳔	0.086806%
+	Blade(3)	세버드 블레이드	0.028938%
+	Shield(0)	라운드 쉴드	0.625000%
+	Shield(1)	브론즈 쉴드	0.375000%
+	Cross(0)	실버 크로스	1.250000%
+	Cross(1)	라틴 크로스	0.208338%
+	Glove(0)	블랙 글러브	1.250000%
+	Glove(1)	브론즈 건틀렛	0.625000%
+	Helm(0)	후드	1.250000%
+	Helm(1)	아이언 헬멧	0.625000%
+	SG(0)	MT-10 슈팅 스타	0.750000%
+	SG(1)	MT-21 자이언트 스타	0.250000%
+	SG(2)	MTB-11 코멧 테일	0.083331%
+	SG(3)	AM-99 맘모스99	0.027775%
+	SMG(0)	MD-4	0.812500%
+	SMG(1)	IS-100 지그	0.270831%
+	SMG(2)	M-INTER	0.090275%
+	SMG(3)	B-INTER	0.030094%
+	AR(0)	MK-74 비셔스	0.687500%
+	AR(1)	P-1A 폴란	0.229169%
+	AR(2)	MK-101 구스	0.076388%
+	AR(3)	MK-2 G2	0.025463%
+	SR(0)	X-31M 밀라노	0.500000%
+	SR(1)	X-55 V2	0.166669%
+	SR(2)	페룬	0.055556%
+	SR(3)	X-45T 토마호크	0.018519%
+	Belt(0)	라이트 벨트	0.125000%
+	Belt(1)	벨트	0.062500%
+	VampireRing(0)	아이언 링	0.312500%
+	VampireRing(1)	실버 링	0.156250%
+	VampireRing(2)	윙클 링	0.078125%
+	VampireRing(3)	길트 링	0.039062%
+	VampireBracelet(0)	레이스 브레이슬릿	0.312500%
+	VampireBracelet(1)	아머리얼 브레이슬릿	0.156250%
+	VampireBracelet(2)	쥬얼 브레이슬릿	0.078125%
+	VampireBracelet(3)	마스터 브레이슬릿	0.039062%
+	VampireNecklace(0)	부메랑 네크리스	0.312500%
+	VampireNecklace(1)	스컬 네크리스	0.156250%
+	VampireNecklace(2)	커스피드 네크리스	0.078125%
+	VampireNecklace(3)	젯 네크리스	0.039062%
+	VampireCoat(0)	스윙 코트	0.000000%
+	VampireCoat(1)	바디 슈트	0.000000%
+	Mace(0)	아이언 메이스	1.250000%
+	Mace(1)	실버 메이스	0.208338%
+PossibleOptions:
+	STR+1	4.166667%
+	DEX+1	4.166667%
+	INT+1	4.166667%
+	HP+3	4.166667%
+	HP+6	4.000000%
+	HP+9	2.000000%
+	MP+3	4.166667%
+	MP+6	4.000000%
+	MP+9	2.000000%
+	TOHIT+1	4.166667%
+	TOHIT+2	4.000000%
+	TOHIT+3	2.000000%
+	DAMAGE+1	4.166667%
+	DEFENSE+1	4.166667%
+	DEFENSE+2	4.000000%
+	DEFENSE+3	2.000000%
+	PROTECTION+1	4.166667%
+	DURABILITY+120%	4.166667%
+	DURABILITY+140%	4.166667%
+	DURABILITY+160%	4.000000%
+	VISION+1	4.166667%
+	VISION+2	4.000000%
+	VISION+3	2.000000%
+	ATTACKSPEED+5	4.166667%
+<<< TotalItemRatio : 21.8877% >>> 
+<<< TotalOptionRatio : 88.1667% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(0)	해골	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:207,MonsterName:에스트로이더
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.182292%
+	Potion(1)	라이트 힐링 앰플	0.045573%
+	Potion(2)	하프 힐링 앰플	0.009115%
+	Potion(3)	라지 힐링 앰플	0.001823%
+	Potion(5)	미니 마나 앰플	0.182292%
+	Potion(6)	라이트 마나 앰플	0.045573%
+	Potion(7)	하프 마나 앰플	0.009115%
+	Potion(8)	라지 마나 앰플	0.001823%
+	Magazine(0)	SG 쉘-8	0.182292%
+	Magazine(1)	SG 쉘-16	0.136719%
+	Magazine(2)	AR 탄창-20	0.182292%
+	Magazine(3)	AR 탄창-40	0.136719%
+	Magazine(4)	SMG 탄창-60	0.182292%
+	Magazine(5)	SMG 탄창-120	0.136719%
+	Magazine(6)	SR 탄창-10	0.182292%
+	Magazine(7)	SR 탄창-20	0.136719%
+	Magazine(8)	은제 SG 쉘-8	0.018229%
+	Magazine(9)	은제 SG 쉘-16	0.009115%
+	Magazine(10)	은제 AR 탄창-20	0.018229%
+	Magazine(11)	은제 AR 탄창-40	0.009115%
+	Magazine(12)	은제 SMG 탄창-60	0.018229%
+	Magazine(13)	은제 SMG 탄창-120	0.009115%
+	Magazine(14)	은제 SR 탄창-10	0.018229%
+	Magazine(15)	은제 SR 탄창-20	0.009115%
+	Ring(0)	브론즈 링	0.364583%
+	Ring(1)	블랙 링	0.182292%
+	Ring(2)	프리스트 링	0.091146%
+	Ring(3)	골드 링	0.045573%
+	Bracelet(0)	메탈 브레이슬릿	0.364583%
+	Bracelet(1)	스틸 브레이슬릿	0.182292%
+	Bracelet(2)	링 브레이슬릿	0.091146%
+	Bracelet(3)	플레이트 브레이슬릿	0.045573%
+	Nacklace(0)	크로스 팬던트	0.486111%
+	Nacklace(1)	에머럴드 팬던트	0.243056%
+	Nacklace(2)	프레티넘 팬던트	0.121528%
+	Coat(0)	플랫 재킷	0.072917%
+	Coat(1)	플랫 재킷	0.072917%
+	Coat(2)	베스트	0.036458%
+	Coat(3)	베스트	0.036458%
+	Trouser(0)	슬랙	0.072917%
+	Trouser(1)	슬랙	0.072917%
+	Trouser(2)	트라우저	0.036458%
+	Trouser(3)	트라우저	0.036458%
+	Shoes(0)	라이트 슈즈	1.458333%
+	Shoes(1)	레더 슈즈	0.729167%
+	Sword(0)	라이트 소드	1.020833%
+	Sword(1)	워 소드	0.340280%
+	Sword(2)	브로드 소드	0.113429%
+	Sword(3)	바스타드 소드	0.037807%
+	Blade(0)	커틀래스	0.911458%
+	Blade(1)	롱 샴셔	0.303822%
+	Blade(2)	펄쳔	0.101274%
+	Blade(3)	세버드 블레이드	0.033760%
+	Shield(0)	라운드 쉴드	0.729167%
+	Shield(1)	브론즈 쉴드	0.437500%
+	Cross(0)	실버 크로스	1.458333%
+	Cross(1)	라틴 크로스	0.243060%
+	Glove(0)	블랙 글러브	1.458333%
+	Glove(1)	브론즈 건틀렛	0.729167%
+	Helm(0)	후드	1.458333%
+	Helm(1)	아이언 헬멧	0.729167%
+	SG(0)	MT-10 슈팅 스타	0.875000%
+	SG(1)	MT-21 자이언트 스타	0.291667%
+	SG(2)	MTB-11 코멧 테일	0.097220%
+	SG(3)	AM-99 맘모스99	0.032404%
+	SMG(0)	MD-4	0.947917%
+	SMG(1)	IS-100 지그	0.315970%
+	SMG(2)	M-INTER	0.105321%
+	SMG(3)	B-INTER	0.035109%
+	AR(0)	MK-74 비셔스	0.802083%
+	AR(1)	P-1A 폴란	0.267364%
+	AR(2)	MK-101 구스	0.089119%
+	AR(3)	MK-2 G2	0.029706%
+	SR(0)	X-31M 밀라노	0.583333%
+	SR(1)	X-55 V2	0.194447%
+	SR(2)	페룬	0.064816%
+	SR(3)	X-45T 토마호크	0.021605%
+	Belt(0)	라이트 벨트	0.145833%
+	Belt(1)	벨트	0.072917%
+	VampireRing(0)	아이언 링	0.364583%
+	VampireRing(1)	실버 링	0.182292%
+	VampireRing(2)	윙클 링	0.091146%
+	VampireRing(3)	길트 링	0.045573%
+	VampireBracelet(0)	레이스 브레이슬릿	0.364583%
+	VampireBracelet(1)	아머리얼 브레이슬릿	0.182292%
+	VampireBracelet(2)	쥬얼 브레이슬릿	0.091146%
+	VampireBracelet(3)	마스터 브레이슬릿	0.045573%
+	VampireNecklace(0)	부메랑 네크리스	0.364583%
+	VampireNecklace(1)	스컬 네크리스	0.182292%
+	VampireNecklace(2)	커스피드 네크리스	0.091146%
+	VampireNecklace(3)	젯 네크리스	0.045573%
+	VampireCoat(0)	스윙 코트	0.000000%
+	VampireCoat(1)	바디 슈트	0.000000%
+	Mace(0)	아이언 메이스	1.458333%
+	Mace(1)	실버 메이스	0.243060%
+PossibleOptions:
+	STR+1	3.333333%
+	STR+2	3.333333%
+	DEX+1	3.333333%
+	DEX+2	3.333333%
+	INT+1	3.333333%
+	INT+2	3.333333%
+	HP+3	3.333333%
+	HP+6	3.333333%
+	HP+9	1.866667%
+	MP+3	3.333333%
+	MP+6	3.333333%
+	MP+9	1.866667%
+	TOHIT+1	3.333333%
+	TOHIT+2	3.333333%
+	TOHIT+3	1.866667%
+	DAMAGE+1	3.333333%
+	DAMAGE+2	3.333333%
+	DEFENSE+1	3.333333%
+	DEFENSE+2	3.333333%
+	DEFENSE+3	1.866667%
+	PROTECTION+1	3.333333%
+	PROTECTION+2	3.333333%
+	DURABILITY+120%	3.333333%
+	DURABILITY+140%	3.333333%
+	DURABILITY+160%	3.333333%
+	VISION+1	3.333333%
+	VISION+2	3.333333%
+	VISION+3	1.866667%
+	ATTACKSPEED+5	3.333333%
+	ATTACKSPEED+10	3.333333%
+<<< TotalItemRatio : 25.5356% >>> 
+<<< TotalOptionRatio : 92.6667% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(0)	해골	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:197,MonsterName:위도우즈
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.166667%
+	Potion(1)	라이트 힐링 앰플	0.041667%
+	Potion(2)	하프 힐링 앰플	0.008333%
+	Potion(3)	라지 힐링 앰플	0.001667%
+	Potion(4)	풀 힐링 앰플	0.000333%
+	Potion(5)	미니 마나 앰플	0.166667%
+	Potion(6)	라이트 마나 앰플	0.041667%
+	Potion(7)	하프 마나 앰플	0.008333%
+	Potion(8)	라지 마나 앰플	0.001667%
+	Potion(9)	풀 마나 앰플	0.000333%
+	Magazine(0)	SG 쉘-8	0.208333%
+	Magazine(1)	SG 쉘-16	0.156250%
+	Magazine(2)	AR 탄창-20	0.208333%
+	Magazine(3)	AR 탄창-40	0.156250%
+	Magazine(4)	SMG 탄창-60	0.208333%
+	Magazine(5)	SMG 탄창-120	0.156250%
+	Magazine(6)	SR 탄창-10	0.208333%
+	Magazine(7)	SR 탄창-20	0.156250%
+	Magazine(8)	은제 SG 쉘-8	0.020833%
+	Magazine(9)	은제 SG 쉘-16	0.010417%
+	Magazine(10)	은제 AR 탄창-20	0.020833%
+	Magazine(11)	은제 AR 탄창-40	0.010417%
+	Magazine(12)	은제 SMG 탄창-60	0.020833%
+	Magazine(13)	은제 SMG 탄창-120	0.010417%
+	Magazine(14)	은제 SR 탄창-10	0.020833%
+	Magazine(15)	은제 SR 탄창-20	0.010417%
+	Ring(0)	브론즈 링	0.333333%
+	Ring(1)	블랙 링	0.166667%
+	Ring(2)	프리스트 링	0.083333%
+	Ring(3)	골드 링	0.041667%
+	Ring(4)	오러스 링	0.020833%
+	Bracelet(0)	메탈 브레이슬릿	0.333333%
+	Bracelet(1)	스틸 브레이슬릿	0.166667%
+	Bracelet(2)	링 브레이슬릿	0.083333%
+	Bracelet(3)	플레이트 브레이슬릿	0.041667%
+	Bracelet(4)	오러스 브레이슬릿	0.020833%
+	Nacklace(0)	크로스 팬던트	0.416667%
+	Nacklace(1)	에머럴드 팬던트	0.208333%
+	Nacklace(2)	프레티넘 팬던트	0.104167%
+	Nacklace(4)	크레센트 네크리스	0.026042%
+	Coat(0)	플랫 재킷	0.083333%
+	Coat(1)	플랫 재킷	0.083333%
+	Coat(2)	베스트	0.041667%
+	Coat(3)	베스트	0.041667%
+	Trouser(0)	슬랙	0.083333%
+	Trouser(1)	슬랙	0.083333%
+	Trouser(2)	트라우저	0.041667%
+	Trouser(3)	트라우저	0.041667%
+	Shoes(0)	라이트 슈즈	1.666667%
+	Shoes(1)	레더 슈즈	0.833333%
+	Sword(0)	라이트 소드	0.833333%
+	Sword(1)	워 소드	0.311113%
+	Sword(2)	브로드 소드	0.103707%
+	Sword(3)	바스타드 소드	0.034567%
+	Sword(4)	브로드 레이피어	0.011520%
+	Blade(0)	커틀래스	0.833333%
+	Blade(1)	롱 샴셔	0.277780%
+	Blade(2)	펄쳔	0.092593%
+	Blade(3)	세버드 블레이드	0.030867%
+	Blade(4)	문 블레이드	0.010287%
+	Shield(0)	라운드 쉴드	0.555556%
+	Shield(1)	브론즈 쉴드	0.333333%
+	Shield(2)	훨 쉴드	0.111111%
+	Cross(0)	실버 크로스	1.111111%
+	Cross(1)	라틴 크로스	0.185189%
+	Cross(2)	패션 크로스	0.030867%
+	Glove(0)	블랙 글러브	1.111111%
+	Glove(1)	브론즈 건틀렛	0.555556%
+	Glove(2)	프리스트 글러브	0.111111%
+	Helm(0)	후드	1.111111%
+	Helm(1)	아이언 헬멧	0.555556%
+	Helm(2)	인프라레드 헬멧	0.111111%
+	SG(0)	MT-10 슈팅 스타	0.800000%
+	SG(1)	MT-21 자이언트 스타	0.266667%
+	SG(2)	MTB-11 코멧 테일	0.088887%
+	SG(3)	AM-99 맘모스99	0.029627%
+	SG(4)	TND-5 아이언피스트	0.009873%
+	SMG(0)	MD-4	0.833333%
+	SMG(1)	IS-100 지그	0.288887%
+	SMG(2)	M-INTER	0.096293%
+	SMG(3)	B-INTER	0.032100%
+	SMG(4)	VK-45 드래곤플라이	0.010700%
+	AR(0)	MK-74 비셔스	0.733333%
+	AR(1)	P-1A 폴란	0.244447%
+	AR(2)	MK-101 구스	0.081480%
+	AR(3)	MK-2 G2	0.027160%
+	AR(4)	MK-2000 G2000	0.009053%
+	SR(0)	X-31M 밀라노	0.533333%
+	SR(1)	X-55 V2	0.177780%
+	SR(2)	페룬	0.059260%
+	SR(3)	X-45T 토마호크	0.019753%
+	SR(4)	IS-99 하피	0.006587%
+	Belt(0)	라이트 벨트	0.166667%
+	Belt(1)	벨트	0.083333%
+	VampireRing(0)	아이언 링	0.333333%
+	VampireRing(1)	실버 링	0.166667%
+	VampireRing(2)	윙클 링	0.083333%
+	VampireRing(3)	길트 링	0.041667%
+	VampireRing(4)	앤티 썬 링	0.020833%
+	VampireBracelet(0)	레이스 브레이슬릿	0.333333%
+	VampireBracelet(1)	아머리얼 브레이슬릿	0.166667%
+	VampireBracelet(2)	쥬얼 브레이슬릿	0.083333%
+	VampireBracelet(3)	마스터 브레이슬릿	0.041667%
+	VampireBracelet(4)	모거나이트 브레이슬릿	0.020833%
+	VampireNecklace(0)	부메랑 네크리스	0.333333%
+	VampireNecklace(1)	스컬 네크리스	0.166667%
+	VampireNecklace(2)	커스피드 네크리스	0.083333%
+	VampireNecklace(3)	젯 네크리스	0.041667%
+	VampireNecklace(4)	아이돌 팬던트	0.020833%
+	VampireCoat(0)	스윙 코트	0.000000%
+	VampireCoat(1)	바디 슈트	0.000000%
+	VampireCoat(2)	프록 코트	0.000000%
+	VampireCoat(3)	점프 슈트	0.000000%
+	Mace(0)	아이언 메이스	1.111111%
+	Mace(1)	실버 메이스	0.185189%
+	Mace(2)	그릭 메이스	0.030867%
+PossibleOptions:
+	STR+1	3.333333%
+	STR+2	3.333333%
+	DEX+1	3.333333%
+	DEX+2	3.333333%
+	INT+1	3.333333%
+	INT+2	3.333333%
+	HP+3	3.333333%
+	HP+6	3.333333%
+	HP+9	2.133333%
+	MP+3	3.333333%
+	MP+6	3.333333%
+	MP+9	2.133333%
+	TOHIT+1	3.333333%
+	TOHIT+2	3.333333%
+	TOHIT+3	2.133333%
+	DAMAGE+1	3.333333%
+	DAMAGE+2	3.333333%
+	DEFENSE+1	3.333333%
+	DEFENSE+2	3.333333%
+	DEFENSE+3	2.133333%
+	PROTECTION+1	3.333333%
+	PROTECTION+2	3.333333%
+	DURABILITY+120%	3.333333%
+	DURABILITY+140%	3.333333%
+	DURABILITY+160%	3.333333%
+	VISION+1	3.333333%
+	VISION+2	3.333333%
+	VISION+3	2.133333%
+	ATTACKSPEED+5	3.333333%
+	ATTACKSPEED+10	3.333333%
+<<< TotalItemRatio : 23.3526% >>> 
+<<< TotalOptionRatio : 94% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(0)	해골	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:230,MonsterName:벤덜라이저
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.125000%
+	Potion(1)	라이트 힐링 앰플	0.031250%
+	Potion(2)	하프 힐링 앰플	0.006250%
+	Potion(3)	라지 힐링 앰플	0.001250%
+	Potion(4)	풀 힐링 앰플	0.000250%
+	Potion(5)	미니 마나 앰플	0.125000%
+	Potion(6)	라이트 마나 앰플	0.031250%
+	Potion(7)	하프 마나 앰플	0.006250%
+	Potion(8)	라지 마나 앰플	0.001250%
+	Potion(9)	풀 마나 앰플	0.000250%
+	Magazine(0)	SG 쉘-8	0.156250%
+	Magazine(1)	SG 쉘-16	0.117188%
+	Magazine(2)	AR 탄창-20	0.156250%
+	Magazine(3)	AR 탄창-40	0.117188%
+	Magazine(4)	SMG 탄창-60	0.156250%
+	Magazine(5)	SMG 탄창-120	0.117188%
+	Magazine(6)	SR 탄창-10	0.156250%
+	Magazine(7)	SR 탄창-20	0.117188%
+	Magazine(8)	은제 SG 쉘-8	0.015625%
+	Magazine(9)	은제 SG 쉘-16	0.007812%
+	Magazine(10)	은제 AR 탄창-20	0.015625%
+	Magazine(11)	은제 AR 탄창-40	0.007812%
+	Magazine(12)	은제 SMG 탄창-60	0.015625%
+	Magazine(13)	은제 SMG 탄창-120	0.007812%
+	Magazine(14)	은제 SR 탄창-10	0.015625%
+	Magazine(15)	은제 SR 탄창-20	0.007812%
+	Ring(0)	브론즈 링	0.208333%
+	Ring(1)	블랙 링	0.104167%
+	Ring(2)	프리스트 링	0.052083%
+	Ring(3)	골드 링	0.026042%
+	Ring(4)	오러스 링	0.013021%
+	Ring(5)	행운의 반지	0.006512%
+	Bracelet(0)	메탈 브레이슬릿	0.208333%
+	Bracelet(1)	스틸 브레이슬릿	0.104167%
+	Bracelet(2)	링 브레이슬릿	0.052083%
+	Bracelet(3)	플레이트 브레이슬릿	0.026042%
+	Bracelet(4)	오러스 브레이슬릿	0.013021%
+	Bracelet(5)	로럴 브레이슬릿	0.006512%
+	Nacklace(0)	크로스 팬던트	0.250000%
+	Nacklace(1)	에머럴드 팬던트	0.125000%
+	Nacklace(2)	프레티넘 팬던트	0.062500%
+	Nacklace(4)	크레센트 네크리스	0.015625%
+	Nacklace(5)	블루 센스	0.007815%
+	Coat(0)	플랫 재킷	0.041667%
+	Coat(1)	플랫 재킷	0.041667%
+	Coat(2)	베스트	0.020833%
+	Coat(3)	베스트	0.020833%
+	Coat(4)	배틀 슈트	0.004167%
+	Coat(5)	배틀 슈트	0.004167%
+	Trouser(0)	슬랙	0.041667%
+	Trouser(1)	슬랙	0.041667%
+	Trouser(2)	트라우저	0.020833%
+	Trouser(3)	트라우저	0.020833%
+	Trouser(4)	레깅즈	0.004167%
+	Trouser(5)	레깅즈	0.004167%
+	Shoes(0)	라이트 슈즈	1.250000%
+	Shoes(1)	레더 슈즈	0.625000%
+	Sword(0)	라이트 소드	0.583333%
+	Sword(1)	워 소드	0.194446%
+	Sword(2)	브로드 소드	0.064817%
+	Sword(3)	바스타드 소드	0.021604%
+	Sword(4)	브로드 레이피어	0.007200%
+	Sword(5)	고딕 소드	0.002400%
+	Blade(0)	커틀래스	0.520833%
+	Blade(1)	롱 샴셔	0.173612%
+	Blade(2)	펄쳔	0.057871%
+	Blade(3)	세버드 블레이드	0.019292%
+	Blade(4)	문 블레이드	0.006429%
+	Blade(5)	세이버	0.002142%
+	Shield(0)	라운드 쉴드	0.416667%
+	Shield(1)	브론즈 쉴드	0.250000%
+	Shield(2)	훨 쉴드	0.083333%
+	Cross(0)	실버 크로스	0.833333%
+	Cross(1)	라틴 크로스	0.138892%
+	Cross(2)	패션 크로스	0.023150%
+	Glove(0)	블랙 글러브	0.833333%
+	Glove(1)	브론즈 건틀렛	0.416667%
+	Glove(2)	프리스트 글러브	0.083333%
+	Helm(0)	후드	0.833333%
+	Helm(1)	아이언 헬멧	0.416667%
+	Helm(2)	인프라레드 헬멧	0.083333%
+	SG(0)	MT-10 슈팅 스타	0.500000%
+	SG(1)	MT-21 자이언트 스타	0.166667%
+	SG(2)	MTB-11 코멧 테일	0.055554%
+	SG(3)	AM-99 맘모스99	0.018517%
+	SG(4)	TND-5 아이언피스트	0.006171%
+	SG(5)	SS-10 노크다운	0.002058%
+	SMG(0)	MD-4	0.541667%
+	SMG(1)	IS-100 지그	0.180554%
+	SMG(2)	M-INTER	0.060183%
+	SMG(3)	B-INTER	0.020063%
+	SMG(4)	VK-45 드래곤플라이	0.006688%
+	SMG(5)	MD-9 스콜피언	0.002229%
+	AR(0)	MK-74 비셔스	0.458333%
+	AR(1)	P-1A 폴란	0.152779%
+	AR(2)	MK-101 구스	0.050925%
+	AR(3)	MK-2 G2	0.016975%
+	AR(4)	MK-2000 G2000	0.005658%
+	AR(5)	P-61S 미네르바	0.001887%
+	SR(0)	X-31M 밀라노	0.333333%
+	SR(1)	X-55 V2	0.111112%
+	SR(2)	페룬	0.037037%
+	SR(3)	X-45T 토마호크	0.012346%
+	SR(4)	IS-99 하피	0.004117%
+	SR(5)	SR-1 톨스토이	0.001371%
+	Belt(0)	라이트 벨트	0.125000%
+	Belt(1)	벨트	0.062500%
+	VampireRing(0)	아이언 링	0.208333%
+	VampireRing(1)	실버 링	0.104167%
+	VampireRing(2)	윙클 링	0.052083%
+	VampireRing(3)	길트 링	0.026042%
+	VampireRing(4)	앤티 썬 링	0.013021%
+	VampireRing(5)	블루 시듀선	0.006512%
+	VampireBracelet(0)	레이스 브레이슬릿	0.208333%
+	VampireBracelet(1)	아머리얼 브레이슬릿	0.104167%
+	VampireBracelet(2)	쥬얼 브레이슬릿	0.052083%
+	VampireBracelet(3)	마스터 브레이슬릿	0.026042%
+	VampireBracelet(4)	모거나이트 브레이슬릿	0.013021%
+	VampireBracelet(5)	블루 모노아이	0.006512%
+	VampireNecklace(0)	부메랑 네크리스	0.208333%
+	VampireNecklace(1)	스컬 네크리스	0.104167%
+	VampireNecklace(2)	커스피드 네크리스	0.052083%
+	VampireNecklace(3)	젯 네크리스	0.026042%
+	VampireNecklace(4)	아이돌 팬던트	0.013021%
+	VampireNecklace(5)	앤티 크로스	0.006512%
+	VampireCoat(0)	스윙 코트	0.000000%
+	VampireCoat(1)	바디 슈트	0.000000%
+	VampireCoat(2)	프록 코트	0.000000%
+	VampireCoat(3)	점프 슈트	0.000000%
+	Mace(0)	아이언 메이스	0.833333%
+	Mace(1)	실버 메이스	0.138892%
+	Mace(2)	그릭 메이스	0.023150%
+PossibleOptions:
+	STR+1	2.857143%
+	STR+2	2.742857%
+	DEX+1	2.857143%
+	DEX+2	2.742857%
+	INT+1	2.857143%
+	INT+2	2.742857%
+	HP+3	2.857143%
+	HP+6	2.742857%
+	HP+9	1.371429%
+	HP+12	0.685714%
+	MP+3	2.857143%
+	MP+6	2.742857%
+	MP+9	1.371429%
+	MP+12	0.685714%
+	TOHIT+1	2.857143%
+	TOHIT+2	2.742857%
+	TOHIT+3	1.371429%
+	TOHIT+4	0.685714%
+	DAMAGE+1	2.857143%
+	DAMAGE+2	2.742857%
+	DEFENSE+1	2.857143%
+	DEFENSE+2	2.742857%
+	DEFENSE+3	1.371429%
+	DEFENSE+4	0.685714%
+	PROTECTION+1	2.857143%
+	PROTECTION+2	2.742857%
+	DURABILITY+120%	2.857143%
+	DURABILITY+140%	2.857143%
+	DURABILITY+160%	2.742857%
+	DURABILITY+180%	1.371429%
+	VISION+1	2.857143%
+	VISION+2	2.742857%
+	VISION+3	1.371429%
+	ATTACKSPEED+5	2.857143%
+	ATTACKSPEED+10	2.742857%
+<<< TotalItemRatio : 16.164% >>> 
+<<< TotalOptionRatio : 81.0286% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(17)	벤덜라이저 머리	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> MonsterType:240,MonsterName:빅팽
+NormalTreasures:
+PossibleItems:
+	Potion(0)	미니 힐링 앰플	0.145833%
+	Potion(1)	라이트 힐링 앰플	0.036458%
+	Potion(2)	하프 힐링 앰플	0.007292%
+	Potion(3)	라지 힐링 앰플	0.001458%
+	Potion(4)	풀 힐링 앰플	0.000292%
+	Potion(5)	미니 마나 앰플	0.145833%
+	Potion(6)	라이트 마나 앰플	0.036458%
+	Potion(7)	하프 마나 앰플	0.007292%
+	Potion(8)	라지 마나 앰플	0.001458%
+	Potion(9)	풀 마나 앰플	0.000292%
+	Magazine(0)	SG 쉘-8	0.182292%
+	Magazine(1)	SG 쉘-16	0.136719%
+	Magazine(2)	AR 탄창-20	0.182292%
+	Magazine(3)	AR 탄창-40	0.136719%
+	Magazine(4)	SMG 탄창-60	0.182292%
+	Magazine(5)	SMG 탄창-120	0.136719%
+	Magazine(6)	SR 탄창-10	0.182292%
+	Magazine(7)	SR 탄창-20	0.136719%
+	Magazine(8)	은제 SG 쉘-8	0.018229%
+	Magazine(9)	은제 SG 쉘-16	0.009115%
+	Magazine(10)	은제 AR 탄창-20	0.018229%
+	Magazine(11)	은제 AR 탄창-40	0.009115%
+	Magazine(12)	은제 SMG 탄창-60	0.018229%
+	Magazine(13)	은제 SMG 탄창-120	0.009115%
+	Magazine(14)	은제 SR 탄창-10	0.018229%
+	Magazine(15)	은제 SR 탄창-20	0.009115%
+	Ring(0)	브론즈 링	0.243056%
+	Ring(1)	블랙 링	0.121528%
+	Ring(2)	프리스트 링	0.060764%
+	Ring(3)	골드 링	0.030382%
+	Ring(4)	오러스 링	0.015191%
+	Ring(5)	행운의 반지	0.007598%
+	Bracelet(0)	메탈 브레이슬릿	0.243056%
+	Bracelet(1)	스틸 브레이슬릿	0.121528%
+	Bracelet(2)	링 브레이슬릿	0.060764%
+	Bracelet(3)	플레이트 브레이슬릿	0.030382%
+	Bracelet(4)	오러스 브레이슬릿	0.015191%
+	Bracelet(5)	로럴 브레이슬릿	0.007598%
+	Nacklace(0)	크로스 팬던트	0.291667%
+	Nacklace(1)	에머럴드 팬던트	0.145833%
+	Nacklace(2)	프레티넘 팬던트	0.072917%
+	Nacklace(4)	크레센트 네크리스	0.018229%
+	Nacklace(5)	블루 센스	0.009117%
+	Coat(0)	플랫 재킷	0.048611%
+	Coat(1)	플랫 재킷	0.048611%
+	Coat(2)	베스트	0.024306%
+	Coat(3)	베스트	0.024306%
+	Coat(4)	배틀 슈트	0.004861%
+	Coat(5)	배틀 슈트	0.004861%
+	Trouser(0)	슬랙	0.048611%
+	Trouser(1)	슬랙	0.048611%
+	Trouser(2)	트라우저	0.024306%
+	Trouser(3)	트라우저	0.024306%
+	Trouser(4)	레깅즈	0.004861%
+	Trouser(5)	레깅즈	0.004861%
+	Shoes(0)	라이트 슈즈	1.458333%
+	Shoes(1)	레더 슈즈	0.729167%
+	Sword(0)	라이트 소드	0.680556%
+	Sword(1)	워 소드	0.226853%
+	Sword(2)	브로드 소드	0.075619%
+	Sword(3)	바스타드 소드	0.025205%
+	Sword(4)	브로드 레이피어	0.008400%
+	Sword(5)	고딕 소드	0.002800%
+	Blade(0)	커틀래스	0.607639%
+	Blade(1)	롱 샴셔	0.202548%
+	Blade(2)	펄쳔	0.067516%
+	Blade(3)	세버드 블레이드	0.022507%
+	Blade(4)	문 블레이드	0.007501%
+	Blade(5)	세이버	0.002499%
+	Shield(0)	라운드 쉴드	0.486111%
+	Shield(1)	브론즈 쉴드	0.291667%
+	Shield(2)	훨 쉴드	0.097222%
+	Cross(0)	실버 크로스	0.972222%
+	Cross(1)	라틴 크로스	0.162040%
+	Cross(2)	패션 크로스	0.027008%
+	Glove(0)	블랙 글러브	0.972222%
+	Glove(1)	브론즈 건틀렛	0.486111%
+	Glove(2)	프리스트 글러브	0.097222%
+	Helm(0)	후드	0.972222%
+	Helm(1)	아이언 헬멧	0.486111%
+	Helm(2)	인프라레드 헬멧	0.097222%
+	SG(0)	MT-10 슈팅 스타	0.583333%
+	SG(1)	MT-21 자이언트 스타	0.194444%
+	SG(2)	MTB-11 코멧 테일	0.064813%
+	SG(3)	AM-99 맘모스99	0.021603%
+	SG(4)	TND-5 아이언피스트	0.007199%
+	SG(5)	SS-10 노크다운	0.002401%
+	SMG(0)	MD-4	0.631944%
+	SMG(1)	IS-100 지그	0.210647%
+	SMG(2)	M-INTER	0.070214%
+	SMG(3)	B-INTER	0.023406%
+	SMG(4)	VK-45 드래곤플라이	0.007802%
+	SMG(5)	MD-9 스콜피언	0.002601%
+	AR(0)	MK-74 비셔스	0.534722%
+	AR(1)	P-1A 폴란	0.178242%
+	AR(2)	MK-101 구스	0.059412%
+	AR(3)	MK-2 G2	0.019804%
+	AR(4)	MK-2000 G2000	0.006601%
+	AR(5)	P-61S 미네르바	0.002202%
+	SR(0)	X-31M 밀라노	0.388889%
+	SR(1)	X-55 V2	0.129631%
+	SR(2)	페룬	0.043210%
+	SR(3)	X-45T 토마호크	0.014403%
+	SR(4)	IS-99 하피	0.004803%
+	SR(5)	SR-1 톨스토이	0.001599%
+	Belt(0)	라이트 벨트	0.145833%
+	Belt(1)	벨트	0.072917%
+	VampireRing(0)	아이언 링	0.243056%
+	VampireRing(1)	실버 링	0.121528%
+	VampireRing(2)	윙클 링	0.060764%
+	VampireRing(3)	길트 링	0.030382%
+	VampireRing(4)	앤티 썬 링	0.015191%
+	VampireRing(5)	블루 시듀선	0.007598%
+	VampireBracelet(0)	레이스 브레이슬릿	0.243056%
+	VampireBracelet(1)	아머리얼 브레이슬릿	0.121528%
+	VampireBracelet(2)	쥬얼 브레이슬릿	0.060764%
+	VampireBracelet(3)	마스터 브레이슬릿	0.030382%
+	VampireBracelet(4)	모거나이트 브레이슬릿	0.015191%
+	VampireBracelet(5)	블루 모노아이	0.007598%
+	VampireNecklace(0)	부메랑 네크리스	0.243056%
+	VampireNecklace(1)	스컬 네크리스	0.121528%
+	VampireNecklace(2)	커스피드 네크리스	0.060764%
+	VampireNecklace(3)	젯 네크리스	0.030382%
+	VampireNecklace(4)	아이돌 팬던트	0.015191%
+	VampireNecklace(5)	앤티 크로스	0.007598%
+	VampireCoat(0)	스윙 코트	0.000000%
+	VampireCoat(1)	바디 슈트	0.000000%
+	VampireCoat(2)	프록 코트	0.000000%
+	VampireCoat(3)	점프 슈트	0.000000%
+	Mace(0)	아이언 메이스	0.972222%
+	Mace(1)	실버 메이스	0.162040%
+	Mace(2)	그릭 메이스	0.027008%
+PossibleOptions:
+	STR+1	2.857143%
+	STR+2	2.857143%
+	DEX+1	2.857143%
+	DEX+2	2.857143%
+	INT+1	2.857143%
+	INT+2	2.857143%
+	HP+3	2.857143%
+	HP+6	2.857143%
+	HP+9	1.600000%
+	HP+12	0.800000%
+	MP+3	2.857143%
+	MP+6	2.857143%
+	MP+9	1.600000%
+	MP+12	0.800000%
+	TOHIT+1	2.857143%
+	TOHIT+2	2.857143%
+	TOHIT+3	1.600000%
+	TOHIT+4	0.800000%
+	DAMAGE+1	2.857143%
+	DAMAGE+2	2.857143%
+	DEFENSE+1	2.857143%
+	DEFENSE+2	2.857143%
+	DEFENSE+3	1.600000%
+	DEFENSE+4	0.800000%
+	PROTECTION+1	2.857143%
+	PROTECTION+2	2.857143%
+	DURABILITY+120%	2.857143%
+	DURABILITY+140%	2.857143%
+	DURABILITY+160%	2.857143%
+	DURABILITY+180%	1.600000%
+	VISION+1	2.857143%
+	VISION+2	2.857143%
+	VISION+3	1.600000%
+	ATTACKSPEED+5	2.857143%
+	ATTACKSPEED+10	2.857143%
+<<< TotalItemRatio : 18.858% >>> 
+<<< TotalOptionRatio : 84.2286% >>> 
+DetailTreasures:
+PossibleItemTypes:
+	Skull(0)	해골	100.000000%
+PossibleOptionTypes:
+<<< TotalItemRatio : 100% >>> 
+<<< TotalOptionRatio : 0% >>> 
+******************************************************************************
+몬스터의 TYPE ID를 입력 (끝내기:999) >> 

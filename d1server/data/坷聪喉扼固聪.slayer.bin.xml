@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="EUC-KR"?>
+<TreasureList>
+	<Treasure Ratio='40000' OptionRatio='40000'>
+		<ItemClass Class='COMMON_QUEST_ITEM' Ratio='100000'>
+			<ItemType Type='33' Ratio='100000'/>
+		</ItemClass>
+	</Treasure>
+</TreasureList>

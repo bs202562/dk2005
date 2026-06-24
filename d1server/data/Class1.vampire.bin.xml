@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="EUC-KR"?>
+<TreasureList>
+	<Treasure Ratio='40000' OptionRatio='40000'>
+		<ItemClass Class='VAMPIRE_WEAPON' Ratio='18000'>
+			<ItemType Type='0' Ratio='70000'>
+				<OptionType Option='STR+1' Ratio='13000'/>
+				<OptionType Option='DEX+1' Ratio='13000'/>
+				<OptionType Option='INT+1' Ratio='13000'/>
+				<OptionType Option='HP+1' Ratio='13000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DAM+1' Ratio='5000'/>
+				<OptionType Option='DUR+1' Ratio='13000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='10000'/>
+			</ItemType>
+			<ItemType Type='1' Ratio='30000'>
+				<OptionType Option='STR+1' Ratio='13000'/>
+				<OptionType Option='DEX+1' Ratio='13000'/>
+				<OptionType Option='INT+1' Ratio='13000'/>
+				<OptionType Option='HP+1' Ratio='13000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DAM+1' Ratio='5000'/>
+				<OptionType Option='DUR+1' Ratio='13000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='10000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='VAMPIRE_COAT' Ratio='2000'>
+			<ItemType Type='0' Ratio='50000'>
+				<OptionType Option='STR+1' Ratio='14000'/>
+				<OptionType Option='DEX+1' Ratio='14000'/>
+				<OptionType Option='INT+1' Ratio='14000'/>
+				<OptionType Option='HP+1' Ratio='14000'/>
+				<OptionType Option='DEF+1' Ratio='14000'/>
+				<OptionType Option='PRO+1' Ratio='15000'/>
+				<OptionType Option='DUR+1' Ratio='15000'/>
+			</ItemType>
+			<ItemType Type='1' Ratio='50000'>
+				<OptionType Option='STR+1' Ratio='14000'/>
+				<OptionType Option='DEX+1' Ratio='14000'/>
+				<OptionType Option='INT+1' Ratio='14000'/>
+				<OptionType Option='HP+1' Ratio='14000'/>
+				<OptionType Option='DEF+1' Ratio='14000'/>
+				<OptionType Option='PRO+1' Ratio='15000'/>
+				<OptionType Option='DUR+1' Ratio='15000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='VAMPIRE_NECKLACE' Ratio='16000'>
+			<ItemType Type='0' Ratio='80000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='10000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='6000'/>
+				<OptionType Option='VIS+1' Ratio='8000'/>
+				<OptionType Option='ASPD+1' Ratio='6000'/>
+				<OptionType Option='CRI+1' Ratio='6000'/>
+			</ItemType>
+			<ItemType Type='1' Ratio='20000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='10000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='6000'/>
+				<OptionType Option='VIS+1' Ratio='8000'/>
+				<OptionType Option='ASPD+1' Ratio='6000'/>
+				<OptionType Option='CRI+1' Ratio='6000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='VAMPIRE_EARRING' Ratio='16000'>
+			<ItemType Type='0' Ratio='80000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='10000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='6000'/>
+				<OptionType Option='VIS+1' Ratio='8000'/>
+				<OptionType Option='ASPD+1' Ratio='6000'/>
+				<OptionType Option='CRI+1' Ratio='6000'/>
+			</ItemType>
+			<ItemType Type='1' Ratio='20000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='10000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='6000'/>
+				<OptionType Option='VIS+1' Ratio='8000'/>
+				<OptionType Option='ASPD+1' Ratio='6000'/>
+				<OptionType Option='CRI+1' Ratio='6000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='VAMPIRE_RING' Ratio='16000'>
+			<ItemType Type='0' Ratio='80000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='10000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='6000'/>
+				<OptionType Option='VIS+1' Ratio='8000'/>
+				<OptionType Option='ASPD+1' Ratio='6000'/>
+				<OptionType Option='CRI+1' Ratio='6000'/>
+			</ItemType>
+			<ItemType Type='1' Ratio='20000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='10000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='6000'/>
+				<OptionType Option='VIS+1' Ratio='8000'/>
+				<OptionType Option='ASPD+1' Ratio='6000'/>
+				<OptionType Option='CRI+1' Ratio='6000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='VAMPIRE_AMULET' Ratio='16000'>
+			<ItemType Type='0' Ratio='80000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='10000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='6000'/>
+				<OptionType Option='VIS+1' Ratio='8000'/>
+				<OptionType Option='ASPD+1' Ratio='6000'/>
+				<OptionType Option='CRI+1' Ratio='6000'/>
+			</ItemType>
+			<ItemType Type='1' Ratio='20000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='10000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='6000'/>
+				<OptionType Option='VIS+1' Ratio='8000'/>
+				<OptionType Option='ASPD+1' Ratio='6000'/>
+				<OptionType Option='CRI+1' Ratio='6000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='VAMPIRE_BRACELET' Ratio='16000'>
+			<ItemType Type='0' Ratio='80000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='10000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='6000'/>
+				<OptionType Option='VIS+1' Ratio='8000'/>
+				<OptionType Option='ASPD+1' Ratio='6000'/>
+				<OptionType Option='CRI+1' Ratio='6000'/>
+			</ItemType>
+			<ItemType Type='1' Ratio='20000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='10000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='6000'/>
+				<OptionType Option='VIS+1' Ratio='8000'/>
+				<OptionType Option='ASPD+1' Ratio='6000'/>
+				<OptionType Option='CRI+1' Ratio='6000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='SERUM' Ratio='0'/>
+		<ItemClass Class='VAMPIRE_ETC' Ratio='0'/>
+	</Treasure>
+</TreasureList>

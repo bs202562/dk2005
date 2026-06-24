@@ -1,0 +1,71 @@
+#!/bin/sh
+
+1 ./txt/키드.slayer.txt               키드.slayer.bin
+1 ./txt/위도우즈.slayer.txt           위도우즈.slayer.bin
+1 ./txt/로드다크니스.slayer.txt       로드다크니스.slayer.bin
+1 ./txt/캡틴.slayer.txt               캡틴.slayer.bin
+1 ./txt/크림슨슬로터.slayer.txt       크림슨슬로터.slayer.bin
+1 ./txt/솔져.slayer.txt               솔져.slayer.bin
+1 ./txt/리퍼.slayer.txt               리퍼.slayer.bin
+1 ./txt/카오스나이트.slayer.txt       카오스나이트.slayer.bin
+1 ./txt/다크스크리머.slayer.txt       다크스크리머.slayer.bin
+1 ./txt/아이언티쓰.slayer.txt         아이언티쓰.slayer.bin
+1 ./txt/카오스가디언.slayer.txt       카오스가디언.slayer.bin
+1 ./txt/블러드워록.slayer.txt         블러드워록.slayer.bin
+1 ./txt/뮤턴트.slayer.txt             뮤턴트.slayer.bin
+1 ./txt/연변늑대1.slayer.txt          연변루돌프1.slayer.bin
+1 ./txt/헬가디언.slayer.txt           헬가디언.slayer.bin
+1 ./txt/레드아이.slayer.txt           레드아이.slayer.bin
+1 ./txt/연변늑대2.slayer.txt          연변루돌프2.slayer.bin
+1 ./txt/헬위자드.slayer.txt           헬위자드.slayer.bin
+1 ./txt/에스트로이더.slayer.txt       에스트로이더.slayer.bin
+1 ./txt/연변산타1.slayer.txt          연변산타1.slayer.bin
+1 ./txt/모데라스.slayer.txt           모데라스.slayer.bin
+1 ./txt/호블.slayer.txt               호블.slayer.bin
+1 ./txt/연변산타2.slayer.txt          연변산타2.slayer.bin
+1 ./txt/골레머.slayer.txt             골레머.slayer.bin
+1 ./txt/벤덜라이저.slayer.txt         벤덜라이저.slayer.bin
+1 ./txt/알칸.slayer.txt               알칸.slayer.bin
+1 ./txt/빅팽.slayer.txt               빅팽.slayer.bin
+1 ./txt/데드바디.slayer.txt           데드바디.slayer.bin
+1 ./txt/터닝데드.slayer.txt           터닝데드.slayer.bin
+1 ./txt/더티스트라이더.slayer.txt     더티스트라이더.slayer.bin
+1 ./txt/쉐도우윙.slayer.txt           쉐도우윙.slayer.bin
+1 ./txt/터닝소울.slayer.txt           터닝소울.slayer.bin
+
+1 ./txt/키드.vampire.txt              키드.vampire.bin
+1 ./txt/위도우즈.vampire.txt          위도우즈.vampire.bin
+1 ./txt/로드다크니스.vampire.txt      로드다크니스.vampire.bin
+1 ./txt/캡틴.vampire.txt              캡틴.vampire.bin
+1 ./txt/크림슨슬로터.vampire.txt      크림슨슬로터.vampire.bin
+1 ./txt/솔져.vampire.txt              솔져.vampire.bin
+1 ./txt/리퍼.vampire.txt              리퍼.vampire.bin
+1 ./txt/카오스나이트.vampire.txt      카오스나이트.vampire.bin
+1 ./txt/다크스크리머.vampire.txt      다크스크리머.vampire.bin
+1 ./txt/아이언티쓰.vampire.txt        아이언티쓰.vampire.bin
+1 ./txt/카오스가디언.vampire.txt      카오스가디언.vampire.bin
+1 ./txt/블러드워록.vampire.txt        블러드워록.vampire.bin
+1 ./txt/뮤턴트.vampire.txt            뮤턴트.vampire.bin
+1 ./txt/연변늑대1.vampire.txt         연변루돌프1.vampire.bin
+1 ./txt/헬가디언.vampire.txt          헬가디언.vampire.bin
+1 ./txt/레드아이.vampire.txt          레드아이.vampire.bin
+1 ./txt/연변늑대2.vampire.txt         연변루돌프2.vampire.bin
+1 ./txt/헬위자드.vampire.txt          헬위자드.vampire.bin
+1 ./txt/에스트로이더.vampire.txt      에스트로이더.vampire.bin
+1 ./txt/연변산타1.vampire.txt         연변산타1.vampire.bin
+1 ./txt/모데라스.vampire.txt          모데라스.vampire.bin
+1 ./txt/호블.vampire.txt              호블.vampire.bin
+1 ./txt/연변산타2.vampire.txt         연변산타2.vampire.bin
+1 ./txt/골레머.vampire.txt            골레머.vampire.bin
+1 ./txt/벤덜라이저.vampire.txt        벤덜라이저.vampire.bin
+1 ./txt/알칸.vampire.txt              알칸.vampire.bin
+1 ./txt/빅팽.vampire.txt              빅팽.vampire.bin
+1 ./txt/데드바디.vampire.txt          데드바디.vampire.bin
+1 ./txt/터닝데드.vampire.txt          터닝데드.vampire.bin
+1 ./txt/더티스트라이더.vampire.txt    더티스트라이더.vampire.bin
+1 ./txt/쉐도우윙.vampire.txt          쉐도우윙.vampire.bin
+1 ./txt/터닝소울.vampire.txt          터닝소울.vampire.bin
+
+mv -f *.bin ./data
+
+

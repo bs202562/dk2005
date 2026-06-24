@@ -1,0 +1,24 @@
+#! /bin/sh
+
+cp 솔져.vampire.txt 치프솔져.vampire.txt 
+cp 솔져.vampire.txt 치프솔져2.vampire.txt 
+cp 데드바디.vampire.txt 치프데드바디.vampire.txt 
+cp 데드바디.vampire.txt 치프데드바디2.vampire.txt 
+cp 블러드워록.vampire.txt 치프블러드워록.vampire.txt 
+cp 키드.vampire.txt 치프키드.vampire.txt 
+cp 골레머.vampire.txt 치프골레머.vampire.txt 
+cp 더티스트라이더.vampire.txt 치프더티스트라이더.vampire.txt 
+cp 알칸.vampire.txt 치프알칸.vampire.txt 
+cp 카오스가디언.vampire.txt 치프카오스가디언.vampire.txt 
+cp 쉐도우윙.vampire.txt 치프쉐도우윙.vampire.txt 
+cp 뮤턴트.vampire.txt 치프뮤턴트.vampire.txt 
+cp 에스트로이더.vampire.txt 치프에스트로이더.vampire.txt 
+cp 모데라스.vampire.txt 치프모데라스.vampire.txt 
+cp 다크스크리머.vampire.txt 치프다크스크리머.vampire.txt 
+cp 카오스나이트.vampire.txt 치프카오스나이트.vampire.txt 
+cp 카오스나이트.vampire.txt 치프카오스나이트2.vampire.txt 
+cp 로드다크니스.vampire.txt 치프로드다크니스.vampire.txt 
+cp 헬위자드.vampire.txt 치프헬위자드.vampire.txt 
+cp 다크가디언.vampire.txt 치프다크가디언.vampire.txt 
+cp 로드카오스.vampire.txt 치프로드카오스.vampire.txt 
+

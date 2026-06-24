@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="EUC-KR"?>
+<TreasureList>
+	<Treasure Ratio='999999' OptionRatio='999999'>
+		<ItemClass Class='EVENT_GIFT_BOX' Ratio='100000'>
+			<ItemType Type='43' Ratio='100000'/>
+		</ItemClass>
+	</Treasure>
+</TreasureList>

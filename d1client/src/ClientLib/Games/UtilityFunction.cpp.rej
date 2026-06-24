@@ -1,0 +1,33 @@
+diff a/src/ClientLib/Games/UtilityFunction.cpp b/src/ClientLib/Games/UtilityFunction.cpp	(rejected hunks)
+@@ -846,3 +846,30 @@
+ 	/* And we're done! */
+   return TRUE;
+ }
++
++
++//-----------------------------------------------------------------------------
++// Get DiskFreeSpace
++//-----------------------------------------------------------------------------
++// Drive�� NULL�̸� ������ ���ϸ� ���� ����̺��.
++//-----------------------------------------------------------------------------
++unsigned long
++GetDiskFreeSpace(const char* pDrive)
++{	
++	DWORD dwSectorsPerCluster;
++	DWORD dwBytesPerSector;
++	DWORD dwNumberOfFreeClusters;
++	DWORD dwTotalNumberOfClusters;
++
++	GetDiskFreeSpace(pDrive,
++						&dwSectorsPerCluster, 
++						&dwBytesPerSector, 
++						&dwNumberOfFreeClusters, 
++						&dwTotalNumberOfClusters);
++
++	DWORD bytesPerCluster = dwSectorsPerCluster * dwBytesPerSector;
++	DWORD freeBytes = dwNumberOfFreeClusters * bytesPerCluster;
++	//DWORD totalBytes = dwTotalNumberOfClusters * bytesPerCluster;
++
++	return freeBytes;
++}
+\ No newline at end of file

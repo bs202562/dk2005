@@ -1,0 +1,55 @@
+#!/bin/sh
+
+a.out bathory_dungeon_B1F.ssi ./new/bathory_dungeon_B1F.ssi
+a.out eslania_SW.ssi ./new/eslania_SW.ssi
+a.out kali_cave.ssi ./new/kali_cave.ssi
+a.out bathory_dungeon_B2F.ssi ./new/bathory_dungeon_B2F.ssi
+a.out eslania_dungeon.ssi ./new/eslania_dungeon.ssi
+a.out limbo_dungeon.ssi ./new/limbo_dungeon.ssi
+a.out bathory_dungeon_B3F.ssi ./new/bathory_dungeon_B3F.ssi
+a.out guild_army_1F.ssi ./new/guild_army_1F.ssi
+a.out limbo_lair_NE.ssi ./new/limbo_lair_NE.ssi
+a.out bathory_dungeon_B4F.ssi ./new/bathory_dungeon_B4F.ssi
+a.out guild_army_2F.ssi ./new/guild_army_2F.ssi
+a.out limbo_lair_NW.ssi ./new/limbo_lair_NW.ssi
+a.out bathory_lair.ssi ./new/bathory_lair.ssi
+a.out guild_army_3F.ssi ./new/guild_army_3F.ssi
+a.out limbo_lair_SE.ssi ./new/limbo_lair_SE.ssi
+a.out castle_rasen_1_1.ssi ./new/castle_rasen_1_1.ssi
+a.out guild_army_4F.ssi ./new/guild_army_4F.ssi
+a.out limbo_lair_SW.ssi ./new/limbo_lair_SW.ssi
+a.out castle_rasen_1_2.ssi ./new/castle_rasen_1_2.ssi
+a.out guild_army_B1.ssi ./new/guild_army_B1.ssi
+a.out rasen_yard.ssi ./new/rasen_yard.ssi
+a.out castle_rasen_2_2.ssi ./new/castle_rasen_2_2.ssi
+a.out guild_cleric_1F.ssi ./new/guild_cleric_1F.ssi
+a.out rodin_NE.ssi ./new/rodin_NE.ssi
+a.out drobeta_NE.ssi ./new/drobeta_NE.ssi
+a.out guild_cleric_2F.ssi ./new/guild_cleric_2F.ssi
+a.out rodin_NW.ssi ./new/rodin_NW.ssi
+a.out drobeta_NW.ssi ./new/drobeta_NW.ssi
+a.out guild_cleric_3F.ssi ./new/guild_cleric_3F.ssi
+a.out rodin_SE.ssi ./new/rodin_SE.ssi
+a.out drobeta_OX.ssi ./new/drobeta_OX.ssi
+a.out guild_cleric_4F.ssi ./new/guild_cleric_4F.ssi
+a.out rodin_SW.ssi ./new/rodin_SW.ssi
+a.out drobeta_SE.ssi ./new/drobeta_SE.ssi
+a.out guild_cleric_B1.ssi ./new/guild_cleric_B1.ssi
+a.out slayers_training.ssi ./new/slayers_training.ssi
+a.out drobeta_SW.ssi ./new/drobeta_SW.ssi
+a.out guild_knight_1F.ssi ./new/guild_knight_1F.ssi
+a.out tepes_lair.ssi ./new/tepes_lair.ssi
+a.out drobeta_stadium.ssi ./new/drobeta_stadium.ssi
+a.out guild_knight_2F.ssi ./new/guild_knight_2F.ssi
+a.out tunnel_ghorgova.ssi ./new/tunnel_ghorgova.ssi
+a.out eslania_NE.ssi ./new/eslania_NE.ssi
+a.out guild_knight_3F.ssi ./new/guild_knight_3F.ssi
+a.out tutorial_N.ssi ./new/tutorial_N.ssi
+a.out eslania_NW.ssi ./new/eslania_NW.ssi
+a.out guild_knight_4F.ssi ./new/guild_knight_4F.ssi
+a.out tutorial_S.ssi ./new/tutorial_S.ssi
+a.out eslania_SE.ssi ./new/eslania_SE.ssi
+a.out guild_knight_B1.ssi ./new/guild_knight_B1.ssi
+a.out vampire_village.ssi ./new/vampire_village.ssi
+
+

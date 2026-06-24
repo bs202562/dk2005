@@ -1,0 +1,984 @@
+################################################################
+# TABLE : Slayer
+# Wed Nov 29 2000
+# 06:22:32
+# RECORD UPDATE
+################################################################
+UPDATE Slayer SET Race='SLAYER',Name='시기',PlayerID='sigi',Slot='SLOT1',Active='ACTIVE',Competence=3,Sex='MALE',HairStyle='HAIR_STYLE1',HairColor=0,SkinColor=0,Phone=' ',STR=25,STRExp=90,DEX=25,DEXExp=90,INTE=25,INTExp=92,HP=100,CurrentHP=1000,MP=1000,CurrentMP=90,Fame=0,Noterity=0,Gold=10027497,GuildID=0,InMagics=' ',BladeLevel=0,BladeExp=0,BladeGoalExp=10,SwordLevel=0,SwordExp=0,SwordGoalExp=10,GunLevel=0,GunExp=1,GunGoalExp=10,RifleLevel=0,RifleExp=0,RifleGoalExp=10,BombLevel=0,BombExp=0,BombGoalExp=10,EnchantLevel=0,EnchantExp=22,EnchantGoalExp=8,HealLevel=0,HealExp=10,HealGoalExp=10,ETCLevel=0,ETCExp=0,ETCGoalExp=10,ZoneID=3,XCoord=79,YCoord=80,Sight=3,F9=0,F10=0,F11=0,F12=0 WHERE Name='시기'
+
+################################################################
+# TABLE : Slayer
+# Wed Nov 29 2000
+# 21:07:30
+# RECORD UPDATE
+################################################################
+UPDATE Slayer SET Race='SLAYER',Name='시기',PlayerID='sigi',Slot='SLOT1',Active='ACTIVE',Competence=3,Sex='MALE',HairStyle='HAIR_STYLE1',HairColor=0,SkinColor=0,Phone=' ',STR=25,STRExp=90,DEX=25,DEXExp=90,INTE=25,INTExp=91,HP=100,CurrentHP=100,MP=100,CurrentMP=82,Fame=0,Noterity=0,Gold=1000000,GuildID=0,InMagics=' ',BladeLevel=0,BladeExp=0,BladeGoalExp=10,SwordLevel=0,SwordExp=0,SwordGoalExp=10,GunLevel=0,GunExp=1,GunGoalExp=10,RifleLevel=0,RifleExp=0,RifleGoalExp=10,BombLevel=0,BombExp=0,BombGoalExp=10,EnchantLevel=0,EnchantExp=44,EnchantGoalExp=9,HealLevel=0,HealExp=15,HealGoalExp=10,ETCLevel=0,ETCExp=0,ETCGoalExp=10,ZoneID=3,XCoord=13,YCoord=46,Sight=13,F9=0,F10=0,F11=0,F12=0 WHERE Name='시기'
+
+################################################################
+# TABLE : Script
+# Fri Dec 1 2000
+# 05:56:24
+# RECORD UPDATE
+################################################################
+UPDATE Script SET ScriptID=31,OwnerID='Gooym',Content='I am living debugger. kaka. hey, don't sneer at me!',Answer1='',Answer2='',Answer3='',Answer4='',Answer5='' WHERE ScriptID=31
+
+################################################################
+# TABLE : Script
+# Fri Dec 1 2000
+# 05:56:57
+# RECORD UPDATE
+################################################################
+UPDATE Script SET ScriptID=31,OwnerID='Gooym',Content='I am living debugger. kaka. fuck!',Answer1='',Answer2='',Answer3='',Answer4='',Answer5='' WHERE ScriptID=31
+
+################################################################
+# TABLE : Script
+# Fri Dec 1 2000
+# 05:58:31
+# RECORD UPDATE
+################################################################
+UPDATE Script SET ScriptID=31,OwnerID='Gooym',Content='I am living debugger. kaka. hey, do not sneer at me!',Answer1='',Answer2='',Answer3='',Answer4='',Answer5='' WHERE ScriptID=31
+
+################################################################
+# TABLE : MagazineObject
+# Sat Dec 2 2000
+# 10:09:42
+# RECORD DELETION
+################################################################
+DELETE FROM MagazineObject WHERE ItemID=11
+
+################################################################
+# TABLE : MagazineObject
+# Sat Dec 2 2000
+# 10:09:45
+# RECORD DELETION
+################################################################
+DELETE FROM MagazineObject WHERE ItemID=10
+
+################################################################
+# TABLE : MagazineObject
+# Sat Dec 2 2000
+# 10:09:47
+# RECORD DELETION
+################################################################
+DELETE FROM MagazineObject WHERE ItemID=12
+
+################################################################
+# TABLE : MagazineObject
+# Sat Dec 2 2000
+# 10:09:49
+# RECORD DELETION
+################################################################
+DELETE FROM MagazineObject WHERE ItemID=8
+
+################################################################
+# TABLE : MagazineObject
+# Sat Dec 2 2000
+# 10:09:52
+# RECORD DELETION
+################################################################
+DELETE FROM MagazineObject WHERE ItemID=7
+
+################################################################
+# TABLE : MagazineObject
+# Sat Dec 2 2000
+# 10:09:54
+# RECORD DELETION
+################################################################
+DELETE FROM MagazineObject WHERE ItemID=6
+
+################################################################
+# TABLE : MagazineObject
+# Sat Dec 2 2000
+# 10:10:15
+# RECORD DELETION
+################################################################
+DELETE FROM MagazineObject WHERE ItemID=6
+
+################################################################
+# TABLE : MagazineObject
+# Sat Dec 2 2000
+# 10:10:17
+# RECORD DELETION
+################################################################
+DELETE FROM MagazineObject WHERE ItemID=9
+
+################################################################
+# TABLE : MagazineObject
+# Sat Dec 2 2000
+# 10:10:19
+# RECORD DELETION
+################################################################
+DELETE FROM MagazineObject WHERE ItemID=5
+
+################################################################
+# TABLE : MagazineObject
+# Sat Dec 2 2000
+# 10:10:20
+# RECORD DELETION
+################################################################
+DELETE FROM MagazineObject WHERE ItemID=4
+
+################################################################
+# TABLE : MagazineObject
+# Sat Dec 2 2000
+# 10:10:21
+# RECORD DELETION
+################################################################
+DELETE FROM MagazineObject WHERE ItemID=3
+
+################################################################
+# TABLE : MagazineObject
+# Sat Dec 2 2000
+# 10:10:23
+# RECORD DELETION
+################################################################
+DELETE FROM MagazineObject WHERE ItemID=2
+
+################################################################
+# TABLE : MagazineObject
+# Sat Dec 2 2000
+# 10:10:24
+# RECORD DELETION
+################################################################
+DELETE FROM MagazineObject WHERE ItemID=1
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:24:46
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=4,SpriteType=4,HName='데드바디',EName='Dead Body',Level=2,STR=30,DEX=25,INTE=30,Fame=142,Exp=121,MainColor=1,SubColor=1,Alignment=2,AttackOrder=0,Moral=6,Delay=60,Sight=5,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,1,0,1,50)(0,0,1,0,1,50)(0,0,1,0,1,50)',DetailTreasure=' ' WHERE MonsterType=4
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:24:58
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=5,SpriteType=5,HName='터닝데드',EName='Turning Dead',Level=1,STR=40,DEX=30,INTE=40,Fame=367,Exp=192,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=7,Delay=60,Sight=7,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,1,0,1,100)(0,0,1,0,1,100)(0,0,1,0,1,100)',DetailTreasure=' ' WHERE MonsterType=5
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:25:05
+# RECORD DELETION
+################################################################
+DELETE FROM MonsterInfo WHERE MonsterType=6
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:25:13
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=7,SpriteType=7,HName='키드',EName='Kid',Level=2,STR=60,DEX=40,INTE=60,Fame=1024,Exp=332,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=9,Delay=60,Sight=12,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,2,0,2,200)(0,0,2,0,2,200)(0,0,2,0,2,200)',DetailTreasure=' ' WHERE MonsterType=7
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:25:22
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=8,SpriteType=8,HName='솔져',EName='Soldier',Level=2,STR=80,DEX=50,INTE=80,Fame=2100,Exp=475,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=9,Delay=60,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,3,0,3,250)(0,0,3,0,3,250)(0,0,3,0,3,250)',DetailTreasure=' ' WHERE MonsterType=8
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:25:31
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=9,SpriteType=9,HName='캡틴',EName='Captain',Level=2,STR=120,DEX=40,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=10,Delay=60,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,4,300)(0,0,4,0,4,300)(0,0,4,0,4,300)',DetailTreasure=' ' WHERE MonsterType=9
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:25:49
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=4,SpriteType=4,HName='데드바디',EName='Dead Body',Level=2,STR=30,DEX=25,INTE=30,Fame=142,Exp=121,MainColor=1,SubColor=1,Alignment=2,AttackOrder=0,Moral=6,Delay=60,Sight=5,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,1,0,1,500)(0,0,1,0,1,500)(0,0,1,0,1,500)',DetailTreasure=' ' WHERE MonsterType=4
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:26:08
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=5,SpriteType=5,HName='터닝데드',EName='Turning Dead',Level=1,STR=40,DEX=30,INTE=40,Fame=367,Exp=192,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=7,Delay=60,Sight=7,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,1,0,1,500)(0,0,1,0,1,500)(0,0,1,0,1,500)',DetailTreasure=' ' WHERE MonsterType=5
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:26:18
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=7,SpriteType=7,HName='키드',EName='Kid',Level=2,STR=60,DEX=40,INTE=60,Fame=1024,Exp=332,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=9,Delay=60,Sight=12,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,2,0,2,500)(0,0,2,0,2,500)(0,0,2,0,2,500)',DetailTreasure=' ' WHERE MonsterType=7
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:26:29
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=8,SpriteType=8,HName='솔져',EName='Soldier',Level=2,STR=80,DEX=50,INTE=80,Fame=2100,Exp=475,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=9,Delay=60,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,3,0,3,500)(0,0,3,0,3,500)(0,0,3,0,3,500)',DetailTreasure=' ' WHERE MonsterType=8
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:26:37
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=9,SpriteType=9,HName='캡틴',EName='Captain',Level=2,STR=120,DEX=40,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=10,Delay=60,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,4,500)',DetailTreasure=' ' WHERE MonsterType=9
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:26:43
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=9,SpriteType=9,HName='캡틴',EName='Captain',Level=2,STR=120,DEX=40,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=10,Delay=60,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,4,500)(0,0,4,0,4,500)(0,0,4,0,4,500)',DetailTreasure=' ' WHERE MonsterType=9
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:26:52
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=4,SpriteType=4,HName='데드바디',EName='Dead Body',Level=2,STR=10,DEX=25,INTE=30,Fame=142,Exp=121,MainColor=1,SubColor=1,Alignment=2,AttackOrder=0,Moral=6,Delay=60,Sight=5,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,1,0,1,500)(0,0,1,0,1,500)(0,0,1,0,1,500)',DetailTreasure=' ' WHERE MonsterType=4
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:27:02
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=4,SpriteType=4,HName='데드바디',EName='Dead Body',Level=2,STR=3,DEX=25,INTE=30,Fame=142,Exp=121,MainColor=1,SubColor=1,Alignment=2,AttackOrder=0,Moral=6,Delay=60,Sight=5,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,1,0,1,500)(0,0,1,0,1,500)(0,0,1,0,1,500)',DetailTreasure=' ' WHERE MonsterType=4
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:27:08
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=5,SpriteType=5,HName='터닝데드',EName='Turning Dead',Level=1,STR=4,DEX=30,INTE=40,Fame=367,Exp=192,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=7,Delay=60,Sight=7,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,1,0,1,500)(0,0,1,0,1,500)(0,0,1,0,1,500)',DetailTreasure=' ' WHERE MonsterType=5
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:27:11
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=7,SpriteType=7,HName='키드',EName='Kid',Level=2,STR=6,DEX=40,INTE=60,Fame=1024,Exp=332,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=9,Delay=60,Sight=12,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,2,0,2,500)(0,0,2,0,2,500)(0,0,2,0,2,500)',DetailTreasure=' ' WHERE MonsterType=7
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:27:14
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=8,SpriteType=8,HName='솔져',EName='Soldier',Level=2,STR=8,DEX=50,INTE=80,Fame=2100,Exp=475,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=9,Delay=60,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,3,0,3,500)(0,0,3,0,3,500)(0,0,3,0,3,500)',DetailTreasure=' ' WHERE MonsterType=8
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:27:18
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=9,SpriteType=9,HName='캡틴',EName='Captain',Level=2,STR=12,DEX=40,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=10,Delay=60,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,4,500)(0,0,4,0,4,500)(0,0,4,0,4,500)',DetailTreasure=' ' WHERE MonsterType=9
+
+################################################################
+# TABLE : Slayer
+# Sat Dec 2 2000
+# 23:28:11
+# RECORD UPDATE
+################################################################
+UPDATE Slayer SET Race='SLAYER',Name='흠~~~',PlayerID='sigi',Slot='SLOT2',Active='ACTIVE',Competence=3,Sex='FEMALE',HairStyle='HAIR_STYLE1',HairColor=0,SkinColor=0,Phone='2238335',STR=25,STRExp=90,DEX=25,DEXExp=90,INTE=25,INTExp=90,HP=100,CurrentHP=100,MP=100,CurrentMP=100,Fame=0,Noterity=0,Gold=10000000,GuildID=0,InMagics=' ',BladeLevel=0,BladeExp=0,BladeGoalExp=10,SwordLevel=0,SwordExp=0,SwordGoalExp=10,GunLevel=0,GunExp=0,GunGoalExp=10,RifleLevel=0,RifleExp=0,RifleGoalExp=10,BombLevel=0,BombExp=0,BombGoalExp=10,EnchantLevel=0,EnchantExp=0,EnchantGoalExp=10,HealLevel=0,HealExp=0,HealGoalExp=10,ETCLevel=0,ETCExp=0,ETCGoalExp=10,ZoneID=3,XCoord=51,YCoord=32,Sight=13,F9=0,F10=0,F11=0,F12=0 WHERE Name='흠~~~'
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 2 2000
+# 23:40:27
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=6,SpriteType=6,HName='터닝소울',EName='Turning Soul',Level=2,STR=5,DEX=35,INTE=50,Fame=675,Exp=263,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=8,Delay=60,Sight=9,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,2,0,2,500)(0,0,2,0,2,500)(0,0,2,0,2,500)',DetailTreasure='(28,0,0,30,40,15)' WHERE MonsterType=6
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:24:02
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=4,SpriteType=4,HName='데드바디',EName='Dead Body',Level=2,STR=1,DEX=1,INTE=1,Fame=142,Exp=121,MainColor=1,SubColor=1,Alignment=2,AttackOrder=0,Moral=6,Delay=60,Sight=5,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,1,0,1,500)(0,0,1,0,1,500)(0,0,1,0,1,500)',DetailTreasure=' ' WHERE MonsterType=4
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:24:07
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=5,SpriteType=5,HName='터닝데드',EName='Turning Dead',Level=1,STR=1,DEX=1,INTE=1,Fame=367,Exp=192,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=7,Delay=60,Sight=7,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,1,0,1,500)(0,0,1,0,1,500)(0,0,1,0,1,500)',DetailTreasure=' ' WHERE MonsterType=5
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:24:12
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=6,SpriteType=6,HName='터닝소울',EName='Turning Soul',Level=2,STR=1,DEX=1,INTE=1,Fame=675,Exp=263,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=8,Delay=60,Sight=9,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,2,0,2,500)(0,0,2,0,2,500)(0,0,2,0,2,500)',DetailTreasure='(28,0,0,30,40,15)' WHERE MonsterType=6
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:24:17
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=7,SpriteType=7,HName='키드',EName='Kid',Level=2,STR=1,DEX=1,INTE=1,Fame=1024,Exp=332,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=9,Delay=60,Sight=12,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,2,0,2,500)(0,0,2,0,2,500)(0,0,2,0,2,500)',DetailTreasure=' ' WHERE MonsterType=7
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:24:22
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=8,SpriteType=8,HName='솔져',EName='Soldier',Level=2,STR=1,DEX=1,INTE=1,Fame=2100,Exp=475,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=9,Delay=60,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,3,0,3,500)(0,0,3,0,3,500)(0,0,3,0,3,500)',DetailTreasure=' ' WHERE MonsterType=8
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:24:28
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=9,SpriteType=9,HName='캡틴',EName='Captain',Level=2,STR=1,DEX=1,INTE=1,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=10,Delay=60,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,4,500)(0,0,4,0,4,500)(0,0,4,0,4,500)',DetailTreasure=' ' WHERE MonsterType=9
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:31:02
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=4,SpriteType=4,HName='데드바디',EName='Dead Body',Level=2,STR=1,DEX=1,INTE=1,Fame=142,Exp=121,MainColor=1,SubColor=1,Alignment=2,AttackOrder=0,Moral=6,Delay=60,Sight=5,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,1,0,1,500)(0,0,1,0,1,500)(0,0,1,0,1,500)',DetailTreasure='(34,0,0,0,0,100)' WHERE MonsterType=4
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:31:08
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=5,SpriteType=5,HName='터닝데드',EName='Turning Dead',Level=1,STR=1,DEX=1,INTE=1,Fame=367,Exp=192,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=7,Delay=60,Sight=7,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,1,0,1,500)(0,0,1,0,1,500)(0,0,1,0,1,500)',DetailTreasure='(34,0,0,0,0,100)' WHERE MonsterType=5
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:32:01
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=6,SpriteType=6,HName='터닝소울',EName='Turning Soul',Level=2,STR=1,DEX=1,INTE=1,Fame=675,Exp=263,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=8,Delay=60,Sight=9,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,2,0,2,500)(0,0,2,0,2,500)(0,0,2,0,2,500)',DetailTreasure='(34,0,0,0,0,500)' WHERE MonsterType=6
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:32:08
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=6,SpriteType=6,HName='터닝소울',EName='Turning Soul',Level=2,STR=1,DEX=1,INTE=1,Fame=675,Exp=263,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=8,Delay=60,Sight=9,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,2,0,2,500)(0,0,2,0,2,500)(0,0,2,0,2,500)',DetailTreasure='(34,0,0,0,0,100)' WHERE MonsterType=6
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:32:22
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=7,SpriteType=7,HName='키드',EName='Kid',Level=2,STR=1,DEX=1,INTE=1,Fame=1024,Exp=332,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=9,Delay=60,Sight=12,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,2,0,2,500)(0,0,2,0,2,500)(0,0,2,0,2,500)',DetailTreasure='(34,0,0,0,0,100)' WHERE MonsterType=7
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:32:26
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=8,SpriteType=8,HName='솔져',EName='Soldier',Level=2,STR=1,DEX=1,INTE=1,Fame=2100,Exp=475,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=9,Delay=60,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,3,0,3,500)(0,0,3,0,3,500)(0,0,3,0,3,500)',DetailTreasure='(34,0,0,0,0,100)' WHERE MonsterType=8
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:32:33
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=9,SpriteType=9,HName='캡틴',EName='Captain',Level=2,STR=1,DEX=1,INTE=1,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=10,Delay=60,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,4,500)(0,0,4,0,4,500)(0,0,4,0,4,500)',DetailTreasure='(34,0,0,0,0,100)' WHERE MonsterType=9
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:34:12
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=4,SpriteType=4,HName='데드바디',EName='Dead Body',Level=2,STR=10,DEX=10,INTE=10,Fame=142,Exp=121,MainColor=1,SubColor=1,Alignment=2,AttackOrder=0,Moral=6,Delay=60,Sight=5,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,1,0,1,500)(0,0,1,0,1,500)(0,0,1,0,1,500)',DetailTreasure='(34,0,0,0,0,100)' WHERE MonsterType=4
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:34:17
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=5,SpriteType=5,HName='터닝데드',EName='Turning Dead',Level=1,STR=10,DEX=10,INTE=10,Fame=367,Exp=192,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=7,Delay=60,Sight=7,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,1,0,1,500)(0,0,1,0,1,500)(0,0,1,0,1,500)',DetailTreasure='(34,0,0,0,0,100)' WHERE MonsterType=5
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:34:21
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=6,SpriteType=6,HName='터닝소울',EName='Turning Soul',Level=2,STR=10,DEX=10,INTE=10,Fame=675,Exp=263,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=8,Delay=60,Sight=9,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,2,0,2,500)(0,0,2,0,2,500)(0,0,2,0,2,500)',DetailTreasure='(34,0,0,0,0,100)' WHERE MonsterType=6
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:34:25
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=7,SpriteType=7,HName='키드',EName='Kid',Level=2,STR=10,DEX=10,INTE=10,Fame=1024,Exp=332,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=9,Delay=60,Sight=12,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,2,0,2,500)(0,0,2,0,2,500)(0,0,2,0,2,500)',DetailTreasure='(34,0,0,0,0,100)' WHERE MonsterType=7
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:34:29
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=8,SpriteType=8,HName='솔져',EName='Soldier',Level=2,STR=10,DEX=10,INTE=10,Fame=2100,Exp=475,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=9,Delay=60,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,3,0,3,500)(0,0,3,0,3,500)(0,0,3,0,3,500)',DetailTreasure='(34,0,0,0,0,100)' WHERE MonsterType=8
+
+################################################################
+# TABLE : MonsterInfo
+# Sun Dec 3 2000
+# 00:34:34
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=9,SpriteType=9,HName='캡틴',EName='Captain',Level=2,STR=10,DEX=10,INTE=10,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=2,AttackOrder=4,Moral=10,Delay=60,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,4,500)(0,0,4,0,4,500)(0,0,4,0,4,500)',DetailTreasure='(34,0,0,0,0,100)' WHERE MonsterType=9
+
+################################################################
+# TABLE : MotorcycleObject
+# Wed Dec 6 2000
+# 17:33:03
+# RECORD UPDATE
+################################################################
+UPDATE MotorcycleObject SET ItemID=24,ObjectID=3090,ItemType=0,OwnerID=' ',Storage=5,StorageID=6,X=40,Y=40,OptionType=0,Durability=300 WHERE ItemID=24
+
+################################################################
+# TABLE : Slayer
+# Fri Dec 8 2000
+# 10:55:19
+# RECORD UPDATE
+################################################################
+UPDATE Slayer SET Race='SLAYER',Name='초변태',PlayerID='excel96',Slot='SLOT1',Active='ACTIVE',Competence=3,Sex='MALE',HairStyle='HAIR_STYLE1',HairColor=0,SkinColor=0,Phone='2383426',STR=51,STRExp=1699,STRExpLevel=10,DEX=46,DEXExp=90,DEXExpLevel=1,INTE=43,INTExp=138,INTExpLevel=2,HP=135,CurrentHP=127,MP=96,CurrentMP=86,Fame=1713,Notoriety=616,Gold=356811,GuildID=0,InMagics=' ',BladeLevel=0,BladeExp=0,BladeGoalExp=10,SwordLevel=0,SwordExp=242,SwordGoalExp=10,GunLevel=0,GunExp=0,GunGoalExp=10,RifleLevel=0,RifleExp=0,RifleGoalExp=10,EnchantLevel=0,EnchantExp=65,EnchantGoalExp=10,HealLevel=0,HealExp=0,HealGoalExp=10,ETCLevel=0,ETCExp=0,ETCGoalExp=10,ZoneID=5,XCoord=30,YCoord=67,Sight=13,F9=0,F10=0,F11=0,F12=0 WHERE Name='초변태'
+
+################################################################
+# TABLE : Slayer
+# Fri Dec 8 2000
+# 10:55:40
+# RECORD UPDATE
+################################################################
+UPDATE Slayer SET Race='SLAYER',Name='초변태',PlayerID='excel96',Slot='SLOT1',Active='ACTIVE',Competence=3,Sex='MALE',HairStyle='HAIR_STYLE1',HairColor=0,SkinColor=0,Phone='2383426',STR=51,STRExp=1709,STRExpLevel=10,DEX=46,DEXExp=90,DEXExpLevel=1,INTE=43,INTExp=140,INTExpLevel=2,HP=135,CurrentHP=122,MP=96,CurrentMP=44,Fame=1725,Notoriety=616,Gold=356811,GuildID=0,InMagics=' ',BladeLevel=0,BladeExp=0,BladeGoalExp=10,SwordLevel=0,SwordExp=252,SwordGoalExp=0,GunLevel=0,GunExp=0,GunGoalExp=10,RifleLevel=0,RifleExp=0,RifleGoalExp=10,EnchantLevel=0,EnchantExp=67,EnchantGoalExp=8,HealLevel=0,HealExp=0,HealGoalExp=10,ETCLevel=0,ETCExp=0,ETCGoalExp=10,ZoneID=3,XCoord=179,YCoord=117,Sight=13,F9=0,F10=0,F11=0,F12=0 WHERE Name='초변태'
+
+################################################################
+# TABLE : Slayer
+# Fri Dec 8 2000
+# 13:50:11
+# RECORD UPDATE
+################################################################
+UPDATE Slayer SET Race='SLAYER',Name='또자쿨쿨',PlayerID='limetree',Slot='SLOT1',Active='ACTIVE',Competence=3,Sex='MALE',HairStyle='HAIR_STYLE1',HairColor=0,SkinColor=0,Phone='2238335',STR=43,STRExp=4357,STRExpLevel=15,DEX=41,DEXExp=1133,DEXExpLevel=8,INTE=32,INTExp=497,INTExpLevel=4,HP=117,CurrentHP=107,MP=64,CurrentMP=40,Fame=7571,Notoriety=376,Gold=345026,GuildID=0,InMagics=' ',BladeLevel=0,BladeExp=25,BladeGoalExp=10,SwordLevel=0,SwordExp=570,SwordGoalExp=10,GunLevel=0,GunExp=33,GunGoalExp=10,RifleLevel=0,RifleExp=88,RifleGoalExp=10,EnchantLevel=0,EnchantExp=162,EnchantGoalExp=8,HealLevel=0,HealExp=0,HealGoalExp=10,ETCLevel=0,ETCExp=0,ETCGoalExp=10,ZoneID=6,XCoord=46,YCoord=49,Sight=13,F9=0,F10=0,F11=0,F12=0 WHERE Name='또자쿨쿨'
+
+################################################################
+# TABLE : Vampire
+# Sat Dec 9 2000
+# 01:26:53
+# RECORD UPDATE
+################################################################
+UPDATE Vampire SET Name='.',PlayerID='허클머리핀',Slot='SLOT1',Active='ACTIVE',Sex='FEMALE',HairColor=0,SkinColor=0,STR=25,DEX=25,INTE=25,HP=200,CurrentHP=200,Fame=0,Notoriety=0,Exp=0,ExpOffset=0,Level=1,Bonus=0,InMagics='',Gold=500000,ZoneID=2,XCoord=239,YCoord=79,Sight=13,F9=0,F10=0,F11=0,F12=0 WHERE Name='.'
+
+################################################################
+# TABLE : Vampire
+# Sat Dec 9 2000
+# 01:27:13
+# RECORD UPDATE
+################################################################
+UPDATE Vampire SET Name='또자-애인',PlayerID='limetree',Slot='SLOT2',Active='ACTIVE',Sex='FEMALE',HairColor=0,SkinColor=0,STR=25,DEX=25,INTE=25,HP=200,CurrentHP=200,Fame=0,Notoriety=0,Exp=0,ExpOffset=0,Level=1,Bonus=0,InMagics='',Gold=500000,ZoneID=2,XCoord=82,YCoord=249,Sight=13,F9=0,F10=0,F11=0,F12=0 WHERE Name='또자-애인'
+
+################################################################
+# TABLE : VampireRingObject
+# Sat Dec 9 2000
+# 01:28:00
+# RECORD DELETION
+################################################################
+DELETE FROM VampireRingObject WHERE ItemID=6
+
+################################################################
+# TABLE : VampireRingObject
+# Sat Dec 9 2000
+# 01:28:02
+# RECORD DELETION
+################################################################
+DELETE FROM VampireRingObject WHERE ItemID=6
+
+################################################################
+# TABLE : VampireRingObject
+# Sat Dec 9 2000
+# 01:28:03
+# RECORD DELETION
+################################################################
+DELETE FROM VampireRingObject WHERE ItemID=6
+
+################################################################
+# TABLE : VampireRingObject
+# Sat Dec 9 2000
+# 01:28:05
+# RECORD DELETION
+################################################################
+DELETE FROM VampireRingObject WHERE ItemID=6
+
+################################################################
+# TABLE : VampireRingObject
+# Sat Dec 9 2000
+# 01:28:07
+# RECORD DELETION
+################################################################
+DELETE FROM VampireRingObject WHERE ItemID=1
+
+################################################################
+# TABLE : VampireRingObject
+# Sat Dec 9 2000
+# 01:28:09
+# RECORD DELETION
+################################################################
+DELETE FROM VampireRingObject WHERE ItemID=2
+
+################################################################
+# TABLE : VampireRingObject
+# Sat Dec 9 2000
+# 01:28:10
+# RECORD DELETION
+################################################################
+DELETE FROM VampireRingObject WHERE ItemID=3
+
+################################################################
+# TABLE : VampireRingObject
+# Sat Dec 9 2000
+# 01:28:12
+# RECORD DELETION
+################################################################
+DELETE FROM VampireRingObject WHERE ItemID=4
+
+################################################################
+# TABLE : VampireRingObject
+# Sat Dec 9 2000
+# 01:28:14
+# RECORD DELETION
+################################################################
+DELETE FROM VampireRingObject WHERE ItemID=5
+
+################################################################
+# TABLE : VampireRingObject
+# Sat Dec 9 2000
+# 01:28:16
+# RECORD DELETION
+################################################################
+DELETE FROM VampireRingObject WHERE ItemID=7
+
+################################################################
+# TABLE : VampireRingObject
+# Sat Dec 9 2000
+# 01:28:18
+# RECORD DELETION
+################################################################
+DELETE FROM VampireRingObject WHERE ItemID=8
+
+################################################################
+# TABLE : VampireRingObject
+# Sat Dec 9 2000
+# 02:07:07
+# RECORD DELETION
+################################################################
+DELETE FROM VampireRingObject WHERE ItemID=1
+
+################################################################
+# TABLE : VampireRingObject
+# Sat Dec 9 2000
+# 02:07:08
+# RECORD DELETION
+################################################################
+DELETE FROM VampireRingObject WHERE ItemID=2
+
+################################################################
+# TABLE : VampireRingObject
+# Sat Dec 9 2000
+# 02:07:09
+# RECORD DELETION
+################################################################
+DELETE FROM VampireRingObject WHERE ItemID=3
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:28:44
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=28,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,4,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=28
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:28:56
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=91,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,4,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=91
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:29:00
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=90,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,4,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=90
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:29:04
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=88,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,4,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=88
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:29:09
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=89,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,4,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=89
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:29:14
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=87,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,4,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=87
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:29:18
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=86,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,4,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=86
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:29:22
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=85,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,4,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=85
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:29:26
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=84,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,4,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=84
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:29:30
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=83,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,4,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=83
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:30:21
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=91,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,5,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=91
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:30:26
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=90,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,5,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=90
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:30:29
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=89,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,5,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=89
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:30:34
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=88,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,5,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=88
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:30:38
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=87,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,5,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=87
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:30:42
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=86,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,5,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=86
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:30:47
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=85,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,5,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=85
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:30:54
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=84,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=84
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:30:59
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=91,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=91
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:31:04
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=90,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=90
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:31:09
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=89,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=89
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:31:15
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=88,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=88
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:31:22
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=91,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=91
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:31:26
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=90,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=90
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:31:32
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=89,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=89
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:31:38
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=88,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=88
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:31:49
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=87,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,0,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=87
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:31:56
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=86,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=86
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:32:04
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=87,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=87
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:32:10
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=85,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,30)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=85
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:32:27
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=85,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=85
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:32:50
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=84,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=84
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:32:57
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=83,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=83
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:33:04
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=28,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=28
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:33:24
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=83,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=83
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:33:27
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=89,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=89
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:33:29
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=88,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=88
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:33:32
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=87,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=87
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:33:35
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=86,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=86
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:33:38
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=85,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=85
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:33:41
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=84,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=84
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:33:46
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=28,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=28
+
+################################################################
+# TABLE : MonsterInfo
+# Sat Dec 9 2000
+# 13:33:50
+# RECORD UPDATE
+################################################################
+UPDATE MonsterInfo SET MonsterType=90,SpriteType=27,HName='블러드워록',EName='Blood Warlock',Level=30,STR=120,DEX=100,INTE=100,Fame=3467,Exp=617,MainColor=1,SubColor=1,Alignment=4,AttackOrder=4,Moral=10,Delay=625,Sight=13,MoveMode='WALK',Skills=' ',NormalTreasure='(0,0,4,1,5,50)(0,0,4,1,5,50)',DetailTreasure='(34,0,0,0,0,30)' WHERE MonsterType=90
+
+################################################################
+# TABLE : Slayer
+# Wed Dec 13 2000
+# 09:17:40
+# RECORD UPDATE
+################################################################
+UPDATE Slayer SET Race='SLAYER',Name='신성녀',PlayerID='pow44',Slot='SLOT3',Active='ACTIVE',Competence=3,Sex='FEMALE',HairStyle='HAIR_STYLE1',HairColor=400,SkinColor=410,Phone='1898537',STR=25,STRExp=0,STRExpLevel=1,DEX=25,DEXExp=0,DEXExpLevel=1,INTE=25,INTExp=0,INTExpLevel=1,HP=62,CurrentHP=62,MP=61,CurrentMP=50,Fame=0,Notoriety=0,Gold=92750,GuildID=0,InMagics=' ',BladeLevel=1,BladeExp=1,BladeGoalExp=10,SwordLevel=1,SwordExp=1,SwordGoalExp=10,GunLevel=1,GunExp=1,GunGoalExp=10,EnchantLevel=1,EnchantExp=1,EnchantGoalExp=10,HealLevel=1,HealExp=1,HealGoalExp=10,ETCLevel=1,ETCExp=1,ETCGoalExp=10,ZoneID=3,XCoord=233,YCoord=49,Sight=13,F9=0,F10=0,F11=0,F12=0,GunBonusExp=0,RifleBonusExp=0 WHERE Name='신성녀'
+
+################################################################
+# TABLE : CrossObject
+# Wed Dec 13 2000
+# 11:32:11
+# RECORD DELETION
+################################################################
+DELETE FROM CrossObject WHERE ItemID=758
+
+################################################################
+# TABLE : CrossObject
+# Wed Dec 13 2000
+# 11:32:13
+# RECORD DELETION
+################################################################
+DELETE FROM CrossObject WHERE ItemID=760
+

@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="EUC-KR"?>
+<TreasureList>
+	<Treasure Ratio='40000' OptionRatio='40000'>
+		<ItemClass Class='OUSTERS_CHAKRAM' Ratio='9000'>
+			<ItemType Type='0' Ratio='70000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='MP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DAM+1' Ratio='5000'/>
+				<OptionType Option='DUR+1' Ratio='10000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='5000'/>
+			</ItemType>
+			<ItemType Type='1' Ratio='30000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='MP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DAM+1' Ratio='5000'/>
+				<OptionType Option='DUR+1' Ratio='10000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='5000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='OUSTERS_WRISTLET' Ratio='3000'>
+			<ItemType Type='0' Ratio='70000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='MP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DUR+1' Ratio='10000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='10000'/>
+			</ItemType>
+			<ItemType Type='1' Ratio='30000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='MP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DUR+1' Ratio='10000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='10000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='OUSTERS_WRISTLET' Ratio='3000'>
+			<ItemType Type='10' Ratio='70000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='MP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DUR+1' Ratio='10000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='10000'/>
+			</ItemType>
+			<ItemType Type='11' Ratio='30000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='MP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DUR+1' Ratio='10000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='10000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='OUSTERS_WRISTLET' Ratio='3000'>
+			<ItemType Type='20' Ratio='70000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='MP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DUR+1' Ratio='10000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='10000'/>
+			</ItemType>
+			<ItemType Type='21' Ratio='30000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='MP+1' Ratio='12000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DUR+1' Ratio='10000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='10000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='OUSTERS_COAT' Ratio='9000'/>
+		<ItemClass Class='OUSTERS_BOOTS' Ratio='9000'/>
+		<ItemClass Class='OUSTERS_ARMSBAND' Ratio='9000'>
+			<ItemType Type='0' Ratio='80000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='MP+1' Ratio='12000'/>
+				<OptionType Option='DEF+1' Ratio='14000'/>
+				<OptionType Option='PRO+1' Ratio='14000'/>
+				<OptionType Option='DUR+1' Ratio='12000'/>
+			</ItemType>
+			<ItemType Type='1' Ratio='20000'>
+				<OptionType Option='STR+1' Ratio='12000'/>
+				<OptionType Option='DEX+1' Ratio='12000'/>
+				<OptionType Option='INT+1' Ratio='12000'/>
+				<OptionType Option='HP+1' Ratio='12000'/>
+				<OptionType Option='MP+1' Ratio='12000'/>
+				<OptionType Option='DEF+1' Ratio='14000'/>
+				<OptionType Option='PRO+1' Ratio='14000'/>
+				<OptionType Option='DUR+1' Ratio='12000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='OUSTERS_CIRCLET' Ratio='9000'>
+			<ItemType Type='0' Ratio='80000'>
+				<OptionType Option='STR+1' Ratio='8000'/>
+				<OptionType Option='DEX+1' Ratio='8000'/>
+				<OptionType Option='INT+1' Ratio='8000'/>
+				<OptionType Option='HP+1' Ratio='8000'/>
+				<OptionType Option='MP+1' Ratio='8000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='8000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='8000'/>
+				<OptionType Option='VIS+1' Ratio='10000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='8000'/>
+			</ItemType>
+			<ItemType Type='1' Ratio='20000'>
+				<OptionType Option='STR+1' Ratio='8000'/>
+				<OptionType Option='DEX+1' Ratio='8000'/>
+				<OptionType Option='INT+1' Ratio='8000'/>
+				<OptionType Option='HP+1' Ratio='8000'/>
+				<OptionType Option='MP+1' Ratio='8000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='8000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='8000'/>
+				<OptionType Option='VIS+1' Ratio='10000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='8000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='OUSTERS_PENDENT' Ratio='9000'>
+			<ItemType Type='0' Ratio='80000'>
+				<OptionType Option='STR+1' Ratio='8000'/>
+				<OptionType Option='DEX+1' Ratio='8000'/>
+				<OptionType Option='INT+1' Ratio='8000'/>
+				<OptionType Option='HP+1' Ratio='8000'/>
+				<OptionType Option='MP+1' Ratio='8000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='8000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='8000'/>
+				<OptionType Option='VIS+1' Ratio='10000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='8000'/>
+			</ItemType>
+			<ItemType Type='1' Ratio='20000'>
+				<OptionType Option='STR+1' Ratio='8000'/>
+				<OptionType Option='DEX+1' Ratio='8000'/>
+				<OptionType Option='INT+1' Ratio='8000'/>
+				<OptionType Option='HP+1' Ratio='8000'/>
+				<OptionType Option='MP+1' Ratio='8000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='8000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='8000'/>
+				<OptionType Option='VIS+1' Ratio='10000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='8000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='OUSTERS_RING' Ratio='9000'>
+			<ItemType Type='0' Ratio='80000'>
+				<OptionType Option='STR+1' Ratio='8000'/>
+				<OptionType Option='DEX+1' Ratio='8000'/>
+				<OptionType Option='INT+1' Ratio='8000'/>
+				<OptionType Option='HP+1' Ratio='8000'/>
+				<OptionType Option='MP+1' Ratio='8000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='8000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='8000'/>
+				<OptionType Option='VIS+1' Ratio='10000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='8000'/>
+			</ItemType>
+			<ItemType Type='1' Ratio='20000'>
+				<OptionType Option='STR+1' Ratio='8000'/>
+				<OptionType Option='DEX+1' Ratio='8000'/>
+				<OptionType Option='INT+1' Ratio='8000'/>
+				<OptionType Option='HP+1' Ratio='8000'/>
+				<OptionType Option='MP+1' Ratio='8000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='8000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='8000'/>
+				<OptionType Option='VIS+1' Ratio='10000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='8000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='OUSTERS_STONE' Ratio='3000'>
+			<ItemType Type='0' Ratio='100000'>
+				<OptionType Option='STR+1' Ratio='8000'/>
+				<OptionType Option='DEX+1' Ratio='8000'/>
+				<OptionType Option='INT+1' Ratio='8000'/>
+				<OptionType Option='HP+1' Ratio='8000'/>
+				<OptionType Option='MP+1' Ratio='8000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='8000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='8000'/>
+				<OptionType Option='VIS+1' Ratio='10000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='8000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='OUSTERS_STONE' Ratio='3000'>
+			<ItemType Type='5' Ratio='100000'>
+				<OptionType Option='STR+1' Ratio='8000'/>
+				<OptionType Option='DEX+1' Ratio='8000'/>
+				<OptionType Option='INT+1' Ratio='8000'/>
+				<OptionType Option='HP+1' Ratio='8000'/>
+				<OptionType Option='MP+1' Ratio='8000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='8000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='8000'/>
+				<OptionType Option='VIS+1' Ratio='10000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='8000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='OUSTERS_STONE' Ratio='3000'>
+			<ItemType Type='10' Ratio='100000'>
+				<OptionType Option='STR+1' Ratio='8000'/>
+				<OptionType Option='DEX+1' Ratio='8000'/>
+				<OptionType Option='INT+1' Ratio='8000'/>
+				<OptionType Option='HP+1' Ratio='8000'/>
+				<OptionType Option='MP+1' Ratio='8000'/>
+				<OptionType Option='TOHIT+1' Ratio='10000'/>
+				<OptionType Option='DEF+1' Ratio='8000'/>
+				<OptionType Option='DAM+1' Ratio='6000'/>
+				<OptionType Option='PRO+1' Ratio='8000'/>
+				<OptionType Option='VIS+1' Ratio='10000'/>
+				<OptionType Option='ASPD+1' Ratio='10000'/>
+				<OptionType Option='CRI+1' Ratio='8000'/>
+			</ItemType>
+		</ItemClass>
+		<ItemClass Class='LARVA' Ratio='9000'>
+			<ItemType Type='0' Ratio='100000'/>
+		</ItemClass>
+		<ItemClass Class='PUPA' Ratio='5000'>
+			<ItemType Type='0' Ratio='100000'/>
+		</ItemClass>
+		<ItemClass Class='COMPOS_MEI' Ratio='5000'>
+			<ItemType Type='0' Ratio='100000'/>
+		</ItemClass>
+		<ItemClass Class='EVENT_STAR' Ratio='0'/>
+		<ItemClass Class='OUSTERS_SUMMON_ITEM' Ratio='0'/>
+	</Treasure>
+</TreasureList>

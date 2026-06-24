@@ -1,0 +1,29 @@
+#include "DB.h"
+#include <fstream.h>
+#include <stdlib.h>
+#include <list>
+
+int main (int argc , char* argv[])
+{
+
+    // command-line parameter를 string 으로 변환한다. ^^;
+    int Argv = atoi(argv[0]);
+	cout << Argv << endl;
+	list<Connection*> cList;
+	for( int i = 0; i < Argv ; i++ ) {
+
+		Connection* pConn   = new Connection("localhost", "DARKEDEN", "elcastle", "elca005");
+		Statement*  pStmt   = pConn->createStatement();
+		Result*     pResult = pStmt->executeQuery("SELECT Level, GoalExp, AccumExp FROM STRBalanceInfo");
+		cList.push_back( pConn );
+	}
+
+	cout << "Total Connection Num is : " << cList.size() << endl;
+			
+//	if (pStmt) delete pStmt;
+//	if (pConn) delete pConn;
+
+	return 1;
+	
+}
+
