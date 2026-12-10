@@ -104,8 +104,8 @@ void	MTopView::DrawFadeOut( POINT *pPoint, MCreature* pCreature, int action, int
 		{
 			clothes = addonInfo.FrameID;
 			
-			CCreatureFramePack& addonFPK = pCreature->IsMale() ? m_AddonManFPK : m_AddonWomanFPK;
-			CIndexSpritePack&	addonSPK = pCreature->IsMale() ? m_AddonManSPK : m_AddonWomanSPK;
+			CCreatureFramePack& addonFPK = m_AddonFPK;
+			CIndexSpritePack&	addonSPK = m_AddonSPK;
 
 			FRAME_ARRAY &FA = addonFPK[clothes][action][direction];
 			
@@ -330,8 +330,8 @@ void	MTopView::DrawAfterSlayer(POINT* pPoint, MCreature* pCreature, int action, 
 		{
 			clothes = addonInfo.FrameID;
 			
-			CCreatureFramePack& addonFPK = pCreature->IsMale() ? m_AddonManFPK : m_AddonWomanFPK;
-			CIndexSpritePack&	addonSPK = pCreature->IsMale() ? m_AddonManSPK : m_AddonWomanSPK;
+			CCreatureFramePack& addonFPK = m_AddonFPK;
+			CIndexSpritePack&	addonSPK = m_AddonSPK;
 
 			FRAME_ARRAY &FA = addonFPK[clothes][action][direction];
 			
@@ -2235,8 +2235,8 @@ void	MTopView::DrawFastMove(POINT* pPoint, MCreature* pCreature, int action, int
 		{
 			clothes = addonInfo.FrameID;
 
-			CCreatureFramePack& addonFPK = pCreature->IsMale() ? m_AddonManFPK : m_AddonWomanFPK;
-			CIndexSpritePack&	addonSPK = pCreature->IsMale() ? m_AddonManSPK : m_AddonWomanSPK;
+			CCreatureFramePack& addonFPK = m_AddonFPK;
+			CIndexSpritePack&	addonSPK = m_AddonSPK;
 			
 			FRAME_ARRAY &FA = addonFPK[clothes][action][direction];
 			
@@ -2512,8 +2512,8 @@ void	MTopView::DrawInvisible(POINT* pPoint, MCreature* pCreature, int action, in
 		{
 			clothes = addonInfo.FrameID;
 	
-			CCreatureFramePack& addonFPK = pCreature->IsMale() ? m_AddonManFPK : m_AddonWomanFPK;
-			CIndexSpritePack&	addonSPK = pCreature->IsMale() ? m_AddonManSPK : m_AddonWomanSPK;
+			CCreatureFramePack& addonFPK = m_AddonFPK;
+			CIndexSpritePack&	addonSPK = m_AddonSPK;
 
 			FRAME_ARRAY &FA = addonFPK[clothes][action][direction];
 			
@@ -2794,8 +2794,8 @@ void	MTopView::DrawWeaponFadeOut(POINT* pPoint, MCreature* pCreature, int action
 		{
 			clothes = addonInfo.FrameID;
 
-			CCreatureFramePack& addonFPK = pCreature->IsMale() ? m_AddonManFPK : m_AddonWomanFPK;
-			CIndexSpritePack&	addonSPK = pCreature->IsMale() ? m_AddonManSPK : m_AddonWomanSPK;
+			CCreatureFramePack& addonFPK = m_AddonFPK;
+			CIndexSpritePack&	addonSPK = m_AddonSPK;
 			
 			FRAME_ARRAY &FA = addonFPK[clothes][action][direction];
 			

@@ -553,7 +553,10 @@ void C_VS_UI_VAMPIRE::ShowExp()
 {
 	//////////////////////////////////////////////////////////////////////////
 	// ¹ìÆÄ °æÇèÄ¡
-	const int bar_x = 120, bar_y = 86, str_x = 58, num_x = 98, pure_x = 165, bar_gap = 14;
+	const bool legacy = m_pC_main_spk->GetHeight() <= 180 && m_pC_main_spk->GetWidth(EXP_BACK) == 50;
+	const int bar_x = legacy ? 105 : 120, bar_y = legacy ? 68 : 86;
+	const int str_x = legacy ? 31 : 58, num_x = legacy ? 70 : 98;
+	const int pure_x = legacy ? 143 : 165, bar_gap = 14;
 
 	char sz_temp[100];
 	Rect rect;
@@ -562,17 +565,20 @@ void C_VS_UI_VAMPIRE::ShowExp()
 	{
 		int exp_remain = g_char_slot_ingame.EXP_REMAIN;
 		__int64 goal_exp = g_pExperienceTable->GetVampireInfo( g_char_slot_ingame.level ).GoalExp;
-		int exp_width = m_pC_main_spk->GetWidth(EXP_BAR);
-		int exp_height = m_pC_main_spk->GetHeight(EXP_BAR);
+		C_SPRITE_PACK* expPack = legacy ? gpC_global_resource->m_pC_info_spk : m_pC_main_spk;
+		const int sprite = legacy ? static_cast<int>(C_GLOBAL_RESOURCE::EXP_BAR) : static_cast<int>(EXP_BAR);
+		const int exp_width = legacy ? min(60, expPack->GetWidth(sprite)) : expPack->GetWidth(sprite);
+		const int exp_height = expPack->GetHeight(sprite);
 		int exp_bar = /*int((float)exp_width * ((float)exp_remain / (float)goal_exp));*/
-			exp_width * (goal_exp - exp_remain) / goal_exp;
+			goal_exp > 0 ? exp_width * (goal_exp - exp_remain) / goal_exp : 0;
 		
 		//exp bar
 		rect.Set(0, 0, exp_bar, exp_height);
 		
 		//exp bar
-		m_pC_main_spk->BltLocked(x+bar_x, y+bar_y, EXP_BACK);
-		m_pC_main_spk->BltLockedClip(x+bar_x+3, y+bar_y+3, rect, EXP_BAR);
+		if (!legacy)
+			m_pC_main_spk->BltLocked(x + bar_x, y + bar_y, EXP_BACK);
+		expPack->BltLockedClip(x + bar_x + 3, y + bar_y + (legacy ? 6 : 3), rect, sprite);
 		
 		gpC_base->m_p_DDSurface_back->Unlock();
  	}	

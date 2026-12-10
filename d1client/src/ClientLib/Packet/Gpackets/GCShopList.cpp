@@ -190,7 +190,7 @@ PacketSize_t GCShopList::getPacketSize () const
 		}
 	}
 
-	size += szMarketCond + szMarketCond;
+	size += szMarketCond * 2 + sizeof(m_ShopType);
 
 	return size;
 }

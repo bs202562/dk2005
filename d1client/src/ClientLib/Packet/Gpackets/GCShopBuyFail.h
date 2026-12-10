@@ -63,7 +63,7 @@ public :
 	void write(SocketOutputStream & oStream) const throw(ProtocolException, Error);
 	void execute(Player* pPlayer) throw(ProtocolException, Error);
 	PacketID_t getPacketID() const throw() { return PACKET_GC_SHOP_BUY_FAIL; }
-	PacketSize_t getPacketSize() const throw() { return szObjectID;}
+	PacketSize_t getPacketSize() const throw() { return szObjectID + szBYTE + szuint;}
 
 	#ifdef __DEBUG_OUTPUT__
 		std::string getPacketName() const throw() { return "GCShopBuyFail"; }
@@ -99,7 +99,7 @@ public:
 	#endif
 
 	PacketID_t getPacketID() const throw() { return Packet::PACKET_GC_SHOP_BUY_FAIL; }
-	PacketSize_t getPacketMaxSize() const throw() { return szObjectID; }
+	PacketSize_t getPacketMaxSize() const throw() { return szObjectID + szBYTE + szuint; }
 };
 
 //////////////////////////////////////////////////////////////////////////////

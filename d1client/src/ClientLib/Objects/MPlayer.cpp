@@ -6551,14 +6551,14 @@ MPlayer::AffectUsedActionInfo(TYPE_ACTIONINFO nUsedActionInfo)
 	{
 	case SKILL_ACID_STORM:
 		{
-			if((*g_pRankBonusTable)[RANK_BONUS_WIDE_STORM].GetStatus() == RankBonusInfo::STATUS_LEARNED)
+			if (g_pRankBonusTable->IsLearned(RANK_BONUS_WIDE_STORM))
 				nUsedActionInfo = SKILL_ACID_STORM_WIDE;
 		}
 		break;
 		
 	case SKILL_POISON_STORM:
 		{
-			if((*g_pRankBonusTable)[RANK_BONUS_WIDE_STORM].GetStatus() == RankBonusInfo::STATUS_LEARNED)
+			if (g_pRankBonusTable->IsLearned(RANK_BONUS_WIDE_STORM))
 				nUsedActionInfo = SKILL_POISON_STORM_WIDE;
 		}
 		break;
@@ -13451,11 +13451,11 @@ MPlayer::CalculateStatus()
 	}
 
 	// 2004, 9, 20, sobeit add start - 정령 레벨 올려주는 계급스킬이 있네..
-	if((*g_pRankBonusTable)[RANK_BONUS_SALAMANDERS_KNOWLEDGE].GetStatus() == RankBonusInfo::STATUS_LEARNED)
+	if (g_pRankBonusTable->IsLearned(RANK_BONUS_SALAMANDERS_KNOWLEDGE))
 		ElementalFire ++;
-	if((*g_pRankBonusTable)[RANK_BONUS_UNDINES_KNOWLEDGE].GetStatus() == RankBonusInfo::STATUS_LEARNED)
+	if (g_pRankBonusTable->IsLearned(RANK_BONUS_UNDINES_KNOWLEDGE))
 		ElementalWater ++;
-	if((*g_pRankBonusTable)[RANK_BONUS_GNOMES_KNOWLEDGE].GetStatus() == RankBonusInfo::STATUS_LEARNED)
+	if (g_pRankBonusTable->IsLearned(RANK_BONUS_GNOMES_KNOWLEDGE))
 		ElementalEarth ++;
 	// 2004, 9, 20, sobeit add end
 	// 정령 수치 지정

@@ -3224,6 +3224,10 @@ int qsort_SortExp(const void *arg1,const void *arg2)
 -----------------------------------------------------------------------------*/
 void C_VS_UI_SLAYER::ShowExp()
 {
+	const bool legacy = m_pC_main_spk->GetHeight() <= 180 && m_pC_main_spk->GetWidth(EXP_BACK) == 50;
+	const int expBack = legacy ? 8 : EXP_BACK;
+	const int expBar = legacy ? 9 : EXP_BAR;
+	const int skillBar = legacy ? 7 : SLAYER_SKILL_EXP_BAR;
 
 	if(gpC_base->m_p_DDSurface_back->Lock())
 	{
@@ -3235,20 +3239,21 @@ void C_VS_UI_SLAYER::ShowExp()
 			int max_exp = (*g_pSkillInfoTable)[skill_id].maxExp;
 			int exp = (*g_pSkillInfoTable)[skill_id].GetSkillExp();
 			int exp_percent;
-			if(max_exp > 0)
+			if(max_exp >= 100)
 				exp_percent = (exp % (max_exp/100))*100/(max_exp/100);
 			else exp_percent = 0;
 			
 			if(exp == max_exp)exp_percent = 100;
 			Rect rect;
-			rect.Set(0,	m_pC_main_spk->GetHeight(SLAYER_SKILL_EXP_BAR)-m_pC_main_spk->GetHeight(SLAYER_SKILL_EXP_BAR)*exp_percent/100,
-				m_pC_main_spk->GetWidth(SLAYER_SKILL_EXP_BAR), m_pC_main_spk->GetHeight(SLAYER_SKILL_EXP_BAR)*exp_percent/100);
-			m_pC_main_spk->BltLockedClip(x+79, y+6, rect, SLAYER_SKILL_EXP_BAR);
+			rect.Set(0,	m_pC_main_spk->GetHeight(skillBar)-m_pC_main_spk->GetHeight(skillBar)*exp_percent/100,
+				m_pC_main_spk->GetWidth(skillBar), m_pC_main_spk->GetHeight(skillBar)*exp_percent/100);
+			m_pC_main_spk->BltLockedClip(x+79, y+6, rect, skillBar);
 		}
 		
 		//////////////////////////////////////////////////////////////////////////
 		// 슬레이어 경험치
-		const int bar_x = 120, bar_y = 81, str_x = 58, num_x = 98, bar_gap = 12;
+		const int bar_x = legacy ? 101 : 120, bar_y = legacy ? 63 : 81;
+		const int str_x = legacy ? 30 : 58, num_x = legacy ? 68 : 98, bar_gap = legacy ? 11 : 12;
 		char sz_temp[10];
 		
 		int domain[3];
@@ -3298,25 +3303,25 @@ void C_VS_UI_SLAYER::ShowExp()
 			int goal_exp = g_pExperienceTable->GetSTRInfo(g_char_slot_ingame.STR_PURE).GoalExp;
 			if(goal_exp)
 			{
-				m_pC_main_spk->BltLocked(x+bar_x, y+bar_y+bar_gap*0, EXP_BACK);
-				rect.Set(0, 0, m_pC_main_spk->GetWidth(EXP_BAR)*(goal_exp - exp_remain)/(max(1, goal_exp)), m_pC_main_spk->GetHeight(EXP_BAR));
-				m_pC_main_spk->BltLockedClip(x+bar_x+3, y+bar_y+bar_gap*0+3, rect, EXP_BAR);
+				m_pC_main_spk->BltLocked(x+bar_x, y+bar_y+bar_gap*0, expBack);
+				rect.Set(0, 0, m_pC_main_spk->GetWidth(expBar)*(goal_exp - exp_remain)/(max(1, goal_exp)), m_pC_main_spk->GetHeight(expBar));
+				m_pC_main_spk->BltLockedClip(x+bar_x+3, y+bar_y+bar_gap*0+3, rect, expBar);
 			}
 			exp_remain = g_char_slot_ingame.DEX_EXP_REMAIN;
 			goal_exp = g_pExperienceTable->GetDEXInfo(g_char_slot_ingame.DEX_PURE).GoalExp;
 			if(goal_exp)
 			{
-				m_pC_main_spk->BltLocked(x+bar_x, y+bar_y+bar_gap*1, EXP_BACK);
-				rect.Set(0, 0, m_pC_main_spk->GetWidth(EXP_BAR)*(goal_exp - exp_remain)/(max(1, goal_exp)), m_pC_main_spk->GetHeight(EXP_BAR));
-				m_pC_main_spk->BltLockedClip(x+bar_x+3, y+bar_y+bar_gap*1+3, rect, EXP_BAR);
+				m_pC_main_spk->BltLocked(x+bar_x, y+bar_y+bar_gap*1, expBack);
+				rect.Set(0, 0, m_pC_main_spk->GetWidth(expBar)*(goal_exp - exp_remain)/(max(1, goal_exp)), m_pC_main_spk->GetHeight(expBar));
+				m_pC_main_spk->BltLockedClip(x+bar_x+3, y+bar_y+bar_gap*1+3, rect, expBar);
 			}
 			exp_remain = g_char_slot_ingame.INT_EXP_REMAIN;
 			goal_exp = g_pExperienceTable->GetINTInfo(g_char_slot_ingame.INT_PURE).GoalExp;
 			if(goal_exp)
 			{
-				m_pC_main_spk->BltLocked(x+bar_x, y+bar_y+bar_gap*2, EXP_BACK);
-				rect.Set(0, 0, m_pC_main_spk->GetWidth(EXP_BAR)*(goal_exp - exp_remain)/(max(1, goal_exp)), m_pC_main_spk->GetHeight(EXP_BAR));
-				m_pC_main_spk->BltLockedClip(x+bar_x+3, y+bar_y+bar_gap*2+3, rect, EXP_BAR);
+				m_pC_main_spk->BltLocked(x+bar_x, y+bar_y+bar_gap*2, expBack);
+				rect.Set(0, 0, m_pC_main_spk->GetWidth(expBar)*(goal_exp - exp_remain)/(max(1, goal_exp)), m_pC_main_spk->GetHeight(expBar));
+				m_pC_main_spk->BltLockedClip(x+bar_x+3, y+bar_y+bar_gap*2+3, rect, expBar);
 			}
 			
 			for(int i = 0; i < 3; i++)
@@ -3325,9 +3330,9 @@ void C_VS_UI_SLAYER::ShowExp()
 				const int exp_remain = (*g_pSkillManager)[domain[i]].GetDomainExpRemain();
 				const int goal_exp = (*g_pSkillManager)[domain[i]].GetExpInfo(domain_level).GoalExp;
 				//도메인 경험치 바
-				m_pC_main_spk->BltLocked(x+bar_x, y+bar_y+bar_gap*(3+i), EXP_BACK);
-				rect.Set(0, 0, m_pC_main_spk->GetWidth(EXP_BAR)*(goal_exp - exp_remain)/(goal_exp), m_pC_main_spk->GetHeight(EXP_BAR));
-				m_pC_main_spk->BltLockedClip(x+bar_x+3, y+bar_y+bar_gap*(3+i)+3, rect, EXP_BAR);
+				m_pC_main_spk->BltLocked(x+bar_x, y+bar_y+bar_gap*(3+i), expBack);
+				rect.Set(0, 0, m_pC_main_spk->GetWidth(expBar)*(goal_exp - exp_remain)/(max(1, goal_exp)), m_pC_main_spk->GetHeight(expBar));
+				m_pC_main_spk->BltLockedClip(x+bar_x+3, y+bar_y+bar_gap*(3+i)+3, rect, expBar);
 			}
 			
 			gpC_base->m_p_DDSurface_back->Unlock();

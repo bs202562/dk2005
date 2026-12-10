@@ -4345,9 +4345,26 @@ PlayMusicCurrentZone()
 			MUSIC_ADVANCE,		MUSIC_SCHWARZWALD,
 		};
 
-		TYPE_MUSICID randomIdx = rand() % randomSize;
+		const int first = rand() % randomSize;
+		for (int i = 0; i < randomSize; ++i)
+		{
+			const TYPE_MUSICID candidate = musicByRandom[(first + i) % randomSize];
+			if (candidate >= g_pMusicTable->GetSize())
+				continue;
 
-		MusicID =  musicByRandom[randomIdx];
+			const char* path = g_pUserOption->PlayWaveMusic
+				? (*g_pMusicTable)[candidate].FilenameWav
+				: (*g_pMusicTable)[candidate].Filename;
+			if (path == nullptr || *path == 0)
+				continue;
+
+			const DWORD attributes = GetFileAttributesA(path);
+			if (attributes != INVALID_FILE_ATTRIBUTES && !(attributes & FILE_ATTRIBUTE_DIRECTORY))
+			{
+				MusicID = candidate;
+				break;
+			}
+		}
 	}
 	
 	// ÇÃ·¹ÀÌÇÒ ³ë·¡°¡ ÀÖ´Ù¸é ³ë·¡ ¤¡¤¡

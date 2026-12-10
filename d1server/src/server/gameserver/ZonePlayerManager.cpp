@@ -380,7 +380,7 @@ void ZonePlayerManager::processInputs ()
 
 	//copyPlayers();
 
-	for (int i = m_MinFD ; i <= m_MaxFD ; i ++) 
+	for (int i = m_MinFD; m_MaxFD != static_cast<SOCKET>(-1) && static_cast<SOCKET>(i) <= m_MaxFD; ++i)
 	{
 		// ZPM에는 플레이어만 들어있으므로, 더 비교할 꺼리가 없다.
 		if (FD_ISSET(i , &m_ReadFDs[1])) 
@@ -566,7 +566,7 @@ void ZonePlayerManager::processCommands()
 	Timeval currentTime;
 	getCurrentTime(currentTime);
 
-	for (int i = m_MinFD ; i <= m_MaxFD ; i ++) 
+	for (int i = m_MinFD; m_MaxFD != static_cast<SOCKET>(-1) && static_cast<SOCKET>(i) <= m_MaxFD; ++i)
 	{
 		if (m_pPlayers[i] != NULL && m_pPlayers[i]->getSocket() != NULL) 
 		{
@@ -945,7 +945,7 @@ void ZonePlayerManager::processCommands()
 		return;
 	}
 
-	for (int i = m_MinFD ; i <= m_MaxFD ; i ++) {
+	for (int i = m_MinFD; m_MaxFD != static_cast<SOCKET>(-1) && static_cast<SOCKET>(i) <= m_MaxFD; ++i){
 
 		if (m_pPlayers[i] != NULL) {
 
@@ -1025,7 +1025,7 @@ void ZonePlayerManager::processOutputs ()
 
 	//copyPlayers();
 
-	for (int i = m_MinFD ; i <= m_MaxFD ; i ++) 
+	for (int i = m_MinFD; m_MaxFD != static_cast<SOCKET>(-1) && static_cast<SOCKET>(i) <= m_MaxFD; ++i)
 	{
 		if (FD_ISSET(i , &m_WriteFDs[1])) 
 		{
@@ -1184,7 +1184,7 @@ void ZonePlayerManager::processExceptions ()
 	}
 	//	copyPlayers();
 
-	for (int i = m_MinFD ; i <= m_MaxFD ; i ++) 
+	for (int i = m_MinFD; m_MaxFD != static_cast<SOCKET>(-1) && static_cast<SOCKET>(i) <= m_MaxFD; ++i)
 	{
 		if (FD_ISSET(i , &m_ExceptFDs[1])) 
 		{

@@ -101,8 +101,8 @@ void	MTopView::DrawDivineGuidanceSlayerCharacter(
 			{
 				clothes = addonInfo.FrameID;
 
-				CCreatureFramePack& addonFPK = pCreature->IsMale() ? m_AddonManFPK : m_AddonWomanFPK;
-				CIndexSpritePack&	addonSPK = pCreature->IsMale() ? m_AddonManSPK : m_AddonWomanSPK;
+				CCreatureFramePack& addonFPK = m_AddonFPK;
+				CIndexSpritePack&	addonSPK = m_AddonSPK;
 				
 				FRAME_ARRAY &FA = addonFPK[clothes][ACTION_DRAINED][(direction+g_CurrentFrame/2+k)%8];
 				

@@ -67,6 +67,11 @@ class RankBonusTable:public CTypeTable<RankBonusInfo>
 {
 public:
 	RankBonusTable();
+
+	bool IsLearned(int type) const
+	{
+		return type >= 0 && type < GetSize() && (*this)[type].GetStatus() == RankBonusInfo::STATUS_LEARNED;
+	}
 };
 
 extern RankBonusTable *g_pRankBonusTable;

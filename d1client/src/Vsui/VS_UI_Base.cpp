@@ -232,7 +232,7 @@ void Base::InitFont()
 		Language = 1;
 		local_font_size = 2;
 	}
-	if(gC_ci->IsJapanese())
+	else if(gC_ci->IsJapanese())
 	{
 		Language = 2;
 		gC_ci->SetJapanInput() ;  

@@ -23,7 +23,7 @@ FileStream::FileStream()
 //------------------------------------------------------------------------//
 FileStream::~FileStream()
 {
-	
+	Close();
 }
 
 //------------------------------------------------------------------------//
@@ -46,13 +46,24 @@ HRESULT FileStream::Open(std::string sFileName)
 	if(m_pFile)
 		return E_FAIL;
 
-	m_sFileName = sFileName;
 	m_pFile = fopen(sFileName.c_str(), "rb");
+	if (!m_pFile)
+		return E_FAIL;
 
+	if (fseek(m_pFile, 0, SEEK_END) != 0)
+	{
+		Close();
+		return E_FAIL;
+	}
+	const long size = ftell(m_pFile);
+	if (size < 0 || fseek(m_pFile, 0, SEEK_SET) != 0)
+	{
+		Close();
+		return E_FAIL;
+	}
 
-	fseek(m_pFile, 0, SEEK_END);
-	m_nSize = ftell(m_pFile);
-	fseek(m_pFile, 0, SEEK_SET);
+	m_sFileName = sFileName;
+	m_nSize = static_cast<UINT32>(size);
 
 	return S_OK;
 }
@@ -61,6 +72,8 @@ HRESULT FileStream::Open(std::string sFileName)
 //------------------------------------------------------------------------//
 void FileStream::Close()
 {
+	if (m_pFile)
+		fclose(m_pFile);
 	Clear();
 }
 

@@ -84,6 +84,23 @@ extern int defaultTrouserColor;
 namespace {
 	POINT pointTemp;
 	RECT rect;
+
+	FRAME_ARRAY* FindSlayerAddonFrames(CCreatureFramePack& pack, WORD clothes, BYTE clothesType,
+		int action, int direction)
+	{
+		if (clothes >= pack.GetSize())
+		{
+			if (clothesType == ADDON_COAT)
+				clothes = ADDONID_COAT1;
+			else if (clothesType == ADDON_TROUSER)
+				clothes = ADDONID_TROUSER1;
+		}
+		if (clothes >= pack.GetSize() || action < 0 || action >= pack[clothes].GetSize() ||
+			direction < 0 || direction >= pack[clothes][action].GetSize())
+			return NULL;
+
+		return &pack[clothes][action][direction];
+	}
 };
 
 
@@ -121,56 +138,23 @@ int AdvancementOustersActionConvTable[ ACTION_MAX_SLAYER ] =
 
 int AdvancementSlayerActionConvTable[ ACTION_MAX_SLAYER ] = 
 {
-	ACTION_STAND,	// 따로 조건 변환 필요
-	ACTION_MOVE,	// 따로 조건 변환 필요
-	-1,	// 따로 조건 변환 필요
-	ACTION_ADVANCEMENT_SLAYER_MAGIC,
-	ACTION_DAMAGED,
-	ACTION_ADVANCEMENT_SLAYER_DRAINED,
-	ACTION_ADVANCEMENT_SLAYER_DIE,
-
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_SR_GUN_NORMAL,		//SR
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_AR_GUN_NORMAL,		//AR
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_SR_GUN_NORMAL,		//SG
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_AR_GUN_NORMAL,		//SMG
-
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_SWORD_NORMAL,
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_BLADE_NORMAL,
-	ACTION_ADVANCEMENT_SLAYER_SKILL_SWORD_NORMAL,
-	ACTION_ADVANCEMENT_SLAYER_SKILL_BLADE_NORMAL,
-
-	ACTION_ADVANCEMENT_SLAYER_BIKE_MOVE,
-	ACTION_ADVANCEMENT_SLAYER_BIKE_STOP,
-	
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_SR_GUN_SLOW,		//SR
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_SR_GUN_FAST,		//SR
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_AR_GUN_SLOW,		//AR
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_AR_GUN_FAST,		//AR
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_SR_GUN_SLOW,		//SG
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_SR_GUN_FAST,		//SG
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_AR_GUN_SLOW,		//SMG
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_AR_GUN_FAST,		//SMG
-
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_SWORD_SLOW,
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_SWORD_FAST,
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_BLADE_SLOW,
-	ACTION_ADVANCEMENT_SLAYER_ATTACK_BLADE_FAST,
-	
-	ACTION_ADVANCEMENT_SLAYER_SKILL_SWORD_SLOW,
-	ACTION_ADVANCEMENT_SLAYER_SKILL_SWORD_FAST,
-	ACTION_ADVANCEMENT_SLAYER_SKILL_BLADE_SLOW,
-	ACTION_ADVANCEMENT_SLAYER_SKILL_BLADE_FAST,
-
-	ACTION_STAND,
-	ACTION_STAND,
-	ACTION_STAND,
-
-	ACTION_MOVE,
-	
-	ACTION_ADVANCEMENT_SLAYER_MAGIC,
-
-	ACTION_ADVANCEMENT_SLAYER_SKILL_SWORD_NORMAL,
-	ACTION_ADVANCEMENT_SLAYER_SKILL_BLADE_NORMAL,
+	ACTION_STAND, ACTION_MOVE, -1, ACTION_ADVANCEMENT_SLAYER_MAGIC,
+	ACTION_DAMAGED, ACTION_ADVANCEMENT_SLAYER_DRAINED, ACTION_ADVANCEMENT_SLAYER_DIE,
+	ACTION_ADVANCEMENT_SLAYER_ATTACK_SR_GUN_NORMAL, ACTION_ADVANCEMENT_SLAYER_ATTACK_AR_GUN_NORMAL,
+	ACTION_ADVANCEMENT_SLAYER_ATTACK_SWORD_NORMAL, ACTION_ADVANCEMENT_SLAYER_ATTACK_BLADE_NORMAL,
+	ACTION_ADVANCEMENT_SLAYER_MAGIC, ACTION_ADVANCEMENT_SLAYER_BIKE_MOVE,
+	ACTION_ADVANCEMENT_SLAYER_ATTACK_SR_GUN_NORMAL, ACTION_ADVANCEMENT_SLAYER_ATTACK_AR_GUN_NORMAL,
+	ACTION_ADVANCEMENT_SLAYER_SKILL_SWORD_NORMAL, ACTION_ADVANCEMENT_SLAYER_SKILL_BLADE_NORMAL,
+	ACTION_ADVANCEMENT_SLAYER_MAGIC, ACTION_ADVANCEMENT_SLAYER_BIKE_STOP,
+	ACTION_ADVANCEMENT_SLAYER_ATTACK_SR_GUN_SLOW, ACTION_ADVANCEMENT_SLAYER_ATTACK_SR_GUN_FAST,
+	ACTION_ADVANCEMENT_SLAYER_ATTACK_AR_GUN_SLOW, ACTION_ADVANCEMENT_SLAYER_ATTACK_AR_GUN_FAST,
+	ACTION_ADVANCEMENT_SLAYER_ATTACK_SR_GUN_SLOW, ACTION_ADVANCEMENT_SLAYER_ATTACK_SR_GUN_FAST,
+	ACTION_ADVANCEMENT_SLAYER_ATTACK_AR_GUN_SLOW, ACTION_ADVANCEMENT_SLAYER_ATTACK_AR_GUN_FAST,
+	ACTION_ADVANCEMENT_SLAYER_ATTACK_SWORD_SLOW, ACTION_ADVANCEMENT_SLAYER_ATTACK_SWORD_FAST,
+	ACTION_ADVANCEMENT_SLAYER_ATTACK_BLADE_SLOW, ACTION_ADVANCEMENT_SLAYER_ATTACK_BLADE_FAST,
+	ACTION_ADVANCEMENT_SLAYER_SKILL_SWORD_SLOW, ACTION_ADVANCEMENT_SLAYER_SKILL_SWORD_FAST,
+	ACTION_ADVANCEMENT_SLAYER_SKILL_BLADE_SLOW, ACTION_ADVANCEMENT_SLAYER_SKILL_BLADE_FAST,
+	-1, -1, -1, -1, -1
 };
 	
 
@@ -706,6 +690,27 @@ bool IsEscapeDrawCreatureFunction( MCreature* pCreature )
 void	
 MTopView::DrawCreature(POINT* pPoint, MCreature* pCreature)
 {	
+    if (GetEnvironmentVariableA("DK2005_QA_TRACE_MONSTERS", nullptr, 0) && !pCreature->IsPlayer())
+    {
+        static std::set<unsigned> seen;
+        const unsigned key = (pCreature->GetID() << 1) | (pPoint->x >= 0 && pPoint->x < 790 && pPoint->y >= 0 && pPoint->y < 490);
+        if (seen.insert(key).second)
+        {
+            if (FILE* log = fopen("../build/qa-vampire-monster-runtime.log", "a"))
+            {
+                int frame = pCreature->GetFrame();
+                int body = pCreature->GetCreatureFrameID(0);
+                FRAME_ARRAY* frames = FindMonsterFrames(m_CreatureFPK, body, pCreature->GetAction(), pCreature->GetDirection(), frame);
+                int sprite = frames ? (*frames)[frame].GetSpriteID() : -1;
+                CIndexSprite* image = frames ? &GetCreatureSprite(sprite, body) : nullptr;
+                fprintf(log, "draw zone=%d monster=%u oid=%u screen=%ld,%ld pass=%d frameCount=%d body=%d action=%d dir=%d frame=%d sprite=%d shape=%dx%d\n",
+                    g_pZone->GetID(), pCreature->GetCreatureType(), pCreature->GetID(), pPoint->x, pPoint->y, !IsEscapeDrawCreatureFunction(pCreature), pCreature->GetCreatureFrameCount(), body,
+                    pCreature->GetAction(), pCreature->GetDirection(), frame, sprite, image ? image->GetWidth() : -1, image ? image->GetHeight() : -1);
+                fclose(log);
+            }
+        }
+    }
+
 	// EFFECTSTATUS_GHOST 에 걸려있으면 남도 못보고 나도 못본다
 	//DEBUG_ADD_FORMAT("[DrawCreature] Start %s %s %s", pCreature->IsGhost(1)?"true":"false", pCreature->IsGhost(2)?"true":"false", pCreature->IsGhost(4)?"true":"false");
 	if( IsEscapeDrawCreatureFunction( pCreature ) )
@@ -1722,7 +1727,6 @@ void	MTopView::DrawSelectedSlayerCreature( POINT* pPoint, MCreature* pCreature, 
 {
 	MCreatureWear*	pCreatureWear = (MCreatureWear*)pCreature;
 
-	action = SlayerActionSpecialization(pCreatureWear, action);
 
 	// Creature의 Action에 맞는 add-on을 출력한다.
 	//action = pCreature->GetAction();	
@@ -1742,10 +1746,14 @@ void	MTopView::DrawSelectedSlayerCreature( POINT* pPoint, MCreature* pCreature, 
 		{
 			clothes = addonInfo.FrameID;
 
-			CCreatureFramePack& addonFPK = pCreatureWear->IsMale() ? m_AddonManFPK : m_AddonWomanFPK;
-			CIndexSpritePack&	addonSPK = pCreatureWear->IsMale() ? m_AddonManSPK : m_AddonWomanSPK;
+			CCreatureFramePack& addonFPK = m_AddonFPK;
+			CIndexSpritePack&	addonSPK = m_AddonSPK;
 			
-			FRAME_ARRAY &FA = addonFPK[clothes][action][direction];
+			FRAME_ARRAY* frames = FindSlayerAddonFrames(addonFPK, clothes, clothesType, action, direction);
+			if (frames == NULL || frame < 0)
+				continue;
+
+			FRAME_ARRAY& FA = *frames;
 			
 			// 있는 동작인 경우
 			if (FA.GetSize() > frame)
@@ -1755,7 +1763,8 @@ void	MTopView::DrawSelectedSlayerCreature( POINT* pPoint, MCreature* pCreature, 
 				int cx		= Frame.GetCX();	//m_AddonFPK[clothes][action][direction][frame].GetCX();
 				int cy		= Frame.GetCY();	//m_AddonFPK[clothes][action][direction][frame].GetCY();
 
-				Assert(sprite != SPRITEID_NULL && "MTopView::DrawSelectedSlayerCreature() : 슬레이어를 그리려는데 spriteID가 NULL이삼");
+				if (sprite == SPRITEID_NULL || sprite < 0 || sprite >= addonSPK.GetSize())
+					continue;
 				
 				pointTemp.x = pPoint->x + cx;// + pCreature->GetSX();
 				pointTemp.y = pPoint->y + cy;// + pCreature->GetSY();
@@ -2008,6 +2017,44 @@ void	MTopView::DrawSelectedOustersCreature( POINT* pPoint, MCreature* pCreature,
 	}
 }
 
+FRAME_ARRAY* MTopView::FindMonsterFrames(CCreatureFramePack& pack, int body, int action, int direction, int& frame)
+{
+	if (body < 0 || body >= pack.GetSize() || frame < 0)
+		return nullptr;
+
+	ACTION_FRAME_ARRAY& actions = pack[body];
+	if (actions.GetSize() <= ACTION_STAND)
+		return nullptr;
+
+	if (action >= 0 && action < actions.GetSize())
+	{
+		DIRECTION_FRAME_ARRAY& directions = actions[action];
+		if (direction >= 0 && direction < directions.GetSize())
+		{
+			FRAME_ARRAY& frames = directions[direction];
+			if (frames.GetSize() > 0)
+			{
+				frame = (std::min)(frame, frames.GetSize() - 1);
+				return frames[frame].GetSpriteID() == 0xFFFF ? nullptr : &frames;
+			}
+		}
+	}
+
+	// Some monster art only has an idle pose, or stores it in direction zero.
+	if (action == ACTION_DIE)
+		return nullptr;
+
+	frame = 0;
+	DIRECTION_FRAME_ARRAY& idle = actions[ACTION_STAND];
+	if (direction >= 0 && direction < idle.GetSize() && idle[direction].GetSize() > 0)
+		return idle[direction][0].GetSpriteID() == 0xFFFF ? nullptr : &idle[direction];
+
+	if (idle.GetSize() > 0 && idle[0].GetSize() > 0 && idle[0][0].GetSpriteID() != 0xFFFF)
+		return &idle[0];
+
+	return nullptr;
+}
+
 void	MTopView::DrawVampireCharacter( POINT* pPoint, MCreature* pCreature, int action, int direction, int frame, int body, int frameindex, bool player )
 {
 	//------------------------------------------------
@@ -2091,11 +2138,20 @@ void	MTopView::DrawVampireCharacter( POINT* pPoint, MCreature* pCreature, int ac
 		//////////////////////////////////////////////////////////////////////////
 
 
-		FRAME_ARRAY& FA = (*pFramePack)[drawBody][drawAction][direction];//(*pFramePack)[drawBody][drawAction][direction];
-
-		if (FA.GetSize() > frame)
+		FRAME_ARRAY* visibleFrames = nullptr;
+		if (player)
 		{
-			CFrame& Frame =	FA[frame];
+			FRAME_ARRAY& frames = (*pFramePack)[drawBody][drawAction][direction];
+			if (frame >= 0 && frame < frames.GetSize())
+				visibleFrames = &frames;
+		}
+		else
+			visibleFrames = FindMonsterFrames(*pFramePack, drawBody, drawAction, direction, frame);
+
+		if (visibleFrames)
+		{
+			FRAME_ARRAY& FA = *visibleFrames;
+			CFrame& Frame = FA[frame];
 
 			int sprite	= Frame.GetSpriteID();	//m_CreatureFPK[body][action][direction][frame].GetSpriteID(),
 			int cx		= Frame.GetCX();	//m_CreatureFPK[body][action][direction][frame].GetCX(),
@@ -3147,45 +3203,16 @@ void	MTopView::DrawAdvancementClassOustersCharacter(
 }
 
 
-int		MTopView::SlayerActionSpecialization(const MCreatureWear* creatureWear, int originAction) const
+int MTopView::GetSlayerFrameCount(const MCreature& creature, int action)
 {
-	Assert(creatureWear->IsSlayerCharacter() && "슬레이어가 아닌 다른 종족이 슬레이어 액션 특수화에 들어왔삼");
+	const int body = creature.IsMale() ? ADDONID_COAT1 : ADDONID_COAT1 + SLAYER_FEMALE_ADDON_OFFSET;
+	if (m_AddonFPK.GetSize() <= body || action < 0 || action >= m_AddonFPK[body].GetSize())
+		return 0;
 
-	const MCreatureWear::ADDON_INFO& rightHandAddon = creatureWear->GetAddonInfo( ADDON_RIGHTHAND );
-
-	const bool bUseGun =	rightHandAddon.ItemClass == ITEM_CLASS_AR ||
-							rightHandAddon.ItemClass == ITEM_CLASS_SR ||
-							rightHandAddon.ItemClass == ITEM_CLASS_SG ||
-							rightHandAddon.ItemClass == ITEM_CLASS_SMG;
-	const bool bUseSword =	rightHandAddon.ItemClass == ITEM_CLASS_SWORD;
-	const bool bUseBlade =	rightHandAddon.ItemClass == ITEM_CLASS_BLADE;
-	const bool bUseMace	=	rightHandAddon.ItemClass == ITEM_CLASS_MACE;
-	const bool bUseCross =	rightHandAddon.ItemClass == ITEM_CLASS_CROSS;
-
-	// 전투 상태일 때와 일반 상태일 때 서 있는 Action이 다르다.
-	if(originAction == ACTION_STAND &&
-	   creatureWear->IsBattleStand())
-	{
-		if(bUseGun)			return ACTION_SLAYER_BATTLE_STAND_GUN;
-		else if(bUseSword)	return ACTION_SLAYER_BATTLE_STAND_SWORD;
-		else if(bUseBlade)	return ACTION_SLAYER_BATTLE_STAND_BLADE;
-	}
-
-	// 총을 들고 걸을 때
-	if(originAction == ACTION_MOVE && bUseGun)
-	{
-		return ACTION_SLAYER_MOVE_GUN;
-	}
-
-	// 메이스나 십자가 무기가 아니면 ACTION_MAGIC 모션이 없다.
-	if(originAction == ACTION_MAGIC && !bUseMace && !bUseCross)
-	{
-		return ACTION_SLAYER_MAGIC_CASTING;
-	}
-		
-	return originAction;
+	DIRECTION_FRAME_ARRAY& directions = m_AddonFPK[body][action];
+	const int direction = creature.GetDirection();
+	return direction < directions.GetSize() ? directions[direction].GetSize() : 0;
 }
-
 
 void	MTopView::DrawSlayerCharacter( POINT *pPoint, MCreature* pCreature, int action, int direction, int frame, int FrameIndex )
 {
@@ -3214,8 +3241,7 @@ void	MTopView::DrawSlayerCharacter( POINT *pPoint, MCreature* pCreature, int act
 				if( ((action >=  ACTION_MOVE				&& action <=  ACTION_ATTACK)  ||
 //					(action >=  ACTION_SLAYER_GUN_SR	    && action <=  ACTION_SLAYER_THROW_WEAPON)  ||
 //					(action >=  ACTION_SLAYER_GUN_SG	    && action <=  ACTION_SLAYER_THROW_POTION)  ||
-					(action >=  ACTION_SLAYER_GUN_SR_SLOW	&& action <=  ACTION_SLAYER_BLADE_2_FAST) ||
-					(action >=  ACTION_SLAYER_SWORD_2_REPEAT && action <=  ACTION_SLAYER_BLADE_2_REPEAT)) && (direction != 2) 
+					(action >=  ACTION_SLAYER_GUN_SR_SLOW	&& action <=  ACTION_SLAYER_BLADE_2_FAST)) && (direction != 2)
 				)
 				{	
 					//bAffterEffect = TRUE ; 
@@ -3224,7 +3250,6 @@ void	MTopView::DrawSlayerCharacter( POINT *pPoint, MCreature* pCreature, int act
 		}
 
 		// Slayer Action 중 특수하게 처리해야 하는 것들을 묶는다.
-		action = SlayerActionSpecialization(pCreatureWear, action);
 		
 		//------------------------------------------------------------
 		// Fade Out 출력
@@ -3282,22 +3307,14 @@ void	MTopView::DrawSlayerCharacter( POINT *pPoint, MCreature* pCreature, int act
 				{
 					clothes = addonInfo.FrameID;
 
-					CCreatureFramePack& addonFPK = pCreature->IsMale() ? m_AddonManFPK : m_AddonWomanFPK;
-					CIndexSpritePack&	addonSPK = pCreature->IsMale() ? m_AddonManSPK : m_AddonWomanSPK;
+					CCreatureFramePack& addonFPK = m_AddonFPK;
+					CIndexSpritePack&	addonSPK = m_AddonSPK;
 
-					if (clothes >= addonFPK.GetSize())
-					{
-						if (clothesType == ADDON_COAT)
-							clothes = ADDONID_COAT1;
-						else if (clothesType == ADDON_TROUSER)
-							clothes = ADDONID_TROUSER1;
-					}
-					if (clothes >= addonFPK.GetSize() ||
-						action < 0 || action >= addonFPK[clothes].GetSize() ||
-						direction < 0 || direction >= addonFPK[clothes][action].GetSize())
+					FRAME_ARRAY* frames = FindSlayerAddonFrames(addonFPK, clothes, clothesType, action, direction);
+					if (frames == NULL || frame < 0)
 						continue;
 
-					FRAME_ARRAY &FA = addonFPK[clothes][action][direction];
+					FRAME_ARRAY& FA = *frames;
 					//m_AddonSPK.LoadFromFilePart(DFA[LEFT][0].GetSpriteID(), DFA[LEFTUP][FA.GetSize()-1].GetSpriteID());
 					
 					// 있는 동작인 경우
@@ -3308,7 +3325,8 @@ void	MTopView::DrawSlayerCharacter( POINT *pPoint, MCreature* pCreature, int act
 						int cx		= Frame.GetCX();	//m_AddonFPK[clothes][action][direction][frame].GetCX();
 						int cy		= Frame.GetCY();	//m_AddonFPK[clothes][action][direction][frame].GetCY();
 
-						Assert(sprite != SPRITEID_NULL && "MTopView::DrawSlayerCharacter() : 슬레이어를 그리려는데 spriteID가 NULL이삼");
+						if (sprite == SPRITEID_NULL || sprite < 0 || sprite >= addonSPK.GetSize())
+							continue;
 						
 						CIndexSprite* pSprite = &addonSPK[ sprite ];
 						
@@ -4484,11 +4502,20 @@ MTopView::DrawSelectedVampireCreature( POINT* pPoint, MCreature* pCreature, int 
 		// Set PC Vampire Coat End - chyaya 2007.05.15
 		//////////////////////////////////////////////////////////////////////////
 
-		FRAME_ARRAY& FA = (*pFramePack)[drawBody][drawAction][direction];
-		
-		if (FA.GetSize() > frame)
-		{			
-			CFrame&	Frame = FA[frame];
+		FRAME_ARRAY* visibleFrames = nullptr;
+		if (player)
+		{
+			FRAME_ARRAY& frames = (*pFramePack)[drawBody][drawAction][direction];
+			if (frame >= 0 && frame < frames.GetSize())
+				visibleFrames = &frames;
+		}
+		else
+			visibleFrames = FindMonsterFrames(*pFramePack, drawBody, drawAction, direction, frame);
+
+		if (visibleFrames)
+		{
+			FRAME_ARRAY& FA = *visibleFrames;
+			CFrame& Frame = FA[frame];
 			
 			int sprite = Frame.GetSpriteID(),	//m_CreatureFPK[body][action][direction][frame].GetSpriteID(),
 				cx		= Frame.GetCX(),	//m_CreatureFPK[body][action][direction][frame].GetCX(),

@@ -5456,13 +5456,17 @@ C_VS_UI_LOGIN::C_VS_UI_LOGIN()
 
 	m_pC_button_group = new ButtonGroup(this);
 
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(118, 123, m_pC_login_menu.GetWidth(NEW_ID), m_pC_login_menu.GetHeight(NEW_ID), NEW_ID, this, PUSHED_NEW_ID, 1));
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(52, 123, m_pC_login_menu.GetWidth(OK), m_pC_login_menu.GetHeight(OK), OK, this, PUSHED_OK, 1));
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(156, 28, m_pC_login_menu.GetWidth(CANCEL), m_pC_login_menu.GetHeight(CANCEL), CANCEL, this, PUSHED_CANCEL, 1));
+	const bool compactPanel = m_pC_login_spk->GetWidth() == 140 && m_pC_login_spk->GetHeight() == 142;
+	const Point newID = compactPanel ? Point(78, 109) : Point(118, 123);
+	const Point ok = compactPanel ? Point(12, 109) : Point(52, 123);
+	const Point cancel = compactPanel ? Point(116, 5) : Point(156, 28);
+	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(newID.x, newID.y, m_pC_login_menu.GetWidth(NEW_ID), m_pC_login_menu.GetHeight(NEW_ID), NEW_ID, this, PUSHED_NEW_ID, 1));
+	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(ok.x, ok.y, m_pC_login_menu.GetWidth(OK), m_pC_login_menu.GetHeight(OK), OK, this, PUSHED_OK, 1));
+	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(cancel.x, cancel.y, m_pC_login_menu.GetWidth(CANCEL), m_pC_login_menu.GetHeight(CANCEL), CANCEL, this, PUSHED_CANCEL, 1));
 
-
-	// LineEditorVisual setting...
-	m_lev_id.SetPosition(x+LOGIN_ID_X, y+LOGIN_ID_Y);
+	m_login_id_rect = compactPanel ? Rect(8, 25, 120, 22) : Rect(LOGIN_ID_X, LOGIN_ID_Y, 130, 23);
+	m_login_password_rect = compactPanel ? Rect(8, 68, 120, 22) : Rect(LOGIN_PASSWORD_X, LOGIN_PASSWORD_Y, 130, 23);
+	m_lev_id.SetPosition(x + m_login_id_rect.x, y + m_login_id_rect.y);
 	
 	//if(g_pUserInformation->IsNetmarble)
 	if(g_pUserInformation->IsNetmarbleLogin)
@@ -5470,7 +5474,7 @@ C_VS_UI_LOGIN::C_VS_UI_LOGIN()
 	else
 		m_lev_id.SetByteLimit(10);
 
-	m_lev_password.SetPosition(x+LOGIN_PASSWORD_X, y+LOGIN_PASSWORD_Y);
+	m_lev_password.SetPosition(x + m_login_password_rect.x, y + m_login_password_rect.y);
 	m_lev_password.PasswordMode(true);
 
 	//if(g_pUserInformation->IsNetmarble)
@@ -5730,14 +5734,12 @@ bool C_VS_UI_LOGIN::MouseControl(UINT message, int _x, int _y)
 		case M_LEFTBUTTON_DOWN:
 		case M_LB_DOUBLECLICK:
 			{
-				Rect id_rt(LOGIN_ID_X, LOGIN_ID_Y, 130, 23);
-				Rect pass_rt(LOGIN_PASSWORD_X, LOGIN_PASSWORD_Y, 130, 23);
-				if (id_rt.IsInRect(_x, _y))
+				if (m_login_id_rect.IsInRect(_x, _y))
 				{
 					if (!m_lev_id.IsAcquire())
 						ChangeFocus();
 				}
-				else if (pass_rt.IsInRect(_x, _y))
+				else if (m_login_password_rect.IsInRect(_x, _y))
 				{
 					if (!m_lev_password.IsAcquire())
 						ChangeFocus();

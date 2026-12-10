@@ -16,7 +16,7 @@
 //----------------------------------------------------------------------
 class MAP_EFFECT {
 	public :		
-		MAP_EFFECT() { m_Type = MAP_EFFECT_ARRIVE3; }
+		MAP_EFFECT() : m_Type(MAP_EFFECT_ARRIVE3), m_SpriteID(0), m_X(0), m_Y(0), m_StepX(0), m_StepY(0), m_Count(0), m_maxCount(0) {}
 		~MAP_EFFECT() {}
 
 		void	Set(BYTE type, TYPE_SPRITEID sid, short x, short y, char sx, char sy, BYTE count)

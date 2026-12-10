@@ -267,6 +267,47 @@ inline		bool			IsAffectFromDarkness()
 // constructor/destructor
 //
 //----------------------------------------------------------------------
+
+static CSprite& GetRainDropSprite(int variant)
+{
+	static CSprite565 drops[3];
+	if (drops[0].GetWidth() == 0)
+	{
+		const WORD transparent = CSprite::GetColorkey();
+		const WORD tail = CDirectDraw::Color(12, 18, 25);
+		const WORD edge = CDirectDraw::Color(17, 24, 29);
+		const WORD highlight = CDirectDraw::Color(24, 29, 31);
+		WORD pixels[3][15] = {
+			{ transparent, transparent, tail,
+			  transparent, tail, edge,
+			  edge, highlight, edge,
+			  transparent, edge, transparent,
+			  transparent, transparent, transparent },
+			{ transparent, transparent, tail,
+			  transparent, edge, edge,
+			  edge, highlight, transparent,
+			  transparent, edge, transparent,
+			  transparent, transparent, transparent },
+			{ transparent, tail, transparent,
+			  tail, highlight, edge,
+			  transparent, edge, transparent,
+			  transparent, transparent, transparent,
+			  transparent, transparent, transparent }
+		};
+		const WORD heights[] = { 4, 4, 3 };
+		for (int i = 0; i < 3; ++i)
+			drops[i].SetPixel(pixels[i], 3 * sizeof(WORD), 3, heights[i]);
+	}
+
+	return drops[variant];
+}
+
+static int WrapRainCoordinate(int coordinate, int extent)
+{
+	const int wrapped = coordinate % extent;
+	return wrapped < 0 ? wrapped + extent : wrapped;
+}
+
 MTopView::MTopView()
 {
 	m_bInit = false;
@@ -834,8 +875,7 @@ MTopView::Release()
 
 	m_CreatureFPK.Release();			// Creature frames
 	
-	m_AddonManFPK.Release();				// Player addon frames
-	m_AddonWomanFPK.Release();				// Player addon frames
+	m_AddonFPK.Release();				// Player addon frames
 
 	m_OustersFPK.Release();				// Player addon frames
 	m_VampireFPK.Release();				// Player addon frames
@@ -868,8 +908,7 @@ MTopView::Release()
 
 	m_CreatureShadowFPK.Release();			// Creature frames
 	
-	m_AddonManShadowFPK.Release();				// Player addon frames	
-	m_AddonWomanShadowFPK.Release();				// Player addon frames	
+	m_AddonShadowFPK.Release();				// Player addon frames
 
 	m_OustersShadowFPK.Release();			// Player addon frames	
 	m_VampireShadowFPK.Release();			// Player addon frames	
@@ -886,8 +925,7 @@ MTopView::Release()
 //#if __CONTENTS(__ONIBLA)
 	m_CreatureSPK2.Release();			// Creature Sprite들
 //#endif //__ONIBLA
-	m_AddonManSPK.Release();		// Sprite들		
-	m_AddonWomanSPK.Release();		// Sprite들		
+	m_AddonSPK.Release();		// Sprite들
 
 	m_OustersSPK.Release();
 	m_VampireSPK.Release();
@@ -934,8 +972,7 @@ MTopView::Release()
 	//------------------------------------------------------
 	DEBUG_ADD("MTV-Rel-SSPK");
 
-	m_AddonManSSPK.Release();			// Sprite들		
-	m_AddonWomanSSPK.Release();			// Sprite들		
+	m_AddonSSPK.Release();			// Sprite들
 
 	m_OustersSSPK.Release();			// Sprite들		
 	m_VampireSSPK.Release();
@@ -2019,8 +2056,7 @@ MTopView::InitSprites()
 //		m_AddonSPK.Init( numAddonSPK, CDirectDraw::Is565() );	
 //	}
 	
-	m_AddonManSPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_ISPRITE_ADDON_MAN").c_str());
-	m_AddonWomanSPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_ISPRITE_ADDON_WOMAN").c_str());
+	m_AddonSPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_ISPRITE_ADDON").c_str());
 
 	m_OustersSPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_ISPRITE_OUSTERS").c_str());
 	m_VampireSPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_ISPRITE_VAMPIRE").c_str());
@@ -2058,8 +2094,7 @@ MTopView::InitSprites()
 
 
 	// Shadow Sprite Pack
-	m_AddonManSSPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_SSPRITE_ADDON_MAN").c_str());
-	m_AddonWomanSSPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_SSPRITE_ADDON_WOMAN").c_str());
+	m_AddonSSPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_SSPRITE_ADDON").c_str());
 
 	m_OustersSSPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_SSPRITE_OUSTERS").c_str());
 	m_VampireSSPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_SSPRITE_VAMPIRE").c_str());
@@ -4728,16 +4763,11 @@ MTopView::InitCreatureFrames()
 	// Load from File
 	//------------------------------------------------
 	ivfstream AddonManFile2;
- 	if (!FileOpenBinary(g_pFileDef->getProperty("FILE_CFRAME_ADDON_MAN").c_str(), AddonManFile2))
+	if (!FileOpenBinary(g_pFileDef->getProperty("FILE_CFRAME_ADDON").c_str(), AddonManFile2))
  		return false;
- 	m_AddonManFPK.LoadFromFile(AddonManFile2);
+	m_AddonFPK.LoadFromFile(AddonManFile2);
 	AddonManFile2.close();
 
-	ivfstream AddonWomanFile2;
- 	if (!FileOpenBinary(g_pFileDef->getProperty("FILE_CFRAME_ADDON_WOMAN").c_str(), AddonWomanFile2))
- 		return false;
- 	m_AddonWomanFPK.LoadFromFile(AddonWomanFile2);
-	AddonWomanFile2.close();
 
 
 /*
@@ -4797,7 +4827,7 @@ MTopView::InitCreatureFrames()
 
 	std::ofstream AddonSpriteDefFile("AddonSpriteDef.txt");
 
-	ACTION_FRAME_ARRAY &AFA = m_AddonManFPK[0];
+	ACTION_FRAME_ARRAY &AFA = m_AddonFPK[0];
 
 	int AFASize = AFA.GetSize();
 
@@ -4857,16 +4887,11 @@ MTopView::InitCreatureFrames()
 	// 그림자 - Load from File
 	//------------------------------------------------
 	ivfstream AddonManShadowFile2;
-	if (!FileOpenBinary(g_pFileDef->getProperty("FILE_CFRAME_ADDON_MAN_SHADOW").c_str(), AddonManShadowFile2))
+	if (!FileOpenBinary(g_pFileDef->getProperty("FILE_CFRAME_ADDON_SHADOW").c_str(), AddonManShadowFile2))
 		return false;
-	m_AddonManShadowFPK.LoadFromFile(AddonManShadowFile2);
+	m_AddonShadowFPK.LoadFromFile(AddonManShadowFile2);
 	AddonManShadowFile2.close();
 
-	ivfstream AddonWomanShadowFile2;
-	if (!FileOpenBinary(g_pFileDef->getProperty("FILE_CFRAME_ADDON_WOMAN_SHADOW").c_str(), AddonWomanShadowFile2))
-		return false;
-	m_AddonWomanShadowFPK.LoadFromFile(AddonWomanShadowFile2);
-	AddonWomanShadowFile2.close();
 	
 	ivfstream OustersShadowFile2;
 	if (!FileOpenBinary(g_pFileDef->getProperty("FILE_CFRAME_OUSTERS_SHADOW").c_str(), OustersShadowFile2))
@@ -10036,7 +10061,12 @@ MTopView::GetSelectedObjectSprite(int x, int y, BYTE_ATTRIBUTE actionTarget)
 							objectPixelPoint.y -= firstZonePixel.y;
 
 							// Creature가 화면에 존재하는 영역을 계산해낸다.	
-							frame = m_CreatureFPK[pCreature->GetCreatureFrameID(0)][pCreature->GetAction()][pCreature->GetDirection()][pCreature->GetFrame()];
+							int hitFrame = pCreature->GetFrame();
+							FRAME_ARRAY* frames = FindMonsterFrames(m_CreatureFPK, pCreature->GetCreatureFrameID(0),
+								pCreature->GetAction(), pCreature->GetDirection(), hitFrame);
+							if (!frames)
+								continue;
+							frame = (*frames)[hitFrame];
 							
 							// 현재 Sprite가 화면에 출력되는 위치
 							objectPixelPoint.x += frame.GetCX();
@@ -10196,7 +10226,12 @@ MTopView::GetSelectedObjectSprite(int x, int y, BYTE_ATTRIBUTE actionTarget)
 							objectPixelPoint.y -= firstZonePixel.y;
 
 							// Creature가 화면에 존재하는 영역을 계산해낸다.	
-							frame = m_CreatureFPK[pCreature->GetCreatureFrameID(0)][pCreature->GetAction()][pCreature->GetDirection()][pCreature->GetFrame()];
+							int hitFrame = pCreature->GetFrame();
+							FRAME_ARRAY* frames = FindMonsterFrames(m_CreatureFPK, pCreature->GetCreatureFrameID(0),
+								pCreature->GetAction(), pCreature->GetDirection(), hitFrame);
+							if (!frames)
+								continue;
+							frame = (*frames)[hitFrame];
 							
 							// 현재 Sprite가 화면에 출력되는 위치
 							objectPixelPoint.x += frame.GetCX();
@@ -10256,7 +10291,12 @@ MTopView::GetSelectedObjectSprite(int x, int y, BYTE_ATTRIBUTE actionTarget)
 							objectPixelPoint.y -= firstZonePixel.y;
 
 							// Creature가 화면에 존재하는 영역을 계산해낸다.	
-							frame = m_CreatureFPK[pCreature->GetCreatureFrameID(0)][pCreature->GetAction()][pCreature->GetDirection()][pCreature->GetFrame()];
+							int hitFrame = pCreature->GetFrame();
+							FRAME_ARRAY* frames = FindMonsterFrames(m_CreatureFPK, pCreature->GetCreatureFrameID(0),
+								pCreature->GetAction(), pCreature->GetDirection(), hitFrame);
+							if (!frames)
+								continue;
+							frame = (*frames)[hitFrame];
 							
 							// 현재 Sprite가 화면에 출력되는 위치
 							objectPixelPoint.x += frame.GetCX();
@@ -15194,7 +15234,7 @@ MTopView::DrawZone(int firstPointX,int firstPointY)
 
 					int spriteID = m_pZone->GetSector(x,y).GetSpriteID();
 
-					if (spriteID==SPRITEID_NULL)
+					if (spriteID == SPRITEID_NULL || static_cast<DWORD>(spriteID) >= m_TileSPK.GetSize())
 					{
 #ifdef __DEBUG_OUTPUT__
 						if( m_pZone->GetID() == 3001 && m_pZone->GetSector(x,y).IsBlockAny() )
@@ -17118,97 +17158,47 @@ if (!m_pSurface->Lock()) return;
 			int gapX = (m_FirstZonePixel.x - g_pWeather->GetStartX()) % SURFACE_WIDTH;
 			int gapY = (m_FirstZonePixel.y - g_pWeather->GetStartY()) % SURFACE_HEIGHT;
 
+			const int weatherType = g_pWeather->GetWeatherType();
 			for (i=0; i<g_pWeather->GetSize(); i++)
 			{
-				const MAP_EFFECT& MapEffect = (*g_pWeather)[i];
+				const MAP_EFFECT& effect = (*g_pWeather)[i];
+				if (!effect.IsActive())
+					continue;
 
-				// 멈추지 않은 것이면...
-				if (MapEffect.IsActive())
+				const TYPE_SPRITEID sprite = effect.GetSpriteID();
+				point.x = effect.GetX() - gapX;
+				point.y = effect.GetY() - gapY;
+
+				if (weatherType == MWeather::WEATHER_RAIN)
 				{
-					point.x = MapEffect.GetX() - gapX;
-					point.y = MapEffect.GetY() - gapY;
-
-					if (point.x < 0) point.x += SURFACE_WIDTH;
-					else if (point.x > SURFACE_WIDTH) point.x -= SURFACE_WIDTH;
-
-					if (point.y < 0) point.y += SURFACE_HEIGHT;
-					else if (point.y > SURFACE_HEIGHT) point.y -= SURFACE_HEIGHT;
-
-					if(g_pWeather->GetWeatherType() == MWeather::WEATHER_SPOT)
-					{
-						CSpriteSurface::SetEffect(CSpriteSurface::EFFECT_SCREEN_ALPHA);
-						CSpriteSurface::s_Value1 = MapEffect.GetCount()*32/MapEffect.GetMaxCount();
-						m_pSurface->BltSpriteEffect(&point, &m_WeatherSPK[ MapEffect.GetSpriteID() ]);
-					}
-//						m_pSurface->BltSpriteAlpha(&point, &m_WeatherSPK[ MapEffect.GetSpriteID() ], MapEffect.GetCount()*10/60);
-					else
-						m_pSurface->BltSprite(&point, &m_WeatherSPK[ MapEffect.GetSpriteID() ]);
-					//m_pSurface->BltSpriteAlpha(&point, &m_WeatherSPK[ MapEffect.GetSpriteID() ], 24);
-
-					/*
-					#ifdef OUTPUT_DEBUG
-						if (MapEffect.GetSpriteID()>20)
-						{
-							DEBUG_ADD_FORMAT("Weather[%d] : spriteID=%d", i, MapEffect.GetSpriteID());
-						}
-					#endif
-					*/
+					point.x = WrapRainCoordinate(point.x, SURFACE_WIDTH);
+					point.y = WrapRainCoordinate(point.y, SURFACE_HEIGHT);
+					if (effect.GetType() == MAP_EFFECT::MAP_EFFECT_FALL && sprite < 3)
+						m_pSurface->BltSpriteAlpha(&point, &GetRainDropSprite(sprite), 21);
+					else if (sprite < m_WeatherSPK.GetSize())
+						m_pSurface->BltSpriteAlpha(&point, &m_WeatherSPK[sprite], 19);
+					continue;
 				}
+
+				if (sprite >= m_WeatherSPK.GetSize())
+					continue;
+
+				if (point.x < 0) point.x += SURFACE_WIDTH;
+				else if (point.x > SURFACE_WIDTH) point.x -= SURFACE_WIDTH;
+
+				if (point.y < 0) point.y += SURFACE_HEIGHT;
+				else if (point.y > SURFACE_HEIGHT) point.y -= SURFACE_HEIGHT;
+
+				if (weatherType == MWeather::WEATHER_SPOT)
+				{
+					CSpriteSurface::SetEffect(CSpriteSurface::EFFECT_SCREEN_ALPHA);
+					CSpriteSurface::s_Value1 = effect.GetCount() * 32 / effect.GetMaxCount();
+					m_pSurface->BltSpriteEffect(&point, &m_WeatherSPK[sprite]);
+				}
+				else
+					m_pSurface->BltSprite(&point, &m_WeatherSPK[sprite]);
 			}
 		}
-
-
-		/*
-		//------------------------------------------------
-		// 테스트용 안개 출력
-		//------------------------------------------------
-		const int ZoneID = g_pZone->GetID();
-
-		if(ZoneID == 61 || ZoneID == 62 || ZoneID == 64 ||
-		   ZoneID == 1006 || ZoneID == 1123 || ZoneID == 1603)
-		{
-			CSprite* pFogSprite = &m_WeatherFullScreenSPK[0];
-			
-			POINT CloudPoint = {
-
-				-(m_FirstZonePixel.x % pFogSprite->GetWidth()) - pFogSprite->GetWidth(),
-				-(m_FirstZonePixel.y % pFogSprite->GetHeight()),
-			};
-			
-			POINT CurrentCloudPoint;
-			
-			const int speedv = 1;	
-			
-//			const int speedh = 10;
-//			const int pitchh = 3;
-//			int offsety = (g_CurrentFrame % (pitchh * speedh)) / speedh;
-//			
-//			if((g_CurrentFrame / (pitchh * speedh)) % 2)
-//			{
-//				offsety = 2 - offsety;
-//			}
-		
-			CurrentCloudPoint.x = CloudPoint.x + (g_CurrentFrame % (pFogSprite->GetWidth() * speedv)) / speedv;
-			
-			int XSize = (SURFACE_WIDTH / pFogSprite->GetWidth()) + 3;
-			int YSize = (SURFACE_HEIGHT / pFogSprite->GetHeight()) + 2;
-		
-			for(int ix = 0; ix < XSize; ++ix)
-			{
-				CurrentCloudPoint.y = CloudPoint.y;
-				
-				for(int iy = 0; iy < YSize; ++iy)
-				{
-					//m_pSurface->BltSpriteAlpha(&CurrentCloudPoint, pFogSprite, 8);
-					m_pSurface->BltSpriteDarkness(&CurrentCloudPoint, pFogSprite, 16);
-					CurrentCloudPoint.y += pFogSprite->GetHeight();
-				}
-				
-				CurrentCloudPoint.x += pFogSprite->GetWidth();
-			}
-		}
-		*/
-
 
 		__END_PROFILE("DrawWeather")
 
@@ -17855,7 +17845,7 @@ MTopView::DrawTileSurface()
 		
 			int spriteID = m_pZone->GetSector(x,y).GetSpriteID();
 
-			if (spriteID==SPRITEID_NULL)
+			if (spriteID == SPRITEID_NULL || static_cast<DWORD>(spriteID) >= m_TileSPK.GetSize())
 			{
 #ifdef __DEBUG_OUTPUT__ 
 				if( g_pZone->GetID() == 3001 && m_pZone->GetSector(x,y).IsBlockAny() )
@@ -19984,7 +19974,7 @@ MTopView::DrawImageObject(POINT* pPoint, MImageObject* pImageObject)
 				CFrame &FrameShadow = m_ImageObjectShadowFPK[ pAnimationObject->GetFrameID() ][ pAnimationObject->GetFrame() ];
 				sprite = FrameShadow.GetSpriteID();
 
-				if (sprite != SPRITEID_NULL)	
+				if (sprite != SPRITEID_NULL && sprite < m_ImageObjectSSPK.GetSize())
 				{			
 					pointTemp.x += (FrameShadow.GetCX());
 					pointTemp.y += (FrameShadow.GetCY());
@@ -20007,9 +19997,16 @@ MTopView::DrawImageObject(POINT* pPoint, MImageObject* pImageObject)
 				//--------------------------------
 				case BLT_NORMAL :
 				{
-					int currentFrame = g_CurrentFrame % m_ImageObjectFPK[ pAnimationObject->GetFrameID() ].GetSize();
-					
-					CFrame &Frame = m_ImageObjectFPK[ pAnimationObject->GetFrameID() ][ currentFrame ];
+					const int frameID = pAnimationObject->GetFrameID();
+					if (frameID < 0 || frameID >= m_ImageObjectFPK.GetSize())
+						break;
+
+					FRAME_ARRAY& frames = m_ImageObjectFPK[frameID];
+					if (frames.GetSize() == 0)
+						break;
+
+					const int currentFrame = g_CurrentFrame % frames.GetSize();
+					CFrame& Frame = frames[currentFrame];
 					sprite = Frame.GetSpriteID();
 					if(sprite >= m_ImageObjectSPK.GetSize())
 						break;
@@ -20170,18 +20167,22 @@ MTopView::DrawImageObject(POINT* pPoint, MImageObject* pImageObject)
 				//--------------------------------
 				case BLT_EFFECT :
 				{
-					int fid = pAnimationObject->GetFrameID();
-					if( fid < m_EffectAlphaFPK.GetSize() )
+					const int fid = pAnimationObject->GetFrameID();
+					if (fid >= 0 && fid < m_EffectAlphaFPK.GetSize() && fid < m_EffectAlphaPPK.GetSize())
 					{
-						CEffectFrame &Frame = m_EffectAlphaFPK[ fid ][ 0 ][ pAnimationObject->GetFrame() ];
+						const EFFECTFRAME_ARRAY& frames = m_EffectAlphaFPK[fid][0];
+						const int frame = pAnimationObject->GetFrame();
+						if (frame < 0 || frame >= frames.GetSize())
+							break;
 
+						const CEffectFrame& Frame = frames[frame];
 						sprite = Frame.GetSpriteID();
-						
-						// 좌표 보정
+						if (static_cast<DWORD>(sprite) >= m_EffectAlphaSPK.GetSize())
+							break;
+
 						pPoint->x += Frame.GetCX();
 						pPoint->y += Frame.GetCY();
-						
-						DRAW_ALPHASPRITEPAL(pPoint, sprite, m_EffectAlphaSPK, m_EffectAlphaPPK[fid])//, m_EffectAlphaSPKI, m_EffectAlphaSPKFile)					
+						DRAW_ALPHASPRITEPAL(pPoint, sprite, m_EffectAlphaSPK, m_EffectAlphaPPK[fid])
 								
 						//-------------------------------------------------------
 						// H/W 가속이 되는 경우이면...
@@ -20769,10 +20770,6 @@ MTopView::DrawAttachEffect(POINT* pPoint, ATTACHEFFECT_LIST::const_iterator iEff
 					{
 						// FRAMEID_NULL인걸 체크한다. min( , ) -_-;
 						int action = pCreature->GetAction();
-						if (pCreature->IsSlayerCharacter())
-						{
-							action = SlayerActionSpecialization((MCreatureWear*)pCreature, action);
-						}
 						if(action == ACTION_ADVANCEMENT_SLAYER_MAGIC_ATTACK || 
 							action == ACTION_ADVANCEMENT_OUSTERS_MAGIC_ATTACK || 
 							action == ACTION_ADVANCEMENT_MAGIC_ATTACK)
@@ -20855,9 +20852,20 @@ MTopView::DrawAttachEffect(POINT* pPoint, ATTACHEFFECT_LIST::const_iterator iEff
 						}
 					}
 					
+					if (frameID < 0 || frameID >= m_EffectAlphaFPK.GetSize() ||
+						frameID >= m_EffectAlphaPPK.GetSize() || direction < 0 || direction >= 8)
+					{
+						++iEffect;
+						continue;
+					}
 					EFFECTFRAME_ARRAY &EFA = m_EffectAlphaFPK[frameID][direction];
 					
-					frame = min( frame, EFA.GetSize()-1 );					
+					if (EFA.GetSize() == 0)
+					{
+						++iEffect;
+						continue;
+					}
+					frame = max(0, min(frame, EFA.GetSize() - 1));
 
 					CEffectFrame &Frame = EFA[frame];
 
@@ -20876,8 +20884,18 @@ MTopView::DrawAttachEffect(POINT* pPoint, ATTACHEFFECT_LIST::const_iterator iEff
 						while (iID != idList.end())
 						{
 							int pairFrameID = *iID;	//(*g_pEffectSpriteTypeTable)[sest].PairFrameID;
+							if (pairFrameID < 0 || pairFrameID >= m_EffectAlphaFPK.GetSize() ||
+								pairFrameID >= m_EffectAlphaPPK.GetSize())
+							{
+								++iID;
+								continue;
+							}
 							EFFECTFRAME_ARRAY& EA = m_EffectAlphaFPK[pairFrameID][direction];
-							
+							if (EA.GetSize() == 0)
+							{
+								++iID;
+								continue;
+							}
 							int tempFrame = frame % EA.GetSize();
 
 							CEffectFrame &Frame = EA[tempFrame];
@@ -20892,7 +20910,7 @@ MTopView::DrawAttachEffect(POINT* pPoint, ATTACHEFFECT_LIST::const_iterator iEff
 							{
 								int sprite = Frame.GetSpriteID();	//m_EffectAlphaFPK[(*iEffect)->GetFrameID()][direction][(*iEffect)->GetFrame()].GetSpriteID();
 
-								if (sprite!=SPRITEID_NULL)
+								if (sprite != SPRITEID_NULL && static_cast<DWORD>(sprite) < m_EffectAlphaSPK.GetSize())
 								{
 									// Frame 좌표 보정
 									pointTemp = *pPoint;
@@ -20968,7 +20986,7 @@ MTopView::DrawAttachEffect(POINT* pPoint, ATTACHEFFECT_LIST::const_iterator iEff
 					{
 						int sprite = Frame.GetSpriteID();	//m_EffectAlphaFPK[(*iEffect)->GetFrameID()][direction][(*iEffect)->GetFrame()].GetSpriteID();
 
-						if (sprite!=SPRITEID_NULL)
+						if (sprite != SPRITEID_NULL && static_cast<DWORD>(sprite) < m_EffectAlphaSPK.GetSize())
 						{
 							// Frame 좌표 보정
 							pointTemp = *pPoint;
@@ -24591,8 +24609,8 @@ MTopView::ExcuteOustersFinEvent()
 						{
 							clothes = addonInfo.FrameID;
 
-							CCreatureFramePack& addonFPK = pCreatureWear->IsMale() ? m_AddonManFPK : m_AddonWomanFPK;
-							CIndexSpritePack&	addonSPK = pCreatureWear->IsMale() ? m_AddonManSPK : m_AddonWomanSPK;
+							CCreatureFramePack& addonFPK = m_AddonFPK;
+							CIndexSpritePack&	addonSPK = m_AddonSPK;
 							
 							FRAME_ARRAY &FA = addonFPK[clothes][action][direction];
 							

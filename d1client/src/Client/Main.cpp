@@ -248,6 +248,17 @@ bool ParsingRealServer(const char* pCommandLine, int Dimention, REALSERVER_INFO 
 	return true;
 }
 
+static bool ReadDarkEdenLanguage(const char* line, DARKEDEN_LANGUAGE& language)
+{
+	int value = 0;
+	if (sscanf(line, "LANGUAGE %d", &value) != 1 ||
+		value < DARKEDEN_KOREAN || value >= DARKEDEN_LANGUAGE_MAX)
+		return false;
+
+	language = static_cast<DARKEDEN_LANGUAGE>(value);
+	return true;
+}
+
 DARKEDEN_LANGUAGE CheckDarkEdenLanguage()
 {
 	// Language Á¤º¸´Â DATA\INFO\Infodata.rpk ¿¡ µé¾îÀÖ´Ù.
@@ -257,30 +268,28 @@ DARKEDEN_LANGUAGE CheckDarkEdenLanguage()
 	if( g_pFileDef == NULL )
 		return DARKEDEN_KOREAN;
 
+	const std::string languageFile = g_pFileDef->getProperty("FILE_LANGUAGE_INFO");
+	const std::string loosePath = "Data\\Info\\" + languageFile;
+	DARKEDEN_LANGUAGE language = DARKEDEN_KOREAN;
+	std::ifstream configuration(loosePath.c_str());
+	std::string line;
+	while (std::getline(configuration, line))
+		if (ReadDarkEdenLanguage(line.c_str(), language))
+			return language;
+
 	rarfile.SetRAR(g_pFileDef->getProperty("FILE_INFO_DATA").c_str(), RPK_PASSWORD);
-	rarfile.Open(g_pFileDef->getProperty("FILE_LANGUAGE_INFO").c_str() );
+	rarfile.Open(languageFile.c_str());
 
 	if( !rarfile.IsSet() )
 		return DARKEDEN_KOREAN;
 
 	char szLine[512];
-	int num = 0;
-
-	while( rarfile.GetString( szLine, 512 ) )
-	{
-		if( szLine[0] == ';' || strlen( szLine ) <= 0 )
-			continue;
-
-		if( strncmp( szLine, "LANGUAGE",8 ) == 0 )
-		{
-			sscanf(szLine+8,"%d",&num);
+	while (rarfile.GetString(szLine, sizeof(szLine)))
+		if (ReadDarkEdenLanguage(szLine, language))
 			break;
-		}
-	}
 
 	rarfile.Release();
-
-	return (DARKEDEN_LANGUAGE)(DARKEDEN_KOREAN + num );
+	return language;
 }
 
 

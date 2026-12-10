@@ -20,6 +20,10 @@
 #include "AddonDef.h"
 #include "MCreatureWear.h"
 
+// The title gallery still uses its split preview frame packs.
+static constexpr int SlayerPreviewCoat = 17;
+static constexpr int SlayerPreviewGunMove = 36;
+
 int	g_ACAddonOrder[ DIRECTION_MAX ][ AC_ADDON_MAX ] =
 {
 	{ AC_ADDON_MOTOR, AC_ADDON_BODY, AC_ADDON_HELM, AC_ADDON_SHOULDER, AC_ADDON_RIGHTHAND, AC_ADDON_LEFTHAND },
@@ -247,20 +251,20 @@ void	C_VS_UI_NEWCHAR::_ShowCharacterSlayer( int _x, int _y, S_SLOT* p_slot, int 
 	const bool useGun = manInfo.right == M_SR || manInfo.right == M_AR ||
 						manInfo.right == M_SG || manInfo.right == M_SMG;
 
-	int clothes = ADDONID_COAT1;
+	int clothes = SlayerPreviewCoat;
 	int action = enable ? ACTION_MOVE : ACTION_STAND;
 	int direction = DOWN;
 
 	// 총은 걷는게 다르다.
 	if(action == ACTION_MOVE && useGun)
 	{
-		action = ACTION_SLAYER_MOVE_GUN;
+		action = SlayerPreviewGunMove;
 	}
 
 	CPoint drawPoint;
 
 	// COAT1을 기준으로 프레임을 맞춘다.
-	index %= addonFPK[ADDONID_COAT1][action][m_chDirection].GetSize();
+	index %= addonFPK[SlayerPreviewCoat][action][m_chDirection].GetSize();
 
 	// 본격적인 그리기 시작
 	for(int i = 0; i < ADDON_MAX; ++i)
@@ -940,20 +944,20 @@ void	C_VS_UI_NEWCHAR::_ShowCharacterSlayer( int _x, int _y, S_SLOT* p_slot, int 
 	const bool useGun = manInfo.right == M_SR || manInfo.right == M_AR ||
 						manInfo.right == M_SG || manInfo.right == M_SMG;
 
-	int clothes = ADDONID_COAT1;
+	int clothes = SlayerPreviewCoat;
 	int action = enable ? ACTION_MOVE : ACTION_STAND;
 	int direction = DOWN;
 
 	// 총은 걷는게 다르다.
 	if(action == ACTION_MOVE && useGun)
 	{
-		action = ACTION_SLAYER_MOVE_GUN;
+		action = SlayerPreviewGunMove;
 	}
 
 	CPoint drawPoint;
 
 	// COAT1을 기준으로 프레임을 맞춘다.
-	index %= addonFPK[ADDONID_COAT1][action][direction].GetSize();
+	index %= addonFPK[SlayerPreviewCoat][action][direction].GetSize();
 
 	// 본격적인 그리기 시작
 	for(int i = 0; i < ADDON_MAX; ++i)

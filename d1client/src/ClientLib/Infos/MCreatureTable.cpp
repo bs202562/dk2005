@@ -432,26 +432,9 @@ CREATURETABLE_INFO::LoadFromFile(ivfstream& file, bool legacy)
 		file.read(reinterpret_cast<char*>(sounds), legacyActions * SIZE_SOUNDID);
 		file.read(reinterpret_cast<char*>(counts), legacyActions * sizeof(int));
 
-		// These indices follow the two Slayer action enumerations. Other tribes
-		// retain the original indices and append the newer actions at the end.
-		static constexpr int slayerOrder[] = {
-			0, 1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 9, 10, 15, 16, 12, 18,
-			19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34
-		};
-		if (IsSlayer())
-		{
-			for (int i = 0; i < static_cast<int>(sizeof(slayerOrder) / sizeof(slayerOrder[0])) && i < max; ++i)
-			{
-				m_pActionSound[i] = sounds[slayerOrder[i]];
-				m_pActionCount[i] = counts[slayerOrder[i]];
-			}
-		}
-		else
-		{
-			const int commonActions = (std::min)(legacyActions, max);
-			std::copy_n(sounds, commonActions, m_pActionSound);
-			std::copy_n(counts, commonActions, m_pActionCount);
-		}
+		const int commonActions = (std::min)(legacyActions, max);
+		std::copy_n(sounds, commonActions, m_pActionSound);
+		std::copy_n(counts, commonActions, m_pActionCount);
 	}
 	else
 	{

@@ -228,6 +228,8 @@ class MTopView : public MRequestMode {
 		void		ReleaseUselessCreatureSPKExcept(const INT_ORDERED_LIST& listUse);
 		void		AddMonsterSpriteTypes(const INT_ORDERED_LIST& liseUse);
 
+		int GetSlayerFrameCount(const MCreature& creature, int action);
+		static FRAME_ARRAY* FindMonsterFrames(CCreatureFramePack& pack, int body, int action, int direction, int& frame);
 		CIndexSprite& GetCreatureSprite(int spriteIdx, int body); 
 
 		CShadowSprite& GetCreatureShadowSprite(int spriteIdx, int body); 
@@ -587,8 +589,7 @@ class MTopView : public MRequestMode {
 		//------------------------------------------------------		
 		CCreatureFramePack		m_CreatureFPK;			// Creature frames
 		
-		CCreatureFramePack		m_AddonManFPK;			// Player addon man frames
-		CCreatureFramePack		m_AddonWomanFPK;		// Player addon woman frames
+		CCreatureFramePack		m_AddonFPK;			// Player addon man frames
 
 		CCreatureFramePack		m_OustersFPK;			// Ousters frames
 		CCreatureFramePack		m_VampireFPK;			// Vampire frames
@@ -612,8 +613,7 @@ class MTopView : public MRequestMode {
 		
 		CCreatureFramePack		m_CreatureShadowFPK;			// Creature frames
 		
-		CCreatureFramePack		m_AddonManShadowFPK;			// Player addon man frames
-		CCreatureFramePack		m_AddonWomanShadowFPK;			// Player addon woman frames
+		CCreatureFramePack		m_AddonShadowFPK;			// Player addon man frames
 
 		CCreatureFramePack		m_OustersShadowFPK;			// Ousters frames
 		CCreatureFramePack		m_VampireShadowFPK;			// Vampire frames
@@ -641,8 +641,7 @@ class MTopView : public MRequestMode {
 		CIndexSpritePack		m_CreatureSPK2;
 //#endif //__ONIBLA
 		
-		CIndexSpritePack		m_AddonManSPK;			// Sprite들
-		CIndexSpritePack		m_AddonWomanSPK;		// Sprite들
+		CIndexSpritePack		m_AddonSPK;			// Sprite들
 
 		CIndexSpritePack		m_OustersSPK;			// Sprite들
 		CIndexSpritePack		m_VampireSPK;			// Sprite들
@@ -680,8 +679,7 @@ class MTopView : public MRequestMode {
 		// Shadow SpritePack
 		//------------------------------------------------------
 		
-		CShadowSpritePack		m_AddonManSSPK;			// Sprite들	
-		CShadowSpritePack		m_AddonWomanSSPK;		// 
+		CShadowSpritePack		m_AddonSSPK;			// Sprite들
 
 		CShadowSpritePack		m_CreatureSSPK;
 //#if __CONTENTS(__ONIBLA)
@@ -1037,7 +1035,6 @@ class MTopView : public MRequestMode {
 		void	ClearDrawNameCreature();
 		bool	IsDrawNameCreature(MCreature* pCreature);
 		
-		int		SlayerActionSpecialization(const MCreatureWear* creatureWear, int originAction) const;
 		
 		std::map< DWORD, DrawCreatureExceptionProc >	m_ExceptionProcMap;
 

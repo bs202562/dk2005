@@ -292,6 +292,8 @@ private:
 	LineEditorVisual			m_lev_id;
 	LineEditorVisual			m_lev_password;
 	std::string					m_lev_id_backup;
+	Rect						m_login_id_rect;
+	Rect						m_login_password_rect;
 
 	//INPUT_POSITION	m_e_ip; // input position
 

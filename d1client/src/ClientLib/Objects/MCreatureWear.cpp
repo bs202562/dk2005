@@ -357,7 +357,7 @@ MCreatureWear::SetAddonHair(TYPE_FRAMEID id, WORD cs1)
 
 	// 초기화
 	addon.bAddon	= TRUE;			// 착용했나?	
-	addon.FrameID	= id;		// 복장
+	addon.FrameID	= IsSlayerCharacter() && IsFemale() ? id + SLAYER_FEMALE_ADDON_OFFSET : id;		// 복장
 
 	addon.ItemClass	= ITEM_CLASS_NULL;	// item class
 
@@ -1060,7 +1060,7 @@ MCreatureWear::RemoveAddonItem( MItem* pItem )
 						else
 						{
 							//addon.FrameID	= IsMale()? ADDONID_COAT0_MALE : ADDONID_COAT0_FEMALE;
-							addon.FrameID	= ADDONID_COAT1;
+							addon.FrameID	= IsMale() ? ADDONID_COAT0 : ADDONID_COAT0 + SLAYER_FEMALE_ADDON_OFFSET;
 
 							// 2005, 2, 18, sobeit modify start - 승직 슬레이어 ADDON_COAT의 ColorSet1은 머리 색깔이다.
 							if(!IsAdvancementClass())
@@ -1118,7 +1118,7 @@ MCreatureWear::RemoveAddonItem( MItem* pItem )
 						// 초기화
 						addon.bAddon	= TRUE;
 						//addon.FrameID	= IsMale()? ADDONID_TROUSER0_MALE : ADDONID_TROUSER0_FEMALE;
-						addon.FrameID	= ADDONID_TROUSER1;
+						addon.FrameID	= IsMale() ? ADDONID_TROUSER0 : ADDONID_TROUSER0 + SLAYER_FEMALE_ADDON_OFFSET;
 
 						addon.ItemClass	= ITEM_CLASS_TROUSER;
 						addon.ItemType	= 0;
@@ -1284,7 +1284,7 @@ MCreatureWear::SetCreatureType(TYPE_CREATURETYPE type)
 		// 초기화
 		addon.bAddon	= TRUE;
 		//addon.FrameID	= IsMale()? ADDONID_COAT0_MALE : ADDONID_COAT0_FEMALE;
-		addon.FrameID	= ADDONID_COAT1;
+		addon.FrameID	= IsMale() ? ADDONID_COAT0 : ADDONID_COAT0 + SLAYER_FEMALE_ADDON_OFFSET;
 		
 		addon.ItemClass	= ITEM_CLASS_COAT;
 		addon.ItemType	= 0;
@@ -1301,7 +1301,7 @@ MCreatureWear::SetCreatureType(TYPE_CREATURETYPE type)
 		// 초기화
 		addon2.bAddon	= TRUE;
 		//addon2.FrameID	= IsMale()? ADDONID_TROUSER0_MALE : ADDONID_TROUSER0_FEMALE;
-		addon2.FrameID	= ADDONID_TROUSER1;
+		addon2.FrameID	= IsMale() ? ADDONID_TROUSER0 : ADDONID_TROUSER0 + SLAYER_FEMALE_ADDON_OFFSET;
 		
 		addon2.ItemClass	= ITEM_CLASS_TROUSER;
 		addon2.ItemType	= 0;

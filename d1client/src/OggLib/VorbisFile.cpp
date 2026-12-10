@@ -85,8 +85,9 @@ bool VorbisFile::Open(std::string sFileName)
 	
 	//Ogg 비트 스트림을 연다.
 	int res = ov_open_callbacks((void*)&m_StreamSrc, &m_VorbisFile, NULL, 0, cb);		
-	if ( res < 0 )
+	if (res < 0)
 	{
+		m_StreamSrc.Close();
 		return false;
 	}
 
@@ -94,6 +95,7 @@ bool VorbisFile::Open(std::string sFileName)
 
 	if(!GetSreamInfo())
 	{
+		Close();
 		return false;
 	}
 
@@ -193,6 +195,9 @@ bool VorbisFile::Close()
 	
 	//Vorbis 파일 스트림을 닫아버린다.
 	ov_clear(&m_VorbisFile);
+	m_StreamSrc.Close();
+	m_bOpen = false;
+	m_bEOF = false;
 
 	return true;
 }

@@ -96,54 +96,19 @@ MWeather::SetRain(BYTE number)
 	//------------------------------------------------
 	if (m_WeatherType == WEATHER_RAIN)
 	{
-		//----------------------------------------
-		// 같은 수의 비가 오는 경우...
-		//----------------------------------------
 		if (number == m_nMapEffect)
 			return;
 
-		//----------------------------------------
-		// 아닌 경우
-		//----------------------------------------
-		// 새로 메모리를 잡고 
-		MAP_EFFECT*		pMapEffect = new MAP_EFFECT [ number ];
+		MAP_EFFECT* effects = new MAP_EFFECT[number];
+		const BYTE active = (std::min)(m_nActiveMapEffect, number);
+		std::copy_n(m_pMapEffect, active, effects);
 
-		//----------------------------------------
-		// 비가 더 많이 오는 경우
-		//----------------------------------------
-		int i;
-		if (number > m_nMapEffect)
-		{
-			// 현재 비를 새로운 메모리로 복사..
-			for (i=0; i<m_nActiveMapEffect; i++)
-			{
-				pMapEffect[i] = m_pMapEffect[i];
-			}	
-			
-			// 점차 비가 더 오게 한다.
-			m_MoreEffectCount = 2;
-		}
-		//----------------------------------------
-		// 비가 적게 오는 경우
-		//----------------------------------------
-		else
-		{
-			m_nActiveMapEffect = min( m_nActiveMapEffect, number );
-
-			for (i=0; i<m_nActiveMapEffect; i++)
-			{
-				pMapEffect[i] = m_pMapEffect[i];
-			}
-		}
-
-		// 현재 메모리 제거
 		Release();
-
-		// 위에서 생성한 비를 설정..
-		m_WeatherType	= WEATHER_RAIN;	
-		m_pMapEffect = pMapEffect;
+		m_WeatherType = WEATHER_RAIN;
+		m_pMapEffect = effects;
 		m_nMapEffect = number;
-		
+		m_nActiveMapEffect = active;
+		m_MoreEffectCount = 2;
 		return;
 	}
 
@@ -727,10 +692,7 @@ MWeather::Action()
 			// 
 			BYTE start = m_nActiveMapEffect;
 
-			m_nActiveMapEffect += 5;
-
-			if (m_nActiveMapEffect > m_nMapEffect)
-				m_nActiveMapEffect = m_nMapEffect;
+			m_nActiveMapEffect = static_cast<BYTE>((std::min<int>)(m_nMapEffect, m_nActiveMapEffect + 5));
 
 			BYTE i;
 			

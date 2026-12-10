@@ -783,6 +783,9 @@ throw (NonBlockingIOException,
 		}
 
 	}
+	catch (const ConnectException&) {
+		throw;
+	}
 	catch (Throwable & t) {
 		cout << "SocketAPI::send_ex Exception Check!" << endl;
 		cout << t.toString() << endl;

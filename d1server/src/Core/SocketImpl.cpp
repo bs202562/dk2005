@@ -566,7 +566,10 @@ uint SocketImpl::send ( const void * buf , uint len , uint flags )
 
 
 
-	} catch ( Throwable & t ) {
+	} catch (const ConnectException&) {
+		throw;
+	}
+	catch ( Throwable & t ) {
 
 		cout << "SocketImpl::send Exception Check!" << endl;
 

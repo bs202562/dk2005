@@ -525,7 +525,7 @@ bool CTypePack<Type>::LoadFromFilePart(CSpriteSetManager& SSM)
 
 	for(; t<SSM.GetSize(); ++t, ++iID)
 	{
-		if(*iID != 0xFFFF)
+		if (*iID < m_Size)
 			Get(*iID);
 	}
 
@@ -535,7 +535,8 @@ bool CTypePack<Type>::LoadFromFilePart(CSpriteSetManager& SSM)
 template <class Type>
 bool CTypePack<Type>::ReleasePart(int first, int last)
 {
-	last = min(last, 0xFFFE);
+	first = max(first, 0);
+	last = min(last, m_Size - 1);
 
 	if(m_bSplitFile)
 	{
@@ -585,7 +586,7 @@ bool CTypePack<Type>::ReleasePart(COrderedList<TYPE_SPRITEID> list)
 
 		for(; t<list.GetSize(); t++, ++iID)
 		{
-			if(*iID == 0xFFFF) continue;
+			if (*iID >= m_Size) continue;
 			
 			WORD fileIdx = GetSplitFile(*iID);
 
@@ -609,7 +610,7 @@ bool CTypePack<Type>::ReleasePart(COrderedList<TYPE_SPRITEID> list)
 
 		for(; t<list.GetSize(); t++, ++iID)
 		{
-			if(*iID == 0xFFFF) continue;
+			if (*iID >= m_Size) continue;
 			m_pData[*iID].Release();
 		}
 	}
@@ -1285,11 +1286,8 @@ bool CTypePack2<TypeBase, Type1, Type2>::LoadFromFilePart(CSpriteSetManager& SSM
 
 	for(; t<SSM.GetSize(); ++t, ++iID)
 	{
-		if (*iID == 0xFFFF)
-			continue;
-		if (*iID >= m_Size)
-			return false;
-		Get(*iID);
+		if (*iID < m_Size)
+			Get(*iID);
 	}
 
 	return true;
@@ -1324,7 +1322,8 @@ bool CTypePack2<TypeBase, Type1, Type2>::LoadFromFilePart(const CSpriteSetManage
 template <class TypeBase, class Type1, class Type2>
 bool CTypePack2<TypeBase, Type1, Type2>::ReleasePart(int first, int last)
 {
-	last = min(last, 0xFFFE);
+	first = max(first, 0);
+	last = min(last, m_Size - 1);
 
 	if(m_bSplitFile)
 	{
@@ -1374,7 +1373,7 @@ bool CTypePack2<TypeBase, Type1, Type2>::ReleasePart(COrderedList<TYPE_SPRITEID>
 
 		for(; t<list.GetSize(); t++, ++iID)
 		{
-			if(*iID == 0xFFFF) continue;
+			if (*iID >= m_Size) continue;
 			
 			WORD fileIdx = GetSplitFile(*iID);
 
@@ -1398,7 +1397,7 @@ bool CTypePack2<TypeBase, Type1, Type2>::ReleasePart(COrderedList<TYPE_SPRITEID>
 
 		for(; t<list.GetSize(); t++, ++iID)
 		{
-			if(*iID == 0xFFFF) continue;
+			if (*iID >= m_Size) continue;
 			m_pData[*iID].Release();
 		}
 	}

@@ -931,6 +931,19 @@ C_VS_UI_TRIBE::~C_VS_UI_TRIBE()
 
 }
 
+namespace
+{
+constexpr int LegacyMenuButtonWidth = 105;
+constexpr int LegacyMenuButtonHeight = 19;
+constexpr int LegacySystemSprite = 3;
+
+bool UsesLegacyMainPanel(C_SPRITE_PACK& pack)
+{
+	return pack.GetHeight() <= 180 && pack.GetWidth(LegacySystemSprite) == 50 &&
+		pack.GetHeight(LegacySystemSprite) == 14;
+}
+}
+
 void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysButtonSpkFileName)
 {
 	//////////////////////////////////////////////////////////////////////////
@@ -945,44 +958,36 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 
 	//////////////////////////////////////////////////////////////////////////
 	// common buttons
-	int tab_x = 51, tab_y = 179, tab_gap = 24;
+	const bool legacy = UsesLegacyMainPanel(*m_pC_main_spk);
+	const int tab_gap = legacy ? 32 : 24;
+	const int tab_y = legacy ? h - 30 : 179;
+	int tab_x = legacy ? 8 : 51;
+	const int tabs[] = { MENU_INFO_ID, MENU_GUILD_ID, MENU_COMMUNITY_ID, MENU_SHOP_ID, MENU_HELP_ID };
+	const int currentSprites[] = { TAB_INFO_NORMAL, TAB_GUILD_NORMAL, TAB_COMMUNITY_NORMAL, TAB_SHOP_NORMAL, TAB_HELP_NORMAL };
+	const int legacySprites[] = { 0, 6, 9, m_pC_sys_button_spk->GetSize() >= 69 ? 66 : 3, 12 };
+	for (int i = 0; i < MENU_BUTTON_GROUP_COUNT; ++i)
+	{
+		const int sprite = legacy ? legacySprites[i] : currentSprites[i];
+		m_pC_common_button_group->Add(new C_VS_UI_EVENT_BUTTON(tab_x, tab_y,
+			m_pC_sys_button_spk->GetWidth(sprite), m_pC_sys_button_spk->GetHeight(sprite),
+			tabs[i], this, sprite));
+		tab_x += tab_gap;
+	}
 
-	m_pC_common_button_group->Add( new C_VS_UI_EVENT_BUTTON(tab_x, tab_y,
-		m_pC_sys_button_spk->GetWidth(TAB_INFO_NORMAL), m_pC_sys_button_spk->GetHeight(TAB_INFO_NORMAL),
-		MENU_INFO_ID, this, TAB_INFO_NORMAL) );
-	tab_x += tab_gap;
-
-	m_pC_common_button_group->Add( new C_VS_UI_EVENT_BUTTON(tab_x, tab_y,
-		m_pC_sys_button_spk->GetWidth(TAB_GUILD_NORMAL), m_pC_sys_button_spk->GetHeight(TAB_GUILD_NORMAL),
-		MENU_GUILD_ID, this, TAB_GUILD_NORMAL) );
-	tab_x += tab_gap;
-
-	m_pC_common_button_group->Add( new C_VS_UI_EVENT_BUTTON(tab_x, tab_y,
-		m_pC_sys_button_spk->GetWidth(TAB_COMMUNITY_NORMAL), m_pC_sys_button_spk->GetHeight(TAB_COMMUNITY_NORMAL),
-		MENU_COMMUNITY_ID, this, TAB_COMMUNITY_NORMAL) );
-	tab_x += tab_gap;
-
-	m_pC_common_button_group->Add( new C_VS_UI_EVENT_BUTTON(tab_x, tab_y,
-		m_pC_sys_button_spk->GetWidth(TAB_SHOP_NORMAL), m_pC_sys_button_spk->GetHeight(TAB_SHOP_NORMAL),
-		MENU_SHOP_ID, this, TAB_SHOP_NORMAL) );
-	tab_x += tab_gap;
-
-	m_pC_common_button_group->Add( new C_VS_UI_EVENT_BUTTON(tab_x, tab_y,
-		m_pC_sys_button_spk->GetWidth(TAB_HELP_NORMAL), m_pC_sys_button_spk->GetHeight(TAB_HELP_NORMAL),
-		MENU_HELP_ID, this, TAB_HELP_NORMAL) );
-	tab_x += tab_gap;
-
-	m_pC_common_button_group->Add( new C_VS_UI_EVENT_BUTTON(tab_x, tab_y,
-		m_pC_sys_button_spk->GetWidth(TAB_SYSTEM_NORMAL), m_pC_sys_button_spk->GetHeight(TAB_SYSTEM_NORMAL),
-		SYSTEM_ID, this, TAB_SYSTEM_NORMAL) );
-	tab_x += tab_gap;
+	if (legacy)
+		m_pC_common_button_group->Add(new C_VS_UI_EVENT_BUTTON(w - 55, 8, 50, 14,
+			SYSTEM_ID, this, LegacySystemSprite));
+	else
+		m_pC_common_button_group->Add(new C_VS_UI_EVENT_BUTTON(tab_x, tab_y,
+			m_pC_sys_button_spk->GetWidth(TAB_SYSTEM_NORMAL), m_pC_sys_button_spk->GetHeight(TAB_SYSTEM_NORMAL),
+			SYSTEM_ID, this, TAB_SYSTEM_NORMAL));
 
 #if	__CONTENTS(__USER_GRADE) // 이미지가 없어서 일단 주석 처리
 //  	m_pC_common_button_group->Add( new C_VS_UI_EVENT_BUTTON(50, 161,
 // 		m_pC_main_spk->GetWidth(BUTTON_USER_GRADE), m_pC_main_spk->GetHeight(BUTTON_USER_GRADE), USER_GRADE, this, BUTTON_USER_GRADE));
 #endif
 	// Push Pin
-	m_pC_common_button_group->Add( new C_VS_UI_EVENT_BUTTON(175, 161,
+	m_pC_common_button_group->Add( new C_VS_UI_EVENT_BUTTON(legacy ? 4 : 175, legacy ? 55 : 161,
 		gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_PUSHPIN),
 		gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_PUSHPIN),
 		PUSHPIN_ID, this,C_GLOBAL_RESOURCE::AB_BUTTON_PUSHPIN ) );
@@ -991,9 +996,11 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 	// Menu Items
 	
 	// 밑에서 부터 추가 
-	const int button_x_start = 21, button_y_start = 117, button_x_gap = 0, button_y_gap = 26;
-	const int button_w = m_pC_sys_button_spk->GetWidth(SUB_MENU_BUTTON_NORMAL);
-	const int button_h = m_pC_sys_button_spk->GetHeight(SUB_MENU_BUTTON_NORMAL);
+	const int button_x_start = 21;
+	const int button_y_start = legacy ? tab_y - LegacyMenuButtonHeight - 3 : 117;
+	const int button_y_gap = legacy ? LegacyMenuButtonHeight + 2 : 26;
+	const int button_w = legacy ? LegacyMenuButtonWidth : m_pC_sys_button_spk->GetWidth(SUB_MENU_BUTTON_NORMAL);
+	const int button_h = legacy ? LegacyMenuButtonHeight : m_pC_sys_button_spk->GetHeight(SUB_MENU_BUTTON_NORMAL);
 
 	ButtonGroup *menuBtnGroup;
 	int menu_idx = -1, button_x = 0, button_y = 0;
@@ -1001,7 +1008,9 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 	// 정보
 	menu_idx = MENU_INFO_ID - MENU_INFO_ID;
 	menuBtnGroup = m_pC_menu_button_groups[menu_idx];
-	button_x = button_x_start + tab_gap*menu_idx;
+	button_x = button_x_start + tab_gap * menu_idx;
+	if (legacy)
+		button_x = min(button_x, w - button_w - 4);
 	button_y = button_y_start;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
@@ -1027,7 +1036,9 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 	// 팀, 클랜, 길드
 	menu_idx = MENU_GUILD_ID - MENU_INFO_ID;
 	menuBtnGroup = m_pC_menu_button_groups[menu_idx];
-	button_x = button_x_start + tab_gap*menu_idx;
+	button_x = button_x_start + tab_gap * menu_idx;
+	if (legacy)
+		button_x = min(button_x, w - button_w - 4);
 	button_y = button_y_start;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
@@ -1053,7 +1064,9 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 	// 커뮤니티
 	menu_idx = MENU_COMMUNITY_ID - MENU_INFO_ID;
 	menuBtnGroup = m_pC_menu_button_groups[menu_idx];
-	button_x = button_x_start + tab_gap*menu_idx;
+	button_x = button_x_start + tab_gap * menu_idx;
+	if (legacy)
+		button_x = min(button_x, w - button_w - 4);
 	button_y = button_y_start;
 
 #if __CONTENTS(__SMS_SERVICES)
@@ -1083,7 +1096,9 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 	// 상점
 	menu_idx = MENU_SHOP_ID - MENU_INFO_ID;
 	menuBtnGroup = m_pC_menu_button_groups[menu_idx];
-	button_x = button_x_start + tab_gap*menu_idx;
+	button_x = button_x_start + tab_gap * menu_idx;
+	if (legacy)
+		button_x = min(button_x, w - button_w - 4);
 	button_y = button_y_start;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
@@ -1103,7 +1118,9 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 	// 도움말
 	menu_idx = MENU_HELP_ID - MENU_INFO_ID;
 	menuBtnGroup = m_pC_menu_button_groups[menu_idx];
-	button_x = button_x_start + tab_gap*menu_idx;
+	button_x = button_x_start + tab_gap * menu_idx;
+	if (legacy)
+		button_x = min(button_x, w - button_w - 4);
 	button_y = button_y_start;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
@@ -1249,7 +1266,9 @@ void	C_VS_UI_TRIBE::Show()
 			const int sub_menu_bottom_x = 21 + menuIdx*24;
 			const int sub_menu_bottom_y = 141;
 
-			m_pC_sys_button_spk->BltLocked(x + sub_menu_bottom_x, y + sub_menu_bottom_y, SUB_MENU_BOTTOM);
+			const bool legacy = UsesLegacyMainPanel(*m_pC_main_spk);
+			if (!legacy)
+				m_pC_sys_button_spk->BltLocked(x + sub_menu_bottom_x, y + sub_menu_bottom_y, SUB_MENU_BOTTOM);
 			m_pC_menu_button_groups[menuIdx]->Show();
 
 			gpC_base->m_p_DDSurface_back->Unlock();
@@ -1266,7 +1285,8 @@ void	C_VS_UI_TRIBE::Show()
 			int strX = sub_menu_bottom_x + (m_pC_sys_button_spk->GetWidth(SUB_MENU_BOTTOM) - strW)/2;
 			int strY = sub_menu_bottom_y + (m_pC_sys_button_spk->GetHeight(SUB_MENU_BOTTOM) - strH)/2;
 			
-			g_PrintColorStrShadow(x + strX, y + strY + 5, menuString, *pi, RGB_WHITE, RGB_BLACK);
+			if (!legacy)
+				g_PrintColorStrShadow(x + strX, y + strY + 5, menuString, *pi, RGB_WHITE, RGB_BLACK);
 
 			g_FL2_ReleaseDC();
 		}
@@ -1294,9 +1314,23 @@ void	C_VS_UI_TRIBE::WindowEventReceiver(id_t event)
 	switch (event)
 	{
 	case EVENT_WINDOW_MOVE:
-		m_pC_skill->SetStartPoint(x+67, y+30);
+	{
+		int skillX = 67;
+		int skillY = 30;
+		if (m_pC_main_spk && UsesLegacyMainPanel(*m_pC_main_spk))
+		{
+			// The original race panels each place the skill socket differently.
+			switch (g_eRaceInterface)
+			{
+			case RACE_SLAYER:  skillX = 36; skillY = 3;  break;
+			case RACE_VAMPIRE: skillX = 35; skillY = 8;  break;
+			case RACE_OUSTERS: skillX = 53; skillY = 19; break;
+			}
+		}
+		m_pC_skill->SetStartPoint(x + skillX, y + skillY);
 		EMPTY_MOVE;
 		break;
+	}
 	}
 }
 void	C_VS_UI_TRIBE::SetSelectMenu(int tab)
@@ -1361,6 +1395,12 @@ void	C_VS_UI_TRIBE::ShowButtonDescription(C_VS_UI_EVENT_BUTTON * p_button)
 //-----------------------------------------------------------------------------
 void	C_VS_UI_TRIBE::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 {
+	const bool legacy = UsesLegacyMainPanel(*m_pC_main_spk);
+	const id_t buttonID = p_button->GetID();
+	const bool submenu = buttonID >= INVENTORY_ID && buttonID <= WORLD_MAP_HELP_ID;
+	const bool legacyShopLabel = legacy && buttonID == MENU_SHOP_ID && m_pC_sys_button_spk->GetSize() < 69;
+	const bool drawLegacyLabel = legacy && (submenu || legacyShopLabel);
+
 	//	ShowButtonDescription(p_button);
 	if(p_button->GetID() == PUSHPIN_ID)
 	{
@@ -1383,7 +1423,12 @@ void	C_VS_UI_TRIBE::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 			m_pC_main_spk->BltLocked(x+p_button->x, y+p_button->y, p_button->m_image_index);
 	}
 #endif	//__USER_GRADE
-	else
+	else if (legacy && buttonID == SYSTEM_ID)
+	{
+		const int sprite = LegacySystemSprite + (p_button->GetFocusState() ? 1 : 0);
+		m_pC_main_spk->BltLocked(x + p_button->x, y + p_button->y, sprite);
+	}
+	else if (!drawLegacyLabel)
 	{
 		if(p_button->GetID() == m_selected_menu)
 		{
@@ -1625,9 +1670,23 @@ void	C_VS_UI_TRIBE::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 	if(p_button->GetID() >= 0 && p_button->GetID() < EXEC_MAX)
 		buttonString = buttonStrings[p_button->GetID()];
 
-	if(buttonString && p_button->GetID() >= INVENTORY_ID && p_button->GetID() <= WORLD_MAP_HELP_ID)
+	if (legacyShopLabel)
+		buttonString = "Shop";
+
+	if (buttonString && (submenu || legacyShopLabel))
 	{
 		gpC_base->m_p_DDSurface_back->Unlock();
+
+		if (drawLegacyLabel)
+		{
+			RECT box = { x + p_button->x, y + p_button->y,
+				x + p_button->x + p_button->w, y + p_button->y + p_button->h };
+			gpC_base->m_p_DDSurface_back->FillRect(&box, CDirectDraw::Color(14, 13, 10));
+			InflateRect(&box, -1, -1);
+			const WORD color = p_button->GetFocusState() || buttonID == m_selected_menu
+				? CDirectDraw::Color(10, 10, 7) : CDirectDraw::Color(5, 5, 4);
+			gpC_base->m_p_DDSurface_back->FillRect(&box, color);
+		}
 
 		PrintInfo* pi = &gpC_base->m_chatting_pi;
 
@@ -3101,7 +3160,8 @@ bool C_VS_UI_TRIBE::MouseControl(UINT message, int _x, int _y)
 		int menuIdx = m_selected_menu - MENU_INFO_ID;
 		m_pC_menu_button_groups[menuIdx]->MouseControl(message, _x, _y);
 		bMenuFocus |= m_pC_menu_button_groups[menuIdx]->IsInRect(_x, _y) ? true : false;
-		bMenuFocus |= m_pC_sys_button_spk->IsPixel(_x - 21 - menuIdx*24, _y - 141, SUB_MENU_BOTTOM);
+		if (!UsesLegacyMainPanel(*m_pC_main_spk))
+			bMenuFocus |= m_pC_sys_button_spk->IsPixel(_x - 21 - menuIdx*24, _y - 141, SUB_MENU_BOTTOM);
 	}
 
 	if(bMenuFocus)
@@ -8683,7 +8743,12 @@ C_VS_UI_INVENTORY::C_VS_UI_INVENTORY()
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(help_button_offset_x, help_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_QUESTION), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_QUESTION), HELP_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_QUESTION));
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(close_button_offset_x, close_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_X), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_X), CLOSE_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_X));
 #if __CONTENTS(__080405_FIREST_UI_UPDATE)
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_offset_x, alpha_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW));
+	C_SPRITE_PACK& buttons = *gpC_global_resource->m_pC_assemble_box_button_spk;
+	const int alphaWidth = buttons.GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW);
+	const int alphaSprite = alphaWidth > 0 && alphaWidth <= 24
+		? C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW : C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD;
+	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_offset_x, alpha_button_offset_y,
+		buttons.GetWidth(alphaSprite), buttons.GetHeight(alphaSprite), ALPHA_ID, this, alphaSprite));
 #else
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_offset_x, alpha_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA));
 #endif //__080405_FIREST_UI_UPDATE
@@ -9347,17 +9412,8 @@ void	C_VS_UI_INVENTORY::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 		
 	if(p_button->GetID() == ALPHA_ID)
 	{
-	#if __CONTENTS(__080405_FIREST_UI_UPDATE)
-		if(GetAttributes()->alpha)
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW);
-		else
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED_NEW);
-	#else
-		if(GetAttributes()->alpha)
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
-		else
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED);
-	#endif //__080405_FIREST_UI_UPDATE
+		const int sprite = p_button->m_image_index + (GetAttributes()->alpha ? 0 : 1);
+		gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x + x, p_button->y + y, sprite);
 	}
 	else
 	{
@@ -29718,19 +29774,13 @@ void C_VS_UI_MINIMAP::SetZone(int zone_id)
 	//	int statch_w = w;
 	
 	m_zone_id = zone_id;
-	m_zone_name = g_pZoneTable->Get(zone_id)->Name.GetString();
-	
-	//-------------------------------------------------------------------
-	//
-	// 필요한 minimap sprite를 하나 읽어오기 위해서.
-	//
-	//-------------------------------------------------------------------
-	// by sigi 2001.9.5
-	CSpritePack	minimapSPK;
-	minimapSPK.Init( 1 );		// 임시로 1개만 loading.. - -;;
-	
-	bool re = minimapSPK.LoadFromFileData( 0, g_pZoneTable->Get(zone_id)->MinimapSpriteID, SPK_MINIMAP, SPKI_MINIMAP );
-//	Assert(re && "Minimap Not Load");
+	const ZONETABLE_INFO* zoneInfo = g_pZoneTable->Get(zone_id);
+	m_zone_name = zoneInfo->Name.GetString();
+
+	CSpritePack minimapSPK;
+	minimapSPK.Init(1);
+	const bool hasArtwork = zoneInfo->MinimapSpriteID != 0xffff &&
+		minimapSPK.LoadFromFileData(0, zoneInfo->MinimapSpriteID, SPK_MINIMAP, SPKI_MINIMAP);
 
 	m_bMiniMapDisableZone = (
 		m_zone_id == 1212 || m_zone_id == 1222 || m_zone_id == 1232 ||
@@ -29743,22 +29793,43 @@ void C_VS_UI_MINIMAP::SetZone(int zone_id)
 	//-------------------------------------------------------------------
 	// 화면에 출력
 	//-------------------------------------------------------------------
-	if(re)
 	{
-		m_surface_w = minimapSPK[0].GetWidth();
-		m_surface_h = minimapSPK[0].GetHeight();
-		
-		POINT point = {0, 0};
+		m_surface_w = hasArtwork ? minimapSPK[0].GetWidth() : 200;
+		m_surface_h = hasArtwork ? minimapSPK[0].GetHeight() : 100;
+
 		DeleteNew(m_p_minimap_surface);
 		m_p_minimap_surface = new CSpriteSurface;
 		m_p_minimap_surface->InitOffsurface(m_surface_w, m_surface_h, DDSCAPS_SYSTEMMEMORY);
-		m_p_minimap_surface->SetTransparency( 0xffff );
+		m_p_minimap_surface->SetTransparency(0xffff);
 		m_p_minimap_surface->FillSurface(0x0000);
-		
-		m_p_minimap_surface->Lock();
-		m_p_minimap_surface->BltSprite(&point, &minimapSPK[0]);
-		m_p_minimap_surface->Unlock();
-		
+
+		if (m_p_minimap_surface->Lock())
+		{
+			if (hasArtwork)
+			{
+				POINT origin = {0, 0};
+				m_p_minimap_surface->BltSprite(&origin, &minimapSPK[0]);
+			}
+			else if (g_pZone != NULL && m_map_w > 0 && m_map_h > 0)
+			{
+				// Draw walkable terrain when the area's minimap artwork is unavailable.
+				const WORD walkableColor = static_cast<WORD>(CDirectDraw::Get_G_Bitmask());
+				WORD* pixels = static_cast<WORD*>(m_p_minimap_surface->GetSurfacePointer());
+				const int stride = m_p_minimap_surface->GetSurfacePitch() / sizeof(WORD);
+				for (int row = 0; row < m_surface_h; ++row)
+				{
+					const int tileY = row * m_map_h / m_surface_h;
+					for (int col = 0; col < m_surface_w; ++col)
+					{
+						const int tileX = col * m_map_w / m_surface_w;
+						if (!g_pZone->GetSector(tileX, tileY).IsBlockGround())
+							pixels[row * stride + col] = walkableColor;
+					}
+				}
+			}
+			m_p_minimap_surface->Unlock();
+		}
+
 		int map_minus_w = 200-m_surface_w;
 		//if(x+w == RESOLUTION_X)
 		if(x+w == g_pUserInformation->iResolution_x)
@@ -40050,7 +40121,7 @@ void	C_VS_UI_QUEST_STATUS::ShowDesc(int strX,int strY,const char *str)
 	int vx = strX;
 	int py = strY;
 	int linenum = 0;
-	int next=0;
+	size_t next = 0;
 	const int char_width = g_GetStringWidth("a", gpC_base->m_dialog_msg_pi.hfont);
 	const int print_gap = 14;
 
@@ -40058,14 +40129,10 @@ void	C_VS_UI_QUEST_STATUS::ShowDesc(int strX,int strY,const char *str)
 	char sz_string[512] = {0,};
 	while(sstr.size() > next)
 	{
-		if(sstr.size() - next > 2048)
-		{
-			memcpy(sz_string,sstr.c_str()+next,2047);
-			sz_string[2047] = '\0';
-		}
-		else
-			strcpy(sz_string, sstr.c_str()+next);
-		
+		const size_t copied = (std::min)(sstr.size() - next, sizeof(sz_string) - 1);
+		memcpy(sz_string, sstr.c_str() + next, copied);
+		sz_string[copied] = '\0';
+
 		char *sz_string2 = sz_string;
 		
 		while(*sz_string2 == ' ')		// 앞의 공백제거
@@ -40993,7 +41060,7 @@ void	C_VS_UI_LOTTERY_CARD::ShowDesc(int strX,int strY,const char *str)
 {
 	int vx = strX;
 	int py = strY;
-	int next=0;
+	size_t next = 0;
 	const int char_width = g_GetStringWidth("a", gpC_base->m_dialog_msg_pi.hfont);
 	const int print_gap = 18;
 
@@ -41001,14 +41068,10 @@ void	C_VS_UI_LOTTERY_CARD::ShowDesc(int strX,int strY,const char *str)
 	char sz_string[512] = {0,};
 	while(sstr.size() > next)
 	{
-		if(sstr.size() - next > 2048)
-		{
-			memcpy(sz_string,sstr.c_str()+next,2047);
-			sz_string[2047] = '\0';
-		}
-		else
-			strcpy(sz_string, sstr.c_str()+next);
-		
+		const size_t copied = (std::min)(sstr.size() - next, sizeof(sz_string) - 1);
+		memcpy(sz_string, sstr.c_str() + next, copied);
+		sz_string[copied] = '\0';
+
 		char *sz_string2 = sz_string;
 		
 		while(*sz_string2 == ' ')		// 앞의 공백제거

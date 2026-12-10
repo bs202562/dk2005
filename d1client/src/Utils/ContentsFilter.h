@@ -398,7 +398,7 @@
 #	define __NEW_PET_INCUBUS				__ON	// 인큐버스 펫 추가
 #	define __EXPERT_PET_CHANGER				__OFF	// 익스퍼트 펫 체인저 추가
 #	define __PET_VISION_AMPLE				__ON	// 펫 아이템 비젼 엠플
-#	define __CHECKTIME_CONTROLL				__OFF	// 스핵 관련하여 시간체크 패킷을 자주 보내도록 한다.
+#	define __CHECKTIME_CONTROLL				__ON	// 스핵 관련하여 시간체크 패킷을 자주 보내도록 한다.
 #	define __PREMIUM_CARD_C					__ON	// 프리미엄 카드 C기존에 아이템빈공간을 서버에서 미리 잡아 놓아 었기 때문에 
 #	define __TIME_STAMP						__ON	// 소켓 출력에 추가된 코드(이 코드에 따라 로그인 접속이 되지 않을수 있다.) ID: shootkj, 날짜: 2008.12.18
 #	define __CHRISTMAS_SOCKS_EVENT			__ON	// 크리스마스 양말 조각을 위시한 이벤트

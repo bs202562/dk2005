@@ -772,7 +772,6 @@ void	MTopView::DrawShadowSlayerCharacter( POINT *pPoint, MCreature* pCreature, i
 	{
 		MCreatureWear*	pCreatureWear = (MCreatureWear*)pCreature;
 		
-		action = SlayerActionSpecialization(pCreatureWear, action);
 		
 		// Creature의 Action에 맞는 add-on을 출력한다.
 		//action = pCreature->GetAction();
@@ -795,8 +794,8 @@ void	MTopView::DrawShadowSlayerCharacter( POINT *pPoint, MCreature* pCreature, i
 			{
 				clothes = addonInfo.FrameID;
 				
-				CCreatureFramePack& addonShadowFPK = pCreature->IsMale() ? m_AddonManShadowFPK : m_AddonWomanShadowFPK;
-				CShadowSpritePack&	addonSSPK = pCreature->IsMale() ? m_AddonManSSPK : m_AddonWomanSSPK;
+				CCreatureFramePack& addonShadowFPK = m_AddonShadowFPK;
+				CShadowSpritePack&	addonSSPK = m_AddonSSPK;
 				
 				if (clothes >= addonShadowFPK.GetSize())
 				{
@@ -901,11 +900,19 @@ void	MTopView::DrawShadowVampireCharacter( POINT *pPoint, MCreature* pCreature, 
 	// Set PC Vampire Coat End - chyaya 2007.05.15
 	//////////////////////////////////////////////////////////////////////////
 	
-	FRAME_ARRAY& FA = (*pFramePack)[drawBody][drawAction][direction];
-	
-	if (FA.GetSize() > frame)
+	FRAME_ARRAY* visibleFrames = nullptr;
+	if (player)
 	{
-		CFrame &Frame = FA[frame];
+		FRAME_ARRAY& frames = (*pFramePack)[drawBody][drawAction][direction];
+		if (frame >= 0 && frame < frames.GetSize())
+			visibleFrames = &frames;
+	}
+	else
+		visibleFrames = FindMonsterFrames(*pFramePack, drawBody, drawAction, direction, frame);
+
+	if (visibleFrames)
+	{
+		CFrame& Frame = (*visibleFrames)[frame];
 		
 		int sprite = Frame.GetSpriteID(),
 			cx		= Frame.GetCX(),

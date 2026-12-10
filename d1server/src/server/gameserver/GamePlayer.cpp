@@ -4,6 +4,7 @@
 // Description :
 //////////////////////////////////////////////////////////////////////////////
 
+#include <mutex>
 #include "GamePlayer.h"
 #include "Assert.h"
 #include "Creature.h"
@@ -811,25 +812,8 @@ void GamePlayer::processOutput ()
 {
 	__BEGIN_TRY
 
-	__ENTER_CRITICAL_SECTION(m_Mutex)
-
-	int i = 0;
-		
-	try 
-	{
-		Player::processOutput();
-
-		i = 100000;
-	} 
-	catch (InvalidProtocolException & It) 
-	{
-		//cerr << "GamePlayer::processOutput Exception Check!!" << endl;
-		//cerr << It.toString() << endl;
-		//cerr << "익셉션 났는데...... 아이는 몇인고?" << (int)i << endl;
-		throw DisconnectException("Pipe 연결의 파괴로 접속을 짜른다");
-	}
-
-	__LEAVE_CRITICAL_SECTION(m_Mutex)
+	std::lock_guard<Mutex> guard(m_Mutex);
+	Player::processOutput();
 
 	__END_CATCH
 }

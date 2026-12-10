@@ -253,41 +253,45 @@ void C_VS_UI_OUSTERS::ShowExp()
 	{
 		//////////////////////////////////////////////////////////////////////////
 		// 아우 경험치
-		const int bar_x = 120, bar_y = 88, num_x = 60, bar_gap = 14;
+		const bool legacy = m_pC_main_spk->GetHeight() <= 180 && m_pC_main_spk->GetWidth(EXP_BACK) == 50;
+		const int expBack = legacy ? 7 : EXP_BACK;
+		const int expBar = legacy ? 8 : EXP_BAR;
+		const int bar_x = legacy ? 102 : 120, bar_y = legacy ? 68 : 88;
+		const int num_x = legacy ? 30 : 60, bar_gap = 14;
 		char sz_temp[100];
 		Rect rect;
 		
 		
 		int exp_remain = g_char_slot_ingame.EXP_REMAIN;
 		__int64 goal_exp = g_pExperienceTable->GetOustersInfo( g_char_slot_ingame.level ).GoalExp;
-		int exp_width = m_pC_main_spk->GetWidth(EXP_BAR);
-		int exp_height = m_pC_main_spk->GetHeight(EXP_BAR);
+		int exp_width = m_pC_main_spk->GetWidth(expBar);
+		int exp_height = m_pC_main_spk->GetHeight(expBar);
 		int exp_bar = /*int((float)exp_width * ((float)exp_remain / (float)goal_exp));*/
-			exp_width * (goal_exp - exp_remain) / goal_exp;
+			goal_exp > 0 ? exp_width * (goal_exp - exp_remain) / goal_exp : 0;
 		
 		//exp bar
 		rect.Set(0, 0, exp_bar, exp_height);
 		
 		//exp bar
-		m_pC_main_spk->BltLocked(x+bar_x-3, y+bar_y-3, EXP_BACK);
-		m_pC_main_spk->BltLockedClip(x+bar_x, y+bar_y, rect, EXP_BAR);
+		m_pC_main_spk->BltLocked(x+bar_x-3, y+bar_y-3, expBack);
+		m_pC_main_spk->BltLockedClip(x+bar_x, y+bar_y, rect, expBar);
 		
 		const int elemental_max = 25;
 		
 		exp_bar = int((float)exp_width * ((float)g_char_slot_ingame.ElementalFire / (float)elemental_max));
 		rect.Set(0, 0, exp_bar, exp_height);
-		m_pC_main_spk->BltLocked(x+bar_x-3, y+bar_y-3+bar_gap*1+8, EXP_BACK);
-		m_pC_main_spk->BltLockedClip(x+bar_x, y+bar_y+bar_gap*1+8, rect, EXP_BAR);
+		m_pC_main_spk->BltLocked(x+bar_x-3, y+bar_y-3+bar_gap*1+8, expBack);
+		m_pC_main_spk->BltLockedClip(x+bar_x, y+bar_y+bar_gap*1+8, rect, expBar);
 		
 		exp_bar = int((float)exp_width * ((float)g_char_slot_ingame.ElementalWater / (float)elemental_max));
 		rect.Set(0, 0, exp_bar, exp_height);
-		m_pC_main_spk->BltLocked(x+bar_x-3, y+bar_y-3+bar_gap*2+8, EXP_BACK);
-		m_pC_main_spk->BltLockedClip(x+bar_x, y+bar_y+bar_gap*2+8, rect, EXP_BAR);
+		m_pC_main_spk->BltLocked(x+bar_x-3, y+bar_y-3+bar_gap*2+8, expBack);
+		m_pC_main_spk->BltLockedClip(x+bar_x, y+bar_y+bar_gap*2+8, rect, expBar);
 		
 		exp_bar = int((float)exp_width * ((float)g_char_slot_ingame.ElementalEarth / (float)elemental_max));
 		rect.Set(0, 0, exp_bar, exp_height);
-		m_pC_main_spk->BltLocked(x+bar_x-3, y+bar_y-3+bar_gap*3+8, EXP_BACK);
-		m_pC_main_spk->BltLockedClip(x+bar_x, y+bar_y+bar_gap*3+8, rect, EXP_BAR);
+		m_pC_main_spk->BltLocked(x+bar_x-3, y+bar_y-3+bar_gap*3+8, expBack);
+		m_pC_main_spk->BltLockedClip(x+bar_x, y+bar_y+bar_gap*3+8, rect, expBar);
 		
 		gpC_base->m_p_DDSurface_back->Unlock();
 		
