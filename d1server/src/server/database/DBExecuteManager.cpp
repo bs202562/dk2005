@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <chrono>
 
 #include "DB.h"
 #include "Properties.h"
@@ -156,13 +157,12 @@ void DBExecuteUnit::run ()
 	
 	while( m_bRunning )
 	{
-		auto ts = std::chrono::system_clock::now();
-		ts += (60 * 5) * 1000ms;
+		const auto timeout = std::chrono::system_clock::now() + std::chrono::minutes(5);
 		    
 	    try
 	    {
 			std::unique_lock<std::mutex> lock(*m_QueryQueueMutex.getMutex());
-			m_QueryQueueCond.wait_until(lock, ts);
+			m_QueryQueueCond.wait_until(lock, timeout);
 		}
 	    catch (CondVarException & t)
 	    {

@@ -5200,7 +5200,7 @@ void	C_VS_UI_HORN::Process()
 // MAILBOX
 //
 ///////////////////////////////////////////////////////////////////
-C_VS_UI_MAILBOX::C_VS_UI_MAILBOX()
+C_VS_UI_MAILBOX::C_VS_UI_MAILBOX() : m_currentTab(TAB_MAIL_ID)
 {		
 //	AttrTopmost( true );
 	g_RegisterWindow(this);		
@@ -5304,25 +5304,12 @@ void	C_VS_UI_MAILBOX::Show()
 			m_ptNewMail.x += 10;
 		int TempCount = (g_CurrentFrame%8)/4;
 		m_SPK.Blt(m_ptNewMail.x/*-TempCount*/, m_ptNewMail.y/*-TempCount*/, HAS_MAIL+TempCount+(m_currentTab-NEW_MAIL_ID)*2);
-		if( m_mail[m_currentTab-NEW_MAIL_ID].empty() == false )
+		const auto& messages = m_mail[m_currentTab - NEW_MAIL_ID];
+		const char* title = messages.empty() ? nullptr : messages.back().title.GetString();
+		if (title && *title)
 		{
-			C_VS_UI_MAIL *pLastMail = &m_mail[m_currentTab-NEW_MAIL_ID].back();
-			if( pLastMail != NULL )
-			{
-				COLORREF color = 0;
-				switch( m_currentTab )
-				{
-				case NEW_MAIL_ID:
-					color = RGB(100, 255, 100);
-					break;
-					
-				case NEW_HELP_ID:
-					color = RGB(255, 255, 0);
-					break;
-				}
-				
-				g_PrintColorStr( m_ptNewMail.x +30, m_ptNewMail.y+4, pLastMail->title.GetString(), gpC_base->m_chatting_pi, color );
-			}
+			const COLORREF color = m_currentTab == NEW_HELP_ID ? RGB(255, 255, 0) : RGB(100, 255, 100);
+			g_PrintColorStr(m_ptNewMail.x + 30, m_ptNewMail.y + 4, title, gpC_base->m_chatting_pi, color);
 		}
 	}
 	else
@@ -5357,12 +5344,8 @@ void	C_VS_UI_MAILBOX::Show()
 				break;
 			}
 			
-			if(m_pC_scroll_bar->GetScrollPos() >= 0 )
-			{
-				m_overcnt = m_pC_scroll_bar->GetScrollPos();
-				if(m_overcnt > m_mail[m_currentTab].size()-m_listCount)
-					m_overcnt = m_mail[m_currentTab].size()-m_listCount;
-			}
+			const int maxOffset = max(0, static_cast<int>(m_mail[m_currentTab].size()) - m_listCount);
+			m_overcnt = min(maxOffset, max(0, m_pC_scroll_bar->GetScrollPos()));
 			
 
 			const int title_x = w/2-m_SPK.GetWidth(titleSpriteID)/2, title_y = 20;
@@ -5387,11 +5370,11 @@ void	C_VS_UI_MAILBOX::Show()
 
 			int line = 0;
 
-			for(int mailIndex = 0; line < m_listCount && mailIndex < m_mail[m_currentTab].size(); mailIndex++)
+			for (size_t mailIndex = m_overcnt; line < m_listCount && mailIndex < m_mail[m_currentTab].size(); ++mailIndex)
 			{
-				if(m_mail[m_currentTab][mailIndex+m_overcnt].show)
+				if(m_mail[m_currentTab][mailIndex].show)
 				{
-					if(m_mail[m_currentTab][mailIndex+m_overcnt].mark == true)
+					if(m_mail[m_currentTab][mailIndex].mark == true)
 						m_SPK.BltLocked(x+m_rtContents.x+3, y+m_rtContents.y+2+m_rtContents.h*(line+1), MAIL_OPENED);
 					else
 						m_SPK.BltLocked(x+m_rtContents.x+3, y+m_rtContents.y+4+m_rtContents.h*(line+1), MAIL_CLOSED);
@@ -5412,24 +5395,28 @@ void	C_VS_UI_MAILBOX::Show()
 		int line = 0;
 
 
-		for(int mailIndex = 0; line < m_listCount && mailIndex < m_mail[m_currentTab].size(); mailIndex++)
+		for (size_t mailIndex = m_overcnt; line < m_listCount && mailIndex < m_mail[m_currentTab].size(); ++mailIndex)
 		{
-			if(m_mail[m_currentTab][mailIndex+m_overcnt].show)
+			const auto& mail = m_mail[m_currentTab][mailIndex];
+			if (mail.show)
 			{
 				COLORREF color;
 
 				if(line == m_focusContents)
 					color = RGB(200, 200, 255);
-				else if(m_mail[m_currentTab][mailIndex+m_overcnt].mark == true)
+				else if(m_mail[m_currentTab][mailIndex].mark == true)
 					color = RGB_GRAY;
 				else
 					color = RGB_WHITE;
 
-				g_PrintColorStr(x+m_rtContents.x+sender_x-g_GetStringWidth(m_mail[m_currentTab][mailIndex+m_overcnt].sender, gpC_base->m_chatting_pi.hfont)/2, y+m_rtContents.y+line_plus+m_rtContents.h*(line+1), m_mail[m_currentTab][mailIndex+m_overcnt].sender, gpC_base->m_chatting_pi, color);
+				const char* sender = mail.sender.GetString() ? mail.sender.GetString() : "";
+				const char* title = mail.title.GetString() ? mail.title.GetString() : "";
+				const char* date = mail.date.GetString() ? mail.date.GetString() : "";
+				g_PrintColorStr(x+m_rtContents.x+sender_x-g_GetStringWidth(sender, gpC_base->m_chatting_pi.hfont)/2, y+m_rtContents.y+line_plus+m_rtContents.h*(line+1), sender, gpC_base->m_chatting_pi, color);
 //zzi Test
-				g_PrintColorStr2 (x+m_rtContents.x+title_x, y+m_rtContents.y+line_plus+m_rtContents.h*(line+1), m_mail[m_currentTab][mailIndex+m_overcnt].title, gpC_base->m_chatting_pi, color, 280);
-//				g_PrintColorStr(x+m_rtContents.x+title_x, y+m_rtContents.y+line_plus+m_rtContents.h*(line+1), m_mail[m_currentTab][mailIndex+m_overcnt].title, gpC_base->m_chatting_pi, color);
-				g_PrintColorStr(x+m_rtContents.x+date_x, y+m_rtContents.y+line_plus+m_rtContents.h*(line+1), m_mail[m_currentTab][mailIndex+m_overcnt].date, gpC_base->m_chatting_pi, color);
+				g_PrintColorStr2 (x+m_rtContents.x+title_x, y+m_rtContents.y+line_plus+m_rtContents.h*(line+1), title, gpC_base->m_chatting_pi, color, 280);
+//				g_PrintColorStr(x+m_rtContents.x+title_x, y+m_rtContents.y+line_plus+m_rtContents.h*(line+1), title, gpC_base->m_chatting_pi, color);
+				g_PrintColorStr(x+m_rtContents.x+date_x, y+m_rtContents.y+line_plus+m_rtContents.h*(line+1), date, gpC_base->m_chatting_pi, color);
 				line++;
 			}
 		}
@@ -5472,7 +5459,7 @@ bool	C_VS_UI_MAILBOX::MouseControl(UINT message, int _x, int _y)
 
 			// 범위를 넘어가면 -1
 			int indexSize = 0;
-			for(int mailIndex = 0; mailIndex < m_mail[m_currentTab].size(); mailIndex++)
+			for (size_t mailIndex = m_overcnt; mailIndex < m_mail[m_currentTab].size(); ++mailIndex)
 			{
 				if(m_mail[m_currentTab][mailIndex].show == true)
 					indexSize++;
@@ -5495,13 +5482,13 @@ bool	C_VS_UI_MAILBOX::MouseControl(UINT message, int _x, int _y)
 			if(m_focusContents != -1)
 			{
 				int index = 0;
-				for(int mailIndex = 0; mailIndex < m_mail[m_currentTab].size(); mailIndex++)
+				for (size_t mailIndex = m_overcnt; mailIndex < m_mail[m_currentTab].size(); ++mailIndex)
 				{
 					if(m_mail[m_currentTab][mailIndex].show == true)
 					{
 						if(index == m_focusContents)
 						{
-							int ID = m_mail[m_currentTab][mailIndex+m_overcnt].id;
+							int ID = m_mail[m_currentTab][mailIndex].id;
 							ReadMail(m_currentTab, ID);
 							break;
 						}
@@ -15563,23 +15550,22 @@ bool	C_VS_UI_QUEST_MANAGER::LoadQuestXML()
 {
 	m_Quest_XML_file.SetRAR(RPK_TUTORIAL_ETC, RPK_PASSWORD);
 	
-	m_Quest_XML_file.Open(QUEST_XML_FILE);
+	XMLParser parser;
+	bool loaded = false;
+	if (m_Quest_XML_file.Open(QUEST_XML_FILE))
+	{
+		loaded = parser.parse((char*)m_Quest_XML_file.GetFilePointer(), &m_Quest_XML_Tree, true) != NULL;
+		m_Quest_XML_file.Release();
+	}
 
-	XMLParser	parser;
+	if (m_Quest_XML_file.Open(QUEST_EVENT_XML_FILE))
+	{
+		const bool eventLoaded = parser.parse((char*)m_Quest_XML_file.GetFilePointer(), &m_Quest_XML_Tree, true) != NULL;
+		loaded = loaded || eventLoaded;
+		m_Quest_XML_file.Release();
+	}
 
-	// quest xml은 vector만 쓰기로 해서뤼..-_-;
-	parser.parse( (char *)m_Quest_XML_file.GetFilePointer(), &m_Quest_XML_Tree, true);
-
-	m_Quest_XML_file.Release();
-	
-
-	m_Quest_XML_file.Open(QUEST_EVENT_XML_FILE);
-
-	parser.parse( (char *)m_Quest_XML_file.GetFilePointer(), &m_Quest_XML_Tree, true);
-	
-	m_Quest_XML_file.Release();
-
-	return TRUE;
+	return loaded;
 }
 void	C_VS_UI_QUEST_MANAGER::ReleaseQuestXML()
 {

@@ -94,39 +94,18 @@ class Comparison {
 		// distance가 적을 걸 선택해야 한다.		
 		// true : right를 선택한다.
 		// false : left를 선택한다.
-		bool operator () (DNode * left, DNode * right) const
-		{ 
-			int diff = left->distance - right->distance;			
-			int s = left->step - right->step;
+		bool operator () (const DNode* left, const DNode* right) const
+		{
+			if (left->distance != right->distance)
+				return left->distance > right->distance;
+			if (left->step != right->step)
+				return left->step > right->step;
 
-			// 거리가(diff) 같은 경우..
-			if (diff==0)
-			{			
-				// 움직인 회수가 같은 경우
-				if (s==0)
-				{
-					if (left->pParent!=NULL && right->pParent!=NULL)
-					{
-						if (right->pParent->direction == right->direction)
-						{
-							return true;	// right선택
-						}
-						
-						return false;	// left선택						
-					}
-				}
-				// 움직인 회수가 적은 것
-				else if (s>0) 
-				{
-					return true;
-				}
-				
-				return false;				
-			}			
-			// 거리가 적은 것
-			else if (diff>0) return true; 
-
-			return false;
+			const bool leftStraight = left->pParent != NULL &&
+				left->pParent->direction == left->direction;
+			const bool rightStraight = right->pParent != NULL &&
+				right->pParent->direction == right->direction;
+			return !leftStraight && rightStraight;
 		}
 };
 #endif

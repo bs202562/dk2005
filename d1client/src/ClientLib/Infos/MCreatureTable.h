@@ -175,7 +175,7 @@ class CREATURETABLE_INFO {
 		// File I/O
 		//-------------------------------------------------------
 		void				SaveToFile(std::ofstream& file);
-		void				LoadFromFile(ivfstream& file);	
+		void				LoadFromFile(ivfstream& file, bool legacy = false);
 
 //		void				SaveToCSVFile(std::ofstream& file, unsigned int CreatureID);
 //		void				SaveNumberToCSVFile(std::ofstream& file, int value, int null = 65536);
@@ -219,6 +219,7 @@ class CreatureSpriteTypeMapper {
 
 typedef CTypeTable<CREATURETABLE_INFO>	CREATURE_TABLE;
 extern CREATURE_TABLE* g_pCreatureTable;
+bool LoadCreatureResource(CREATURE_TABLE& creatures, ivfstream& file);
 
 extern CreatureSpriteTypeMapper* g_pCreatureSpriteTypeMapper;
 

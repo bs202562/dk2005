@@ -560,11 +560,14 @@ void ClientPlayer::setEncryptCode()
 //		uchar code = (uchar)(objectID / zoneID + objectID);		
 		uchar code;
 
+#if defined(DK2005_LEGACY_TITLE) && defined(__DESIGNED_CHINA)
+		// The bundled local game server uses the China-region packet key.
+		if (m_pSocket->getHost() == "127.0.0.1")
+			code = static_cast<uchar>((zoneID | ((serverID + 1) << 4)) ^ (zoneID >> 8));
+		else
+#endif
 		if( g_pUserInformation->IsNetmarble )
 			code = (uchar)( ( ( ( zoneID ) >> 8 ) ^ ( zoneID ) ) ^ ( ( ( serverID ) + 1 ) << 4 ) );
-//		else if ( g_pUserInformation->bChinese )
-//			code = (uchar) ( ( ( ( ( serverID ) + 1 ) << 4 ) | ( zoneID ) ) ^ ( ( zoneID ) >> 8 ) );
-//			code = (uchar)( ( ( ( zoneID ) >> 8 ) ^ ( zoneID ) ) ^ ( ( ( serverID ) + 1 ) << 4 ) );
 		else if ( g_pUserInformation->bEnglish )
 			code = (uchar)( ( ( ( zoneID ) >> 8 ) ^ ( zoneID ) ) ^ ( ( ( serverID ) + 1 ) * 51 ) );
 		else

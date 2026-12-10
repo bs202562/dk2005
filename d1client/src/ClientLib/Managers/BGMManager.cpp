@@ -132,6 +132,9 @@ bool BGMManager::Destory()
 
 bool BGMManager::PlayMusic(LPCTSTR fileName)
 {
+	if (fileName == nullptr || *fileName == 0)
+		return false;
+
 	if(!m_pVorbisSound)
 	{
 		Assert("BGMManager::PlayMusic() : vorbis sound not init" && FALSE);

@@ -112,7 +112,7 @@ PacketSize_t GCSkillInfo::getPacketSize() const
 	throw()
 {
 
-	PacketSize_t PacketSize = szBYTE;
+	PacketSize_t PacketSize = 2 * szBYTE;
 
 	for ( list< PCSkillInfo * >::const_iterator itr = m_pPCSkillInfoList.begin() ; itr != m_pPCSkillInfoList.end() ; itr ++ ) {
 

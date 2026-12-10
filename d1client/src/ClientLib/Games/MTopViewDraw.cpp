@@ -3285,6 +3285,18 @@ void	MTopView::DrawSlayerCharacter( POINT *pPoint, MCreature* pCreature, int act
 					CCreatureFramePack& addonFPK = pCreature->IsMale() ? m_AddonManFPK : m_AddonWomanFPK;
 					CIndexSpritePack&	addonSPK = pCreature->IsMale() ? m_AddonManSPK : m_AddonWomanSPK;
 
+					if (clothes >= addonFPK.GetSize())
+					{
+						if (clothesType == ADDON_COAT)
+							clothes = ADDONID_COAT1;
+						else if (clothesType == ADDON_TROUSER)
+							clothes = ADDONID_TROUSER1;
+					}
+					if (clothes >= addonFPK.GetSize() ||
+						action < 0 || action >= addonFPK[clothes].GetSize() ||
+						direction < 0 || direction >= addonFPK[clothes][action].GetSize())
+						continue;
+
 					FRAME_ARRAY &FA = addonFPK[clothes][action][direction];
 					//m_AddonSPK.LoadFromFilePart(DFA[LEFT][0].GetSpriteID(), DFA[LEFTUP][FA.GetSize()-1].GetSpriteID());
 					

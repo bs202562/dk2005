@@ -2978,7 +2978,9 @@ CSpriteSurface::BltSpriteColor(POINT* pPoint, CSprite* pSprite, BYTE rgb)
 //----------------------------------------------------------------------
 void	
 CSpriteSurface::BltSpriteColorSet(POINT* pPoint, CSprite* pSprite, WORD colorSet)
-{	
+{
+	if (colorSet >= MAX_COLORSET)
+		colorSet = 377;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -7598,7 +7600,9 @@ CSpriteSurface::BltIndexSpriteColor(POINT* pPoint, CIndexSprite* pSprite, BYTE r
 //----------------------------------------------------------------------
 void	
 CSpriteSurface::BltIndexSpriteColorSet(POINT* pPoint, CIndexSprite* pSprite, WORD colorSet)
-{	
+{
+	if (colorSet >= MAX_COLORSET)
+		colorSet = 377;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;

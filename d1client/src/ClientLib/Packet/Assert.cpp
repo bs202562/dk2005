@@ -10,6 +10,7 @@
 #include "Types.h"
 #include "Assert.h"
 #include "Exception.h"
+#include <sstream>
 #include <time.h>
 
 //--------------------------------------------------------------------------------
@@ -22,10 +23,9 @@
 void __assert__ ( const char * file , uint line , const char * func , const char * expr )
 	throw ( AssertionError )
 {
-	StringStream msg;
+	std::ostringstream msg;
 	
-	msg << eos
-		<< "Assertion Failed : " << file << " : " << line;
+	msg << "Assertion Failed : " << file << " : " << line;
 
 	if ( func )
 		msg << " : " << func;
@@ -35,8 +35,8 @@ void __assert__ ( const char * file , uint line , const char * func , const char
 	msg << expr << " at " << ctime(&currentTime);
 	
 	std::ofstream ofile("assertion_failed.log", std::ios::app);
-	ofile << msg.toString().c_str() << std::endl;
+	ofile << msg.str().c_str() << std::endl;
 	ofile.close();
 
-	throw AssertionError( msg.toString() );
+	throw AssertionError( msg.str() );
 }

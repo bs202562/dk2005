@@ -7,7 +7,6 @@
 //////////////////////////////////////////////////////////////////////
 
 // include files
-#include <WTYPES.H>
 #include "StringStream.h"
 #include <cstdio>
 
@@ -60,7 +59,7 @@ StringStream & StringStream::operator << ( char T )
 	return *this;
 }
 
-StringStream & StringStream::operator << ( uchar T )
+StringStream & StringStream::operator << ( unsigned char T )
 	throw ()
 {
 	std::string buf(2, '\0');
@@ -90,7 +89,7 @@ StringStream & StringStream::operator << ( short T )
 	return *this;
 }
 
-StringStream & StringStream::operator << ( ushort T )
+StringStream & StringStream::operator << ( unsigned short T )
 	throw ()
 {
 	char buf[7];
@@ -137,7 +136,7 @@ StringStream & StringStream::operator << (unsigned __int64 T) throw ()
 	return *this;
 }
 
-StringStream & StringStream::operator << ( uint T )
+StringStream & StringStream::operator << ( unsigned int T )
 	throw ()
 {	
 	char buf[12];
@@ -169,7 +168,7 @@ StringStream & StringStream::operator << ( long T )
 	return *this;
 }
 
-StringStream & StringStream::operator << ( ulong T )
+StringStream & StringStream::operator << ( unsigned long T )
 	throw ()
 {	
 	char buf[12];

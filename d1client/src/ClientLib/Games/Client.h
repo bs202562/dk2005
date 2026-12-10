@@ -274,7 +274,7 @@ BOOL		LoadZone(int n);
 BOOL		LoadZoneInfo(int n);
 BOOL		LoadWorldMapInfo();
 
-void		MoveZone(int n);
+BOOL		MoveZone(int n);
 BOOL		LoadCreature(int spriteType);
 BOOL		LoadCreatureType(int creatureType);
 void		PlaySound(TYPE_SOUNDID soundID, bool repeat, int x, int y);

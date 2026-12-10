@@ -10,8 +10,8 @@
 #define __STRING_STREAM_H__
 
 // include files
-#include "Types.h"
 #include <list>
+#include <string>
 
 // end of stream
 const char eos = '\n';

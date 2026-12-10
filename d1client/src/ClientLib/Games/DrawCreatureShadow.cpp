@@ -798,6 +798,18 @@ void	MTopView::DrawShadowSlayerCharacter( POINT *pPoint, MCreature* pCreature, i
 				CCreatureFramePack& addonShadowFPK = pCreature->IsMale() ? m_AddonManShadowFPK : m_AddonWomanShadowFPK;
 				CShadowSpritePack&	addonSSPK = pCreature->IsMale() ? m_AddonManSSPK : m_AddonWomanSSPK;
 				
+				if (clothes >= addonShadowFPK.GetSize())
+				{
+					if (clothesType == ADDON_COAT)
+						clothes = ADDONID_COAT1;
+					else if (clothesType == ADDON_TROUSER)
+						clothes = ADDONID_TROUSER1;
+				}
+				if (clothes >= addonShadowFPK.GetSize() ||
+					action < 0 || action >= addonShadowFPK[clothes].GetSize() ||
+					direction < 0 || direction >= addonShadowFPK[clothes][action].GetSize())
+					continue;
+
 				FRAME_ARRAY &FA = addonShadowFPK[clothes][action][direction];
 				
 				// 있는 동작인 경우

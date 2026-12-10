@@ -15717,18 +15717,21 @@ if (!m_pSurface->Lock()) return;
 			
 			static int clickFrame = 0;
 			
-			if(g_pEventManager->GetEventByFlag(EVENTFLAG_NOT_DRAW_CREATURE) == NULL)
+			// Older sprite packs use the three-frame destination marker.
+			const int marker = m_EtcSPK.GetSize() > frameID[MaxClickFrame - 1]
+				? frameID[clickFrame] : 4 + (clickFrame % 6) / 2;
+			if (marker < m_EtcSPK.GetSize() &&
+				g_pEventManager->GetEventByFlag(EVENTFLAG_NOT_DRAW_CREATURE) == NULL)
 			{
-				// 중심 좌표 보정
-				CSprite* pSprite = &m_EtcSPK[ frameID[clickFrame] ];
-				
-				selectedPoint.x += TILE_X_HALF - (pSprite->GetWidth()>>1);
-				selectedPoint.y += TILE_Y_HALF - (pSprite->GetHeight()>>1);
-				
-				
-				m_pSurface->BltSprite(&selectedPoint, pSprite);
+				CSprite& sprite = m_EtcSPK[marker];
+				if (sprite.IsInit())
+				{
+					selectedPoint.x += TILE_X_HALF - (sprite.GetWidth() >> 1);
+					selectedPoint.y += TILE_Y_HALF - (sprite.GetHeight() >> 1);
+					m_pSurface->BltSprite(&selectedPoint, &sprite);
+				}
 			}
-			
+
 			static DWORD lastTime = g_CurrentTime;
 			if (g_CurrentTime - lastTime >= g_UpdateDelay)
 			{
@@ -21138,13 +21141,14 @@ MTopView::DrawAttachEffect(POINT* pPoint, ATTACHEFFECT_LIST::const_iterator iEff
 				//--------------------------------------------------------
 				case BLT_SCREEN :
 				{
-					int est = GET_EFFECTSPRITETYPE_SCREEN( frameID );
-					bool bBack = (*g_pEffectSpriteTypeTable)[est].bPairFrameBack;
+					int est = GET_EFFECTSPRITETYPE_SCREEN(frameID);
+					if (est < 0 || est >= g_pEffectSpriteTypeTable->GetSize())
+						break;
 
 					// action에 맞는 effectFrameID를 골라주는 거당.
 					int aest = GET_ACTION_EFFECTSPRITETYPE(est);
 					
-					if (aest!=FRAMEID_NULL)
+					if (aest != FRAMEID_NULL && aest >= 0 && aest < g_pActionEffectSpriteTypeTable->GetSize())
 					{
 						int action = pCreature->GetAction();
 						if(action == ACTION_ADVANCEMENT_SLAYER_MAGIC_ATTACK || 
@@ -21166,8 +21170,12 @@ MTopView::DrawAttachEffect(POINT* pPoint, ATTACHEFFECT_LIST::const_iterator iEff
 						}
 					}
 
-					EFFECTFRAME_ARRAY &EFA = m_EffectScreenFPK[frameID][direction];
-					frame = min( frame, EFA.GetSize()-1 );
+					if (frameID < 0 || frameID >= m_EffectScreenFPK.GetSize() || frameID >= m_EffectScreenPPK.GetSize())
+						break;
+					EFFECTFRAME_ARRAY& EFA = m_EffectScreenFPK[frameID][direction];
+					if (frame < 0 || EFA.GetSize() == 0)
+						break;
+					frame = min(frame, EFA.GetSize() - 1);
 
 					CEffectFrame &Frame = EFA[frame];
 
@@ -21253,7 +21261,7 @@ MTopView::DrawAttachEffect(POINT* pPoint, ATTACHEFFECT_LIST::const_iterator iEff
 					//--------------------------------------------------------
 					est = GET_EFFECTSPRITETYPE_SCREEN( frameID );
 
-					if (HAS_PAIR_EFFECTSPRITETYPE(est))
+					if (est >= 0 && est < g_pEffectSpriteTypeTable->GetSize() && HAS_PAIR_EFFECTSPRITETYPE(est))
 					{
 						EFFECTSPRITETYPETABLE_INFO::FRAMEID_LIST& idList = (*g_pEffectSpriteTypeTable)[est].PairFrameIDList;
 
@@ -21263,7 +21271,17 @@ MTopView::DrawAttachEffect(POINT* pPoint, ATTACHEFFECT_LIST::const_iterator iEff
 						{
 							int pairFrameID = *iID;//(*g_pEffectSpriteTypeTable)[*iID].PairFrameID;
 							
+							if (pairFrameID >= m_EffectScreenFPK.GetSize() || pairFrameID >= m_EffectScreenPPK.GetSize())
+							{
+								++iID;
+								continue;
+							}
 							EFFECTFRAME_ARRAY& EA = m_EffectScreenFPK[pairFrameID][direction];
+							if (EA.GetSize() == 0)
+							{
+								++iID;
+								continue;
+							}
 							
 							int tempFrame = frame % EA.GetSize();
 

@@ -23,7 +23,7 @@
 #include <errno.h>				// for errno
 #endif
 
-#include "FileAPI.h"
+#include "DkFileAPI.h"
 
 
 //////////////////////////////////////////////////

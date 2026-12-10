@@ -22,7 +22,7 @@
 #include <errno.h>				// for errno
 #endif
 
-#include "FileAPI.h"
+#include "ClientFileAPI.h"
 //#include "DebugInfo.h"
 
 //////////////////////////////////////////////////

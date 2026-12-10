@@ -2,6 +2,7 @@
 // MCreatureTable.cpp
 //----------------------------------------------------------------------
 #include "Client_PCH.h"
+#include "ResourceTableReader.h"
 #include "MCreatureTable.h"
 #include "MEffectStatusDef.h"
 #include "DebugInfo.h"
@@ -225,35 +226,87 @@ CREATURETABLE_INFO::InitActionType(int nMaxAction)
 //----------------------------------------------------------------------
 // Get ActionSound Max
 //----------------------------------------------------------------------
+namespace
+{
+constexpr int LegacySlayerActions = 35;
+
+int CreatureActionCount(int tribe, int sprite, bool legacy)
+{
+    switch (tribe)
+    {
+    case CREATURETRIBE_SLAYER:
+    case CREATURETRIBE_SLAYER_NPC:
+        return legacy ? LegacySlayerActions : ACTION_MAX_SLAYER;
+    case CREATURETRIBE_VAMPIRE:
+        return sprite == 204
+            ? (legacy ? 18 : ACTION_MAX_OUSTERS)
+            : (legacy ? 11 : ACTION_MAX_VAMPIRE);
+    case CREATURETRIBE_OUSTERS:
+    case CREATURETRIBE_OUSTERS_NPC:
+        return legacy ? 18 : ACTION_MAX_OUSTERS;
+    case CREATURETRIBE_NPC:
+        return legacy ? 11 : ACTION_MAX_VAMPIRE;
+    default:
+        return 0;
+    }
+}
+
+bool ReadCreatureLayout(ResourceTableReader& reader, bool legacy, int& creatures)
+{
+    const unsigned int fixedFields = legacy ? 36 : 48;
+    if (!reader.Read(creatures) || creatures < 0 ||
+        static_cast<unsigned int>(creatures) > static_cast<unsigned int>(reader.Remaining()) / fixedFields)
+        return false;
+
+    for (int creature = 0; creature < creatures; ++creature)
+    {
+        int sprite = -1;
+        unsigned int sprites = 1;
+        BYTE tribe;
+        if (!reader.SkipString() ||
+            (!legacy && !reader.Read(sprites)) ||
+            sprites > static_cast<unsigned int>(reader.Remaining()) / sizeof(int) ||
+            (sprites != 0 && (!reader.Read(sprite) || !reader.Skip((sprites - 1) * sizeof(int)))) ||
+            !reader.Skip(1) || !reader.Read(tribe) || !reader.Skip(fixedFields - 2))
+            return false;
+
+        const int actions = CreatureActionCount(tribe, sprite, legacy);
+        BYTE hasGear;
+        if (actions == 0 || !reader.Skip(actions * (SIZE_SOUNDID + sizeof(int))) ||
+            !reader.Read(hasGear) || hasGear > 1 || (hasGear && !reader.Skip(23)) ||
+            (!legacy && !reader.Skip(6)))
+            return false;
+    }
+    return reader.AtEnd();
+}
+}
+
+bool LoadCreatureResource(CREATURE_TABLE& creatures, ivfstream& file)
+{
+    ResourceTableReader reader(file);
+    int count;
+    const bool legacy = !ReadCreatureLayout(reader, false, count);
+    if (legacy)
+    {
+        reader.Rewind();
+        if (!ReadCreatureLayout(reader, true, count))
+            return false;
+    }
+
+    reader.Rewind();
+    reader.Skip(sizeof(count));
+    creatures.Release();
+    creatures.Init(count);
+    for (int i = 0; i < count; ++i)
+        creatures[i].LoadFromFile(file, legacy);
+    return true;
+}
+
 int
 CREATURETABLE_INFO::GetActionMax() const
 {
-
-	switch (m_CreatureTribe)
-	{
-		case CREATURETRIBE_SLAYER :			// 슬레이어
-		case CREATURETRIBE_SLAYER_NPC :		// 슬레이어 NPC
-			return ACTION_MAX_SLAYER;
-		break;
-
-		case CREATURETRIBE_VAMPIRE :			// 뱀파이어
-			if(204 == SpriteTypes[0]) // 질드레
-				return ACTION_MAX_OUSTERS;
-			return ACTION_MAX_VAMPIRE;
-		break;
-
-		case CREATURETRIBE_OUSTERS :			// 아우스터즈
-		case CREATURETRIBE_OUSTERS_NPC:
-			return ACTION_MAX_OUSTERS;
-			break;
-			
-		case CREATURETRIBE_NPC :				// NPC
-			//return ACTION_MAX_NPC;
-			return ACTION_MAX_VAMPIRE;
-		break;		
-	}
-
-	return 0;
+    return CreatureActionCount(m_CreatureTribe,
+        SpriteTypes.GetSize() > 0 ? SpriteTypes[0] : -1, false);
 }
 
 //----------------------------------------------------------------------
@@ -326,12 +379,13 @@ CREATURETABLE_INFO::SaveToFile(std::ofstream& file)
 // Load From File
 //----------------------------------------------------------------------
 void			
-CREATURETABLE_INFO::LoadFromFile(ivfstream& file)
+CREATURETABLE_INFO::LoadFromFile(ivfstream& file, bool legacy)
 {
 	Name.LoadFromFile( file );
 
-	int stcount = 0;
-	file.read((char*)&stcount, 4);
+	int stcount = 1;
+	if (!legacy)
+		file.read((char*)&stcount, 4);
 #ifndef __INIT_INFO_
 	SpriteTypes.Init(stcount);
 #endif
@@ -350,7 +404,8 @@ CREATURETABLE_INFO::LoadFromFile(ivfstream& file)
 	file.read((char*)&MoveRatio, 1);
 	file.read((char*)&MoveTimesMotor, 1);
 	file.read((char*)&Height, 4);
-	file.read((char*)&Width, 4);
+	if (!legacy)
+		file.read((char*)&Width, 4);
 	file.read((char*)&DeadHeight, 4);
 	file.read((char*)&DeadActionInfo, SIZE_ACTIONINFO);
 	file.read((char*)&ColorSet, 4);
@@ -360,22 +415,51 @@ CREATURETABLE_INFO::LoadFromFile(ivfstream& file)
 	file.read((char*)&HPBarWidth, 4);
 	file.read((char*)&ChangeColorSet, 2);
 	file.read((char*)&ShadowCount, 2);
-	file.read((char*)&EffectStatus, 4);
-	file.read((char*)&Level, 4);
-
-	// 각각의 SoundID를 load한다.
-	int max = GetActionMax();
-	for (int i=0; i<max; i++)
+	Level = 0;
+	if (!legacy)
 	{
-		file.read((char*)&m_pActionSound[i], SIZE_SOUNDID);
+		file.read((char*)&EffectStatus, 4);
+		file.read((char*)&Level, 4);
 	}
 
 	// 각각의 SoundID를 load한다.
-	for (int i=0; i<max; i++)
+	const int max = GetActionMax();
+	if (legacy)
 	{
-		file.read((char*)&m_pActionCount[i], 4);
+		const int legacyActions = CreatureActionCount(ct, SpriteTypes[0], true);
+		TYPE_SOUNDID sounds[LegacySlayerActions];
+		int counts[LegacySlayerActions];
+		file.read(reinterpret_cast<char*>(sounds), legacyActions * SIZE_SOUNDID);
+		file.read(reinterpret_cast<char*>(counts), legacyActions * sizeof(int));
+
+		// These indices follow the two Slayer action enumerations. Other tribes
+		// retain the original indices and append the newer actions at the end.
+		static constexpr int slayerOrder[] = {
+			0, 1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 9, 10, 15, 16, 12, 18,
+			19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34
+		};
+		if (IsSlayer())
+		{
+			for (int i = 0; i < static_cast<int>(sizeof(slayerOrder) / sizeof(slayerOrder[0])) && i < max; ++i)
+			{
+				m_pActionSound[i] = sounds[slayerOrder[i]];
+				m_pActionCount[i] = counts[slayerOrder[i]];
+			}
+		}
+		else
+		{
+			const int commonActions = (std::min)(legacyActions, max);
+			std::copy_n(sounds, commonActions, m_pActionSound);
+			std::copy_n(counts, commonActions, m_pActionCount);
+		}
+	}
+	else
+	{
+		file.read(reinterpret_cast<char*>(m_pActionSound), max * SIZE_SOUNDID);
+		file.read(reinterpret_cast<char*>(m_pActionCount), max * sizeof(int));
 	}
 
+	// 각각의 SoundID를 load한다.
 	//---------------------------------------------------------------
 	// 슬레이어 NPC 복장 정보
 	//---------------------------------------------------------------
@@ -394,6 +478,9 @@ CREATURETABLE_INFO::LoadFromFile(ivfstream& file)
 		pItemWearInfo = new ITEM_WEARINFO;
 		pItemWearInfo->LoadFromFile( file );
 	}
+	if (legacy)
+		return;
+
 	file.read((char*)&bFade, 1);
 	file.read((char*)&bFadeShadow, 1);
 

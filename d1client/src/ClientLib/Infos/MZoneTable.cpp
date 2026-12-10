@@ -3,6 +3,9 @@
 //----------------------------------------------------------------------
 #include "Client_PCH.h"
 #include "MZoneTable.h"
+#include "ResourceTableReader.h"
+#include <memory>
+#include <set>
 
 //----------------------------------------------------------------------
 // SOUND_SOURCE
@@ -146,6 +149,7 @@ ZONETABLE_INFO::ZONETABLE_INFO()
 	CompetenceZone = false;
 	PKType = PK_TYPE_NULL;
 	MusicID = MUSICID_NULL;
+	VampireMusicID = MUSICID_NULL;
 
 //	MusicIDSlayer	= MUSICID_NULL;
 //	MusicIDVampire	= MUSICID_NULL;
@@ -235,7 +239,7 @@ ZONETABLE_INFO::SaveToFile(std::ofstream& file)
 // Load
 //----------------------------------------------------------------------
 void			
-ZONETABLE_INFO::LoadFromFile(ivfstream& file)
+ZONETABLE_INFO::LoadFromFile(ivfstream& file, bool legacy)
 {
 	file.read((char*)&ID, SIZE_ZONEID);
 	Name.LoadFromFile( file );
@@ -243,6 +247,17 @@ ZONETABLE_INFO::LoadFromFile(ivfstream& file)
 //	file.read((char*)&MusicIDSlayer, SIZE_MUSICID);
 //	file.read((char*)&MusicIDVampire, SIZE_MUSICID);
 	file.read((char*)&MusicID, SIZE_MUSICID);
+	VampireMusicID = MusicID;
+	if (legacy)
+		file.read((char*)&VampireMusicID, SIZE_MUSICID);
+
+	// Some legacy records contain the old MSVC debug-fill value in unused IDs.
+	constexpr WORD unsetLegacyId = 0xCDCD;
+	if (MusicID == unsetLegacyId)
+		MusicID = MUSICID_NULL;
+	if (VampireMusicID == unsetLegacyId)
+		VampireMusicID = MUSICID_NULL;
+
 	Filename.LoadFromFile( file );
 	InfoFilename.LoadFromFile( file );
 	TeenFilename.LoadFromFile( file );
@@ -265,11 +280,16 @@ ZONETABLE_INFO::LoadFromFile(ivfstream& file)
 	file.read((char*)&CreatureColorSet, 2);
 
 	file.read((char*)&MinimapSpriteID, 2);
+	if (MinimapSpriteID == unsetLegacyId)
+		MinimapSpriteID = 0xFFFF;
 	file.read((char*)&HolyLand,1);
 	file.read((char*)&ChatMaskByRace,1);
 	file.read((char*)&CannotAttackInSafe,1);	
 	file.read((char*)&CannotUseSpecialItem,1);	
 	file.read((char*)&CompetenceZone,1);	
+	if (legacy)
+		return;
+
 	file.read((char*)&PKType, 1 );
 
 	WorldMapInfo.LoadFromFile(file);
@@ -413,30 +433,71 @@ CZoneTable::SaveToFile(std::ofstream& file)
 //----------------------------------------------------------------------
 // size , 각각의 ZoneInfo
 //----------------------------------------------------------------------
-void				
+namespace
+{
+bool ReadZoneLayout(ResourceTableReader& reader, bool legacy, unsigned int& count)
+{
+    if (!reader.Read(count) || count > static_cast<unsigned int>(reader.Remaining()) / 29)
+        return false;
+
+    std::set<TYPE_ZONEID> zoneIds;
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        TYPE_ZONEID zoneId;
+        unsigned int soundCount;
+        if (!reader.Read(zoneId) || !zoneIds.insert(zoneId).second ||
+            !reader.SkipString() || !reader.Skip(1 + (legacy ? 2 : 1) * SIZE_MUSICID) ||
+            !reader.SkipString() || !reader.SkipString() || !reader.SkipString() ||
+            !reader.Read(soundCount) ||
+            soundCount > static_cast<unsigned int>(reader.Remaining()) / SIZE_SOUNDID ||
+            !reader.Skip(soundCount * SIZE_SOUNDID) || !reader.Skip(10))
+            return false;
+
+        if (legacy)
+            continue;
+
+        unsigned int worldMapType;
+        BYTE shapes;
+        if (!reader.Skip(1) || !reader.Read(worldMapType))
+            return false;
+        if (worldMapType != WORLDMAP_INFO::WORLDMAP_MAX &&
+            (!reader.Skip(sizeof(WORLDMAP_INFO::PAYMENT_TYPE) + sizeof(CRect) + 6) ||
+             !reader.SkipString()))
+            return false;
+        if (!reader.Read(shapes))
+            return false;
+        for (int shape = 0; shape < shapes; ++shape)
+            if (!reader.SkipString())
+                return false;
+    }
+    return reader.AtEnd();
+}
+}
+
+bool
 CZoneTable::LoadFromFile(ivfstream& file)
 {
-	//---------------------------------------------
-	// 기존에 있던 메모리 삭제
-	//---------------------------------------------
-	Release();
+    ResourceTableReader reader(file);
+    unsigned int count;
+    const bool legacy = !ReadZoneLayout(reader, false, count);
+    if (legacy)
+    {
+        reader.Rewind();
+        if (!ReadZoneLayout(reader, true, count))
+            return false;
+    }
 
-	//---------------------------------------------
-	// size 읽어오기
-	//---------------------------------------------
-	int size;
-
-	file.read((char*)&size, 4);
-
-	//---------------------------------------------
-	// 각각의 ZoneInfo를 Load한다.
-	//---------------------------------------------
-	for (int i=0; i<size; i++)
-	{
-		ZONETABLE_INFO* pInfo = new ZONETABLE_INFO;
-
-		pInfo->LoadFromFile( file );
-
-		Add( pInfo );
-	}
+    reader.Rewind();
+    reader.Skip(sizeof(count));
+    CZoneTable loaded;
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        auto info = std::make_unique<ZONETABLE_INFO>();
+        info->LoadFromFile(file, legacy);
+        if (!loaded.Add(info.get()))
+            return false;
+        info.release();
+    }
+    m_mapZoneInfo.swap(loaded.m_mapZoneInfo);
+    return true;
 }

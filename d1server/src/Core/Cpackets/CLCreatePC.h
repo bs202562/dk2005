@@ -67,7 +67,8 @@ public:
 			+ szSlot					// 슬랏
 			+ szBYTE					// 슬레이어 플래그(3 bit)
 			+ szAttr* 3
-			+ szColor* SLAYER_COLOR_MAX ; // 색깔 정보
+			+ szColor* SLAYER_COLOR_MAX
+			+ szRace; // 색깔 정보
 	}
 
 	// get packet's name

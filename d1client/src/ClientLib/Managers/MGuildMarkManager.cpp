@@ -54,7 +54,8 @@ MGuildMarkManager::MGuildMarkManager(const char* pGuildMarkSPKFilename,
 	m_GradeMarks[RACE_SLAYER].LoadFromFileRunning(pSlayerGradeMarkSPKFilename);
 	m_GradeMarks[RACE_VAMPIRE].LoadFromFileRunning(pVampireGradeMarkSPKFilename);
 	m_GradeMarks[RACE_OUSTERS].LoadFromFileRunning(pOustersGradeMarkSPKFilename);
-	m_OriginMarks.LoadFromFileRunning(pOriginMarkSPKFilename);
+	if (pOriginMarkSPKFilename != nullptr)
+		m_OriginMarks.LoadFromFileRunning(pOriginMarkSPKFilename);
 	m_LevelMarks.LoadFromFileRunning(pLevelMarkSPKFilename);
 }
 
@@ -835,7 +836,7 @@ MGuildMarkManager::GetGradeMarkSmall(WORD gradeID, Race race)
 CSprite*
 MGuildMarkManager::GetOriginMark(WORD origin)
 {
-	if(origin >= ORIGIN_MAX)
+	if (origin >= ORIGIN_MAX || origin >= m_OriginMarks.GetSize())
 		return NULL;
 	
 	return &m_OriginMarks[origin];

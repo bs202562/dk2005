@@ -90,6 +90,7 @@ class ZONETABLE_INFO {
 		MString					TeenFilename;			// Minimap File이름
 //		TYPE_MUSICID			MusicIDSlayer;			// Music종류		
 //		TYPE_MUSICID			MusicIDVampire;			// Music종류		
+		TYPE_MUSICID			VampireMusicID;
 		TYPE_MUSICID			MusicID;				// Music종류
 		SOUNDID_LIST			SoundIDList;			// random하게 나는 소리들..
 		WORD					CreatureColorSet;		// Zone 전체의 몹 색깔 바꾸기
@@ -116,7 +117,7 @@ class ZONETABLE_INFO {
 		// File I/O
 		//-------------------------------------------------------
 		void			SaveToFile(std::ofstream& file);		
-		void			LoadFromFile(ivfstream& file);		
+		void			LoadFromFile(ivfstream& file, bool legacy = false);
 };
 
 //----------------------------------------------------------------------
@@ -149,7 +150,7 @@ class CZoneTable {
 		// File I/O
 		//-------------------------------------------------------
 		void				SaveToFile(std::ofstream& file);
-		void				LoadFromFile(ivfstream& file);
+		bool				LoadFromFile(ivfstream& file);
 	
 	protected :
 		ZONEINFO_MAP		m_mapZoneInfo;		// zone정보 map

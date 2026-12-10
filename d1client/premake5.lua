@@ -1,10 +1,24 @@
 -- premake5.lua
+newoption {
+   trigger = "legacy-title",
+   description = "Build the client with the bundled legacy title assets (default)"
+}
+
+newoption {
+   trigger = "modern-title",
+   description = "Build the client for the newer title assets"
+}
+
 workspace "D1Solution"
    configurations { "Debug", "Release" }
    location "build"
    architecture "x86"
    characterset ("MBCS")
-   flags {"MultiProcessorCompile"}
+   multiprocessorcompile "On"
+
+   if _OPTIONS["legacy-title"] or not _OPTIONS["modern-title"] then
+      defines { "DK2005_LEGACY_TITLE" }
+   end
    cdialect "c11"
    defines {"__WINDOWS__", "__WIN_CONSOLE__", "__DESIGNED_CHINA", "DIRECTINPUT_VERSION=0x0800" }
 
@@ -155,10 +169,11 @@ group "Client"
       kind "WindowedApp"
       filter "configurations:Debug"
          targetname "ClientD"
+      filter {}
       language "C++"
       targetdir "bin"
       debugdir "bin"
-      debugargs {"NEWSTART Futec(10.253.0.128:9909)"}
+      debugargs {"NEWSTART 0|0|local|manual"}
 
       defines { "__GAME_CLIENT__", "WIN32", }
       dependson("DXLib", "SpriteLib", "FrameLib", "Vsui", "Utils", "MiniLZO", "VolumeLib")

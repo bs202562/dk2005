@@ -374,7 +374,11 @@
 #	define __OX_EVENT						__OFF	//OX이벤트
 #	define __ITEM_SHOW						__ON	// 아이템 보기
 #	define __BLITZ_COUPON_EVENT				__ON	// 블리츠서버 쿠폰 이벤트
+#ifdef DK2005_LEGACY_TITLE
+#	define __TITLE_UI_RENWEAL				__OFF
+#else
 #	define __TITLE_UI_RENWEAL				__ON	// 타이틀 UI 리뉴얼(2008. 08 블리츠)
+#endif
 #	define __LOGIN_PACKET					__OFF	// 스피드 핵을 막기 위해 클라이언트를 다운 받을 수 있도록 패킷으로 막았던 부분(2008.09.08)
 #	define __PET_FOOD_ITEM_ADD				__ON	// 맥스푸더 추가(2008.09.08)
 #	define __DYNAMIC_UI						__OFF

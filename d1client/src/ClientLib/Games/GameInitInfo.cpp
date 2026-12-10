@@ -12,7 +12,7 @@
 //#include "MFileDef.h"
 #include "Properties.h"
 #include "Client.h"
-//#include "AddonDef.h"
+#include "AddonDef.h"
 #include "GameObject.h"
 #include "UIDialog.h"
 #include "MChatManager.h"
@@ -45,6 +45,53 @@
 #include "MGpsTable.h"
 
 
+
+static void RemapLegacySlayerAddonFrames(ITEMCLASS_TABLE& items)
+{
+	if (items.GetSize() <= ITEM_CLASS_MACE)
+		return;
+
+	const auto& coats = items[ITEM_CLASS_COAT];
+	const auto& trousers = items[ITEM_CLASS_TROUSER];
+	if (coats.GetSize() == 0 || trousers.GetSize() == 0 ||
+		coats[0].AddonMaleFrameID != 1 || coats[0].AddonFemaleFrameID != 26 ||
+		trousers[0].AddonMaleFrameID != 2 || trousers[0].AddonFemaleFrameID != 27)
+		return;
+
+	// The legacy pack placed the male and female frames in consecutive blocks.
+	// Both split packs use the same frame IDs for the Slayer's equipment.
+	static constexpr TYPE_FRAMEID slayerFrames[] = {
+		ADDONID_HELM1, ADDONID_COAT1, ADDONID_TROUSER1,
+		ADDONID_GUN_SMG, ADDONID_BLADE, ADDONID_SHIELD1, ADDONID_SHIELD2, ADDONID_SHIELD1,
+		ADDONID_GUN_SG, ADDONID_SWORD, ADDONID_GUN_AR,
+		ADDONID_HAIR1, ADDONID_HAIR2, ADDONID_HAIR3,
+		ADDONID_HELM2, ADDONID_COAT2, ADDONID_TROUSER2,
+		ADDONID_CROSS, ADDONID_GUN_SR, ADDONID_MOTORCYCLE,
+		ADDONID_COAT1, ADDONID_TROUSER1, ADDONID_COAT3, ADDONID_TROUSER3, ADDONID_MACE
+	};
+	constexpr int legacyFrameCount = sizeof(slayerFrames) / sizeof(slayerFrames[0]);
+
+	static constexpr ITEM_CLASS slayerGearClasses[] = {
+		ITEM_CLASS_COAT, ITEM_CLASS_TROUSER, ITEM_CLASS_HELM, ITEM_CLASS_SHIELD,
+		ITEM_CLASS_SWORD, ITEM_CLASS_BLADE, ITEM_CLASS_MACE, ITEM_CLASS_CROSS,
+		ITEM_CLASS_SR, ITEM_CLASS_AR, ITEM_CLASS_SG, ITEM_CLASS_SMG, ITEM_CLASS_MOTORCYCLE
+	};
+	for (ITEM_CLASS itemClass : slayerGearClasses)
+	{
+		auto& gear = items[itemClass];
+		for (int type = 0; type < gear.GetSize(); ++type)
+		{
+			auto& item = gear[type];
+			const int legacyFrame = item.AddonMaleFrameID;
+			if (legacyFrame < legacyFrameCount &&
+				item.AddonFemaleFrameID == legacyFrame + legacyFrameCount)
+			{
+				const TYPE_FRAMEID frame = slayerFrames[legacyFrame];
+				item.SetAddonFrameID(frame, frame);
+			}
+		}
+	}
+}
 
 #ifdef OUTPUT_DEBUG
 	//#define	SAVE_TO_FILE_CONFIG
@@ -218,6 +265,16 @@ InitInfomation()
 
 	if (g_pGuildMarkManager==NULL)
 	{
+		std::string originMarkFilename;
+		try
+		{
+			originMarkFilename = g_pFileDef->getProperty("FILE_SPRITE_ORIGIN_MARK");
+		}
+		catch (const NoSuchElementException&)
+		{
+			// Older resource packs omit the origin mark sprites.
+		}
+
 		g_pGuildMarkManager = new MGuildMarkManager(
 			g_pFileDef->getProperty("FILE_SPRITE_GUILD_MARK").c_str(),
 			g_pFileDef->getProperty("FILE_INFO_GUILD_INFO_MAPPER").c_str(),
@@ -225,7 +282,7 @@ InitInfomation()
 			g_pFileDef->getProperty("FILE_SPRITE_GRADE_MARK_VAMPIRE").c_str(),
 			g_pFileDef->getProperty("FILE_SPRITE_GRADE_MARK_OUSTERS").c_str(),
 			g_pFileDef->getProperty("FILE_SPRITE_LEVEL_MARK_PET").c_str(),
-			g_pFileDef->getProperty("FILE_SPRITE_ORIGIN_MARK").c_str()
+			originMarkFilename.empty() ? nullptr : originMarkFilename.c_str()
 			);
 	}
 
@@ -602,7 +659,11 @@ InitInfomation()
 	ivfstream zoneTable2;//(g_pFileDef->getProperty("FILE_INFO_ZONE").c_str(), ios::binary);
 	if (!FileOpenBinary(g_pFileDef->getProperty("FILE_INFO_ZONE").c_str(), zoneTable2))
 		return FALSE;
-	(*g_pZoneTable).LoadFromFile(zoneTable2);
+	if (!g_pZoneTable->LoadFromFile(zoneTable2))
+	{
+		DEBUG_ADD("[ InitGame ] Invalid Zone.inf layout");
+		return FALSE;
+	}
 	zoneTable2.close();
 
 	
@@ -613,8 +674,13 @@ InitInfomation()
 	ivfstream itemTable2;//(g_pFileDef->getProperty("FILE_INFO_ITEM").c_str(), ios::binary);
 	if (!FileOpenBinary(g_pFileDef->getProperty("FILE_INFO_ITEM").c_str(), itemTable2))
 		return FALSE;
-	(*g_pItemTable).LoadFromFile(itemTable2);
+	if (!g_pItemTable->LoadResource(itemTable2))
+	{
+		DEBUG_ADD("[ InitGame ] Invalid Item.inf layout");
+		return FALSE;
+	}
 	itemTable2.close();
+	RemapLegacySlayerAddonFrames(*g_pItemTable);
 
 
 
@@ -722,7 +788,11 @@ InitInfomation()
 	ivfstream creatureTable2;//(g_pFileDef->getProperty("FILE_INFO_CREATURE"), ios::binary);
 	if (!FileOpenBinary(g_pFileDef->getProperty("FILE_INFO_CREATURE").c_str(), creatureTable2))
 		return FALSE;
-	(*g_pCreatureTable).LoadFromFile(creatureTable2);
+	if (!LoadCreatureResource(*g_pCreatureTable, creatureTable2))
+	{
+		DEBUG_ADD("[ InitGame ] Invalid Creature.inf layout");
+		return FALSE;
+	}
 	creatureTable2.close();
 //#ifdef _DEBUG
 //	std::ofstream CreatureTable("CreatureTable.csv");
@@ -832,6 +902,22 @@ InitInfomation()
 		return FALSE;
 	(*g_pEffectStatusTable).LoadFromFile(EffectStatusTable2);
 	EffectStatusTable2.close();
+
+	// Older data packs omit effect definitions used by the current client.
+	const int savedEffectCount = g_pEffectStatusTable->GetSize();
+	if (savedEffectCount < EFFECTSTATUS_MAX)
+	{
+		std::vector<EFFECTSTATUS_NODE> savedEffects;
+		savedEffects.reserve(savedEffectCount);
+		for (int effect = 0; effect < savedEffectCount; ++effect)
+			savedEffects.push_back((*g_pEffectStatusTable)[effect]);
+
+		g_pEffectStatusTable->Init(EFFECTSTATUS_MAX);
+		for (int effect = 0; effect < savedEffectCount; ++effect)
+			(*g_pEffectStatusTable)[effect] = savedEffects[effect];
+		for (int effect = savedEffectCount; effect < EFFECTSTATUS_MAX; ++effect)
+			(*g_pEffectStatusTable)[effect].bUseEffectSprite = false;
+	}
 
 
 

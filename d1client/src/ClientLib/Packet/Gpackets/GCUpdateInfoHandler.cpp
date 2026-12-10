@@ -764,7 +764,7 @@ void GCUpdateInfoHandler::execute ( GCUpdateInfo * pPacket , Player * pPlayer )
 	{
 		ZONETABLE_INFO* pZoneInfo = g_pZoneTable->Get( pPacket->getZoneID() );
 
-		if (pZoneInfo->Property & FLAG_ZONESIZE_SMALL)
+		if (pZoneInfo && (pZoneInfo->Property & FLAG_ZONESIZE_SMALL))
 		{
 			g_pTopView->AddMonsterSpriteTypes( listUse );
 		}
@@ -822,14 +822,19 @@ void GCUpdateInfoHandler::execute ( GCUpdateInfo * pPacket , Player * pPlayer )
 	g_pPlayer->SetX( pPacket->getZoneX() );
 	g_pPlayer->SetY( pPacket->getZoneY() );
 
-	if (previousMode == MODE_GAME)
+	const BOOL zoneLoaded = previousMode == MODE_GAME
+		? MoveZone(pPacket->getZoneID())
+		: LoadZone(pPacket->getZoneID());
+	if (!zoneLoaded)
 	{
-		MoveZone( pPacket->getZoneID() );
-	}
-	// 아니면.. 그냥 Zone Loading
-	else
-	{
-		LoadZone( pPacket->getZoneID() );
+		const auto* zone = g_pZoneTable->Get(pPacket->getZoneID());
+		char message[512];
+		sprintf_s(message, "Unable to load zone %u. Check client map: %s",
+			static_cast<unsigned int>(pPacket->getZoneID()),
+			zone ? zone->Filename.GetString() : "Data/Info/Zone.inf");
+		::MessageBoxA(NULL, message, "DarkEden", MB_OK | MB_ICONERROR);
+		SetMode(MODE_QUIT);
+		return;
 	}
 
 //	MWorkThreadGlobal::Instance()->SetPriority(WORKTHREAD_PRIORITY_THREAD_LOADING);
@@ -856,13 +861,14 @@ void GCUpdateInfoHandler::execute ( GCUpdateInfo * pPacket , Player * pPlayer )
 		int x = pInfo->getX();
 		int y = pInfo->getY();
 
-		if(g_pZone)
+		const bool usePacketName = g_pZone != NULL &&
+			g_pZone->GetID() >= 1500 && g_pZone->GetID() <= 1506;
+		if (!usePacketName && npcID >= 0 && npcID < g_pCreatureTable->GetSize())
 		{
-			int zoneID	= g_pZone->GetID();
-			if(zoneID< 1500 || zoneID >1506)
-				pName = (*g_pCreatureTable)[npcID].Name;
-		}else
-			pName = (*g_pCreatureTable)[npcID].Name;
+			const char* localName = (*g_pCreatureTable)[npcID].Name;
+			if (localName != NULL && localName[0] != '\0')
+				pName = localName;
+		}
 
 		UI_SetNPCInfo( pName, npcID, x, y );
 

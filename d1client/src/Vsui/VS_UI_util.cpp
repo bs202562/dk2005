@@ -696,6 +696,9 @@ C_SPRITE_PACK::~C_SPRITE_PACK()
 //-----------------------------------------------------------------------------
 void C_SPRITE_PACK::BltColor(int x, int y, SPRITE_ID sprite_id, int rgb)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return;
+
 	//Assert(sprite_id >= 0);
 
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
@@ -722,6 +725,9 @@ void C_SPRITE_PACK::BltColor(int x, int y, SPRITE_ID sprite_id, int rgb)
 //-----------------------------------------------------------------------------
 void C_SPRITE_PACK::BltColor(POINT &point, SPRITE_ID sprite_id, int rgb)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return;
+
 	//Assert(sprite_id >= 0);
 
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
@@ -744,6 +750,9 @@ void C_SPRITE_PACK::BltColor(POINT &point, SPRITE_ID sprite_id, int rgb)
 //-----------------------------------------------------------------------------
 void C_SPRITE_PACK::BltDarkness(int x, int y, SPRITE_ID sprite_id, int dark)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return;
+
 	//Assert(sprite_id >= 0);
 
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
@@ -770,6 +779,9 @@ void C_SPRITE_PACK::BltDarkness(int x, int y, SPRITE_ID sprite_id, int dark)
 //-----------------------------------------------------------------------------
 void C_SPRITE_PACK::BltDarkness(POINT &point, SPRITE_ID sprite_id, int dark)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return;
+
 	//Assert(sprite_id >= 0);
 
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
@@ -793,6 +805,9 @@ void C_SPRITE_PACK::BltDarkness(POINT &point, SPRITE_ID sprite_id, int dark)
 //-----------------------------------------------------------------------------
 void C_SPRITE_PACK::BltClip(int x, int y, Rect &rect, SPRITE_ID sprite_id)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return;
+
 	//assert(sprite_id >= 0);
 
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
@@ -842,6 +857,9 @@ void C_SPRITE_PACK::BltAlpha(int x, int y, SPRITE_ID sprite_id, int alpha)
 -----------------------------------------------------------------------------*/
 void C_SPRITE_PACK::BltAlpha(POINT &point, SPRITE_ID sprite_id, int alpha)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return;
+
 	//Assert(sprite_id >= 0);
 
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
@@ -863,6 +881,9 @@ void C_SPRITE_PACK::BltAlpha(POINT &point, SPRITE_ID sprite_id, int alpha)
 -----------------------------------------------------------------------------*/
 int C_SPRITE_PACK::GetWidth(SPRITE_ID sprite_id)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return 0;
+
 	//Assert(sprite_id >= 0);
 
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
@@ -880,6 +901,9 @@ int C_SPRITE_PACK::GetWidth(SPRITE_ID sprite_id)
 -----------------------------------------------------------------------------*/
 int C_SPRITE_PACK::GetHeight(SPRITE_ID sprite_id)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return 0;
+
 	//Assert(sprite_id >= 0);
 
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
@@ -898,6 +922,9 @@ int C_SPRITE_PACK::GetHeight(SPRITE_ID sprite_id)
 //-----------------------------------------------------------------------------
 bool C_SPRITE_PACK::IsPixel(int x, int y, SPRITE_ID sprite_id)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return false;
+
 	//Assert(sprite_id >= 0);
 
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
@@ -923,6 +950,9 @@ void C_SPRITE_PACK::Blt(int x, int y, SPRITE_ID sprite_id)
 -----------------------------------------------------------------------------*/
 void C_SPRITE_PACK::Blt(POINT &point, SPRITE_ID sprite_id)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return;
+
 	//Assert(sprite_id >= 0);
 
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
@@ -944,6 +974,9 @@ void C_SPRITE_PACK::Blt(POINT &point, SPRITE_ID sprite_id)
 -----------------------------------------------------------------------------*/
 void C_SPRITE_PACK::BltOffscreen(POINT &point, SPRITE_ID sprite_id)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return;
+
 	//Assert(sprite_id >= 0);
 
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
@@ -972,6 +1005,9 @@ void C_SPRITE_PACK::BltOffscreen(int x, int y, SPRITE_ID sprite_id)
 //-----------------------------------------------------------------------------
 void C_SPRITE_PACK::BltOutline(int x, int y, int color, SPRITE_ID sprite_id)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return;
+
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
 
 	//Assert(p_sprite);
@@ -1011,6 +1047,9 @@ void C_SPRITE_PACK::BltLocked(int x, int y, SPRITE_ID sprite_id)
 -----------------------------------------------------------------------------*/
 void C_SPRITE_PACK::BltLocked(POINT &point, SPRITE_ID sprite_id)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return;
+
 	//Assert(sprite_id >= 0);
 
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
@@ -1027,6 +1066,9 @@ void C_SPRITE_PACK::BltLocked(POINT &point, SPRITE_ID sprite_id)
 -----------------------------------------------------------------------------*/
 void C_SPRITE_PACK::BltLockedOffscreen(POINT &point, SPRITE_ID sprite_id)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return;
+
 	//Assert(sprite_id >= 0);
 
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
@@ -1050,6 +1092,9 @@ void C_SPRITE_PACK::BltLockedOffscreen(int x, int y, SPRITE_ID sprite_id)
 //-----------------------------------------------------------------------------
 void C_SPRITE_PACK::BltLockedOutline(int x, int y, int color, SPRITE_ID sprite_id)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return;
+
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
 
 	//Assert(p_sprite);
@@ -1074,6 +1119,9 @@ void C_SPRITE_PACK::BltLockedOutline(int x, int y, int color, SPRITE_ID sprite_i
 //-----------------------------------------------------------------------------
 void C_SPRITE_PACK::BltLockedColor(int x, int y, SPRITE_ID sprite_id, int rgb)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return;
+
 	//Assert(sprite_id >= 0);
 
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
@@ -1095,6 +1143,9 @@ void C_SPRITE_PACK::BltLockedColor(int x, int y, SPRITE_ID sprite_id, int rgb)
 //-----------------------------------------------------------------------------
 void C_SPRITE_PACK::BltLockedDarkness(int x, int y, SPRITE_ID sprite_id, int dark)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return;
+
 	//Assert(sprite_id >= 0);
 
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
@@ -1117,6 +1168,9 @@ void C_SPRITE_PACK::BltLockedDarkness(int x, int y, SPRITE_ID sprite_id, int dar
 //-----------------------------------------------------------------------------
 void C_SPRITE_PACK::BltLockedClip(int x, int y, Rect &rect, SPRITE_ID sprite_id)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return;
+
 	//assert(sprite_id >= 0);
 
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
@@ -1167,6 +1221,9 @@ void C_SPRITE_PACK::BltLockedAlpha(int x, int y, SPRITE_ID sprite_id, int alpha)
 -----------------------------------------------------------------------------*/
 void C_SPRITE_PACK::BltLockedAlpha(POINT &point, SPRITE_ID sprite_id, int alpha)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return;
+
 	//Assert(sprite_id >= 0);
 
 	//CSprite *p_sprite = m_pC_spk_list->GetSprite(sprite_id);
@@ -1180,6 +1237,9 @@ void C_SPRITE_PACK::BltLockedAlpha(POINT &point, SPRITE_ID sprite_id, int alpha)
 
 void C_SPRITE_PACK::BltLockedColorSet(POINT &point, SPRITE_ID sprite_id, WORD colorset)
 {
+	if (sprite_id >= m_SPK.GetSize())
+		return;
+
 	Assert(gpC_base->m_p_DDSurface_back->IsLock());
 	gpC_base->m_p_DDSurface_back->BltSpriteColorSet(&point, &m_SPK[sprite_id], colorset);
 }

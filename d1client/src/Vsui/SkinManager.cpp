@@ -4,6 +4,7 @@
 #include "vs_ui_filepath.h"
 
 
+#include <fstream>
 #include <map>
 #include <string>
 
@@ -24,7 +25,8 @@ bool		InterfaceInformation::LoadFromLinePointList( const char *szLine )
 {
 	POINT pt;
 
-	sscanf(szLine,"%d %d",&pt.x, &pt.y);
+	if (sscanf(szLine, "%ld %ld", &pt.x, &pt.y) != 2)
+		return false;
 	
 	m_PointList.push_back( pt );
 	return true;
@@ -34,7 +36,8 @@ bool		InterfaceInformation::LoadFromLineRectList( const char *szLine )
 {
 	RECT rect;
 	
-	sscanf(szLine,"%d %d %d %d",&rect.left, &rect.top, &rect.right, &rect.bottom );
+	if (sscanf(szLine, "%ld %ld %ld %ld", &rect.left, &rect.top, &rect.right, &rect.bottom) != 4)
+		return false;
 
 	m_RectList.push_back( rect );
 	return true;
@@ -49,96 +52,56 @@ SkinManager::~SkinManager()
 {
 }
 
-bool			SkinManager::LoadInformation(const char *szFileName)
+bool SkinManager::LoadInformation(const char* filename)
 {
-	CRarFile rarfile;
-	rarfile.SetRAR(RPK_INFO,RPK_PASSWORD);
-	rarfile.Open(szFileName);
-	
-	if( !rarfile.IsSet() )
-		return false;
-		
-	Init( INTERFACE_MAX );
+    std::ifstream looseFile;
+#ifdef DK2005_LEGACY_TITLE
+    looseFile.open(std::string("Data\\Info\\") + filename);
+#endif
 
-	char szLine[256];
+    CRarFile archive;
+    if (!looseFile.is_open())
+    {
+        archive.SetRAR(RPK_INFO, RPK_PASSWORD);
+        if (!archive.Open(filename) || !archive.IsSet())
+            return false;
+    }
 
-	std::map< std::string, int >	MapStringToKey;
-
-	MapStringToKey["INFO"] = 0;
-	MapStringToKey["GAME_MENU"] = 1;
-	MapStringToKey["OPTION"] = 2;
-	MapStringToKey["TITLE"] = 3;
-	MapStringToKey["NEW_CHAR"] = 4;
-	MapStringToKey["LOGIN_1024_768"] = 5;
-	MapStringToKey["LOGIN_800_600"] = 6;
-
-	while( rarfile.GetString( szLine, 256 ) )
-	{
-		if( szLine[0] == ';' ) continue;
-		if( strlen(szLine) <= 0 ) continue;
-
-		if( szLine[0] == '*' )
-		{
-			int key;
-			char szType[40],szKey[40];
-			sscanf( szLine+1, "%s %s", szKey,szType);
-
-			std::map< std::string, int >::iterator itr = MapStringToKey.find( szKey );
-			if(  itr != MapStringToKey.end() )
-			{		
-				key = itr->second;
-				if( !strcmp( szType, "POINT_LIST" ) )
-					LoadPointList( key, reinterpret_cast<void*>(&rarfile) );			
-				else if ( !strcmp( szType, "RECT_LIST" ) )
-					LoadRectList( key, reinterpret_cast<void*>(&rarfile) );			
-			}
-		}
-	}
-	rarfile.Release();
-	return true;
-}
-
-void		SkinManager::LoadRectList( int k , void* rar )
-{
-	char szLine[256];
-	
-	CRarFile *rarfile = reinterpret_cast<CRarFile*>(rar);
-	while( rarfile->GetString( szLine, 256 ) )
-	{
-		if( szLine[0] == ';' ) continue;
-		if( strlen(szLine) <= 0 ) continue;
-		
-		if( szLine[0] == '*' )
-		{
-			char szKey[256];
-			sscanf(szLine+1,"%s",szKey);
-
-			if( !strcmp( szKey,"END") )
-				break;
-		}
-		if( k >= 0 && k < INTERFACE_MAX )
-			m_pTypeInfo[k].LoadFromLineRectList( szLine );
-	}
-}
-
-void		SkinManager::LoadPointList(int k, void *rar )
-{
-	char szLine[256];
-	CRarFile *rarfile = reinterpret_cast<CRarFile*>(rar);
-	while( rarfile->GetString( szLine, 256 ) )
-	{
-		if( szLine[0] == ';' ) continue;
-		if( strlen(szLine) <= 0 ) continue;
-		
-		if( szLine[0] == '*' )
-		{
-			char szKey[256];
-			sscanf(szLine+1,"%s",szKey);
-
-			if( !strcmp( szKey,"END") )
-				break;
-		}
-		if( k >= 0 && k < INTERFACE_MAX )
-			m_pTypeInfo[k].LoadFromLinePointList( szLine );
-	}
+    Init(INTERFACE_MAX);
+    const std::map<std::string, int> sections = {
+        { "INFO", INFO }, { "GAME_MENU", GAME_MENU }, { "OPTION", OPTION },
+        { "TITLE", TITLE }, { "NEW_CHAR", NEW_CHAR },
+#if __CONTENTS(__TITLE_UI_RENWEAL)
+        { "LOGIN_1024_768", LOGIN_1024_768 }, { "LOGIN_800_600", LOGIN_800_600 },
+#endif
+    };
+    InterfaceInformation* section = nullptr;
+    bool rectangleList = false;
+    char line[256];
+    while (looseFile.is_open() ? static_cast<bool>(looseFile.getline(line, sizeof(line)))
+                              : archive.GetString(line, sizeof(line)))
+    {
+        if (line[0] == '\0' || line[0] == ';')
+            continue;
+        if (line[0] == '*')
+        {
+            section = nullptr;
+            char name[40], type[40];
+            if (sscanf(line + 1, "%39s %39s", name, type) == 2)
+            {
+                const auto found = sections.find(name);
+                rectangleList = strcmp(type, "RECT_LIST") == 0;
+                if (found != sections.end() && (rectangleList || strcmp(type, "POINT_LIST") == 0))
+                    section = &m_pTypeInfo[found->second];
+            }
+        }
+        else if (section != nullptr)
+        {
+            if (rectangleList)
+                section->LoadFromLineRectList(line);
+            else
+                section->LoadFromLinePointList(line);
+        }
+    }
+    return true;
 }

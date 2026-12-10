@@ -789,7 +789,7 @@ public:
 	void	WindowEventReceiver(id_t event);
 
 	void	ReadMail(TAB_ID tabID, DWORD id);
-	bool	IsNewMail() { if(m_currentTab > TABID_MAX)return true; return false; };
+	bool	IsNewMail() const { return m_currentTab >= NEW_MAIL_ID && m_currentTab <= NEW_MEMO_ID; }
 	
 	void	SetCurId(int id) { m_cur_id = id;}
 	static int 	GetCurId()   { return m_cur_id;}

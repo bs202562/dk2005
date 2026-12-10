@@ -53,6 +53,9 @@ void GCAddNPCHandler::execute ( GCAddNPC * pPacket , Player * pPlayer )
 		if (pCreature==NULL)
 		{			
 			int npcID = pPacket->getNPCID();
+			if (npcID < 0 || npcID >= g_pCreatureTable->GetSize() ||
+				(*g_pCreatureTable)[npcID].SpriteTypes.GetSize() == 0)
+				return;
 
 			MNPC* pNPC = new MNPC;
 			
@@ -101,10 +104,11 @@ void GCAddNPCHandler::execute ( GCAddNPC * pPacket , Player * pPlayer )
 			pNPC->SetCurrentDirection( pPacket->getDir() );
 			pNPC->SetAction( ACTION_STAND );
 
-			if(zoneID>= 1500 && zoneID<=1506)
-				pNPC->SetName( pPacket->getName().c_str() );
+			const char* localName = (*g_pCreatureTable)[creatureType].Name;
+			if ((zoneID >= 1500 && zoneID <= 1506) || localName == NULL || localName[0] == '\0')
+				pNPC->SetName(pPacket->getName().c_str());
 			else
-				pNPC->SetName( (*g_pCreatureTable)[creatureType].Name );
+				pNPC->SetName(localName);
 
 			pNPC->SetBodyColor1( pPacket->getMainColor() );
 			pNPC->SetBodyColor2( pPacket->getSubColor() );

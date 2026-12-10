@@ -720,6 +720,10 @@ private:
 
 	C_SPRITE_PACK				m_common_spk;
 	C_SPRITE_PACK				m_image_spk;
+
+	bool m_legacyCreateLayout = false;
+	SPRITE_ID CreateSpriteIndex(CREATE_SPK_ID image) const;
+	Point ColorTableOrigin(bool skin) const;
 //	C_SPRITE_PACK				m_pC_etc;
 	C_SPRITE_PACK				m_face_spk;
 	C_SPRITE_PACK				m_title_spk;

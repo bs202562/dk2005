@@ -1285,8 +1285,11 @@ bool CTypePack2<TypeBase, Type1, Type2>::LoadFromFilePart(CSpriteSetManager& SSM
 
 	for(; t<SSM.GetSize(); ++t, ++iID)
 	{
-		if(*iID != 0xFFFF)
-			Get(*iID);
+		if (*iID == 0xFFFF)
+			continue;
+		if (*iID >= m_Size)
+			return false;
+		Get(*iID);
 	}
 
 	return true;

@@ -151,7 +151,9 @@ void CLQueryCharacterNameHandler::execute (CLQueryCharacterName* pPacket , Playe
 		// 쿼리가 여러 번 올 수 있으므로, 여전히 LWFRP 이다.
 		// 문제는 누군가가 프로그램을 짜서 DOS 공격을 할 수 있으므로,
 		// 최소 시간을 둬야 한다는 점이다.
-		pLoginPlayer->setPlayerStatus(LPS_WAITING_FOR_CL_GET_PC_LIST);
+		// A name lookup from character creation must leave character selection available.
+		if (pLoginPlayer->getPlayerStatus() != LPS_PC_MANAGEMENT)
+			pLoginPlayer->setPlayerStatus(LPS_WAITING_FOR_CL_GET_PC_LIST);
 
 		SAFE_DELETE(pStmt);
 		//delete pStmt;		// 2002.1.16 by sigi

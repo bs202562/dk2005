@@ -1262,18 +1262,12 @@ InitApp(int nCmdShow)
 		//*/
 		
 		exStyle = WS_EX_APPWINDOW;
-		style = WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN ;//WS_CLIPCHILDREN | WS_OVERLAPPED | WS_THICKFRAME | WS_MINIMIZEBOX;//WS_OVERLAPPEDWINDOW;
-		style &= ~WS_MAXIMIZEBOX;
-		//if( g_pUserInformation->IsResolution1024 )
-		//{
-			cx = SURFACE_WIDTH + GetSystemMetrics(SM_CXSIZEFRAME)*2;
-			cy = SURFACE_HEIGHT + GetSystemMetrics(SM_CYSIZEFRAME)*2+GetSystemMetrics(SM_CYMENU);
-		//}
-		//else
-		//{
-		//	cx = 800 + GetSystemMetrics(SM_CXSIZEFRAME)*2;
-		//	cy = 600 + GetSystemMetrics(SM_CYSIZEFRAME)*2+GetSystemMetrics(SM_CYMENU);	
-		//}
+		style = (WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN) & ~WS_MAXIMIZEBOX;
+		RECT windowRect = {0, 0, SURFACE_WIDTH, SURFACE_HEIGHT};
+		if (!AdjustWindowRectEx(&windowRect, style, FALSE, exStyle))
+			return FALSE;
+		cx = windowRect.right - windowRect.left;
+		cy = windowRect.bottom - windowRect.top;
 	}
 
 	// Create a window
@@ -1557,13 +1551,10 @@ WinMain(HINSTANCE hInstance,
 	//g_MemLogFile = _open("memlog.txt", _O_WRONLY | _O_TEXT | _O_CREAT | _O_TRUNC);
 
 	#ifdef _DEBUG
-		int tmpDbgFlag;
-		tmpDbgFlag = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
-		tmpDbgFlag |= _CRTDBG_DELAY_FREE_MEM_DF;
-		tmpDbgFlag |= _CRTDBG_LEAK_CHECK_DF;
-		//_CrtSetDbgFlag(tmpDbgFlag);
-		_CrtSetDbgFlag( _CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF | tmpDbgFlag);
-		
+		const int debugFlags = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
+		// Retaining every freed block exhausts the address space during gameplay.
+		_CrtSetDbgFlag((debugFlags & ~_CRTDBG_DELAY_FREE_MEM_DF) |
+			_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 
 		_CrtSetReportMode ( _CRT_WARN, _CRTDBG_MODE_DEBUG );
 		_CrtSetReportMode ( _CRT_ERROR,	_CRTDBG_MODE_DEBUG );

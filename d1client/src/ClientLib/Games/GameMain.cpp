@@ -6,6 +6,7 @@
 // Include files
 //-----------------------------------------------------------------------------
 #include "Client_PCH.h"
+#include <memory>
 #include <MMSystem.h>
 #include <process.h>
 #include <fcntl.h>
@@ -651,7 +652,8 @@ SetMode(enum CLIENT_MODE mode)
 				{
 					int musicID = g_pClientConfig->MUSIC_THEME;
 
-					if (musicID!=MUSICID_NULL)
+					if (g_pMusicTable != nullptr && musicID >= 0 && musicID != MUSICID_NULL
+						&& musicID < g_pMusicTable->GetSize())
 					{
 #ifdef __USE_MP3__
 						DEBUG_ADD("MP3 OPEM");
@@ -693,7 +695,8 @@ SetMode(enum CLIENT_MODE mode)
 				{
 					int musicID = g_pClientConfig->MUSIC_THEME;
 
-					if (musicID!=MUSICID_NULL)
+					if (g_pMusicTable != nullptr && musicID >= 0 && musicID != MUSICID_NULL
+						&& musicID < g_pMusicTable->GetSize())
 					{
 						g_Music.Play( (*g_pMusicTable)[ musicID ].Filename );
 					}
@@ -1568,8 +1571,8 @@ CheckActivate(BOOL bActiveGame)
 						{
 							int musicID = g_pClientConfig->MUSIC_THEME;
 
-							if (musicID!=MUSICID_NULL
-								&& g_pMusicTable!=NULL)
+							if (g_pMusicTable != nullptr && musicID >= 0 && musicID != MUSICID_NULL
+								&& musicID < g_pMusicTable->GetSize())
 							{
 								g_Music.Play( (*g_pMusicTable)[ musicID ].Filename );
 							}
@@ -2303,79 +2306,27 @@ LoadZone(int n)
 	//-------------------------------------------
 	else
 	{
-		// LoadÇÒ ZoneÀÇ Á¾·ù(size)¸¦ ±â¾ï
-		rLoadZoneNum = n;	
-		
-		DEBUG_ADD("[Load Zone] Release Old Tile&ImageObject SPK");
-		
-		/* chyaya delete
-		// ÀÌÀü Zone¿¡ ÀÖ´ø SpriteµéÀ» Áö¿öÁØ´Ù.
-		if(bLoadLargeZone)
-		{
-			g_pTopView->ReleaseTileSPKLargeZone();
-			g_pTopView->ReleaseImageObjectSPKLargeZone();
-		}
-		else
-		{
-			g_pTopView->ReleaseTileSPKSmallZone();
-			g_pTopView->ReleaseImageObjectSPKSmallZone();
-		}
-		//*/
-		
-		// ZoneÀ» ÃÊ±âÈ­ÇÑ´Ù.
-		if (rLoadZone != NULL)
-		{
-			DEBUG_ADD( "Delete old Zone");
-			
-			delete rLoadZone;
-		}				
-		
-		DEBUG_ADD( "New Zone");
-		
-		rLoadZone = new MZone;
-		
-		// SmallZoneÀÇ pointer¸¦ ´ëÀÔ
-		g_pZone	= rLoadZone;
-		
 		ivfstream file;
 		if (!FileOpenBinary(mapFileName.GetString(), file))
 		{
-			// priority¸¦ Á¤»óÀ¸·Î
-// 			if (g_pLoadingThread!=NULL)
-// 			{
-// 				g_pLoadingThread->SetPriority( THREAD_PRIORITY_LOWEST );
-// 			}
-
-//			MWorkThreadGlobal::Instance()->SetPriority(WORKTHREAD_PRIORITY_GAME_PLAYING);
-			
-			return FALSE; 
-		}
-		
-		DEBUG_ADD("[Load Zone] Load Zone Data");
-		
-		UI_DrawProgress( 75 );
-		
-		// Zone loading ½ÇÆÐ?
-		if (!g_pZone->LoadFromFile( file ))
-		{
-			SetMode( MODE_QUIT );
-			
-			// priority¸¦ Á¤»óÀ¸·Î
-// 			if (g_pLoadingThread!=NULL)
-// 			{
-// 				g_pLoadingThread->SetPriority( THREAD_PRIORITY_LOWEST );
-// 			}
-
-//			MWorkThreadGlobal::Instance()->SetPriority(WORKTHREAD_PRIORITY_GAME_PLAYING);
-
+			DEBUG_ADD_FORMAT("[Load Zone] Missing map for zone %d: %s", n, mapFileName.GetString());
 			return FALSE;
 		}
-		
-		g_pZone->SetCurrentZoneID( n );
-		
-		//g_pTopView->LoadFromFileTileSPKLargeZone( file );	// tile¸¸ load
-		//g_pTopView->LoadFromFileImageObjectSPKLargeZone( file );
-		file.close();			
+
+		DEBUG_ADD("[Load Zone] Load Zone Data");
+		UI_DrawProgress(75);
+
+		std::unique_ptr<MZone> loadedZone(new MZone);
+		if (!loadedZone->LoadFromFile(file))
+		{
+			DEBUG_ADD_FORMAT("[Load Zone] Invalid map for zone %d: %s", n, mapFileName.GetString());
+			return FALSE;
+		}
+		loadedZone->SetCurrentZoneID(n);
+		delete rLoadZone;
+		rLoadZone = loadedZone.release();
+		rLoadZoneNum = n;
+		g_pZone = rLoadZone;
 	}
 
  	//* chyaya add
@@ -2427,7 +2378,8 @@ LoadZone(int n)
 	g_pZone->GetNearSpriteSet(
 		NearTileSSM, NearImageObjectSSM, g_pPlayer->GetX(), g_pPlayer->GetY());
 
-	g_pTopView->LoadFromFileTileAndImageObjectSet(NearTileSSM, NearImageObjectSSM);
+	if (!g_pTopView->LoadFromFileTileAndImageObjectSet(NearTileSSM, NearImageObjectSSM))
+		return FALSE;
 
 	DEBUG_ADD("[Load Zone] Find Tile&ImageObject ID.. OK");
 
@@ -3030,7 +2982,7 @@ LoadZone(int n)
 //-----------------------------------------------------------------------------
 // ZoneÀ» ÀÌµ¿ÇÑ´Ù.
 //-----------------------------------------------------------------------------
-void
+BOOL
 MoveZone(int n)
 {
 	//------------------------------------------------
@@ -3046,12 +2998,14 @@ MoveZone(int n)
 	}
 	
 	// n ZoneÀ» loadÇÑ´Ù.
-	LoadZone( n );
+	if (!LoadZone(n))
+		return FALSE;
 
 	g_pPlayer->SetZone(g_pZone);
 	g_pZone->SetPlayer();//&g_pPlayer->;	
 	g_pPlayer->SetTimeLightSight(g_pPlayer->GetTimeLightSight());
 //	g_pPlayer->SetLightSightAttachEffect();
+	return TRUE;
 }
 
 //-----------------------------------------------------------------------------
@@ -4361,7 +4315,10 @@ PlayMusicCurrentZone()
 	ZONETABLE_INFO* pZoneInfo	= g_pZoneTable->Get( zoneID );	
 
 	// ÇÃ·¹ÀÌÇÒ ³ë·¡ Á¤º¸
-	TYPE_MUSICID	MusicID		= pZoneInfo->MusicID;
+	if (pZoneInfo == NULL)
+		return;
+	TYPE_MUSICID MusicID = g_pPlayer != NULL && g_pPlayer->IsVampire()
+		? pZoneInfo->VampireMusicID : pZoneInfo->MusicID;
 	
 	// ¾Æ´ãÀÇ ¼ºÁö´Â ÀüÀïÁßÀÏ ¶§ ³ë·¡°¡ ´Ù¸£´Ù.
 	if(zoneID >= 71 && zoneID <= 75 && g_pUserOption->PlayWaveMusic)
@@ -4394,7 +4351,7 @@ PlayMusicCurrentZone()
 	}
 	
 	// ÇÃ·¹ÀÌÇÒ ³ë·¡°¡ ÀÖ´Ù¸é ³ë·¡ ¤¡¤¡
-	if (MusicID != MUSICID_NULL)
+	if (MusicID != MUSICID_NULL && MusicID < g_pMusicTable->GetSize())
 	{
 		if (g_pUserOption->PlayWaveMusic)
 		{

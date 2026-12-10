@@ -323,6 +323,8 @@ string VisionInfoManager::toString () const
 
 	return msg.toString();*/
 
+	return "VisionInfoManager()";
+
 	__END_CATCH
 }
 

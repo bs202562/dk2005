@@ -12,6 +12,7 @@
 #include "Client_PCH.h"
 #include "MItem.h"
 #include "MItemTable.h"
+#include "ResourceTableReader.h"
 #include "AddonDef.h"
 #include "SkillDef.h"
 #include "SoundDef.h"
@@ -295,7 +296,7 @@ ITEMTABLE_INFO::SaveToFile(std::ofstream& file)
 // Load
 //----------------------------------------------------------------------
 void			
-ITEMTABLE_INFO::LoadFromFile(ivfstream& file)
+ITEMTABLE_INFO::LoadFromFile(ivfstream& file, bool legacy)
 {
 	EName.LoadFromFile( file );
 	HName.LoadFromFile( file );
@@ -308,7 +309,10 @@ ITEMTABLE_INFO::LoadFromFile(ivfstream& file)
 	file.read((char*)&DropFrameID, SIZE_FRAMEID);
 	file.read((char*)&AddonMaleFrameID, SIZE_FRAMEID);
 	file.read((char*)&AddonFemaleFrameID, SIZE_FRAMEID);
-	file.read((char*)&UseFrameID, SIZE_FRAMEID);
+	if (legacy)
+		UseFrameID = FRAMEID_NULL;
+	else
+		file.read((char*)&UseFrameID, SIZE_FRAMEID);
 
 	// Sound ID
 	file.read((char*)&UseSoundID, SIZE_SOUNDID);
@@ -341,7 +345,10 @@ ITEMTABLE_INFO::LoadFromFile(ivfstream& file)
 	file.read((char*)&RequireINT, 1);		
 	file.read((char*)&RequireSUM, 2);
 	file.read((char*)&RequireLevel, 1);
-	file.read((char*)&RequireAdvancementLevel, 1);
+	if (legacy)
+		RequireAdvancementLevel = 0;
+	else
+		file.read((char*)&RequireAdvancementLevel, 1);
 	file.read((char*)&bMaleOnly, 1);
 	file.read((char*)&bFemaleOnly, 1);
 	
@@ -356,6 +363,7 @@ ITEMTABLE_INFO::LoadFromFile(ivfstream& file)
 
 	file.read((char*)&CriticalHit, 4);
 
+	DefaultOptionList.clear();
 	BYTE DefaultOptionListSize = 0;
 	file.read((char*)&DefaultOptionListSize, 1);
 	
@@ -372,6 +380,11 @@ ITEMTABLE_INFO::LoadFromFile(ivfstream& file)
 	file.read((char*)&Elemental, 2);
 
 	file.read((char*)&Race, 1);
+	if (legacy)
+	{
+		DescriptionFrameID = FRAMEID_NULL;
+		return;
+	}
 
 	// 2005, 1, 14, sobeit add start - ItemDescription.spk 에서 쓰는 frameID
 	file.read((char*)&DescriptionFrameID, SIZE_FRAMEID);
@@ -620,9 +633,17 @@ ITEMTABLE_INFO::LoadToCSVFile(std::ifstream& file, int classIdx, int typeIdx)
 //
 //----------------------------------------------------------------------
 void
-ITEMTYPE_TABLE::LoadFromFile(ivfstream& file)
+ITEMTYPE_TABLE::LoadFromFile(ivfstream& file, bool legacy)
 {
-	CTypeTable<ITEMTABLE_INFO>::LoadFromFile(file);
+	int countInFile = 0;
+	file.read(reinterpret_cast<char*>(&countInFile), sizeof(countInFile));
+	if (m_Size != countInFile)
+	{
+		Release();
+		Init(countInFile);
+	}
+	for (int item = 0; item < m_Size; ++item)
+		m_pTypeInfo[item].LoadFromFile(file, legacy);
 
 	
 	m_AveragePrice = 0;
@@ -679,6 +700,65 @@ ITEMTYPE_TABLE::LoadToCSVFile(std::ifstream& file, int classIdx)
 //							ITEMCLASS_TABLE
 //
 //----------------------------------------------------------------------
+namespace
+{
+bool ReadItemLayout(ResourceTableReader& reader, bool legacy, int& classes)
+{
+    // Three counted strings, equipment and stat fields, options, then item metadata.
+    const unsigned int fixedFields = legacy ? 84 : 84 + SIZE_FRAMEID + 1;
+    unsigned int metadata = 11;
+    if (!legacy)
+    {
+        metadata += SIZE_FRAMEID + 2 + 4;
+#if __CONTENTS(__ONIBLA_ITEM)
+        metadata += 4;
+#endif
+    }
+
+    if (!reader.Read(classes) || classes < 0 ||
+        classes > reader.Remaining() / static_cast<int>(sizeof(int)))
+        return false;
+
+    for (int category = 0; category < classes; ++category)
+    {
+        unsigned int items;
+        if (!reader.Read(items) ||
+            items > static_cast<unsigned int>(reader.Remaining()) / (13 + fixedFields + metadata))
+            return false;
+        for (unsigned int item = 0; item < items; ++item)
+        {
+            BYTE options;
+            if (!reader.SkipString() || !reader.SkipString() || !reader.SkipString() ||
+                !reader.Skip(fixedFields) || !reader.Read(options) ||
+                !reader.Skip(options * sizeof(TYPE_ITEM_OPTION) + metadata))
+                return false;
+        }
+    }
+    return reader.AtEnd();
+}
+}
+
+bool ITEMCLASS_TABLE::LoadResource(ivfstream& file)
+{
+    ResourceTableReader reader(file);
+    int classes;
+    const bool legacy = !ReadItemLayout(reader, false, classes);
+    if (legacy)
+    {
+        reader.Rewind();
+        if (!ReadItemLayout(reader, true, classes))
+            return false;
+    }
+
+    reader.Rewind();
+    reader.Skip(sizeof(classes));
+    Release();
+    Init(classes);
+    for (int category = 0; category < classes; ++category)
+        m_pTypeInfo[category].LoadFromFile(file, legacy);
+    return true;
+}
+
 ITEMCLASS_TABLE::ITEMCLASS_TABLE()
 {
 	int itemType = 0;

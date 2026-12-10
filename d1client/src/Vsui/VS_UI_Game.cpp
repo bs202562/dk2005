@@ -953,18 +953,10 @@ C_VS_UI_GAME::~C_VS_UI_GAME()
 			g_Dimension,g_pUserInformation->WorldID);
 		m_pC_mailbox->SaveToFile(mailFileName.GetString());
 	}
-	if(m_NickNameList.size())
-	{
-		std::vector<C_VS_UI_NicknameInfo*>::iterator itr = m_NickNameList.begin();
-		while(itr != m_NickNameList.end())
-		{
-			C_VS_UI_NicknameInfo * TempInfo2 = (*itr);
-			m_NickNameList.erase(itr);
-			DeleteNew(TempInfo2);
-		}
-		m_NickNameList.clear();
-	}
-	
+	for (C_VS_UI_NicknameInfo* nickname : m_NickNameList)
+		delete nickname;
+	m_NickNameList.clear();
+
 	DeleteNew(m_pC_persnalshop);
 	DeleteNew(m_pC_persnalshopmessage);
 

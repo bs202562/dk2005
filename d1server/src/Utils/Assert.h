@@ -29,7 +29,8 @@ void __assert__ (const char* file, uint line, const char* func, const char* expr
 void __protocol_assert__ (const char* file, uint line, const char* func, const char* expr) throw (InvalidProtocolException);
 
 #if defined(NDEBUG)
-	#define Assert(expr) ((void)0)
+	// Keep operations such as loading XML attributes in release builds.
+	#define Assert(expr) ((void)(expr))
 #elif __LINUX__
 	#define Assert(expr) ((void)((expr)?0:(__assert__(__FILE__,__LINE__,__PRETTY_FUNCTION__,#expr),0)))
 	#define ProtocolAssert(expr) ((void)((expr)?0:(__protocol_assert__(__FILE__,__LINE__,__PRETTY_FUNCTION__,#expr),0)))

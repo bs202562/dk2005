@@ -1234,6 +1234,11 @@ C_VS_UI_NEWCHAR::C_VS_UI_NEWCHAR()
 	}
 
 	m_image_spk.Open(SPK_CHAR_CREATE);
+	// The 35-frame layout has a separate preview frame before the title.
+	m_legacyCreateLayout = m_image_spk.GetSize() >= 35 &&
+		m_image_spk.GetWidth(0) == 510 && m_image_spk.GetHeight(0) == 354 &&
+		m_image_spk.GetWidth(1) == 130 && m_image_spk.GetHeight(1) == 139 &&
+		m_image_spk.GetWidth(2) == 270 && m_image_spk.GetHeight(2) == 32;
 	m_face_spk.Open(SPK_FACE_MAKE);
 
 #if	__CONTENTS(__USER_GRADE)
@@ -1272,43 +1277,37 @@ C_VS_UI_NEWCHAR::C_VS_UI_NEWCHAR()
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,	m_common_spk.GetWidth(BACK_BUTTON), m_common_spk.GetHeight(BACK_BUTTON), BACK_ID, this, BACK_BUTTON)); skinnum++;
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,	m_common_spk.GetWidth(NEXT_BUTTON), m_common_spk.GetHeight(NEXT_BUTTON), NEXT_ID, this, NEXT_BUTTON));skinnum++;
 
-	//face back, next
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,m_image_spk.GetWidth(FACE_BACK_BUTTON), m_image_spk.GetHeight(FACE_BACK_BUTTON), FACE_BACK_ID, this, FACE_BACK_BUTTON));skinnum++;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,m_image_spk.GetWidth(FACE_NEXT_BUTTON), m_image_spk.GetHeight(FACE_NEXT_BUTTON), FACE_NEXT_ID, this, FACE_NEXT_BUTTON));skinnum++;
+	const auto addCreateButton = [&](EXEC_ID id, CREATE_SPK_ID image, int extraWidth = 0)
+	{
+		const auto& point = pSkin->GetPoint(skinnum++);
+		const SPRITE_ID sprite = CreateSpriteIndex(image);
+		m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(point.x + convx, point.y + convy,
+			m_image_spk.GetWidth(sprite) + extraWidth, m_image_spk.GetHeight(sprite), id, this, sprite));
+	};
 
-	//slayer, vampire
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,m_image_spk.GetWidth(SLAYER_BUTTON)+20, m_image_spk.GetHeight(SLAYER_BUTTON), SLAYER_ID, this, SLAYER_BUTTON));skinnum++;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,m_image_spk.GetWidth(VAMPIRE_BUTTON)+20, m_image_spk.GetHeight(VAMPIRE_BUTTON), VAMPIRE_ID, this, VAMPIRE_BUTTON));skinnum++;
-
-//#if __CONTENTS(__RACE_OUSTERS)
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,m_image_spk.GetWidth(OUSTERS_BUTTON)+20, m_image_spk.GetHeight(OUSTERS_BUTTON), OUSTERS_ID, this, OUSTERS_BUTTON));skinnum++;
-//#else
-//	skinnum++;
-//#endif
-	//male, female
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,m_image_spk.GetWidth(MALE_BUTTON)+20, m_image_spk.GetHeight(MALE_BUTTON), MALE_ID, this, MALE_BUTTON));skinnum++;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,m_image_spk.GetWidth(FEMALE_BUTTON)+20, m_image_spk.GetHeight(FEMALE_BUTTON), FEMALE_ID, this, FEMALE_BUTTON));skinnum++;
-
-	//save,load,reroll
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,m_image_spk.GetWidth(SAVE_BUTTON), m_image_spk.GetHeight(SAVE_BUTTON), SAVE_ID, this, SAVE_BUTTON));skinnum++;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,m_image_spk.GetWidth(LOAD_BUTTON), m_image_spk.GetHeight(LOAD_BUTTON), LOAD_ID, this, LOAD_BUTTON));skinnum++;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,m_image_spk.GetWidth(REROLL_BUTTON), m_image_spk.GetHeight(REROLL_BUTTON), REROLL_ID, this, REROLL_BUTTON));skinnum++;
-
-	//check button
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,m_image_spk.GetWidth(CHECK_BUTTON), m_image_spk.GetHeight(CHECK_BUTTON), CHECK_ID, this, CHECK_BUTTON));skinnum++;
-
-	//아우스터즈 +, - 버튼
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,m_image_spk.GetWidth(PLUS_BUTTON), m_image_spk.GetHeight(PLUS_BUTTON), STR_PLUS_ID, this, PLUS_BUTTON));skinnum++;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,m_image_spk.GetWidth(MINUS_BUTTON), m_image_spk.GetHeight(MINUS_BUTTON), STR_MINUS_ID, this, MINUS_BUTTON));skinnum++;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,m_image_spk.GetWidth(PLUS_BUTTON), m_image_spk.GetHeight(PLUS_BUTTON), DEX_PLUS_ID, this, PLUS_BUTTON));skinnum++;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,m_image_spk.GetWidth(MINUS_BUTTON), m_image_spk.GetHeight(MINUS_BUTTON), DEX_MINUS_ID, this, MINUS_BUTTON));skinnum++;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,m_image_spk.GetWidth(PLUS_BUTTON), m_image_spk.GetHeight(PLUS_BUTTON), INT_PLUS_ID, this, PLUS_BUTTON));skinnum++;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(pSkin->GetPoint( skinnum ).x+convx,convy+pSkin->GetPoint( skinnum ).y,m_image_spk.GetWidth(MINUS_BUTTON), m_image_spk.GetHeight(MINUS_BUTTON), INT_MINUS_ID, this, MINUS_BUTTON));skinnum++;
+	addCreateButton(FACE_BACK_ID, FACE_BACK_BUTTON);
+	addCreateButton(FACE_NEXT_ID, FACE_NEXT_BUTTON);
+	addCreateButton(SLAYER_ID, SLAYER_BUTTON, 20);
+	addCreateButton(VAMPIRE_ID, VAMPIRE_BUTTON, 20);
+	addCreateButton(OUSTERS_ID, OUSTERS_BUTTON, 20);
+	addCreateButton(MALE_ID, MALE_BUTTON, 20);
+	addCreateButton(FEMALE_ID, FEMALE_BUTTON, 20);
+	addCreateButton(SAVE_ID, SAVE_BUTTON);
+	addCreateButton(LOAD_ID, LOAD_BUTTON);
+	addCreateButton(REROLL_ID, REROLL_BUTTON);
+	addCreateButton(CHECK_ID, CHECK_BUTTON);
+	addCreateButton(STR_PLUS_ID, PLUS_BUTTON);
+	addCreateButton(STR_MINUS_ID, MINUS_BUTTON);
+	addCreateButton(DEX_PLUS_ID, PLUS_BUTTON);
+	addCreateButton(DEX_MINUS_ID, MINUS_BUTTON);
+	addCreateButton(INT_PLUS_ID, PLUS_BUTTON);
+	addCreateButton(INT_MINUS_ID, MINUS_BUTTON);
 
 	// LineEditorVisual setting...
 	m_lev_name.SetPrintInfo(gpC_base->m_user_id_pi);
 	m_lev_name.SetInputStringColor(RGB_WHITE);
-	m_lev_name.SetPosition(x+NAME_BOARD_X+convx,convy+ y+NAME_BOARD_Y);
+	m_lev_name.SetPosition(x + convx + (m_legacyCreateLayout ? 421 : NAME_BOARD_X),
+		y + convy + (m_legacyCreateLayout ? 183 : NAME_BOARD_Y));
 	m_lev_name.SetByteLimit(10);
 	Attach(&m_lev_name);
 
@@ -1552,59 +1551,40 @@ void C_VS_UI_NEWCHAR::UnacquireMouseFocus()
 // (x, y) 위치의 color table color로 color를 change한다.
 // 바꿨으면 true를 반환한다.
 //-----------------------------------------------------------------------------
+SPRITE_ID C_VS_UI_NEWCHAR::CreateSpriteIndex(CREATE_SPK_ID image) const
+{
+	return image + (m_legacyCreateLayout && image != WINDOW ? 1 : 0);
+}
+
+Point C_VS_UI_NEWCHAR::ColorTableOrigin(bool skin) const
+{
+	if (m_legacyCreateLayout)
+		return Point(289, skin ? 431 : 371);
+	return Point(skin ? TABLE_X2 : TABLE_X, TABLE_Y);
+}
+
 bool C_VS_UI_NEWCHAR::ChangeColor(int _x, int _y)
 {
-	int convx = (g_pUserInformation->iResolution_x - 800) / 2;
-	int convy = (g_pUserInformation->iResolution_y - 600) / 2;
+	_x -= (g_pUserInformation->iResolution_x - 800) / 2;
+	_y -= (g_pUserInformation->iResolution_y - 600) / 2;
 
-	for (int j=0; j < COLOR_LIST_Y; j++)
-		for (int i=0; i < COLOR_LIST_X; i++)
-		{
-			if (_x >= TABLE_X2+i*COLOR_UNIT_X +convx && _x < TABLE_X2+i*COLOR_UNIT_X+COLOR_UNIT_X +convx &&
-				_y >= TABLE_Y+j*COLOR_UNIT_Y +convy && _y < TABLE_Y+j*COLOR_UNIT_Y+COLOR_UNIT_Y + convy)
-			{
-				m_skin_point.Set(i, j);
-				m_p_slot->skin_color = m_skin_color_array[i][j];
-				return true;
-			}
-			
-			if (_x >= TABLE_X+i*COLOR_UNIT_X +convx && _x < TABLE_X+i*COLOR_UNIT_X+COLOR_UNIT_X +convx &&
-				_y >= TABLE_Y+j*COLOR_UNIT_Y +convy && _y < TABLE_Y+j*COLOR_UNIT_Y+COLOR_UNIT_Y +convy)	
-			{
-				m_hair_point.Set(i, j);
-				m_p_slot->hair_color = m_hair_color_array[i][j];
-				return true;
-			}
-		}
-		return false;
+	const auto selectColor = [&](bool skin, Point& selection, int& color)
+	{
+		const Point origin = ColorTableOrigin(skin);
+		const int relativeX = _x - origin.x;
+		const int relativeY = _y - origin.y;
+		if (relativeX < 0 || relativeX >= COLOR_LIST_X * COLOR_UNIT_X ||
+			relativeY < 0 || relativeY >= COLOR_LIST_Y * COLOR_UNIT_Y)
+			return false;
 
-/*#ifdef CONVERT_1024_768
-			if (_x >= TABLE_X+i*COLOR_UNIT_X +112 && _x < TABLE_X+i*COLOR_UNIT_X+COLOR_UNIT_X +112 &&
-				 _y >= TABLE_Y2+j*COLOR_UNIT_Y +84 && _y < TABLE_Y2+j*COLOR_UNIT_Y+COLOR_UNIT_Y + 84)
-#else
-			if (_x >= TABLE_X+i*COLOR_UNIT_X && _x < TABLE_X+i*COLOR_UNIT_X+COLOR_UNIT_X &&
-				 _y >= TABLE_Y2+j*COLOR_UNIT_Y && _y < TABLE_Y2+j*COLOR_UNIT_Y+COLOR_UNIT_Y)
-#endif			
-			{
-				m_skin_point.Set(i, j);
-				m_p_slot->skin_color = m_skin_color_array[i][j];
-				return true;
-			}
-#ifdef CONVERT_1024_768
-			if (_x >= TABLE_X+i*COLOR_UNIT_X +112 && _x < TABLE_X+i*COLOR_UNIT_X+COLOR_UNIT_X +112 &&
-				 _y >= TABLE_Y+j*COLOR_UNIT_Y +84 && _y < TABLE_Y+j*COLOR_UNIT_Y+COLOR_UNIT_Y +84)			
-#else
-			if (_x >= TABLE_X+i*COLOR_UNIT_X && _x < TABLE_X+i*COLOR_UNIT_X+COLOR_UNIT_X &&
-				 _y >= TABLE_Y+j*COLOR_UNIT_Y && _y < TABLE_Y+j*COLOR_UNIT_Y+COLOR_UNIT_Y)			
-#endif
-			{			
-				m_hair_point.Set(i, j);
-				m_p_slot->hair_color = m_hair_color_array[i][j];
-				return true;
-			}
-		}*/
+		selection.Set(relativeX / COLOR_UNIT_X, relativeY / COLOR_UNIT_Y);
+		color = skin ? m_skin_color_array[selection.x][selection.y]
+			: m_hair_color_array[selection.x][selection.y];
+		return true;
+	};
 
-	//return false;
+	return (m_p_slot->Race != RACE_OUSTERS && selectColor(true, m_skin_point, m_p_slot->skin_color)) ||
+		(m_p_slot->Race != RACE_VAMPIRE && selectColor(false, m_hair_point, m_p_slot->hair_color));
 }
 
 //-----------------------------------------------------------------------------
@@ -1701,7 +1681,8 @@ void C_VS_UI_NEWCHAR::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 	{
 		if(p_button->GetFocusState())
 		{
-			if(m_p_slot->Race != RACE_OUSTERS)
+			const bool isGender = p_button->GetID() == MALE_ID || p_button->GetID() == FEMALE_ID;
+			if (m_p_slot->Race != RACE_OUSTERS || (m_legacyCreateLayout && !isGender))
 				m_image_spk.BltLocked(x+p_button->x+20, y+p_button->y, p_button->m_image_index);
 		}
 	}
@@ -2342,6 +2323,17 @@ bool C_VS_UI_NEWCHAR::MouseControl(UINT message, int _x, int _y)
 
 	};
 
+	static const RECT legacyHelp[HELP_MAX] = {
+		{}, {}, {}, {300, 175, 496, 205}, {},
+		{404, 218, 543, 260}, {404, 273, 521, 295},
+		{289, 345, 409, 398}, {289, 405, 409, 458}, {420, 302, 546, 482},
+		{570, 242, 760, 267}, {570, 267, 760, 292}, {570, 292, 760, 317},
+		{570, 317, 760, 342}, {570, 342, 760, 367}, {570, 367, 760, 392},
+		{570, 392, 760, 417}, {570, 417, 760, 442}, {570, 442, 760, 467},
+		{}, {}, {}, {573, 470, 725, 493},
+	};
+	const RECT* help = m_legacyCreateLayout ? legacyHelp : rect;
+
 	int convx = (g_pUserInformation->iResolution_x - 800) / 2;
 	int convy = (g_pUserInformation->iResolution_y - 600) / 2;
 
@@ -2354,7 +2346,7 @@ bool C_VS_UI_NEWCHAR::MouseControl(UINT message, int _x, int _y)
 				for(int i = 0; i < HELP_MAX; i++)
 				{
 					
-					if(_x > rect[i].left+convx && _x < rect[i].right+convx && _y > rect[i].top+convy && _y < rect[i].bottom+convy)
+					if(_x > help[i].left+convx && _x < help[i].right+convx && _y > help[i].top+convy && _y < help[i].bottom+convy)
 					{
 						m_focused_help = i;
 						break;
@@ -2592,8 +2584,10 @@ void C_VS_UI_NEWCHAR::Show()
 			
 		}
 		
-		m_common_spk.BltLockedAlpha(239+convx, 21+convy, LEFT_ANIMATION_TITLE, m_aniArpha);
-		m_common_spk.BltLockedAlpha(450+convx, 21+convy, RIGHT_ANIMATION_TITLE, m_aniArpha);
+		if (m_common_spk.GetSize() > LEFT_ANIMATION_TITLE)
+			m_common_spk.BltLockedAlpha(239+convx, 21+convy, LEFT_ANIMATION_TITLE, m_aniArpha);
+		if (m_common_spk.GetSize() > RIGHT_ANIMATION_TITLE)
+			m_common_spk.BltLockedAlpha(450+convx, 21+convy, RIGHT_ANIMATION_TITLE, m_aniArpha);
 		
 //#ifdef CONVERT_1024_768
 //		m_common_spk.BltLocked(RESOLUTION_X/2 - m_common_spk.GetWidth()/2 , RESOLUTION_Y/2 - m_common_spk.GetHeight()/2 );
@@ -2602,63 +2596,57 @@ void C_VS_UI_NEWCHAR::Show()
 //#endif
 		
 		// 가운데 기본 설정된 얼굴
-		switch( m_p_slot->Race )
+		const int faceX = convx + (m_legacyCreateLayout ? 426 : 456);
+		const int faceY = convy + (m_legacyCreateLayout ? 312 : 219);
+		switch (m_p_slot->Race)
 		{
 		case RACE_SLAYER:
-			if(m_p_slot->bl_female)
-				m_face_spk.BltLocked(456+convx, convy+219, m_p_slot->man_info.hair-M_HAIR1+GENDER_OFFSET);
-			else
-				m_face_spk.BltLocked(456+convx, convy+219, m_p_slot->man_info.hair-M_HAIR1);
-			//20070627 얼굴 선택 버튼
-			m_image_spk.BltLocked(455+convx, 345+convy, FACE_BACK_BUTTON);
-			m_image_spk.BltLocked(554+convx, 345+convy,FACE_NEXT_BUTTON);
+			m_face_spk.BltLocked(faceX, faceY, m_p_slot->man_info.hair - M_HAIR1 +
+				(m_p_slot->bl_female ? GENDER_OFFSET : 0));
+			if (!m_legacyCreateLayout)
+			{
+				m_image_spk.BltLocked(455+convx, 345+convy, FACE_BACK_BUTTON);
+				m_image_spk.BltLocked(554+convx, 345+convy, FACE_NEXT_BUTTON);
+			}
 			break;
-
 		case RACE_VAMPIRE:
-			if(m_p_slot->bl_female)
-				m_face_spk.BltLocked(456+convx, convy+219, 7);
-			else
-				m_face_spk.BltLocked(456+convx, convy+219, 6);
+			m_face_spk.BltLocked(faceX, faceY, m_p_slot->bl_female ? 7 : 6);
 			break;
-
 		case RACE_OUSTERS:
-			m_face_spk.BltLocked(456+convx, convy+219, 8);
-			break;			
-		}		
-//#if __CONTENTS(__RACE_OUSTERS)		
-		m_image_spk.BltLocked(g_heart_rect[0]+convx, 141+convy);
-//#else	
-//		m_image_spk.BltLocked(g_heart_rect[0]+convx, 141+convy,INTERNATIONAL_TITLE);
-//#endif
+			m_face_spk.BltLocked(faceX, faceY, 8);
+			break;
+		}
 
-		m_image_spk.BltLocked(TITLE_X - m_image_spk.GetWidth(TITLE)/2+convx, convy+TITLE_Y, TITLE);
-		m_image_spk.BltLocked(618+convx, 141+convy, ABILITY_DISPLAY_TOOL);
-		//Fillrect를 이용하기 위해 Unlock
+		m_image_spk.BltLocked(convx + (m_legacyCreateLayout ? 250 : g_heart_rect[0]),
+			convy + (m_legacyCreateLayout ? 150 : 141), WINDOW);
+		const SPRITE_ID title = CreateSpriteIndex(TITLE);
+		m_image_spk.BltLocked(TITLE_X - m_image_spk.GetWidth(title) / 2 + convx,
+			convy + (m_legacyCreateLayout ? 50 : TITLE_Y), title);
+		if (!m_legacyCreateLayout)
+			m_image_spk.BltLocked(618+convx, 141+convy, ABILITY_DISPLAY_TOOL);
+
 		gpC_base->m_p_DDSurface_back->Unlock();
-		RECT rect = {68+convx, convy+355, 171, 475};
-		gpC_base->m_p_DDSurface_back->FillRect(&rect, 0);
-		if(m_p_slot->Race == RACE_OUSTERS)
+		RECT preview = {68+convx, 355+convy, 171+convx, 475+convy};
+		gpC_base->m_p_DDSurface_back->FillRect(&preview, 0);
+		if (m_p_slot->Race == RACE_OUSTERS)
 		{
-			SetRect(&rect, 667+convx, convy+470, 723, 490);
-			gpC_base->m_p_DDSurface_back->FillRect(&rect, 0);
+			RECT bonus = {667+convx, 470+convy, 723+convx, 490+convy};
+			gpC_base->m_p_DDSurface_back->FillRect(&bonus, 0);
 		}
 
-		gpC_base->m_p_DDSurface_back->Lock();
-		
-		if(m_p_slot->Race == RACE_OUSTERS)
+		if (!gpC_base->m_p_DDSurface_back->Lock())
+			return;
+		if (m_p_slot->Race == RACE_OUSTERS)
+			m_image_spk.BltLocked(convx + (m_legacyCreateLayout ? 573 : 645),
+				convy + (m_legacyCreateLayout ? 470 : 169), CreateSpriteIndex(BONUS_LINE));
+		if (m_legacyCreateLayout)
+			m_image_spk.BltLocked(55+convx, 350+convy, 1);
+		else
 		{
-			m_image_spk.BltLocked(645+convx, convy+169, BONUS_LINE);
-		}
-		// 스킨 컬러
-		if(m_p_slot->Race != RACE_OUSTERS)
-		{
-			m_image_spk.BltLocked(455+convx, convy+385, SKIN_COLOR_SELECT);
-		}
-
-		//헤어 컬러
-		if(m_p_slot->Race != RACE_VAMPIRE)
-		{
-			m_image_spk.BltLocked(281+convx, convy+385, HAIR_COLOR_SELECT);
+			if (m_p_slot->Race != RACE_OUSTERS)
+				m_image_spk.BltLocked(455+convx, 385+convy, SKIN_COLOR_SELECT);
+			if (m_p_slot->Race != RACE_VAMPIRE)
+				m_image_spk.BltLocked(281+convx, 385+convy, HAIR_COLOR_SELECT);
 		}
 #if	__CONTENTS(__USER_GRADE)	
 		int drowx = RESOLUTION_X;
@@ -2697,7 +2685,7 @@ void C_VS_UI_NEWCHAR::Show()
 	//
 	// color table
 	//아우 일땐 성별 표시를 하지 않는다.
-	if(m_p_slot->Race != RACE_OUSTERS)
+	if (!m_legacyCreateLayout && m_p_slot->Race != RACE_OUSTERS)
 	{
 		m_image_spk.Blt(281+convx, convy+310, SEX_DISPLAY_TOOL);
 		if(m_p_slot->bl_female)
@@ -2714,108 +2702,109 @@ void C_VS_UI_NEWCHAR::Show()
 	}
 	if (gpC_base->m_p_DDSurface_back->Lock())
 	{
-		int i, j;
-		S_SURFACEINFO	surfaceinfo;
-		SetSurfaceInfo(&surfaceinfo, gpC_base->m_p_DDSurface_back->GetDDSD());
-
-		Rect color_unit_rect;
-
-		color_unit_rect.WH(COLOR_UNIT_X, COLOR_UNIT_Y);
-
-		// hair
-		if(m_p_slot->Race != RACE_VAMPIRE)
+		auto* surface = gpC_base->m_p_DDSurface_back;
+		const auto* locked = surface->GetDDSD();
+		const auto fillPaletteRect = [&](int x1, int y1, int x2, int y2, WORD color)
 		{
-			for (j=0; j < COLOR_LIST_Y; j++)
-				for (i=0; i < COLOR_LIST_X; i++)
+			x1 = (std::max)(0, x1);
+			y1 = (std::max)(0, y1);
+			x2 = (std::min)(surface->GetWidth(), x2);
+			y2 = (std::min)(surface->GetHeight(), y2);
+			if (x1 >= x2)
+				return;
+			for (int y = y1; y < y2; ++y)
+			{
+				auto* pixels = reinterpret_cast<WORD*>(static_cast<BYTE*>(locked->lpSurface) + y * locked->lPitch);
+				std::fill(pixels + x1, pixels + x2, color);
+			}
+		};
+		const auto drawPalette = [&](bool skin, const Point& selection)
+		{
+			const Point origin = ColorTableOrigin(skin);
+			const int left = convx + origin.x;
+			const int top = convy + origin.y;
+			for (int row = 0; row < COLOR_LIST_Y; ++row)
+				for (int col = 0; col < COLOR_LIST_X; ++col)
 				{
-					color_unit_rect.XY(TABLE_X+COLOR_UNIT_X*i+convx, convy+TABLE_Y+COLOR_UNIT_Y*j);
-					
-					FillRect(&surfaceinfo, &color_unit_rect, GetColor(i, j, false));
+					const int x = left + col * COLOR_UNIT_X;
+					const int y = top + row * COLOR_UNIT_Y;
+					fillPaletteRect(x, y, x + COLOR_UNIT_X, y + COLOR_UNIT_Y, GetColor(col, row, skin));
 				}
-				
-				// show select mark
-				color_unit_rect.XY(TABLE_X+m_hair_point.x*COLOR_UNIT_X+convx, convy+TABLE_Y+m_hair_point.y*COLOR_UNIT_Y);
-				rectangle(&surfaceinfo, &color_unit_rect, ga_blink_color_table[g_blink_value]);
-		}
+
+			const int x = left + selection.x * COLOR_UNIT_X;
+			const int y = top + selection.y * COLOR_UNIT_Y;
+			const int right = x + COLOR_UNIT_X;
+			const int bottom = y + COLOR_UNIT_Y;
+			const WORD border = ga_blink_color_table[g_blink_value];
+			fillPaletteRect(x, y, right, y + 1, border);
+			fillPaletteRect(x, bottom - 1, right, bottom, border);
+			fillPaletteRect(x, y + 1, x + 1, bottom - 1, border);
+			fillPaletteRect(right - 1, y + 1, right, bottom - 1, border);
+		};
+
+		if (m_p_slot->Race != RACE_VAMPIRE)
+			drawPalette(false, m_hair_point);
 		else
-		{
 			m_p_slot->hair_color = 377;
-		}
 
-		if(m_p_slot->Race != RACE_OUSTERS)
-		{
-			// body
-			for (j=0; j < COLOR_LIST_Y; j++)
-				for (i=0; i < COLOR_LIST_X; i++)
-				{
-					color_unit_rect.XY(TABLE_X2+COLOR_UNIT_X*i+convx, convy+TABLE_Y+COLOR_UNIT_Y*j);
-
-					FillRect(&surfaceinfo, &color_unit_rect, GetColor(i, j, true));
-				}
-
-			// show select mark
-			color_unit_rect.XY(TABLE_X2+m_skin_point.x*COLOR_UNIT_X+convx, convy+TABLE_Y+m_skin_point.y*COLOR_UNIT_Y);
-			rectangle(&surfaceinfo, &color_unit_rect, ga_blink_color_table[g_blink_value]);
-		}
+		if (m_p_slot->Race != RACE_OUSTERS)
+			drawPalette(true, m_skin_point);
 		else
-		{
 			m_p_slot->skin_color = 377;
-		}
 
 		m_pC_button_group->Show();
 		gpC_base->m_p_DDSurface_back->Unlock();
 	}
 
-	ShowCharacter(95+convx, convy+455, m_p_slot, g_char_index, false);
+	ShowCharacter(95+convx, convy + (m_legacyCreateLayout ? 440 : 455), m_p_slot, g_char_index, false);
 
-	switch(m_p_slot->Race)
+	if (m_legacyCreateLayout)
 	{
-	case RACE_SLAYER:
-		m_image_spk.Blt(341+convx,convy+217, MALE_CHECK);
-		m_image_spk.Blt(366+convx,convy+217, SLAYER_BUTTON);
-		break;
-
-	case RACE_VAMPIRE:
-		m_image_spk.Blt(341+convx,convy+244, MALE_CHECK);
-		m_image_spk.Blt(366+convx,convy+244, VAMPIRE_BUTTON);
-		break;
-
-	case RACE_OUSTERS:
-		m_image_spk.Blt(341+convx,convy+271, MALE_CHECK);
-		m_image_spk.Blt(366+convx,convy+271, OUSTERS_BUTTON);
-		break;	
-	}	
-	
-		
-
-	// show point
-	char str[10];
-	g_FL2_GetDC();
-
-	sprintf(str, "%d", m_p_slot->STR_PURE);
-	g_Print(725+20+convx, convy+223, str, &gpC_base->m_value_pi);
-	sprintf(str, "%d", m_p_slot->DEX_PURE);
-	g_Print(725+20+convx, convy+223+27, str, &gpC_base->m_value_pi);
-	sprintf(str, "%d", m_p_slot->INT_PURE);
-	g_Print(725+20+convx, convy+223+27*2, str, &gpC_base->m_value_pi);
-	sprintf(str, "%d", m_p_slot->HP);
-	g_Print(725+20+convx, convy+223+27*3, str, &gpC_base->m_value_pi);
-	sprintf(str, "%d", m_p_slot->MP);
-	g_Print(725+20+convx, convy+223+27*4, str, &gpC_base->m_value_pi);
-	sprintf(str, "%d", m_p_slot->DEFENSE);
-	g_Print(725+20+convx, convy+223+27*5, str, &gpC_base->m_value_pi);
-	sprintf(str, "%d", m_p_slot->PROTECTION);
-	g_Print(725+20+convx, convy+223+27*6, str, &gpC_base->m_value_pi);
-	sprintf(str, "%d", m_p_slot->TOHIT);
-	g_Print(725+20+convx, convy+223+27*7, str, &gpC_base->m_value_pi);
-	sprintf(str, "%d~%d", m_p_slot->DAM, m_p_slot->DAM2);
-	g_Print(725+20+convx, convy+223+27*8, str, &gpC_base->m_value_pi);
-	if(m_p_slot->Race == RACE_OUSTERS)
-	{
-		sprintf(str, "%d", m_p_slot->bonus_point);
-		g_Print(725+20+convx, convy+223-50, str, &gpC_base->m_value_pi);
+		const SPRITE_ID checked = CreateSpriteIndex(MALE_CHECK);
+		const int race = m_p_slot->Race;
+		m_image_spk.Blt(convx + (race == RACE_VAMPIRE ? 480 : 411),
+			convy + (race == RACE_OUSTERS ? 246 : 223), checked);
+		if (race != RACE_OUSTERS)
+			m_image_spk.Blt(convx + (m_p_slot->bl_female ? 473 : 411), convy + 281, checked);
 	}
-	
+	else
+	{
+		switch (m_p_slot->Race)
+		{
+		case RACE_SLAYER:
+			m_image_spk.Blt(341+convx,convy+217, MALE_CHECK);
+			m_image_spk.Blt(366+convx,convy+217, SLAYER_BUTTON);
+			break;
+		case RACE_VAMPIRE:
+			m_image_spk.Blt(341+convx,convy+244, MALE_CHECK);
+			m_image_spk.Blt(366+convx,convy+244, VAMPIRE_BUTTON);
+			break;
+		case RACE_OUSTERS:
+			m_image_spk.Blt(341+convx,convy+271, MALE_CHECK);
+			m_image_spk.Blt(366+convx,convy+271, OUSTERS_BUTTON);
+			break;
+		}
+	}
+
+	g_FL2_GetDC();
+	const int statX = convx + (m_legacyCreateLayout ? 714 : 745);
+	const int statY = convy + (m_legacyCreateLayout ? 249 : 223);
+	const int statSpacing = m_legacyCreateLayout ? 25 : 27;
+	char str[32];
+	const int stats[] = { m_p_slot->STR_PURE, m_p_slot->DEX_PURE, m_p_slot->INT_PURE, m_p_slot->HP,
+		m_p_slot->MP, m_p_slot->DEFENSE, m_p_slot->PROTECTION, m_p_slot->TOHIT };
+	for (int i = 0; i < sizeof(stats) / sizeof(stats[0]); ++i)
+	{
+		sprintf_s(str, "%d", stats[i]);
+		g_Print(statX, statY + statSpacing * i, str, &gpC_base->m_value_pi);
+	}
+	sprintf_s(str, "%d~%d", m_p_slot->DAM, m_p_slot->DAM2);
+	g_Print(statX, statY + statSpacing * 8, str, &gpC_base->m_value_pi);
+	if (m_p_slot->Race == RACE_OUSTERS)
+	{
+		sprintf_s(str, "%d", m_p_slot->bonus_point);
+		g_Print(statX, statY + (m_legacyCreateLayout ? statSpacing * 9 : -50), str, &gpC_base->m_value_pi);
+	}
 
 /*
 	// 문자열 출력 
@@ -2881,7 +2870,7 @@ void C_VS_UI_NEWCHAR::Show()
 	g_Print(120+convx, convy+560, debug_str);
 	}
 #endif
-	char szBuffer[256];
+	char szBuffer[256] = {};
 
 	
 	if (g_LeftPremiumDays == 0xFFFE )
@@ -3249,17 +3238,14 @@ C_VS_UI_CHAR_MANAGER::C_VS_UI_CHAR_MANAGER()
 		m_pC_use_grade = NULL;
 	}
 
-	Set( (g_pUserInformation->iResolution_x - m_title_spk.GetWidth(0)) / 2, 
-			(g_pUserInformation->iResolution_y - m_title_spk.GetHeight(0)) / 2, 
-				m_title_spk.GetWidth(0), m_title_spk.GetHeight(0) );
-
 	Set(g_pUserInformation->iResolution_x/2 - m_common_spk.GetWidth()/2, g_pUserInformation->iResolution_y/2 - m_common_spk.GetHeight()/2, m_common_spk.GetWidth(), m_common_spk.GetHeight());
 
 
 	m_pC_button_group = new ButtonGroup(this);
 
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(254, 537, m_common_spk.GetWidth(BACK_BUTTON), m_common_spk.GetHeight(BACK_BUTTON), BACK_ID, this, BACK_BUTTON));
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(738, 537, m_common_spk.GetWidth(NEXT_BUTTON), m_common_spk.GetHeight(NEXT_BUTTON), NEXT_ID, this, NEXT_BUTTON));
+	const bool legacyNavigation = m_common_spk.GetSize() == 7;
+	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(legacyNavigation ? 28 : 254, legacyNavigation ? 522 : 537, m_common_spk.GetWidth(BACK_BUTTON), m_common_spk.GetHeight(BACK_BUTTON), BACK_ID, this, BACK_BUTTON));
+	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(legacyNavigation ? 687 : 738, legacyNavigation ? 522 : 537, m_common_spk.GetWidth(NEXT_BUTTON), m_common_spk.GetHeight(NEXT_BUTTON), NEXT_ID, this, NEXT_BUTTON));
 	//m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(555, 542, m_image_spk.GetWidth(CREATE_BUTTON), m_image_spk.GetHeight(CREATE_BUTTON), CREATE_ID, this, CREATE_BUTTON));
 	//m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(580, 542, m_image_spk.GetWidth(CREATE_BUTTON), m_image_spk.GetHeight(CREATE_BUTTON), CREATE_ID, this, CREATE_BUTTON));
 
@@ -3821,8 +3807,10 @@ void C_VS_UI_CHAR_MANAGER::Show()
 			
 		}
 		
-		m_common_spk.BltLockedAlpha(239+convx, 21+convy LEFT_ANIMATION_TITLE, m_aniArpha);
-		m_common_spk.BltLockedAlpha(450+convx, 21+convy, RIGHT_ANIMATION_TITLE, m_aniArpha);
+		if (m_common_spk.GetSize() > LEFT_ANIMATION_TITLE)
+			m_common_spk.BltLockedAlpha(239+convx, 21+convy, LEFT_ANIMATION_TITLE, m_aniArpha);
+		if (m_common_spk.GetSize() > RIGHT_ANIMATION_TITLE)
+			m_common_spk.BltLockedAlpha(450+convx, 21+convy, RIGHT_ANIMATION_TITLE, m_aniArpha);
 
 #if	__CONTENTS(__USER_GRADE)
 		int drowx = RESOLUTION_X;
@@ -3863,7 +3851,8 @@ void C_VS_UI_CHAR_MANAGER::Show()
 		if(m_select_heart==i)
 		{
 			m_image_spk.Blt(x+g_heart_rect[i], y+HEART_Y, WINDOW_HILIGHTED);
-			m_image_spk.Blt(x+g_heart_rect[i]+14, y+HEART_Y+52, CHARACTER_GUARD);
+			if (m_image_spk.GetSize() > CHARACTER_GUARD)
+				m_image_spk.Blt(x+g_heart_rect[i]+14, y+HEART_Y+52, CHARACTER_GUARD);
 		}
 		
 //SetPrintInfo(gpC_base->m_user_id_pi)
@@ -4085,7 +4074,7 @@ void C_VS_UI_CHAR_MANAGER::Show()
 		g_FL2_ReleaseDC();
 	}
 
-	char szBuffer[256];
+	char szBuffer[256] = {};
 		
 	if (g_LeftPremiumDays == 0xFFFE )
 		sprintf( szBuffer, (*g_pGameStringTable)[UI_STRING_MESSAGE_NOT_PREMIUM_USER].GetString() );
@@ -4137,6 +4126,7 @@ void C_VS_UI_CHAR_MANAGER::Show()
 		int szBufferLen = g_GetStringWidth(szBuffer, gpC_base->m_desc_menu_pi.hfont)/2;
 
 	
+		if (m_image_spk.GetSize() > GRADE_DISCUSSION_DISPLAY)
 			m_image_spk.Blt(g_heart_rect[0]+convx, 457+convy, GRADE_DISCUSSION_DISPLAY);
 			// 20070626 -38은 유무료 표시로 부터 38 픽셀 떨어져 있단 뜻
 			g_PrintColorStr(g_vs_ui_title_only_premium_x+convx-szBufferLen, g_vs_ui_title_only_premium_y+convy-38, 
@@ -4285,9 +4275,10 @@ C_VS_UI_SERVER_SELECT::C_VS_UI_SERVER_SELECT()
 
 //	Set(0, 0, g_pUserInformation->iResolution_x, g_pUserInformation->iResolution_y);
 
-	Set( (g_pUserInformation->iResolution_x - m_title_spk.GetWidth(0)) / 2, 
-			(g_pUserInformation->iResolution_y - m_title_spk.GetHeight(0)) / 2, 
-				m_title_spk.GetWidth(0), m_title_spk.GetHeight(0) );
+	auto& background = bHighResolution ? m_title_spk : m_common_spk;
+	Set((g_pUserInformation->iResolution_x - background.GetWidth()) / 2,
+		(g_pUserInformation->iResolution_y - background.GetHeight()) / 2,
+		background.GetWidth(), background.GetHeight());
 
 
 //	Set(RESOLUTION_X/2 - m_common_spk.GetWidth()/2, RESOLUTION_Y/2 - m_common_spk.GetHeight()/2, m_common_spk.GetWidth(), m_common_spk.GetHeight());
@@ -4304,8 +4295,9 @@ C_VS_UI_SERVER_SELECT::C_VS_UI_SERVER_SELECT()
 
 
 
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(g_heart_rect[0]+convx, 537+convy , m_common_spk.GetWidth(BACK_BUTTON), m_common_spk.GetHeight(BACK_BUTTON), BACK_ID, this, BACK_BUTTON));
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(738+convx, 537+convy , m_common_spk.GetWidth(NEXT_BUTTON), m_common_spk.GetHeight(NEXT_BUTTON), NEXT_ID, this, NEXT_BUTTON));
+	const bool legacyNavigation = m_common_spk.GetSize() == 7;
+	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(legacyNavigation ? 28 + convx : g_heart_rect[0]+convx, legacyNavigation ? 522 + convy : 537+convy, m_common_spk.GetWidth(BACK_BUTTON), m_common_spk.GetHeight(BACK_BUTTON), BACK_ID, this, BACK_BUTTON));
+	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(legacyNavigation ? 687 + convx : 738+convx, legacyNavigation ? 522 + convy : 537+convy, m_common_spk.GetWidth(NEXT_BUTTON), m_common_spk.GetHeight(NEXT_BUTTON), NEXT_ID, this, NEXT_BUTTON));
 
 
 	m_focused_help = HELP_DEFAULT;
@@ -4446,14 +4438,12 @@ void C_VS_UI_SERVER_SELECT::Run(id_t id)
 	case NEXT_ID:
 	{
 
-		bool validIndex = m_server_select > -1 && m_server_select < (int)m_server_name.size();
-		bool validWorld = m_bl_group && m_server_status[m_server_select] != STATUS_CLOSED;
-		bool validServer = !m_bl_group && m_server_status[m_server_select] != STATUS_VERY_BAD;
-			
-		//if( validIndex && (validServer || validWorld))
-		//	gpC_base->SendMessage(UI_CONNECT_SERVER, m_bl_group, m_server_id[m_server_select]);
-		
-		if( validIndex && (validServer || validWorld)) 
+		if (m_server_select < 0 || m_server_select >= (int)m_server_status.size())
+			break;
+
+		const int status = m_server_status[m_server_select];
+		const bool available = m_bl_group ? status != STATUS_CLOSED : status < STATUS_VERY_BAD;
+		if (available)
 		{
 			if( m_bl_group == 0							&&
 				g_pUserInformation->IsUnderFifthteen
@@ -4503,11 +4493,9 @@ bool C_VS_UI_SERVER_SELECT::MouseControl(UINT message, int _x, int _y)
 	
 #if __CONTENTS(__SERVER_SELECT_REVEWAL)
 
-	int	iServerFocusHeight	= 0;
-	if(m_bl_group)
-		iServerFocusHeight	= m_image_spk.GetHeight(TITLE_WORLD_SELECT);
-	else
-		iServerFocusHeight	= m_image_spk.GetHeight(TITLE_SERVER_SELECT);
+	const int rowSprite = m_bl_group ? TITLE_WORLD_SELECT : TITLE_SERVER_SELECT;
+	const int iServerFocusHeight = m_image_spk.GetSize() > rowSprite
+		? max(1, m_image_spk.GetHeight(rowSprite)) : 20;
 	switch (message)
 	{
 		case M_MOVING:
@@ -4559,7 +4547,7 @@ bool C_VS_UI_SERVER_SELECT::MouseControl(UINT message, int _x, int _y)
 #endif //__SERVER_SELECT_REVEWAL
 				
 #if __CONTENTS(__CONECT_LIMITER)
-				&& (m_server_status[m_server_select] < STATUS_VERY_BAD)
+				&& (m_bl_group || m_server_status[m_focus_server] < STATUS_VERY_BAD)
 #endif
 				)
 			{
@@ -4617,12 +4605,7 @@ void C_VS_UI_SERVER_SELECT::KeyboardControl(UINT message, UINT key, long extra)
 			break;
 
 		case VK_RETURN:
-#if __CONTENTS(__CONECT_LIMITER)
-		if (m_server_status[m_server_select] < STATUS_VERY_BAD)
-#endif
-			{
-				Run(NEXT_ID);
-			}
+			Run(NEXT_ID);
 			break;
 
 		case VK_UP:
@@ -4793,8 +4776,10 @@ void C_VS_UI_SERVER_SELECT::Show()
 		}
 		SelectBarPos();
 
-		m_common_spk.BltLockedAlpha(239+convx, 21+convy, LEFT_ANIMATION_TITLE, m_aniArpha);
-		m_common_spk.BltLockedAlpha(450+convx, 21+convy, RIGHT_ANIMATION_TITLE, m_aniArpha);
+		if (m_common_spk.GetSize() > LEFT_ANIMATION_TITLE)
+			m_common_spk.BltLockedAlpha(239+convx, 21+convy, LEFT_ANIMATION_TITLE, m_aniArpha);
+		if (m_common_spk.GetSize() > RIGHT_ANIMATION_TITLE)
+			m_common_spk.BltLockedAlpha(450+convx, 21+convy, RIGHT_ANIMATION_TITLE, m_aniArpha);
 
 		//	int i;
 #if	__CONTENTS(__USER_GRADE)
@@ -4842,7 +4827,7 @@ void C_VS_UI_SERVER_SELECT::Show()
 	g_FL2_GetDC();
 	ServerNameView();
 
-	char szBuffer[256];
+	char szBuffer[256] = {};
 
 	if (g_LeftPremiumDays == 0xFFFE)
 	{
@@ -4944,14 +4929,15 @@ void C_VS_UI_SERVER_SELECT::GroupView()
 		m_image_spk.BltLocked(g_pUserInformation->iResolution_x/2-m_common_spk.GetWidth()/2+g_heart_rect[0], 
 			g_pUserInformation->iResolution_y/2-m_common_spk.GetHeight()/2+140);
 		m_pC_button_group->Show();
-		m_image_spk.BltLocked(TITLE_X+MODE1024_X - m_image_spk.GetWidth(TITLE_WORLD)/2, TITLE_Y+MODE1024_Y, TITLE_WORLD);
+		m_image_spk.BltLocked(TITLE_X+(g_pUserInformation->iResolution_x-800)/2 - m_image_spk.GetWidth(TITLE_WORLD)/2, TITLE_Y+(g_pUserInformation->iResolution_y-600)/2, TITLE_WORLD);
 	}
 	else
 	{
 		m_image_spk.BltLocked(g_pUserInformation->iResolution_x/2-m_common_spk.GetWidth()/2+g_heart_rect[0], 
-			g_pUserInformation->iResolution_y/2-m_common_spk.GetHeight()/2+140, SUB_WINDOW);
+			g_pUserInformation->iResolution_y/2-m_common_spk.GetHeight()/2+140,
+			m_image_spk.GetSize() > SUB_WINDOW ? SUB_WINDOW : MAIN_WINDOW);
 		m_pC_button_group->Show();
-		m_image_spk.BltLocked(TITLE_X+MODE1024_X - m_image_spk.GetWidth(TITLE_SERVER)/2, TITLE_Y+MODE1024_Y, TITLE_SERVER);
+		m_image_spk.BltLocked(TITLE_X+(g_pUserInformation->iResolution_x-800)/2 - m_image_spk.GetWidth(TITLE_SERVER)/2, TITLE_Y+(g_pUserInformation->iResolution_y-600)/2, TITLE_SERVER);
 	}
 
 #else
@@ -4968,14 +4954,14 @@ void C_VS_UI_SERVER_SELECT::GroupView()
 		m_image_spk.BltLocked(g_pUserInformation->iResolution_x/2-m_common_spk.GetWidth()/2+g_heart_rect[0], 
 			g_pUserInformation->iResolution_y/2-m_common_spk.GetHeight()/2+140);
 		m_pC_button_group->Show();
-		m_image_spk.BltLocked(TITLE_X+MODE1024_X - m_image_spk.GetWidth(TITLE_WORLD)/2, TITLE_Y+MODE1024_Y, TITLE_WORLD);
+		m_image_spk.BltLocked(TITLE_X+(g_pUserInformation->iResolution_x-800)/2 - m_image_spk.GetWidth(TITLE_WORLD)/2, TITLE_Y+(g_pUserInformation->iResolution_y-600)/2, TITLE_WORLD);
 	}
 	else
 	{
 		m_image_spk.BltLocked(g_pUserInformation->iResolution_x/2-m_common_spk.GetWidth()/2+g_heart_rect[0], 
 			g_pUserInformation->iResolution_y/2-m_common_spk.GetHeight()/2+140);
 		m_pC_button_group->Show();
-		m_image_spk.BltLocked(TITLE_X+MODE1024_X - m_image_spk.GetWidth(TITLE_SERVER)/2, TITLE_Y+MODE1024_Y, TITLE_SERVER);
+		m_image_spk.BltLocked(TITLE_X+(g_pUserInformation->iResolution_x-800)/2 - m_image_spk.GetWidth(TITLE_SERVER)/2, TITLE_Y+(g_pUserInformation->iResolution_y-600)/2, TITLE_SERVER);
 	}
 
 #endif //__SERVER_SELECT_REVEWAL
@@ -5000,7 +4986,8 @@ void C_VS_UI_SERVER_SELECT::ServerNameView()
 	const int	iWorldText_Y	= 20;
 	const int	iServerText_X	= 23;
 	const int	iServerTexStatus_X	= iServerText_X + 113;
-	const int	iServerText_Y	= m_image_spk.GetHeight(TITLE_SERVER_SELECT);
+	const int iServerText_Y = m_image_spk.GetSize() > TITLE_SERVER_SELECT
+		? max(1, m_image_spk.GetHeight(TITLE_SERVER_SELECT)) : 21;
 
 	for(int i = 0; i < min(m_server_name.size(), 12); i++)
 	{
@@ -5051,7 +5038,7 @@ void C_VS_UI_SERVER_SELECT::ServerNameView()
 
 		if(m_bl_group)
 		{
-			if(i+m_scroll == m_focus_server)
+			if (i+m_scroll == m_focus_server || i+m_scroll == m_server_select)
 			{
 				g_PrintColorStr(x+m_server_x, y+m_server_y+i*iWorldText_Y, m_server_name[i+m_scroll].c_str(), gpC_base->m_desc_menu_pi, RGB(255,139,00));
 				g_PrintColorStr(x+m_server_x+iWorldText_X, y+m_server_y+i*iWorldText_Y, server_status_string, gpC_base->m_desc_menu_pi, RGB(255,139,00));
@@ -5064,7 +5051,7 @@ void C_VS_UI_SERVER_SELECT::ServerNameView()
 		}
 		else
 		{
-			if(i+m_scroll == m_focus_server)
+			if (i+m_scroll == m_focus_server || i+m_scroll == m_server_select)
 			{
 				g_PrintColorStr(x+m_server_x + 10, y+m_server_y+(i*iServerText_Y)+(iServerText_Y/3)-i, m_server_name[i+m_scroll].c_str(), gpC_base->m_desc_menu_pi, RGB(255,139,00));
 				g_PrintColorStr(x+m_server_x+iServerTexStatus_X, y+m_server_y+(i*iServerText_Y)+(iServerText_Y/3)-i, server_status_string, gpC_base->m_desc_menu_pi,  RGB(255,139,00));
@@ -5130,7 +5117,7 @@ void C_VS_UI_SERVER_SELECT::ServerNameView()
 
 		if(m_bl_group)
 		{
-			if(i+m_scroll == m_focus_server)
+			if (i+m_scroll == m_focus_server || i+m_scroll == m_server_select)
 				g_PrintColorStr(x+m_server_x+5, y+m_server_y+i*20, m_server_name[i+m_scroll].c_str(), gpC_base->m_desc_menu_pi, RGB(255,139,00));
 			else
 				g_PrintColorStr(x+m_server_x+5, y+m_server_y+i*20, m_server_name[i+m_scroll].c_str(), gpC_base->m_desc_menu_pi, RGB_WHITE);	
@@ -5139,7 +5126,7 @@ void C_VS_UI_SERVER_SELECT::ServerNameView()
 		}
 		else
 		{
-			if(i+m_scroll == m_focus_server)
+			if (i+m_scroll == m_focus_server || i+m_scroll == m_server_select)
 				g_PrintColorStr(x+m_server_x+5, y+m_server_y+i*20, m_server_name[i+m_scroll].c_str(), gpC_base->m_desc_menu_pi, RGB(255,139,00));
 			else
 				g_PrintColorStr(x+m_server_x+5, y+m_server_y+i*20, m_server_name[i+m_scroll].c_str(), gpC_base->m_desc_menu_pi, RGB_WHITE);	
@@ -5157,23 +5144,18 @@ void C_VS_UI_SERVER_SELECT::ServerNameView()
 -----------------------------------------------------------------------------*/
 void C_VS_UI_SERVER_SELECT::SelectBarView()
 {
-	const int	iWorldBarWidth		= 0;
-	const int	iWorldBarHeight		= m_image_spk.GetHeight(TITLE_WORLD_SELECT);
+	int sprite = TITLE_WORLD_SELECT;
 #if __CONTENTS(__SERVER_SELECT_REVEWAL)
-	const int	iServerBarWidth		= 0;
-	const int	iServerBarHeight	= m_image_spk.GetHeight(TITLE_SERVER_SELECT);
-	if(m_server_select >= m_scroll && m_server_select < m_scroll+12)
-	{
-			//RECT rect = {x+m_server_x, y+m_server_y+(m_server_select-m_scroll)*20-2, x+m_server_x+327, y+m_server_y+(m_server_select-m_scroll)*20+20-3};
-			//DrawAlphaBox(&rect, 0, 0, 255, 20);
-		if(m_bl_group)
-			m_image_spk.BltLocked(x+m_server_x-1, y+m_server_y+(m_server_select-m_scroll)*iWorldBarHeight-3, TITLE_WORLD_SELECT);
-		else
-			m_image_spk.BltLocked(x+m_server_x-1, y+m_server_y+(m_server_select-m_scroll)*iServerBarHeight-(m_server_select-m_scroll+1), TITLE_SERVER_SELECT);
-	}
-#else
-	m_image_spk.BltLocked(x+m_server_x-1, y+m_server_y+(m_server_select-m_scroll)*iWorldBarHeight-3, TITLE_WORLD_SELECT);
-#endif //__SERVER_SELECT_REVEWAL
+	if (!m_bl_group)
+		sprite = TITLE_SERVER_SELECT;
+#endif
+	const int row = m_server_select - static_cast<int>(m_scroll);
+	if (row < 0 || row >= 12 || m_image_spk.GetSize() <= sprite)
+		return;
+
+	const int height = m_image_spk.GetHeight(sprite);
+	const int offset = sprite == TITLE_WORLD_SELECT ? 3 : row + 1;
+	m_image_spk.BltLocked(x+m_server_x-1, y+m_server_y+row*height-offset, sprite);
 }
 
 
@@ -5194,7 +5176,7 @@ void C_VS_UI_SERVER_SELECT::CharBoxView()
 	int convx = (g_pUserInformation->iResolution_x - 800) / 2;
 	int convy = (g_pUserInformation->iResolution_y - 600) / 2;
 
-	if(!m_bl_group)
+	if (!m_bl_group && m_image_spk.GetSize() > OUSTERS_BOX)
 	{
 		m_image_spk.BltLocked(iSlayerBoxPos_X + convx, iSlayerBoxPos_Y + convy, SLAYER_BOX);
 		m_image_spk.BltLocked(iVampiresBoxPos_X + convx, iVampiresBoxPos_Y + convy, VAMPIRES_BOX);
@@ -5210,7 +5192,10 @@ void C_VS_UI_SERVER_SELECT::CharBoxView()
 -----------------------------------------------------------------------------*/
 void C_VS_UI_SERVER_SELECT::CharBarView(int iBarCount, int iCharConnectBar, int iChannel, int iCharBarLine)
 {
-#if __CONTENTS(__SERVER_SELECT_REVEWAL)	
+#if __CONTENTS(__SERVER_SELECT_REVEWAL)
+	if (m_bl_group || m_image_spk.GetSize() <= TITLE_SERVER_SELECT)
+		return;
+
 	const int	iCharBarStartPos_X		= 539;
 	const int	iCharBarStartPos_Y		= 204;
 	const int	iBarWidth				= m_image_spk.GetWidth(iCharConnectBar);
@@ -5827,8 +5812,15 @@ void C_VS_UI_LOGIN::SendLoginToClient()
 	static LOGIN S_login; 
 	//S_login.sz_id = (char *)m_string_line_ID.c_str();
 	//S_login.sz_password = (char *)m_string_line_PASSWORD.c_str();
-	g_Convert_DBCS_Ascii2SingleByte(m_lev_id.GetString(), m_lev_id.Size(), S_login.sz_id);
-	g_Convert_DBCS_Ascii2SingleByte(m_lev_password.GetString(), m_lev_password.Size(), S_login.sz_password);
+	const int idLength = g_Convert_DBCS_Ascii2SingleByte(m_lev_id.GetString(), m_lev_id.Size(), S_login.sz_id);
+	const int passwordLength = g_Convert_DBCS_Ascii2SingleByte(m_lev_password.GetString(), m_lev_password.Size(), S_login.sz_password);
+	if (idLength == 0 || passwordLength == 0)
+	{
+		DeleteNewArray(S_login.sz_id);
+		DeleteNewArray(S_login.sz_password);
+		g_msg_wrong_id_password->Start();
+		return;
+	}
 	strcpy(g_pUserOption->BackupID, S_login.sz_id);
 
 	gpC_base->SendMessage(UI_LOGIN, 0, 0, &S_login);
@@ -6128,7 +6120,7 @@ C_VS_UI_TITLE::C_VS_UI_TITLE()
 	else	m_title_spk.Open(SPK_TITLE);
 
 	m_title_menu_default.Open(SPK_TITLE_MENU_DEFAULT);
-//	m_title_menu_select.Open(SPK_TITLE_MENU_SELECT);
+	m_title_menu_select.Open(SPK_TITLE_MENU_SELECT);
 
 //	m_pC_title_ani.Open(SPK_ANI_TITLE);
 //	m_pC_symbol_ani.Open(SPK_ANI_SYMBOL);
@@ -6161,45 +6153,15 @@ C_VS_UI_TITLE::C_VS_UI_TITLE()
 #if	__CONTENTS(__USER_GRADE)
 	m_pC_use_grade = new C_SPRITE_PACK(SPK_USE_GRADE);
 #endif	//__USER_GRADE
-	const InterfaceInformation *pSkin = &g_pSkinManager->Get( SkinManager::TITLE );
+	const auto& skin = g_pSkinManager->Get(SkinManager::TITLE);
 	m_pC_button_group = new ButtonGroup(this);
-/*#ifdef CONVERT_1024_768
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+673+112, y+371+84, m_title_menu_default.GetWidth(CONNECT_HILIGHT), m_title_menu_default.GetHeight(CONNECT_HILIGHT), CONNECT, this,CONNECT_HILIGHT));
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+673+112, y+419+84, m_title_menu_default.GetWidth(OPTION_HILIGHT), m_title_menu_default.GetHeight(OPTION_HILIGHT), OPTION, this,OPTION_HILIGHT));
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+673+112, y+467+84, m_title_menu_default.GetWidth(CREDIT_HILIGHT), m_title_menu_default.GetHeight(CREDIT_HILIGHT), CREDIT, this,CREDIT_HILIGHT));
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+673+112, y+515+84, m_title_menu_default.GetWidth(EXIT_HILIGHT), m_title_menu_default.GetHeight(EXIT_HILIGHT), EXIT, this,EXIT_HILIGHT));
-#else*/
-
-	//int iStartRangeX = RESOLUTION_X - 159 , iStartRangeY  = RESOLUTION_Y - 238 ;
-	//20070517 by diesirace
-	//여기가 버튼을 등록하고 위치를 정하는곳
-	int iStartRangeX = 0, iStartRangeY  = g_pUserInformation->iResolution_y - m_title_spk.GetHeight(1);
-
-	int	offsetX = 0;
-	
-	if(bHighResolution)
+	for (int button = CONNECT; button <= EXIT; ++button)
 	{
-		offsetX = 86;
+		const POINT& position = skin.GetPoint(button);
+		m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x + position.x, y + position.y,
+			m_title_menu_default.GetWidth(button), m_title_menu_default.GetHeight(button),
+			button, this, button));
 	}
-	else
-	{
-		offsetX = 70;
-	}
-		
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(iStartRangeX + offsetX + 126, iStartRangeY, m_title_menu_default.GetWidth(CONNECT_HILIGHT), m_title_menu_default.GetHeight(CONNECT_HILIGHT), CONNECT, this,CONNECT_HILIGHT));
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(iStartRangeX + offsetX, iStartRangeY + 100, m_title_menu_default.GetWidth(NEWID_HILIGHT), m_title_menu_default.GetHeight(NEWID_HILIGHT), NEWID, this,NEWID_HILIGHT));
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(iStartRangeX + offsetX + 93, iStartRangeY + 100, m_title_menu_default.GetWidth(OPTION_HILIGHT), m_title_menu_default.GetHeight(OPTION_HILIGHT), OPTION, this,OPTION_HILIGHT));
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(iStartRangeX + offsetX, iStartRangeY + 130, m_title_menu_default.GetWidth(CREDIT_HILIGHT), m_title_menu_default.GetHeight(CREDIT_HILIGHT), CREDIT, this,CREDIT_HILIGHT));
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(iStartRangeX + offsetX + 93, iStartRangeY + 130, m_title_menu_default.GetWidth(EXIT_HILIGHT), m_title_menu_default.GetHeight(EXIT_HILIGHT), EXIT, this,EXIT_HILIGHT));
-
-//	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+673, y+371, m_title_menu_default.GetWidth(CONNECT_HILIGHT), m_title_menu_default.GetHeight(CONNECT_HILIGHT), CONNECT, this,CONNECT_HILIGHT));
-//	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+673, y+419, m_title_menu_default.GetWidth(OPTION_HILIGHT), m_title_menu_default.GetHeight(OPTION_HILIGHT), OPTION, this,OPTION_HILIGHT));
-//	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+673, y+467, m_title_menu_default.GetWidth(CREDIT_HILIGHT), m_title_menu_default.GetHeight(CREDIT_HILIGHT), CREDIT, this,CREDIT_HILIGHT));
-//	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+673, y+515, m_title_menu_default.GetWidth(EXIT_HILIGHT), m_title_menu_default.GetHeight(EXIT_HILIGHT), EXIT, this,EXIT_HILIGHT));
-//#endif
-	
-	//	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(324+17, 278, m_title_menu_default.GetWidth(TUTORIAL), m_title_menu_default.GetHeight(TUTORIAL), TUTORIAL, this));
-//	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(347+17, 319, m_title_menu_default.GetWidth(INTRO), m_title_menu_default.GetHeight(INTRO), INTRO, this));
 
 	m_pC_credit = NULL;
 	m_pC_dialog = NULL;
@@ -6210,41 +6172,6 @@ C_VS_UI_TITLE::C_VS_UI_TITLE()
 	m_pC_use_askCheckToEnterServer = NULL ; 
 
 	m_iWarmingTextIndex = rand()%2;
-
-	// LineEditorVisual setting...
-	if(false == g_pUserInformation->IsAutoLogIn &&
-	   false == g_pUserInformation->IsNetmarbleLogin)
-	{
-		m_lev_id.SetPosition(iStartRangeX+offsetX+LOGIN_ID_X, iStartRangeY+LOGIN_ID_Y);
-		
-		if(g_pUserInformation->IsNetmarbleLogin)
-			m_lev_id.SetByteLimit(12);
-		else
-			m_lev_id.SetByteLimit(10);
-		
-		m_lev_password.SetPosition(iStartRangeX+offsetX+LOGIN_PASSWORD_X, iStartRangeY+LOGIN_PASSWORD_Y);
-		m_lev_password.PasswordMode(true);
-		
-		if(g_pUserInformation->IsNetmarbleLogin)
-			m_lev_password.SetByteLimit(12);
-		else
-			m_lev_password.SetByteLimit(10);
-
-#if __CONTENTS(__ID_PASSWORD)||__CONTENTS(__JAPAN_UI)
-		m_lev_id.SetAbsWidth(88);
-		m_lev_id.SetByteLimit(30);
-		m_lev_password.SetAbsWidth(80);
-		m_lev_password.SetByteLimit(20);
-#endif	//__ID_PASSWORD
-		
-		Attach(&m_lev_id);
-		Attach(&m_lev_password);
-	}
-//	//20090311 테스트 코드 꼭 지웁시다.
-//	m_lev_id.EraseAll();
-//	m_lev_password.EraseAll();
-//	m_lev_id.AddString("JM0002694158");
-//	m_lev_password.AddString("softon");
 
 	m_pAnimationTimer = new CTickTimer;
 	m_pAnimationTimer->StartTimer(50, true);
@@ -6470,26 +6397,6 @@ void C_VS_UI_TITLE::Start()
 	AttrKeyboardControl(true);
 	gpC_window_manager->AppearWindow(this);
 	m_pC_button_group->Init();
-	if(false == g_pUserInformation->IsAutoLogIn &&
-	   false == g_pUserInformation->IsNetmarbleLogin)
-	{
-		m_lev_id.Acquire();
-		m_lev_id.EraseAll();
-		m_lev_password.EraseAll();
-	
-		
-		if(strlen(g_pUserOption->BackupID) > 0)
-		{
-			m_lev_id.AddString(g_pUserOption->BackupID);
-			ChangeFocus();
-		}
-	}
-//	//20090311 테스트 코드 꼭 지웁시다.
-//	m_lev_id.EraseAll();
-//	m_lev_password.EraseAll();
-//	m_lev_id.AddString("JM0002694158");
-//	m_lev_password.AddString("softon");
-
 	g_descriptor_manager.Unset();
 
 	g_eRaceInterface = RACE_SLAYER;
@@ -6519,52 +6426,11 @@ void C_VS_UI_TITLE::Finish()
 //-----------------------------------------------------------------------------
 void C_VS_UI_TITLE::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 {
-	if(p_button->GetPressState())
-		m_title_menu_default.BltLocked(p_button->x, p_button->y, (p_button->m_image_index)+1);
-	else if (p_button->GetFocusState())
-	{
-		m_title_menu_default.BltLockedAlpha(p_button->x, p_button->y, (p_button->m_image_index), p_button->m_alpha);
-	}
-	
-		
-	
-//	if (p_button->GetFocusState() && p_button->GetPressState())
-//	{
-//		m_title_menu_select.BltLocked(p_button->x, p_button->y, p_button->GetID());
-//	}
-//	else
-//	{
-//		m_title_menu_default.BltLocked(p_button->x, p_button->y, p_button->GetID());
-//		if (p_button->m_alpha)
-//			m_title_menu_select.BltLockedAlpha(p_button->x, p_button->y, p_button->GetID(), p_button->m_alpha);
-//	}
-//	
-
-/*
-	if (gpC_base->m_p_DDSurface_back->Lock())
-	{
-		S_SURFACEINFO	surfaceinfo;
-		SetSurfaceInfo(&surfaceinfo, gpC_base->m_p_DDSurface_back->GetDDSD());
-
-		//if (p_button->GetFocusState())
-		//{
-		//	rectangle(&surfaceinfo, p_button, BLUE);
-
-		//	if (p_button->GetPressState())
-		//		FillRect(&surfaceinfo, p_button, BLUE);
-		//}
-		//else
-		//	rectangle(&surfaceinfo, p_button, WHITE);
-
-		char buf[100];
-		sprintf(buf, "alpha = %d", p_button->m_alpha);
-		gpC_base->SelectFont(FONT_NORMAL);
-		gC_font.PrintString(&surfaceinfo, buf,
-										  10, 
-										  10, WHITE);
-
-		gpC_base->m_p_DDSurface_back->Unlock();
-	}	*/
+	const int sprite = p_button->m_image_index;
+	if (p_button->GetFocusState() || p_button->GetPressState())
+		m_title_menu_select.BltLocked(p_button->x, p_button->y, sprite);
+	else
+		m_title_menu_default.BltLocked(p_button->x, p_button->y, sprite);
 }
 
 void C_VS_UI_TITLE::ShowButtonDescription(C_VS_UI_EVENT_BUTTON * p_button)
@@ -6651,90 +6517,6 @@ void C_VS_UI_TITLE::Show()
 //			if(g_pUserInformation->IsResolution1024)
 			//			{
 			m_title_spk.BltLocked(g_pUserInformation->iResolution_x/2-m_title_spk.GetWidth()/2, g_pUserInformation->iResolution_y/2-m_title_spk.GetHeight()/2);
-
-			if(false == g_pUserInformation->IsAutoLogIn &&
-			   false == g_pUserInformation->IsNetmarbleLogin)
-			{
-				m_title_spk.BltLocked(0, g_pUserInformation->iResolution_y - m_title_spk.GetHeight(1), 1);
-			}
-			else
-			{
-				m_title_spk.BltLocked(0, g_pUserInformation->iResolution_y - m_title_spk.GetHeight(1), 5);
-			}
-		
-			m_title_spk.BltLocked(0 , 0 , 3);
-			
-			m_title_spk.BltLocked(g_pUserInformation->iResolution_x - m_title_spk.GetWidth(2), g_pUserInformation->iResolution_y-m_title_spk.GetHeight(2) , 2);
-
-			//타오르는 눈알을 정확한 위치에 뿌린다.
-			//타오르는 눈알을 구현 
-			if(m_pAnimationTimer->IsTimeLimit())
-			{
-				if(m_bAniArphaUp)
-				{
-					++m_aniArpha;
-					if(m_aniArpha == 31)
-					{
-						m_bAniArphaUp = false;
-					}
-				}
-				else
-				{
-					--m_aniArpha;
-					if(m_aniArpha == 1)
-					{
-						m_bAniArphaUp = true;
-					}
-				}
-
-			}
-
-			m_title_spk.BltLockedAlpha(
-				g_pUserInformation->iResolution_x - (1024 - 768),
-				g_pUserInformation->iResolution_y - (768 - 215), 4, m_aniArpha);
-			
-//			}
-//			else
-//			{
-//				m_title_spk.BltLocked();
-//				if(!gC_vs_ui.IsRunningOption())
-//					DrawTitleEffect();
-//			}
-/*
-#ifdef CONVERT_1024_768
-			m_title_spk.BltLocked(RESOLUTION_X/2-m_title_spk.GetWidth()/2, RESOLUTION_Y/2-m_title_spk.GetHeight()/2);
-			m_title_spk.BltLocked(RESOLUTION_X - 159 , RESOLUTION_Y - 238 , 1);
-			
-			m_title_spk.BltLocked(0 , 0 , 3);
-
-
-			m_title_spk.BltLocked(0 , RESOLUTION_Y-m_title_spk.GetHeight(2) , 2);
-
-
-#else
-			m_title_spk.BltLocked();
-#endif
-*/
-			//if(!gC_vs_ui.IsRunningOption())
-			//	DrawTitleEffect();
-
-//			if(m_credit_scroll < 0)m_credit_scroll = 0;
-//			const int title_x = 275, title_y = 30;
-//			const int title_frame = (m_credit_scroll%60)/3;
-//			if(title_frame < m_pC_title_ani.GetSize())
-//				m_pC_title_ani.BltLocked(title_x, title_y, title_frame);
-//			else
-//				m_pC_title_ani.BltLocked(title_x, title_y, 19-title_frame);
-
-//			m_pC_title_ani.BltLockedAlpha(title_x, title_y, 1, title_frame*31/100);
-			
-//			const int symbol_x = 323, symbol_y = 125;
-//			const int symbol_frame = (m_credit_scroll%(14*5))/5;
-//			if(symbol_frame < m_pC_symbol_ani.GetSize())
-//				m_pC_symbol_ani.BltLocked(symbol_x, symbol_y, symbol_frame);
-//			else if(14-symbol_frame >= 0)
-//				m_pC_symbol_ani.BltLocked(symbol_x, symbol_y, 14-symbol_frame);
-//			else m_pC_symbol_ani.BltLocked(symbol_x, symbol_y);
 			m_pC_button_group->Show();
 
 //			if(m_pC_use_grade!=NULL && !g_pUserInformation->bChinese )
@@ -6851,11 +6633,6 @@ void C_VS_UI_TITLE::Show()
 				
 			}
 			
-			if(false == g_pUserInformation->IsAutoLogIn &&
-			   false == g_pUserInformation->IsNetmarbleLogin)
-			{
-				Window::ShowWidget();
-			}
 		}
 	}
 	m_pC_button_group->ShowDescription();
@@ -6904,43 +6681,6 @@ bool C_VS_UI_TITLE::MouseControl(UINT message, int _x, int _y)
 
 	m_pC_button_group->MouseControl(message, _x, _y);
 
-	int iStartRangeX = 0, iStartRangeY  = g_pUserInformation->iResolution_y - m_title_spk.GetHeight(1);
-	int offsetX = 0;
-	bool bHighResolution = g_pUserInformation->iResolution_x > 800;
-
-	if(bHighResolution)
-	{
-		offsetX = 86;
-	}
-	else
-	{
-		offsetX = 70;
-	}
-	
-	switch (message)
-	{
-	case M_LEFTBUTTON_DOWN:
-	case M_LB_DOUBLECLICK:
-		{
-			if(false == g_pUserInformation->IsAutoLogIn &&
-		       false == g_pUserInformation->IsNetmarbleLogin)
-			{
-				Rect id_rt(iStartRangeX + LOGIN_ID_X + offsetX,iStartRangeY + LOGIN_ID_Y, 130, 23);
-				Rect pass_rt(iStartRangeX + LOGIN_PASSWORD_X + offsetX,iStartRangeY +  LOGIN_PASSWORD_Y, 130, 23);
-				if (id_rt.IsInRect(_x, _y))
-				{
-					if (!m_lev_id.IsAcquire())
-						ChangeFocus();
-				}
-				else if (pass_rt.IsInRect(_x, _y))
-				{
-					if (!m_lev_password.IsAcquire())
-						ChangeFocus();
-				}
-			}
-		}
-	}
-
 	return true; // no game, then 'true'
 }
 
@@ -6966,84 +6706,10 @@ void C_VS_UI_TITLE::KeyboardControl(UINT message, UINT key, long extra)
 		return;
 	}
 
-	switch (message)
-	{
-		case WM_KEYDOWN:
-			// 
-			// input position 변경.
-			//
-			if (key == VK_TAB)
-			{	
-				if(false == g_pUserInformation->IsAutoLogIn &&
-				   false == g_pUserInformation->IsNetmarbleLogin)
-				{
-					//NextFocus();
-					ChangeFocus();
-				}
-			}
-			else if (key == VK_ESCAPE) // cancel!
-			{
-				Run(EXIT);
-//				Finish();
-			}
-			else if (key == VK_RETURN) // ok
-			{
-				//if (focus_end) // 비어 있는 곳이 없으면 send!
-				//{
-				if(false == g_pUserInformation->IsAutoLogIn &&
-				   false == g_pUserInformation->IsNetmarbleLogin)
-				{
-					if (ReadySend() == true)
-						SendLoginToClient();
-					else
-						//NextFocus();
-						ChangeFocus();
-					//}
-				}
-				else
-				{
-					gpC_base->SendMessage(UI_RUN_CONNECT);
-				}
-			}
-			break;
-	}
-
-	// 만약 IME toggle되어 있을 경우를 대비하여 scan code로 한다.
-
-/*	id_t id = INVALID_ID;
-	if (message == WM_KEYDOWN) 
-	{
-		switch (SCAN_CODE(extra))
-		{
-			case SCANCODE_C: // 'C'onnect
-				id = CONNECT;
-				break;
-
-//			case SCANCODE_T: // 'T'utorial
-//				id = TUTORIAL;
-//				break;
-
-			case SCANCODE_O: // 'O'ption
-				id = OPTION;
-				break;
-
-			case SCANCODE_R: // C'r'edit
-				id = CREDIT;
-				break;
-
-			case SCANCODE_X: // E'x'it
-				id = EXIT;
-				break;
-			case SCANCODE_N: // 'N'ewID
-				id = NEWID;
-				break;
-
-			default:
-				id = INVALID_ID;
-		}
-	}
-
-	Run(id);*/
+	if (message == WM_KEYDOWN && key == VK_ESCAPE)
+		Run(EXIT);
+	else if (message == WM_KEYDOWN && key == VK_RETURN)
+		Run(CONNECT);
 }
 
 //-----------------------------------------------------------------------------
@@ -7056,31 +6722,11 @@ void C_VS_UI_TITLE::Run(id_t id)
 	switch (id)
 	{
 		case CONNECT:
-			{
-				// 넷마블용
-	//			m_pC_login->Start();
-				if(false == g_pUserInformation->IsAutoLogIn &&
-				   false == g_pUserInformation->IsNetmarbleLogin)
-				{
-					if (ReadySend() == true)
-					{
-						SendLoginToClient();
-					}
-					else
-					{
-						g_msg_wrong_id_password->Start();
-					}
-				}
-				else
-				{
-					gpC_base->SendMessage(UI_RUN_CONNECT);
-				}
-			}
+			if (!g_pUserInformation->IsAutoLogIn && !g_pUserInformation->IsNetmarbleLogin)
+				m_pC_login->Start();
+			else
+				gpC_base->SendMessage(UI_RUN_CONNECT);
 			break;
-
-//		case TUTORIAL:
-//			g_msg_not_available_menu->Start();
-//			break;
 
 		case OPTION:
 			{
@@ -7206,16 +6852,9 @@ C_VS_UI_OPTION::C_VS_UI_OPTION(bool IsTitle)
 	}
 
 	// 해상도 선택 RADIO 버튼
-	if(IsTitle)
-	{
-		m_check[CHECK_RESOLUTION_1024x768]	= CHECK_TYPE(g_pUserOption->Resolution1024);
-		m_check[CHECK_RESOLUTION_800x600]	= CHECK_TYPE(!m_check[CHECK_RESOLUTION_1024x768]);
-	}
-	else
-	{
-		m_check[CHECK_RESOLUTION_1024x768]	= (g_pUserOption->Resolution1024) ? CHECK_CHECK_DISABLE : CHECK_DISABLE;
-		m_check[CHECK_RESOLUTION_800x600]	= (!g_pUserOption->Resolution1024) ? CHECK_CHECK_DISABLE : CHECK_DISABLE;;
-	}
+	const bool highResolution = g_pUserInformation->iResolution_x > 800;
+	m_check[CHECK_RESOLUTION_1024x768] = highResolution ? CHECK_CHECK_DISABLE : CHECK_DISABLE;
+	m_check[CHECK_RESOLUTION_800x600] = highResolution ? CHECK_DISABLE : CHECK_CHECK_DISABLE;
 
 
 //	m_check[CHECK_MOUSE_SPEED] = g_pUserOption->UseMouseSpeed?CHECK_CHECK:CHECK_NOT;
@@ -8001,14 +7640,6 @@ void C_VS_UI_OPTION::Run(id_t id)
 
 	case CHECK_RESOLUTION_800x600:
 	case CHECK_RESOLUTION_1024x768:
-		{
-			if(m_IsTitle)
-			{
-				g_pUserOption->Resolution1024 = (id == CHECK_RESOLUTION_1024x768);
-				m_check[CHECK_RESOLUTION_800x600]	= CHECK_TYPE(!g_pUserOption->Resolution1024);
-				m_check[CHECK_RESOLUTION_1024x768]	= CHECK_TYPE(g_pUserOption->Resolution1024);
-			}
-		}
 		break;
 
 	case CHECK_IFEEL:

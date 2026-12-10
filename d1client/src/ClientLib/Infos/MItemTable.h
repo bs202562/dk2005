@@ -218,7 +218,7 @@ class ITEMTABLE_INFO {
 		// File I/O
 		//-------------------------------------------------------
 		void			SaveToFile(std::ofstream& file);		
-		void			LoadFromFile(ivfstream& file);	
+		void			LoadFromFile(ivfstream& file, bool legacy = false);
 
 #if __CONTENTS(__ITEMINFO_TABLEATION_PROJECT)
 		void			SaveToCSVFile(std::ofstream& file, int classIdx, int typeIdx);
@@ -240,7 +240,7 @@ public :
 	void	LoadToCSVFile(std::ifstream& file, int classIdx);
 #endif //__ITEMINFO_TABLEATION_PROJECT
 
-	void	LoadFromFile(ivfstream& file);
+	void	LoadFromFile(ivfstream& file, bool legacy = false);
 
 	int		GetAveragePrice() const	{ return m_AveragePrice; }
 
@@ -260,6 +260,7 @@ class ITEMCLASS_TABLE : public CTypeTable<ITEMTYPE_TABLE> {
 	public :
 		ITEMCLASS_TABLE();
 		~ITEMCLASS_TABLE();
+		bool LoadResource(ivfstream& file);
 
 
 #if __CONTENTS(__ITEMINFO_TABLEATION_PROJECT)

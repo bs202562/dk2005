@@ -707,6 +707,11 @@ void	C_GPS_MAP::IconView()					//Icon을 GPS 맵상에 보여준다.
 
 void	C_GPS_MAP::GameMapToGpsMapNpcPos(S_GPS_NPC_INFO &Gps_Npc_Info)	//미니맵과 GPS의 크기를 계산해서 NPC의 위치를 찾는다. 
 {
+	if (m_Gps_Base_Info.spk == NULL ||
+		Gps_Npc_Info.S_Gps_Game_Map_Info.wMapSize_Width == 0 ||
+		Gps_Npc_Info.S_Gps_Game_Map_Info.wMapSize_Height == 0)
+		return;
+
 	int		iGpsMapWidth		= 0;
 	int		iGpsMapHeight		= 0;
 
@@ -2336,6 +2341,12 @@ bool C_VS_UI_GPS::TimerGPS()
 
 void C_VS_UI_GPS::Start()
 {
+	if (m_GPS_Base_Info.spk == NULL ||
+		m_GPS_Base_Info.spk->GetSize() <= GPS_MAPBOX ||
+		m_GPS_Base_Info.spk->GetSize() <= GPS_LISTBOX ||
+		m_pmapspk == NULL || m_pmapspk->GetSize() == 0)
+		return;
+
 	if(m_bStartGps)
 		return;
 
@@ -2372,7 +2383,9 @@ void	C_VS_UI_GPS::DesableZone(bool bZone)
 
 void	C_VS_UI_GPS::SetObjectPos()
 {
-	if(m_GPS_Base_Info.spk != NULL)
+	if (m_GPS_Base_Info.spk != NULL &&
+		m_GPS_Base_Info.spk->GetSize() > GPS_MAPBOX &&
+		m_GPS_Base_Info.spk->GetSize() > GPS_LISTBOX)
 	{
 		m_GPS_Base_Info.iX			= m_mouse_move_x;
 		m_GPS_Base_Info.iY			= m_mouse_move_y;
@@ -2395,6 +2408,12 @@ void	C_VS_UI_GPS::SetObjectPos()
 
 void	C_VS_UI_GPS::NonActive()
 {
+	if (m_GPS_Base_Info.spk == NULL ||
+		m_GPS_Base_Info.spk->GetSize() <= GPS_MAPBOX ||
+		m_GPS_Base_Info.spk->GetSize() <= GPS_LISTBOX ||
+		m_pmapspk == NULL || m_pmapspk->GetSize() == 0)
+		return;
+
 	AttrTopmost(false);
 	AttrPin(false);
 	m_bGpsShow						= false;
@@ -2408,6 +2427,12 @@ void	C_VS_UI_GPS::NonActive()
 
 void	C_VS_UI_GPS::Active(int iMapIndex, int iMapID)
 {
+	if (m_GPS_Base_Info.spk == NULL ||
+		m_GPS_Base_Info.spk->GetSize() <= GPS_MAPBOX ||
+		m_GPS_Base_Info.spk->GetSize() <= GPS_LISTBOX ||
+		m_pmapspk == NULL || m_pmapspk->GetSize() == 0)
+		return;
+
 	AttrTopmost(true);
 	AttrPin(true);
 	m_bGpsShow							= true;
