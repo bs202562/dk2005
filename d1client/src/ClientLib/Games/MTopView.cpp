@@ -22327,7 +22327,15 @@ MTopView::GetRandomMonsterTypeInZone() const
 	}
 
 	// spriteID가 sprite인 몬스터들 중에서 하나를 선택한다.
-	return g_pCreatureSpriteTypeMapper->GetRandomCreatureType( spriteType );
+	int selected = 28;
+	int matches = 0;
+	for (int type = 0; type < g_pCreatureTable->GetSize(); ++type)
+	{
+		const auto& sprites = (*g_pCreatureTable)[type].SpriteTypes;
+		if (sprites.GetSize() && sprites[0] == spriteType && rand() % ++matches == 0)
+			selected = type;
+	}
+	return selected;
 }
 
 void		

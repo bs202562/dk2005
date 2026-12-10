@@ -4268,30 +4268,19 @@ MZone::CanAddEffect(MEffect* pNewEffect)
 						(*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_FURY_OF_GNOME_STONE_LOOP].FrameID >= frameID;
 
 	
-	if(bDarkNess)
+	if (bDarkNess && x >= 0 && x < GetWidth() && y >= 0 && y < GetHeight())
 	{
-		const MSector& sector= m_ppSector[y][x];
-		if(sector.HasDarknessForbidden() == true )
-		{
+		const MSector& sector = m_ppSector[y][x];
+		if (sector.HasDarknessForbidden())
 			return false;
-		}
-	}
-	// 깃대 주변에는 다크니스가 깔리지 않는다.
-	if( bDarkNess )
-	{
-		if( !( x < 0 || x >= GetWidth() || y < 0 || y >=GetHeight() ) )
+
+		const MItem* pItem = sector.GetItem();
+		if (pItem && pItem->GetItemClass() == ITEM_CLASS_CORPSE)
 		{
-			const MSector& sector= m_ppSector[y][x];
-			const MItem* pItem = sector.GetItem();
-			
-			// 깃대가 있는곳은 다크니스가 안찍힌다.
-			if( pItem != NULL && pItem->GetItemClass() == ITEM_CLASS_CORPSE &&
-				((MCorpse*)pItem)->GetCreature() != NULL &&
-				((MCorpse*)pItem)->GetCreature()->GetCreatureType() == 670 )
-			{
+			const MCreature* corpse = static_cast<const MCorpse*>(pItem)->GetCreature();
+			if (corpse && corpse->GetCreatureType() == 670)
 				return false;
-			}
-		}		
+		}
 	}
 
 	// 어떤 이팩트가 걸려있는 경우 그 위에 걸리지 않는 이팩트가 있다.

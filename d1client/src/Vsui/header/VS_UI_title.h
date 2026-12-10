@@ -582,6 +582,7 @@ private:
 	enum CREATE_SPK_ID
 	{
 		WINDOW,
+		PREVIEW_FRAME,
 		TITLE,
 		MALE_CHECK,
 		MALE_CHECK_HILIGHTED,
@@ -615,11 +616,6 @@ private:
 		MINUS_BUTTON,
 		MINUS_BUTTON_PUSHED,
 		MINUS_BUTTON_HILIGHTED,
-		ABILITY_DISPLAY_TOOL,
-		HAIR_COLOR_SELECT,
-		SKIN_COLOR_SELECT,
-		SEX_DISPLAY_TOOL,
-		INTERNATIONAL_TITLE,
 	};
 
 	enum EXEC_ID
@@ -723,8 +719,6 @@ private:
 	C_SPRITE_PACK				m_common_spk;
 	C_SPRITE_PACK				m_image_spk;
 
-	bool m_legacyCreateLayout = false;
-	SPRITE_ID CreateSpriteIndex(CREATE_SPK_ID image) const;
 	Point ColorTableOrigin(bool skin) const;
 //	C_SPRITE_PACK				m_pC_etc;
 	C_SPRITE_PACK				m_face_spk;

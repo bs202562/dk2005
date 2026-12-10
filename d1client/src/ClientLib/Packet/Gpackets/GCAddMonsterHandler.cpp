@@ -44,17 +44,6 @@ void GCAddMonsterHandler::execute ( GCAddMonster * pPacket , Player * pPlayer )
 	// Zone이 아직 생성되지 않은 경우
 	//------------------------------------------------------
 
-    if (GetEnvironmentVariableA("DK2005_QA_TRACE_MONSTERS", nullptr, 0))
-    {
-        if (FILE* log = fopen("../build/qa-vampire-monster-runtime.log", "a"))
-        {
-            fprintf(log, "packet zone=%d monster=%u oid=%u x=%u y=%u dir=%u hp=%u/%u\n",
-                g_pZone ? g_pZone->GetID() : -1, pPacket->getMonsterType(), pPacket->getObjectID(),
-                pPacket->getX(), pPacket->getY(), pPacket->getDir(), pPacket->getCurrentHP(), pPacket->getMaxHP());
-            fclose(log);
-        }
-    }
-
 	EFFECTSTATUS	statusShadowCheck = EFFECTSTATUS_NULL;
 
 	if (g_pZone==NULL)

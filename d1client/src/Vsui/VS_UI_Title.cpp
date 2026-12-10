@@ -1234,11 +1234,6 @@ C_VS_UI_NEWCHAR::C_VS_UI_NEWCHAR()
 	}
 
 	m_image_spk.Open(SPK_CHAR_CREATE);
-	// The 35-frame layout has a separate preview frame before the title.
-	m_legacyCreateLayout = m_image_spk.GetSize() >= 35 &&
-		m_image_spk.GetWidth(0) == 510 && m_image_spk.GetHeight(0) == 354 &&
-		m_image_spk.GetWidth(1) == 130 && m_image_spk.GetHeight(1) == 139 &&
-		m_image_spk.GetWidth(2) == 270 && m_image_spk.GetHeight(2) == 32;
 	m_face_spk.Open(SPK_FACE_MAKE);
 
 #if	__CONTENTS(__USER_GRADE)
@@ -1280,9 +1275,8 @@ C_VS_UI_NEWCHAR::C_VS_UI_NEWCHAR()
 	const auto addCreateButton = [&](EXEC_ID id, CREATE_SPK_ID image, int extraWidth = 0)
 	{
 		const auto& point = pSkin->GetPoint(skinnum++);
-		const SPRITE_ID sprite = CreateSpriteIndex(image);
 		m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(point.x + convx, point.y + convy,
-			m_image_spk.GetWidth(sprite) + extraWidth, m_image_spk.GetHeight(sprite), id, this, sprite));
+			m_image_spk.GetWidth(image) + extraWidth, m_image_spk.GetHeight(image), id, this, image));
 	};
 
 	addCreateButton(FACE_BACK_ID, FACE_BACK_BUTTON);
@@ -1306,8 +1300,8 @@ C_VS_UI_NEWCHAR::C_VS_UI_NEWCHAR()
 	// LineEditorVisual setting...
 	m_lev_name.SetPrintInfo(gpC_base->m_user_id_pi);
 	m_lev_name.SetInputStringColor(RGB_WHITE);
-	m_lev_name.SetPosition(x + convx + (m_legacyCreateLayout ? 421 : NAME_BOARD_X),
-		y + convy + (m_legacyCreateLayout ? 183 : NAME_BOARD_Y));
+	m_lev_name.SetPosition(x + convx + 421,
+		y + convy + 183);
 	m_lev_name.SetByteLimit(10);
 	Attach(&m_lev_name);
 
@@ -1551,16 +1545,9 @@ void C_VS_UI_NEWCHAR::UnacquireMouseFocus()
 // (x, y) 위치의 color table color로 color를 change한다.
 // 바꿨으면 true를 반환한다.
 //-----------------------------------------------------------------------------
-SPRITE_ID C_VS_UI_NEWCHAR::CreateSpriteIndex(CREATE_SPK_ID image) const
-{
-	return image + (m_legacyCreateLayout && image != WINDOW ? 1 : 0);
-}
-
 Point C_VS_UI_NEWCHAR::ColorTableOrigin(bool skin) const
 {
-	if (m_legacyCreateLayout)
-		return Point(289, skin ? 431 : 371);
-	return Point(skin ? TABLE_X2 : TABLE_X, TABLE_Y);
+	return Point(289, skin ? 431 : 371);
 }
 
 bool C_VS_UI_NEWCHAR::ChangeColor(int _x, int _y)
@@ -1682,7 +1669,7 @@ void C_VS_UI_NEWCHAR::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 		if(p_button->GetFocusState())
 		{
 			const bool isGender = p_button->GetID() == MALE_ID || p_button->GetID() == FEMALE_ID;
-			if (m_p_slot->Race != RACE_OUSTERS || (m_legacyCreateLayout && !isGender))
+			if (m_p_slot->Race != RACE_OUSTERS || !isGender)
 				m_image_spk.BltLocked(x+p_button->x+20, y+p_button->y, p_button->m_image_index);
 		}
 	}
@@ -2295,35 +2282,7 @@ bool C_VS_UI_NEWCHAR::MouseControl(UINT message, int _x, int _y)
 //		m_pC_button_group_face->MouseControl(message, _x, _y);
 //	}
 
-	const RECT rect[HELP_MAX] =
-	{
-		{0, 0, 0, 0},			//default
-		{0, 0, 0, 0},			//back
-		{0, 0, 0, 0},			//next
-		{337, 170, 418, 193},	//name
-		{0, 0, 0, 0},			//check
-		{346, 218, 409, 295},	//tribe
-		{346, 310, 409, 360},	//gender
-		{281, 385, 405, 416},	//haircolor
-		{455, 385, 579, 416},	//skincolor
-		{456, 219, 545, 485},	//face type
-		{645, 219, 753, 242},		//str
-		{645, 246, 753, 269},		//dex
-		{645, 273, 753, 296},		//int
-		{645, 300, 753, 323},		//hp
-		{645, 327, 753, 350},		//mp
-		{645, 354, 753, 377},		//defence
-		{645, 381, 753, 404},		//protection
-		{645, 408, 753, 431},		//tohit
-		{645, 435, 753, 458},		//damage
-		{0, 0, 0, 0},		//save
-		{0, 0, 0, 0},		//load
-		{0, 0, 0, 0},		//reroll
-		{645, 173, 725, 196},		//bonus
-
-	};
-
-	static const RECT legacyHelp[HELP_MAX] = {
+	static const RECT help[HELP_MAX] = {
 		{}, {}, {}, {300, 175, 496, 205}, {},
 		{404, 218, 543, 260}, {404, 273, 521, 295},
 		{289, 345, 409, 398}, {289, 405, 409, 458}, {420, 302, 546, 482},
@@ -2332,7 +2291,6 @@ bool C_VS_UI_NEWCHAR::MouseControl(UINT message, int _x, int _y)
 		{570, 392, 760, 417}, {570, 417, 760, 442}, {570, 442, 760, 467},
 		{}, {}, {}, {573, 470, 725, 493},
 	};
-	const RECT* help = m_legacyCreateLayout ? legacyHelp : rect;
 
 	int convx = (g_pUserInformation->iResolution_x - 800) / 2;
 	int convy = (g_pUserInformation->iResolution_y - 600) / 2;
@@ -2596,18 +2554,13 @@ void C_VS_UI_NEWCHAR::Show()
 //#endif
 		
 		// 가운데 기본 설정된 얼굴
-		const int faceX = convx + (m_legacyCreateLayout ? 426 : 456);
-		const int faceY = convy + (m_legacyCreateLayout ? 312 : 219);
+		const int faceX = convx + 426;
+		const int faceY = convy + 312;
 		switch (m_p_slot->Race)
 		{
 		case RACE_SLAYER:
 			m_face_spk.BltLocked(faceX, faceY, m_p_slot->man_info.hair - M_HAIR1 +
 				(m_p_slot->bl_female ? GENDER_OFFSET : 0));
-			if (!m_legacyCreateLayout)
-			{
-				m_image_spk.BltLocked(455+convx, 345+convy, FACE_BACK_BUTTON);
-				m_image_spk.BltLocked(554+convx, 345+convy, FACE_NEXT_BUTTON);
-			}
 			break;
 		case RACE_VAMPIRE:
 			m_face_spk.BltLocked(faceX, faceY, m_p_slot->bl_female ? 7 : 6);
@@ -2617,13 +2570,8 @@ void C_VS_UI_NEWCHAR::Show()
 			break;
 		}
 
-		m_image_spk.BltLocked(convx + (m_legacyCreateLayout ? 250 : g_heart_rect[0]),
-			convy + (m_legacyCreateLayout ? 150 : 141), WINDOW);
-		const SPRITE_ID title = CreateSpriteIndex(TITLE);
-		m_image_spk.BltLocked(TITLE_X - m_image_spk.GetWidth(title) / 2 + convx,
-			convy + (m_legacyCreateLayout ? 50 : TITLE_Y), title);
-		if (!m_legacyCreateLayout)
-			m_image_spk.BltLocked(618+convx, 141+convy, ABILITY_DISPLAY_TOOL);
+		m_image_spk.BltLocked(convx + 250, convy + 150, WINDOW);
+		m_image_spk.BltLocked(TITLE_X - m_image_spk.GetWidth(TITLE) / 2 + convx, convy + 50, TITLE);
 
 		gpC_base->m_p_DDSurface_back->Unlock();
 		RECT preview = {68+convx, 355+convy, 171+convx, 475+convy};
@@ -2637,17 +2585,8 @@ void C_VS_UI_NEWCHAR::Show()
 		if (!gpC_base->m_p_DDSurface_back->Lock())
 			return;
 		if (m_p_slot->Race == RACE_OUSTERS)
-			m_image_spk.BltLocked(convx + (m_legacyCreateLayout ? 573 : 645),
-				convy + (m_legacyCreateLayout ? 470 : 169), CreateSpriteIndex(BONUS_LINE));
-		if (m_legacyCreateLayout)
-			m_image_spk.BltLocked(55+convx, 350+convy, 1);
-		else
-		{
-			if (m_p_slot->Race != RACE_OUSTERS)
-				m_image_spk.BltLocked(455+convx, 385+convy, SKIN_COLOR_SELECT);
-			if (m_p_slot->Race != RACE_VAMPIRE)
-				m_image_spk.BltLocked(281+convx, 385+convy, HAIR_COLOR_SELECT);
-		}
+			m_image_spk.BltLocked(convx + 573, convy + 470, BONUS_LINE);
+		m_image_spk.BltLocked(convx + 55, convy + 350, PREVIEW_FRAME);
 #if	__CONTENTS(__USER_GRADE)	
 		int drowx = RESOLUTION_X;
 		int drowy = 0;
@@ -2685,21 +2624,6 @@ void C_VS_UI_NEWCHAR::Show()
 	//
 	// color table
 	//아우 일땐 성별 표시를 하지 않는다.
-	if (!m_legacyCreateLayout && m_p_slot->Race != RACE_OUSTERS)
-	{
-		m_image_spk.Blt(281+convx, convy+310, SEX_DISPLAY_TOOL);
-		if(m_p_slot->bl_female)
-		{
-			m_image_spk.Blt(341+convx,convy+337, MALE_CHECK);
-			m_image_spk.Blt(366+convx,convy+337, FEMALE_BUTTON);
-		}
-
-		else
-		{
-			m_image_spk.Blt(341+convx,convy+310, MALE_CHECK);
-			m_image_spk.Blt(366+convx,convy+310, MALE_BUTTON);
-		}
-	}
 	if (gpC_base->m_p_DDSurface_back->Lock())
 	{
 		auto* surface = gpC_base->m_p_DDSurface_back;
@@ -2756,40 +2680,17 @@ void C_VS_UI_NEWCHAR::Show()
 		gpC_base->m_p_DDSurface_back->Unlock();
 	}
 
-	ShowCharacter(95+convx, convy + (m_legacyCreateLayout ? 440 : 455), m_p_slot, g_char_index, false);
-
-	if (m_legacyCreateLayout)
-	{
-		const SPRITE_ID checked = CreateSpriteIndex(MALE_CHECK);
-		const int race = m_p_slot->Race;
-		m_image_spk.Blt(convx + (race == RACE_VAMPIRE ? 480 : 411),
-			convy + (race == RACE_OUSTERS ? 246 : 223), checked);
-		if (race != RACE_OUSTERS)
-			m_image_spk.Blt(convx + (m_p_slot->bl_female ? 473 : 411), convy + 281, checked);
-	}
-	else
-	{
-		switch (m_p_slot->Race)
-		{
-		case RACE_SLAYER:
-			m_image_spk.Blt(341+convx,convy+217, MALE_CHECK);
-			m_image_spk.Blt(366+convx,convy+217, SLAYER_BUTTON);
-			break;
-		case RACE_VAMPIRE:
-			m_image_spk.Blt(341+convx,convy+244, MALE_CHECK);
-			m_image_spk.Blt(366+convx,convy+244, VAMPIRE_BUTTON);
-			break;
-		case RACE_OUSTERS:
-			m_image_spk.Blt(341+convx,convy+271, MALE_CHECK);
-			m_image_spk.Blt(366+convx,convy+271, OUSTERS_BUTTON);
-			break;
-		}
-	}
+	ShowCharacter(convx + 95, convy + 440, m_p_slot, g_char_index, false);
+	const int race = m_p_slot->Race;
+	m_image_spk.Blt(convx + (race == RACE_VAMPIRE ? 480 : 411),
+		convy + (race == RACE_OUSTERS ? 246 : 223), MALE_CHECK);
+	if (race != RACE_OUSTERS)
+		m_image_spk.Blt(convx + (m_p_slot->bl_female ? 473 : 411), convy + 281, MALE_CHECK);
 
 	g_FL2_GetDC();
-	const int statX = convx + (m_legacyCreateLayout ? 714 : 745);
-	const int statY = convy + (m_legacyCreateLayout ? 249 : 223);
-	const int statSpacing = m_legacyCreateLayout ? 25 : 27;
+	const int statX = convx + 714;
+	const int statY = convy + 249;
+	const int statSpacing = 25;
 	char str[32];
 	const int stats[] = { m_p_slot->STR_PURE, m_p_slot->DEX_PURE, m_p_slot->INT_PURE, m_p_slot->HP,
 		m_p_slot->MP, m_p_slot->DEFENSE, m_p_slot->PROTECTION, m_p_slot->TOHIT };
@@ -2803,7 +2704,7 @@ void C_VS_UI_NEWCHAR::Show()
 	if (m_p_slot->Race == RACE_OUSTERS)
 	{
 		sprintf_s(str, "%d", m_p_slot->bonus_point);
-		g_Print(statX, statY + (m_legacyCreateLayout ? statSpacing * 9 : -50), str, &gpC_base->m_value_pi);
+		g_Print(statX, statY + statSpacing * 9, str, &gpC_base->m_value_pi);
 	}
 
 /*

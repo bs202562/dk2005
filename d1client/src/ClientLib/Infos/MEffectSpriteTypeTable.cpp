@@ -3,6 +3,7 @@
 //----------------------------------------------------------------------
 #include "Client_PCH.h"
 #include "MEffectSpriteTypeTable.h"
+#include "ResourceTableReader.h"
 
 
 //----------------------------------------------------------------------
@@ -126,7 +127,7 @@ EFFECTSPRITETYPETABLE_INFO::SaveToFile(std::ofstream& file)
 // Load
 //----------------------------------------------------------------------
 void			
-EFFECTSPRITETYPETABLE_INFO::LoadFromFile(ivfstream& file)
+EFFECTSPRITETYPETABLE_INFO::LoadFromFile(ivfstream& file, bool legacy)
 {
 	BYTE bt;
 	file.read((char*)&bt, 1);
@@ -165,6 +166,8 @@ EFFECTSPRITETYPETABLE_INFO::LoadFromFile(ivfstream& file)
 	// Color Group Map
 	//----------------------------------------------------------
 	ColorGroupMap.clear();
+	if (legacy)
+		return;
 
 	BYTE numColorGroup;	
 	file.read((char*)&numColorGroup, 1);
@@ -181,4 +184,50 @@ EFFECTSPRITETYPETABLE_INFO::LoadFromFile(ivfstream& file)
 
 		ColorGroupMap.insert( COLORGROUP_MAP::value_type(color, effectSpriteType) );
 	}
+}
+
+namespace
+{
+bool ReadEffectSpriteLayout(ResourceTableReader& reader, bool legacy, int& count)
+{
+    constexpr int fieldsBeforePairCount = 1 + SIZE_FRAMEID + 1 + SIZE_FRAMEID + SIZE_EFFECTSPRITETYPE;
+    if (!reader.Read(count) || count <= 0 || count > reader.Remaining() / (fieldsBeforePairCount + 1))
+        return false;
+
+    for (int i = 0; i < count; ++i)
+    {
+        BYTE pairs;
+        if (!reader.Skip(fieldsBeforePairCount) || !reader.Read(pairs) || !reader.Skip(pairs * SIZE_FRAMEID))
+            return false;
+
+        if (!legacy)
+        {
+            BYTE colorGroups;
+            if (!reader.Read(colorGroups) || !reader.Skip(colorGroups * (szColor + SIZE_EFFECTSPRITETYPE)))
+                return false;
+        }
+    }
+    return reader.AtEnd();
+}
+}
+
+bool LoadEffectSpriteResource(EFFECTSPRITETYPE_TABLE& table, ivfstream& file)
+{
+    ResourceTableReader reader(file);
+    int count;
+    const bool legacy = !ReadEffectSpriteLayout(reader, false, count);
+    if (legacy)
+    {
+        reader.Rewind();
+        if (!ReadEffectSpriteLayout(reader, true, count))
+            return false;
+    }
+
+    reader.Rewind();
+    reader.Skip(sizeof(count));
+    table.Release();
+    table.Init(count);
+    for (int i = 0; i < count; ++i)
+        table[i].LoadFromFile(file, legacy);
+    return true;
 }

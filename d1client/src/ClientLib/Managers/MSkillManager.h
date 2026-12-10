@@ -267,12 +267,12 @@ class SKILLINFO_NODE
 		// File I/O
 		//------------------------------------------------------
 		void		SaveToFile(std::ofstream& file);
-		void		LoadFromFile(ivfstream& file);
+		void		LoadFromFile(ivfstream& file, bool legacy = false);
 
 		//------------------------------------------------------
 		// Load SERVER_SKILLINFO
 		//------------------------------------------------------
-		void		LoadFromFileServerSkillInfo(ivfstream& file);
+		void		LoadFromFileServerSkillInfo(ivfstream& file, bool legacy);
 
 
 		//------------------------------------------------------
@@ -648,7 +648,8 @@ public :
 	// 바뀌는 정보만 초기화
 	void			Init();
 
-	void			LoadFromFileServerSkillInfo(ivfstream& file);
+	bool			LoadResource(ivfstream& file);
+	bool			LoadFromFileServerSkillInfo(ivfstream& file);
 
 	void			SetAvailableTime(TYPE_ACTIONINFO id, int delay = 0);
 	void			SetNextAvailableTime(TYPE_ACTIONINFO id);

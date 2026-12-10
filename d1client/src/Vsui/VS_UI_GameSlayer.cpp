@@ -3224,10 +3224,9 @@ int qsort_SortExp(const void *arg1,const void *arg2)
 -----------------------------------------------------------------------------*/
 void C_VS_UI_SLAYER::ShowExp()
 {
-	const bool legacy = m_pC_main_spk->GetHeight() <= 180 && m_pC_main_spk->GetWidth(EXP_BACK) == 50;
-	const int expBack = legacy ? 8 : EXP_BACK;
-	const int expBar = legacy ? 9 : EXP_BAR;
-	const int skillBar = legacy ? 7 : SLAYER_SKILL_EXP_BAR;
+	const int expBack = 8;
+	const int expBar = 9;
+	const int skillBar = 7;
 
 	if(gpC_base->m_p_DDSurface_back->Lock())
 	{
@@ -3252,8 +3251,8 @@ void C_VS_UI_SLAYER::ShowExp()
 		
 		//////////////////////////////////////////////////////////////////////////
 		// 슬레이어 경험치
-		const int bar_x = legacy ? 101 : 120, bar_y = legacy ? 63 : 81;
-		const int str_x = legacy ? 30 : 58, num_x = legacy ? 68 : 98, bar_gap = legacy ? 11 : 12;
+		const int bar_x = 101, bar_y = 63;
+		const int str_x = 30, num_x = 68, bar_gap = 11;
 		char sz_temp[10];
 		
 		int domain[3];

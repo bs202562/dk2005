@@ -933,15 +933,18 @@ C_VS_UI_TRIBE::~C_VS_UI_TRIBE()
 
 namespace
 {
-constexpr int LegacyMenuButtonWidth = 105;
-constexpr int LegacyMenuButtonHeight = 19;
-constexpr int LegacySystemSprite = 3;
+constexpr int MenuButtonWidth = 105;
+constexpr int MenuButtonHeight = 19;
+constexpr int SystemButtonSprite = 3;
 
-bool UsesLegacyMainPanel(C_SPRITE_PACK& pack)
+enum MenuTabSprite
 {
-	return pack.GetHeight() <= 180 && pack.GetWidth(LegacySystemSprite) == 50 &&
-		pack.GetHeight(LegacySystemSprite) == 14;
-}
+	InfoTab = 0,
+	GuildTab = 6,
+	CommunityTab = 9,
+	HelpTab = 12,
+	ShopTab = 66
+};
 }
 
 void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysButtonSpkFileName)
@@ -958,36 +961,32 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 
 	//////////////////////////////////////////////////////////////////////////
 	// common buttons
-	const bool legacy = UsesLegacyMainPanel(*m_pC_main_spk);
-	const int tab_gap = legacy ? 32 : 24;
-	const int tab_y = legacy ? h - 30 : 179;
-	int tab_x = legacy ? 8 : 51;
-	const int tabs[] = { MENU_INFO_ID, MENU_GUILD_ID, MENU_COMMUNITY_ID, MENU_SHOP_ID, MENU_HELP_ID };
-	const int currentSprites[] = { TAB_INFO_NORMAL, TAB_GUILD_NORMAL, TAB_COMMUNITY_NORMAL, TAB_SHOP_NORMAL, TAB_HELP_NORMAL };
-	const int legacySprites[] = { 0, 6, 9, m_pC_sys_button_spk->GetSize() >= 69 ? 66 : 3, 12 };
-	for (int i = 0; i < MENU_BUTTON_GROUP_COUNT; ++i)
+	const int tab_gap = 32;
+	const int tab_y = h - 30;
+	int tab_x = 8;
+	const auto addTab = [&](id_t id, MenuTabSprite sprite)
 	{
-		const int sprite = legacy ? legacySprites[i] : currentSprites[i];
 		m_pC_common_button_group->Add(new C_VS_UI_EVENT_BUTTON(tab_x, tab_y,
 			m_pC_sys_button_spk->GetWidth(sprite), m_pC_sys_button_spk->GetHeight(sprite),
-			tabs[i], this, sprite));
+			id, this, sprite));
 		tab_x += tab_gap;
-	}
+	};
+	addTab(MENU_INFO_ID, InfoTab);
+	addTab(MENU_GUILD_ID, GuildTab);
+	addTab(MENU_COMMUNITY_ID, CommunityTab);
+	addTab(MENU_SHOP_ID, ShopTab);
+	addTab(MENU_HELP_ID, HelpTab);
 
-	if (legacy)
-		m_pC_common_button_group->Add(new C_VS_UI_EVENT_BUTTON(w - 55, 8, 50, 14,
-			SYSTEM_ID, this, LegacySystemSprite));
-	else
-		m_pC_common_button_group->Add(new C_VS_UI_EVENT_BUTTON(tab_x, tab_y,
-			m_pC_sys_button_spk->GetWidth(TAB_SYSTEM_NORMAL), m_pC_sys_button_spk->GetHeight(TAB_SYSTEM_NORMAL),
-			SYSTEM_ID, this, TAB_SYSTEM_NORMAL));
+	m_pC_common_button_group->Add(new C_VS_UI_EVENT_BUTTON(w - 55, 8,
+		m_pC_main_spk->GetWidth(SystemButtonSprite), m_pC_main_spk->GetHeight(SystemButtonSprite),
+		SYSTEM_ID, this, SystemButtonSprite));
 
 #if	__CONTENTS(__USER_GRADE) // 이미지가 없어서 일단 주석 처리
 //  	m_pC_common_button_group->Add( new C_VS_UI_EVENT_BUTTON(50, 161,
 // 		m_pC_main_spk->GetWidth(BUTTON_USER_GRADE), m_pC_main_spk->GetHeight(BUTTON_USER_GRADE), USER_GRADE, this, BUTTON_USER_GRADE));
 #endif
 	// Push Pin
-	m_pC_common_button_group->Add( new C_VS_UI_EVENT_BUTTON(legacy ? 4 : 175, legacy ? 55 : 161,
+	m_pC_common_button_group->Add( new C_VS_UI_EVENT_BUTTON(4, 55,
 		gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_PUSHPIN),
 		gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_PUSHPIN),
 		PUSHPIN_ID, this,C_GLOBAL_RESOURCE::AB_BUTTON_PUSHPIN ) );
@@ -997,10 +996,10 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 	
 	// 밑에서 부터 추가 
 	const int button_x_start = 21;
-	const int button_y_start = legacy ? tab_y - LegacyMenuButtonHeight - 3 : 117;
-	const int button_y_gap = legacy ? LegacyMenuButtonHeight + 2 : 26;
-	const int button_w = legacy ? LegacyMenuButtonWidth : m_pC_sys_button_spk->GetWidth(SUB_MENU_BUTTON_NORMAL);
-	const int button_h = legacy ? LegacyMenuButtonHeight : m_pC_sys_button_spk->GetHeight(SUB_MENU_BUTTON_NORMAL);
+	const int button_y_start = tab_y - MenuButtonHeight - 3;
+	const int button_y_gap = MenuButtonHeight + 2;
+	const int button_w = MenuButtonWidth;
+	const int button_h = MenuButtonHeight;
 
 	ButtonGroup *menuBtnGroup;
 	int menu_idx = -1, button_x = 0, button_y = 0;
@@ -1009,87 +1008,84 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 	menu_idx = MENU_INFO_ID - MENU_INFO_ID;
 	menuBtnGroup = m_pC_menu_button_groups[menu_idx];
 	button_x = button_x_start + tab_gap * menu_idx;
-	if (legacy)
-		button_x = min(button_x, w - button_w - 4);
+	button_x = min(button_x, w - button_w - 4);
 	button_y = button_y_start;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		NAMING_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		NAMING_ID, this, 0) );
 	button_y -= button_y_gap;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		QUEST_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		QUEST_ID, this, 0) );
 	button_y -= button_y_gap;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		INFO_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		INFO_ID, this, 0) );
 	button_y -= button_y_gap;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		GEAR_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		GEAR_ID, this, 0) );
 	button_y -= button_y_gap;
 	
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		INVENTORY_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		INVENTORY_ID, this, 0) );
 	button_y -= button_y_gap;
 
 	// 팀, 클랜, 길드
 	menu_idx = MENU_GUILD_ID - MENU_INFO_ID;
 	menuBtnGroup = m_pC_menu_button_groups[menu_idx];
 	button_x = button_x_start + tab_gap * menu_idx;
-	if (legacy)
-		button_x = min(button_x, w - button_w - 4);
+	button_x = min(button_x, w - button_w - 4);
 	button_y = button_y_start;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		TEAM_UNION_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		TEAM_UNION_ID, this, 0) );
 	button_y -= button_y_gap;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		TEAM_WAIT_LIST_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		TEAM_WAIT_LIST_ID, this, 0) );
 	button_y -= button_y_gap;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		TEAM_LIST_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		TEAM_LIST_ID, this, 0) );
 	button_y -= button_y_gap;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		TEAM_MEMBER_LIST_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		TEAM_MEMBER_LIST_ID, this, 0) );
 	button_y -= button_y_gap;
 	
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		TEAM_INFO_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		TEAM_INFO_ID, this, 0) );
 	button_y -= button_y_gap;
 
 	// 커뮤니티
 	menu_idx = MENU_COMMUNITY_ID - MENU_INFO_ID;
 	menuBtnGroup = m_pC_menu_button_groups[menu_idx];
 	button_x = button_x_start + tab_gap * menu_idx;
-	if (legacy)
-		button_x = min(button_x, w - button_w - 4);
+	button_x = min(button_x, w - button_w - 4);
 	button_y = button_y_start;
 
 #if __CONTENTS(__SMS_SERVICES)
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		SMS_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		SMS_ID, this, 0) );
 	button_y -= button_y_gap;
 #endif
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		MAIL_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		MAIL_ID, this, 0) );
 	button_y -= button_y_gap;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		PARTY_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		PARTY_ID, this, 0) );
 	button_y -= button_y_gap;
 
 #if __CONTENTS(__FRIEND_ADDITION)
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		UTIL_FRIEND_WAIT, this, SUB_MENU_BUTTON_NORMAL) );
+		UTIL_FRIEND_WAIT, this, 0) );
 	button_y -= button_y_gap;
 	
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		UTIL_FRIEND_SYSTEM, this, SUB_MENU_BUTTON_NORMAL) );
+		UTIL_FRIEND_SYSTEM, this, 0) );
 	button_y -= button_y_gap;
 #endif //__FRIEND_ADDITION
 
@@ -1097,50 +1093,48 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 	menu_idx = MENU_SHOP_ID - MENU_INFO_ID;
 	menuBtnGroup = m_pC_menu_button_groups[menu_idx];
 	button_x = button_x_start + tab_gap * menu_idx;
-	if (legacy)
-		button_x = min(button_x, w - button_w - 4);
+	button_x = min(button_x, w - button_w - 4);
 	button_y = button_y_start;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		UTIL_MARKETB_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		UTIL_MARKETB_ID, this, 0) );
 	button_y -= button_y_gap;
 
 #if __CONTENTS(__DARKEDEN_MARKET)
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		UTIL_MARKETM_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		UTIL_MARKETM_ID, this, 0) );
 	button_y -= button_y_gap;
 #endif //__DARKEDEN_MARKET
 	
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		UTIL_STORE_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		UTIL_STORE_ID, this, 0) );
 	button_y -= button_y_gap;
 
 	// 도움말
 	menu_idx = MENU_HELP_ID - MENU_INFO_ID;
 	menuBtnGroup = m_pC_menu_button_groups[menu_idx];
 	button_x = button_x_start + tab_gap * menu_idx;
-	if (legacy)
-		button_x = min(button_x, w - button_w - 4);
+	button_x = min(button_x, w - button_w - 4);
 	button_y = button_y_start;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		GUILD_HELP_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		GUILD_HELP_ID, this, 0) );
 	button_y -= button_y_gap;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		SKILL_HELP_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		SKILL_HELP_ID, this, 0) );
 	button_y -= button_y_gap;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		BATTLE_HELP_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		BATTLE_HELP_ID, this, 0) );
 	button_y -= button_y_gap;
 
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		CHAT_HELP_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		CHAT_HELP_ID, this, 0) );
 	button_y -= button_y_gap;
 	
 	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		HELP_ID, this, SUB_MENU_BUTTON_NORMAL) );
+		HELP_ID, this, 0) );
 	button_y -= button_y_gap;
 
 }
@@ -1218,43 +1212,6 @@ void	C_VS_UI_TRIBE::Show()
 
 	m_pC_skill->Show2();
 
-	static const char* slayer_menu_string[] =
-	{
-		(*g_pGameStringTable)[UI_STRING_MESSAGE_MENU].GetString(),
-		(*g_pGameStringTable)[UI_STRING_MESSAGE_TEAM].GetString(),
- 		(*g_pGameStringTable)[UI_STRING_MESSAGE_EXP].GetString(),		// 커뮤니티
- 		(*g_pGameStringTable)[UI_STRING_MESSAGE_MESSAGE].GetString(),	// 상점
- 		(*g_pGameStringTable)[UI_STRING_MESSAGE_HELP].GetString(),
-	};
-
-	static const char* vampire_menu_string[] =
-	{
-		(*g_pGameStringTable)[UI_STRING_MESSAGE_MENU].GetString(),
-		(*g_pGameStringTable)[UI_STRING_MESSAGE_CLAN].GetString(),
- 		(*g_pGameStringTable)[UI_STRING_MESSAGE_EXP].GetString(),		// 커뮤니티
- 		(*g_pGameStringTable)[UI_STRING_MESSAGE_MESSAGE].GetString(),	// 상점
- 		(*g_pGameStringTable)[UI_STRING_MESSAGE_HELP].GetString(),
-	};
-
-	static const char* ousters_menu_string[] =
-	{
-		(*g_pGameStringTable)[UI_STRING_MESSAGE_MENU].GetString(),
-		(*g_pGameStringTable)[UI_STRING_MESSAGE_GUILD].GetString(),
- 		(*g_pGameStringTable)[UI_STRING_MESSAGE_EXP].GetString(),		// 커뮤니티
- 		(*g_pGameStringTable)[UI_STRING_MESSAGE_MESSAGE].GetString(),	// 상점
- 		(*g_pGameStringTable)[UI_STRING_MESSAGE_HELP].GetString(),
-	};
-
-	const char** menuStrings = NULL;
-
-	switch(g_eRaceInterface)
-	{
-	case RACE_SLAYER:	menuStrings = slayer_menu_string;	break;
-	case RACE_VAMPIRE:	menuStrings = vampire_menu_string;	break;
-	case RACE_OUSTERS:	menuStrings = ousters_menu_string;	break;
-	}
-
-
 	if(gpC_base->m_p_DDSurface_back->Lock())
 	{
 		m_pC_common_button_group->Show();
@@ -1263,31 +1220,11 @@ void	C_VS_UI_TRIBE::Show()
 		{
 			int menuIdx = m_selected_menu - MENU_INFO_ID;
 
-			const int sub_menu_bottom_x = 21 + menuIdx*24;
-			const int sub_menu_bottom_y = 141;
-
-			const bool legacy = UsesLegacyMainPanel(*m_pC_main_spk);
-			if (!legacy)
-				m_pC_sys_button_spk->BltLocked(x + sub_menu_bottom_x, y + sub_menu_bottom_y, SUB_MENU_BOTTOM);
 			m_pC_menu_button_groups[menuIdx]->Show();
-
 			gpC_base->m_p_DDSurface_back->Unlock();
-			
+
 			g_FL2_GetDC();
 			m_pC_menu_button_groups[menuIdx]->ShowDescription();
-
-			const char* menuString = menuStrings[menuIdx];
-			
-			PrintInfo* pi = &gpC_base->m_chatting_pi;
-			int strW = g_GetStringWidth(menuString, pi->hfont);
-			int strH = g_GetStringHeight(menuString, pi->hfont);
-			
-			int strX = sub_menu_bottom_x + (m_pC_sys_button_spk->GetWidth(SUB_MENU_BOTTOM) - strW)/2;
-			int strY = sub_menu_bottom_y + (m_pC_sys_button_spk->GetHeight(SUB_MENU_BOTTOM) - strH)/2;
-			
-			if (!legacy)
-				g_PrintColorStrShadow(x + strX, y + strY + 5, menuString, *pi, RGB_WHITE, RGB_BLACK);
-
 			g_FL2_ReleaseDC();
 		}
 		else
@@ -1315,17 +1252,18 @@ void	C_VS_UI_TRIBE::WindowEventReceiver(id_t event)
 	{
 	case EVENT_WINDOW_MOVE:
 	{
-		int skillX = 67;
-		int skillY = 30;
-		if (m_pC_main_spk && UsesLegacyMainPanel(*m_pC_main_spk))
+		int skillX = 36;
+		int skillY = 3;
+		switch (g_eRaceInterface)
 		{
-			// The original race panels each place the skill socket differently.
-			switch (g_eRaceInterface)
-			{
-			case RACE_SLAYER:  skillX = 36; skillY = 3;  break;
-			case RACE_VAMPIRE: skillX = 35; skillY = 8;  break;
-			case RACE_OUSTERS: skillX = 53; skillY = 19; break;
-			}
+		case RACE_VAMPIRE:
+			skillX = 35;
+			skillY = 8;
+			break;
+		case RACE_OUSTERS:
+			skillX = 53;
+			skillY = 19;
+			break;
 		}
 		m_pC_skill->SetStartPoint(x + skillX, y + skillY);
 		EMPTY_MOVE;
@@ -1395,11 +1333,8 @@ void	C_VS_UI_TRIBE::ShowButtonDescription(C_VS_UI_EVENT_BUTTON * p_button)
 //-----------------------------------------------------------------------------
 void	C_VS_UI_TRIBE::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 {
-	const bool legacy = UsesLegacyMainPanel(*m_pC_main_spk);
 	const id_t buttonID = p_button->GetID();
 	const bool submenu = buttonID >= INVENTORY_ID && buttonID <= WORLD_MAP_HELP_ID;
-	const bool legacyShopLabel = legacy && buttonID == MENU_SHOP_ID && m_pC_sys_button_spk->GetSize() < 69;
-	const bool drawLegacyLabel = legacy && (submenu || legacyShopLabel);
 
 	//	ShowButtonDescription(p_button);
 	if(p_button->GetID() == PUSHPIN_ID)
@@ -1423,12 +1358,12 @@ void	C_VS_UI_TRIBE::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 			m_pC_main_spk->BltLocked(x+p_button->x, y+p_button->y, p_button->m_image_index);
 	}
 #endif	//__USER_GRADE
-	else if (legacy && buttonID == SYSTEM_ID)
+	else if (buttonID == SYSTEM_ID)
 	{
-		const int sprite = LegacySystemSprite + (p_button->GetFocusState() ? 1 : 0);
+		const int sprite = SystemButtonSprite + (p_button->GetFocusState() ? 1 : 0);
 		m_pC_main_spk->BltLocked(x + p_button->x, y + p_button->y, sprite);
 	}
-	else if (!drawLegacyLabel)
+	else if (!submenu)
 	{
 		if(p_button->GetID() == m_selected_menu)
 		{
@@ -1670,23 +1605,17 @@ void	C_VS_UI_TRIBE::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 	if(p_button->GetID() >= 0 && p_button->GetID() < EXEC_MAX)
 		buttonString = buttonStrings[p_button->GetID()];
 
-	if (legacyShopLabel)
-		buttonString = "Shop";
-
-	if (buttonString && (submenu || legacyShopLabel))
+	if (buttonString && submenu)
 	{
 		gpC_base->m_p_DDSurface_back->Unlock();
 
-		if (drawLegacyLabel)
-		{
-			RECT box = { x + p_button->x, y + p_button->y,
-				x + p_button->x + p_button->w, y + p_button->y + p_button->h };
-			gpC_base->m_p_DDSurface_back->FillRect(&box, CDirectDraw::Color(14, 13, 10));
-			InflateRect(&box, -1, -1);
-			const WORD color = p_button->GetFocusState() || buttonID == m_selected_menu
-				? CDirectDraw::Color(10, 10, 7) : CDirectDraw::Color(5, 5, 4);
-			gpC_base->m_p_DDSurface_back->FillRect(&box, color);
-		}
+		RECT box = { x + p_button->x, y + p_button->y,
+			x + p_button->x + p_button->w, y + p_button->y + p_button->h };
+		gpC_base->m_p_DDSurface_back->FillRect(&box, CDirectDraw::Color(14, 13, 10));
+		InflateRect(&box, -1, -1);
+		const WORD color = p_button->GetFocusState() || buttonID == m_selected_menu
+			? CDirectDraw::Color(10, 10, 7) : CDirectDraw::Color(5, 5, 4);
+		gpC_base->m_p_DDSurface_back->FillRect(&box, color);
 
 		PrintInfo* pi = &gpC_base->m_chatting_pi;
 
@@ -3160,8 +3089,6 @@ bool C_VS_UI_TRIBE::MouseControl(UINT message, int _x, int _y)
 		int menuIdx = m_selected_menu - MENU_INFO_ID;
 		m_pC_menu_button_groups[menuIdx]->MouseControl(message, _x, _y);
 		bMenuFocus |= m_pC_menu_button_groups[menuIdx]->IsInRect(_x, _y) ? true : false;
-		if (!UsesLegacyMainPanel(*m_pC_main_spk))
-			bMenuFocus |= m_pC_sys_button_spk->IsPixel(_x - 21 - menuIdx*24, _y - 141, SUB_MENU_BOTTOM);
 	}
 
 	if(bMenuFocus)

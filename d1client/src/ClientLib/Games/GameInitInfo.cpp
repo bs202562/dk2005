@@ -259,10 +259,6 @@ InitInfomation()
 		g_pCreatureTable = new CREATURE_TABLE;
 	}
 
-	if (g_pCreatureSpriteTypeMapper==NULL)
-	{
-		g_pCreatureSpriteTypeMapper = new CreatureSpriteTypeMapper;
-	}
 
 	if (g_pItemTable==NULL)
 	{
@@ -757,23 +753,6 @@ InitInfomation()
 //#endif
 	
 
-	//---------------------------------------------------------------------
-	//
-	//		CreatureSpriteTypeMapper
-	//
-	//---------------------------------------------------------------------	
-	//------------------------------------------------
-	// Load
-	//------------------------------------------------
-	DEBUG_ADD("[ InitGame ]  Information - CreatureSpriteTypeMapper");
-
-	ivfstream CreatureSpriteTypeMapper2;//(g_pFileDef->getProperty("FILE_INFO_CREATURE"), ios::binary);
-	if (!FileOpenBinary(g_pFileDef->getProperty("FILE_INFO_CREATURESPRITE_MAPPER").c_str(), CreatureSpriteTypeMapper2))
-		return FALSE;
-	g_pCreatureSpriteTypeMapper->LoadFromFile(CreatureSpriteTypeMapper2);
-	CreatureSpriteTypeMapper2.close();
-
-
 	//------------------------------------------------
 	// Load
 	//------------------------------------------------
@@ -830,7 +809,8 @@ InitInfomation()
 	ivfstream effectSpriteTypeTable2;//(g_pFileDef->getProperty("FILE_INFO_EFFECTSPRITETYPE"), ios::binary);
 	if (!FileOpenBinary(g_pFileDef->getProperty("FILE_INFO_EFFECTSPRITETYPE").c_str(), effectSpriteTypeTable2))
 		return FALSE;
-	(*g_pEffectSpriteTypeTable).LoadFromFile(effectSpriteTypeTable2);
+	if (!LoadEffectSpriteResource(*g_pEffectSpriteTypeTable, effectSpriteTypeTable2))
+		return FALSE;
 	effectSpriteTypeTable2.close();
 
 	//------------------------------------------------
@@ -886,7 +866,8 @@ InitInfomation()
 	ivfstream skillTable2;//(g_pFileDef->getProperty("FILE_INFO_skill"), ios::binary);
 	if (!FileOpenBinary(g_pFileDef->getProperty("FILE_INFO_SKILL").c_str(), skillTable2))
 		return FALSE;
-	g_pSkillInfoTable->LoadFromFile(skillTable2);
+	if (!g_pSkillInfoTable->LoadResource(skillTable2))
+		return FALSE;
 	skillTable2.close();
 
 	//------------------------------------------------
@@ -898,7 +879,8 @@ InitInfomation()
 	if (!FileOpenBinary(g_pFileDef->getProperty("FILE_INFO_SKILL_INFO").c_str(), serverSkillInfoFile))
 		return FALSE;
 
-	g_pSkillInfoTable->LoadFromFileServerSkillInfo( serverSkillInfoFile );
+	if (!g_pSkillInfoTable->LoadFromFileServerSkillInfo(serverSkillInfoFile))
+		return FALSE;
 	serverSkillInfoFile.close();
 #if __CONTENTS(__GPS_ADD)
 	//---------------------------------------------------------------------
@@ -1068,7 +1050,8 @@ InitInfomation()
 	ivfstream actionInfoFile2;//(g_pFileDef->getProperty("FILE_INFO_ACTION"), ios::binary);
 	if (!FileOpenBinary(g_pFileDef->getProperty("FILE_INFO_ACTION").c_str(), actionInfoFile2))
 		return FALSE;
-	g_pActionInfoTable->LoadFromFile(actionInfoFile2);
+	if (!g_pActionInfoTable->LoadFromFile(actionInfoFile2))
+		return FALSE;
 	actionInfoFile2.close();
 
 	DEBUG_ADD("[ InitGame ]  Information - MonsterKillQuest");

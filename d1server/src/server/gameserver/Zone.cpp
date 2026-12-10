@@ -879,6 +879,58 @@ void Zone::init ()
 	__END_CATCH
 }
 
+namespace
+{
+vector<BYTE> loadClientCollision(const string& serverMap, ZoneID_t zone, WORD width, WORD height)
+{
+	if (!g_pConfig->hasKey("ClientMapPath"))
+		return {};
+
+	const string filename = g_pConfig->getProperty("ClientMapPath") + "/" +
+		serverMap.substr(0, serverMap.find_last_of('.')) + ".map";
+	ifstream map(filename.c_str(), ios::binary);
+	if (!map)
+		return {};
+
+	const char version[] = "=MAP_2000_05_10=";
+	DWORD size;
+	char format[sizeof(version) - 1];
+	WORD mapZone, mapWidth, mapHeight;
+	auto skipString = [&map](int following)
+	{
+		DWORD length;
+		return map.read(reinterpret_cast<char*>(&length), sizeof(length)) &&
+			length <= 65535 && map.seekg(length + following, ios::cur);
+	};
+	if (!map.read(reinterpret_cast<char*>(&size), sizeof(size)) || size != sizeof(format) ||
+		!map.read(format, sizeof(format)) || memcmp(format, version, sizeof(format)) != 0 ||
+		!map.read(reinterpret_cast<char*>(&mapZone), sizeof(mapZone)) || mapZone != zone ||
+		!map.seekg(sizeof(WORD), ios::cur) || !skipString(2) || !skipString(2 * sizeof(DWORD)) ||
+		!map.read(reinterpret_cast<char*>(&mapWidth), sizeof(mapWidth)) ||
+		!map.read(reinterpret_cast<char*>(&mapHeight), sizeof(mapHeight)) ||
+		mapWidth != width || mapHeight != height)
+	{
+		filelog("ClientCollision.log", "Zone %u: mismatched client collision resource: %s",
+			static_cast<unsigned>(zone), filename.c_str());
+		return {};
+	}
+
+	// Each native MAP tile stores the sprite number, flags, and light level.
+	vector<BYTE> sectors(static_cast<size_t>(width) * height * 4);
+	if (!map.read(reinterpret_cast<char*>(sectors.data()), sectors.size()))
+	{
+		filelog("ClientCollision.log", "Zone %u: truncated client collision resource: %s",
+			static_cast<unsigned>(zone), filename.c_str());
+		return {};
+	}
+
+	vector<BYTE> flags(sectors.size() / 4);
+	for (size_t i = 0; i < flags.size(); ++i)
+		flags[i] = sectors[i * 4 + 2] & 7;
+	return flags;
+}
+}
+
 //////////////////////////////////////////////////////////////////////////////
 // 존 파일에서 존 정보를 읽어서 로딩한다.
 //////////////////////////////////////////////////////////////////////////////
@@ -1052,6 +1104,8 @@ try {
 		m_InnerRect = m_CoreRect = m_OuterRect;
 	}
 
+	const auto collision = loadClientCollision(pZoneInfo->getSMPFilename(), zoneID, m_Width, m_Height);
+
 	char str[80];
 	char str2[80];
 
@@ -1061,6 +1115,9 @@ try {
 		{
 			BYTE flag = 0;
 			SMP.read((char*)&flag, szBYTE);
+			if (!collision.empty())
+				flag = static_cast<BYTE>((flag & ~7) | collision[static_cast<size_t>(y) * m_Width + x]);
+
 
 			// 순서대로 지하, 지상, 공중 블록
 			if (flag & 0x01) m_pTiles[x][y].setBlocked(Creature::MOVE_MODE_BURROWING);
@@ -1999,6 +2056,8 @@ try {
 	}
 
 
+	const auto collision = loadClientCollision(pZoneInfo->getSMPFilename(), zoneID, m_Width, m_Height);
+
 	char str[80];
 	char str2[80];
 
@@ -2012,6 +2071,9 @@ try {
 		{
 			BYTE flag = 0;
 			SMP.read((char*)&flag, szBYTE);
+			if (!collision.empty())
+				flag = static_cast<BYTE>((flag & ~7) | collision[static_cast<size_t>(y) * m_Width + x]);
+
 
 			// 순서대로 지하, 지상, 공중 블록
 			if (flag & 0x01) m_pTiles[x][y].setBlocked(Creature::MOVE_MODE_BURROWING);
@@ -2655,11 +2717,14 @@ void Zone::loadTriggeredPortal ()
 			int right  = pResult->getInt(3);
 			int bottom = pResult->getInt(4);
 
-			Assert(left <= right);
-			Assert(top <= bottom);
-			
-			Assert(m_OuterRect.ptInRect(left, top));
-			Assert(m_OuterRect.ptInRect(right, bottom));
+			if (left > right || top > bottom ||
+				!m_OuterRect.ptInRect(left, top) || !m_OuterRect.ptInRect(right, bottom))
+			{
+				filelog("ZoneTriggerBounds.log", "Zone %u: trigger (%d,%d)-(%d,%d) is outside the map (%u x %u)",
+					static_cast<unsigned>(zoneID), left, top, right, bottom,
+					static_cast<unsigned>(m_Width), static_cast<unsigned>(m_Height));
+				continue;
+			}
 
 			for (int x=left; x<=right; x++)
 			{

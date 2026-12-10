@@ -690,27 +690,6 @@ bool IsEscapeDrawCreatureFunction( MCreature* pCreature )
 void	
 MTopView::DrawCreature(POINT* pPoint, MCreature* pCreature)
 {	
-    if (GetEnvironmentVariableA("DK2005_QA_TRACE_MONSTERS", nullptr, 0) && !pCreature->IsPlayer())
-    {
-        static std::set<unsigned> seen;
-        const unsigned key = (pCreature->GetID() << 1) | (pPoint->x >= 0 && pPoint->x < 790 && pPoint->y >= 0 && pPoint->y < 490);
-        if (seen.insert(key).second)
-        {
-            if (FILE* log = fopen("../build/qa-vampire-monster-runtime.log", "a"))
-            {
-                int frame = pCreature->GetFrame();
-                int body = pCreature->GetCreatureFrameID(0);
-                FRAME_ARRAY* frames = FindMonsterFrames(m_CreatureFPK, body, pCreature->GetAction(), pCreature->GetDirection(), frame);
-                int sprite = frames ? (*frames)[frame].GetSpriteID() : -1;
-                CIndexSprite* image = frames ? &GetCreatureSprite(sprite, body) : nullptr;
-                fprintf(log, "draw zone=%d monster=%u oid=%u screen=%ld,%ld pass=%d frameCount=%d body=%d action=%d dir=%d frame=%d sprite=%d shape=%dx%d\n",
-                    g_pZone->GetID(), pCreature->GetCreatureType(), pCreature->GetID(), pPoint->x, pPoint->y, !IsEscapeDrawCreatureFunction(pCreature), pCreature->GetCreatureFrameCount(), body,
-                    pCreature->GetAction(), pCreature->GetDirection(), frame, sprite, image ? image->GetWidth() : -1, image ? image->GetHeight() : -1);
-                fclose(log);
-            }
-        }
-    }
-
 	// EFFECTSTATUS_GHOST 에 걸려있으면 남도 못보고 나도 못본다
 	//DEBUG_ADD_FORMAT("[DrawCreature] Start %s %s %s", pCreature->IsGhost(1)?"true":"false", pCreature->IsGhost(2)?"true":"false", pCreature->IsGhost(4)?"true":"false");
 	if( IsEscapeDrawCreatureFunction( pCreature ) )

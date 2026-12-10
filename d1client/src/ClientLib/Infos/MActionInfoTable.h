@@ -541,7 +541,7 @@ class MActionInfo : public CTypeTable<ACTION_INFO_NODE> {
 		// File I/O
 		//-------------------------------------------------------
 		void		SaveToFile(std::ofstream& file);
-		void		LoadFromFile(ivfstream& file);
+		void		LoadFromFile(ivfstream& file, bool legacy = false);
 
 		//-------------------------------------------------------
 		// Grade 
@@ -696,7 +696,7 @@ class MActionInfoTable : public CTypeTable<MActionInfo> {
 		// File I/O
 		//-------------------------------------------------------
 		void		SaveToFile(std::ofstream& file);
-		void		LoadFromFile(ivfstream& file);
+		bool		LoadFromFile(ivfstream& file);
 
 	protected :
 		// ActionInfo / ResultActionInfo / ClientOnlyActionInfo의 경계값

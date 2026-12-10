@@ -253,11 +253,10 @@ void C_VS_UI_OUSTERS::ShowExp()
 	{
 		//////////////////////////////////////////////////////////////////////////
 		// 아우 경험치
-		const bool legacy = m_pC_main_spk->GetHeight() <= 180 && m_pC_main_spk->GetWidth(EXP_BACK) == 50;
-		const int expBack = legacy ? 7 : EXP_BACK;
-		const int expBar = legacy ? 8 : EXP_BAR;
-		const int bar_x = legacy ? 102 : 120, bar_y = legacy ? 68 : 88;
-		const int num_x = legacy ? 30 : 60, bar_gap = 14;
+		const int expBack = 7;
+		const int expBar = 8;
+		const int bar_x = 102, bar_y = 68;
+		const int num_x = 30, bar_gap = 14;
 		char sz_temp[100];
 		Rect rect;
 		

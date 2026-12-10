@@ -3,6 +3,7 @@
 //----------------------------------------------------------------------
 #include "Client_PCH.h"
 #include "MActionInfoTable.h"
+#include "ResourceTableReader.h"
 #include "EffectSpriteTypeDef.h"
 #include "SkillDef.h"
 
@@ -417,7 +418,7 @@ MActionInfo::SaveToFile(std::ofstream& file)
 // Load
 //----------------------------------------------------------------------
 void			
-MActionInfo::LoadFromFile(ivfstream& file)
+MActionInfo::LoadFromFile(ivfstream& file, bool legacy)
 {
 	m_Name.LoadFromFile( file );
 
@@ -438,21 +439,22 @@ MActionInfo::LoadFromFile(ivfstream& file)
 		file.read((char*)&m_RepeatEndFrame[i], 4);	
 	}
 
-	for (int ispeed=0; ispeed<3; ispeed++)
+	if (!legacy)
 	{
-		for (int iStep=0; iStep<4 ; iStep++)
+		for (auto& speed : m_ComboSkillStartFrame)
 		{
-			file.read((char*)&m_ComboSkillStartFrame[ispeed][iStep], 4);
+			for (int& frame : speed)
+				file.read(reinterpret_cast<char*>(&frame), sizeof(frame));
 		}
 	}
-
 
 	file.read((char*)&m_RepeatLimit, 2);	
 
 	file.read((char*)&m_bCastingEffectToSelf, 1);
 	file.read((char*)&m_CastingActionInfo, 4);
 	file.read((char*)&m_bCastingAction, 1);
-	file.read((char*)&m_CastingTime, 2);
+	if (!legacy)
+		file.read((char*)&m_CastingTime, 2);
 
 	file.read((char*)&m_Range, 1);
 	file.read((char*)&m_fTarget, 1);
@@ -471,8 +473,13 @@ MActionInfo::LoadFromFile(ivfstream& file)
 	file.read((char*)&m_Delay, 2);
 	file.read((char*)&m_Value, 4);
 	file.read((char*)&m_SoundID, SIZE_SOUNDID);
-	file.read((char*)&m_SoundMaleID, SIZE_SOUNDID);
-	file.read((char*)&m_SoundFemaleID, SIZE_SOUNDID);
+	m_SoundMaleID = SOUNDID_NULL;
+	m_SoundFemaleID = SOUNDID_NULL;
+	if (!legacy)
+	{
+		file.read((char*)&m_SoundMaleID, SIZE_SOUNDID);
+		file.read((char*)&m_SoundFemaleID, SIZE_SOUNDID);
+	}
 	file.read((char*)&m_MainNode, 4);
 	
 	// °á°ú 
@@ -486,9 +493,13 @@ MActionInfo::LoadFromFile(ivfstream& file)
 	file.read((char*)&bAttack, 1);
 	m_bAttack = bAttack;
 
-	bool bComboAttackSkill;
-	file.read((char*)&bComboAttackSkill, 1);	 // Sjheon 2005.06.20
-	m_bComboAttackSkill = bComboAttackSkill;	
+	m_bComboAttackSkill = false;
+	if (!legacy)
+	{
+		bool combo;
+		file.read(reinterpret_cast<char*>(&combo), sizeof(combo));
+		m_bComboAttackSkill = combo;
+	}
 
 	file.read((char*)&m_SelectCreatureAttr, 1);
 
@@ -507,7 +518,7 @@ MActionInfo::LoadFromFile(ivfstream& file)
 		}
 	}
 
-	if(m_bComboAttackSkill)
+	if (!legacy && m_bComboAttackSkill)
 	{
 		for(int i = 0;i< (MAX_ACTION_STEP - 1); i++)
 		{
@@ -518,9 +529,12 @@ MActionInfo::LoadFromFile(ivfstream& file)
 	//file.read((char*)&m_ComboActionResultEffect,sizeof( TYPE_ACTIONINFO ) );
 	
 	file.read((char*)&m_Parent, sizeof(TYPE_ACTIONINFO ) );
-	file.read((char*)&m_MasterySkillStep, 1 );
-	file.read((char*)&m_bIgnoreFailDelay, 1 );
-	file.read((char*)&m_byActionStepCnt, 1 );
+	if (!legacy)
+	{
+		file.read((char*)&m_MasterySkillStep, 1);
+		file.read((char*)&m_bIgnoreFailDelay, 1);
+		file.read((char*)&m_byActionStepCnt, 1);
+	}
 /*
 	file.read((char*)&flag, sizeof( char ) );
 
@@ -657,12 +671,56 @@ MActionInfoTable::SaveToFile(std::ofstream& file)
 //----------------------------------------------------------------------
 // Load From File
 //----------------------------------------------------------------------
-void		
-MActionInfoTable::LoadFromFile(ivfstream& file)
+namespace
 {
-	file.read((char*)&m_nMinResultActionInfo, 4);
-	file.read((char*)&m_nMaxResultActionInfo, 4);
+bool ReadActionLayout(ResourceTableReader& reader, bool legacy, int& firstResult, int& lastResult, int& count)
+{
+    // Fixed fields before the combo and option flags, followed by variable steps and nodes.
+    const int fieldsBeforeFlags = legacy ? 109 : 162;
+    constexpr int nodeSize = SIZE_EFFECTGENERATORID + SIZE_EFFECTSPRITETYPE + 6 + SIZE_SOUNDID + 2;
+    if (!reader.Read(firstResult) || !reader.Read(lastResult) || !reader.Read(count) ||
+        firstResult < 0 || lastResult < firstResult || lastResult >= count ||
+        count > reader.Remaining() / (fieldsBeforeFlags + 7))
+        return false;
 
-	CTypeTable<MActionInfo>::LoadFromFile( file );
+    for (int i = 0; i < count; ++i)
+    {
+        BYTE combo = 0;
+        BYTE options;
+        unsigned int nodes;
+        if (!reader.SkipString() || !reader.Skip(fieldsBeforeFlags) ||
+            (!legacy && (!reader.Read(combo) || combo > 1 || !reader.Skip(1))) ||
+            !reader.Read(options) ||
+            ((options & 2) && !reader.Skip(MAX_ACTION_STEP * sizeof(TYPE_ACTIONINFO))) ||
+            (combo && !reader.Skip((MAX_ACTION_STEP - 1) * sizeof(TYPE_ACTIONINFO))) ||
+            !reader.Skip(sizeof(TYPE_ACTIONINFO) + (legacy ? 0 : 3)) ||
+            !reader.Read(nodes) || nodes > static_cast<unsigned int>(reader.Remaining()) / nodeSize ||
+            !reader.Skip(nodes * nodeSize))
+            return false;
+    }
+    return reader.AtEnd();
+}
 }
 
+bool MActionInfoTable::LoadFromFile(ivfstream& file)
+{
+    ResourceTableReader reader(file);
+    int firstResult, lastResult, count;
+    const bool legacy = !ReadActionLayout(reader, false, firstResult, lastResult, count);
+    if (legacy)
+    {
+        reader.Rewind();
+        if (!ReadActionLayout(reader, true, firstResult, lastResult, count))
+            return false;
+    }
+
+    reader.Rewind();
+    reader.Skip(3 * sizeof(int));
+    Release();
+    Init(count);
+    m_nMinResultActionInfo = firstResult;
+    m_nMaxResultActionInfo = lastResult;
+    for (int i = 0; i < count; ++i)
+        m_pTypeInfo[i].LoadFromFile(file, legacy);
+    return true;
+}

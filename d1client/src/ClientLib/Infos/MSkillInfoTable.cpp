@@ -9,6 +9,7 @@
 //----------------------------------------------------------------------
 #include "Client_PCH.h"
 #include "MSkillManager.h"
+#include "ResourceTableReader.h"
 
 #ifdef __INIT_INFO__
 	#include "MActionInfoTable.h"
@@ -3015,19 +3016,93 @@ MSkillInfoTable::Init()
 //----------------------------------------------------------------------
 // Load From File  ServerSkillInfo
 //----------------------------------------------------------------------
-void			
-MSkillInfoTable::LoadFromFileServerSkillInfo(ivfstream& file)
+namespace
 {
-	int num, skillType;
+bool SkipSkillList(ResourceTableReader& reader, unsigned int elementSize)
+{
+    unsigned int count;
+    return reader.Read(count) && count <= static_cast<unsigned int>(reader.Remaining()) / elementSize &&
+        reader.Skip(count * elementSize);
+}
 
-	file.read((char*)&num, 4);
+bool ReadSkillLayout(ResourceTableReader& reader, bool legacy, int& count)
+{
+    constexpr int dataFields = 4 * sizeof(int) + SIZE_SPRITEID + 3;
+    if (!reader.Read(count) || count <= 0 || count > reader.Remaining() / (dataFields + 12))
+        return false;
 
-	for (int i=0; i<num; i++)
+    for (int i = 0; i < count; ++i)
+    {
+        if (!reader.SkipString() || !reader.SkipString() || !reader.Skip(dataFields) ||
+            !SkipSkillList(reader, SIZE_ACTIONINFO) ||
+            (!legacy && (!SkipSkillList(reader, SIZE_ACTIONINFO) || !reader.SkipString() || !reader.Skip(1))))
+            return false;
+    }
+    return reader.AtEnd();
+}
+
+bool ReadServerSkillLayout(ResourceTableReader& reader, int skillCapacity, bool legacy, int& count)
+{
+    if (!reader.Read(count) || count < 0 || count > skillCapacity)
+        return false;
+
+    for (int i = 0; i < count; ++i)
+    {
+        int skill, domain;
+        if (!reader.Read(skill) || skill < 0 || skill >= skillCapacity ||
+            !reader.Skip(sizeof(int)) || !reader.Read(domain) || domain < 0 || domain >= MAX_SKILLDOMAIN ||
+            !reader.SkipString() || !reader.SkipString() || !reader.Skip(10 * sizeof(int)))
+            return false;
+
+        if (domain == SKILLDOMAIN_OUSTERS &&
+            (!reader.Skip(2 * sizeof(int)) || !SkipSkillList(reader, sizeof(int)) ||
+             !reader.Skip(11 * sizeof(int) + (legacy ? 0 : 1))))
+            return false;
+    }
+    return reader.AtEnd();
+}
+}
+
+bool MSkillInfoTable::LoadResource(ivfstream& file)
+{
+    ResourceTableReader reader(file);
+    int count;
+    const bool legacy = !ReadSkillLayout(reader, false, count);
+    if (legacy)
+    {
+        reader.Rewind();
+        if (!ReadSkillLayout(reader, true, count))
+            return false;
+    }
+
+    reader.Rewind();
+    reader.Skip(sizeof(count));
+    Release();
+    CTypeTable<SKILLINFO_NODE>::Init((std::max)(count, static_cast<int>(MIN_RESULT_ACTIONINFO)));
+    for (int i = 0; i < count; ++i)
+        m_pTypeInfo[i].LoadFromFile(file, legacy);
+    return true;
+}
+
+bool MSkillInfoTable::LoadFromFileServerSkillInfo(ivfstream& file)
+{
+	ResourceTableReader reader(file);
+	int count;
+	const bool legacy = !ReadServerSkillLayout(reader, GetSize(), false, count);
+	if (legacy)
 	{
-		file.read((char*)&skillType, 4);
+		reader.Rewind();
+		if (!ReadServerSkillLayout(reader, GetSize(), true, count))
+			return false;
+	}
 
-		// 적절한 skillType에 loading한다.
-		m_pTypeInfo[skillType].LoadFromFileServerSkillInfo( file );
+	reader.Rewind();
+	reader.Skip(sizeof(count));
+	for (int i = 0; i < count; ++i)
+	{
+		int skill;
+		reader.Read(skill);
+		m_pTypeInfo[skill].LoadFromFileServerSkillInfo(file, legacy);
 	}
 
 	m_pTypeInfo[MAGIC_THROW_HOLY_WATER].minRange = 8;		// 최소 사정거리
@@ -3056,6 +3131,7 @@ MSkillInfoTable::LoadFromFileServerSkillInfo(ivfstream& file)
 	
 	m_pTypeInfo[SKILL_ULTIMATE_BLOW].minRange = 1;
 	m_pTypeInfo[SKILL_ULTIMATE_BLOW].maxRange = 3;
+	return true;
 }
 
 

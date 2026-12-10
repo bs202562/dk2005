@@ -60,7 +60,10 @@ SKILLINFO_NODE::SKILLINFO_NODE()
 {
 	m_Level = 1;
 
-	m_SpriteID = 0;
+	m_SpriteID = 0xffff;
+	m_X = 0;
+	m_Y = 0;
+	m_SkillStep = SKILL_STEP_NULL;
 
 	m_MP = 0;
 		
@@ -112,7 +115,7 @@ SKILLINFO_NODE::SKILLINFO_NODE()
 // Load From File ServerSkillInfo
 //----------------------------------------------------------------------
 void		
-SKILLINFO_NODE::LoadFromFileServerSkillInfo(ivfstream& file)
+SKILLINFO_NODE::LoadFromFileServerSkillInfo(ivfstream& file, bool legacy)
 {
 	int ll;
 	MString name;
@@ -158,7 +161,8 @@ SKILLINFO_NODE::LoadFromFileServerSkillInfo(ivfstream& file)
 		file.read((char*)&Stone3,			sizeof(int));
 		file.read((char*)&Stone4,			sizeof(int));
 		file.read((char*)&ElementalDomain,	sizeof(int));
-		file.read((char*)&CanDelete,		sizeof(BYTE));
+		if (!legacy)
+			file.read((char*)&CanDelete, sizeof(BYTE));
 	} else
 	{
 		ElementalDomain = -1;
@@ -263,7 +267,7 @@ SKILLINFO_NODE::SaveToFile(std::ofstream& file)
 // Load From File
 //----------------------------------------------------------------------
 void		
-SKILLINFO_NODE::LoadFromFile(ivfstream& file)
+SKILLINFO_NODE::LoadFromFile(ivfstream& file, bool legacy)
 {
 	m_Name.LoadFromFile( file );					// 기술 이름
 	m_HName.LoadFromFile( file );
@@ -292,6 +296,8 @@ SKILLINFO_NODE::LoadFromFile(ivfstream& file)
 
 	// 배운 level
 	m_ExpLevel = 0;
+	if (legacy)
+		return;
 
 	// Delay Group
 	file.read((char*)&idNum, 4);

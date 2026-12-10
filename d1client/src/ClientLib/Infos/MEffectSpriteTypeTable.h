@@ -50,11 +50,13 @@ class EFFECTSPRITETYPETABLE_INFO {
 		// Save
 		//-------------------------------------------------------
 		void			SaveToFile(std::ofstream& file);	
-		void			LoadFromFile(ivfstream& file);
+		void			LoadFromFile(ivfstream& file, bool legacy = false);
 		
 };
 
 typedef CTypeTable<EFFECTSPRITETYPETABLE_INFO>	EFFECTSPRITETYPE_TABLE;
+
+bool LoadEffectSpriteResource(EFFECTSPRITETYPE_TABLE& table, ivfstream& file);
 
 
 //----------------------------------------------------------------------
