@@ -94,20 +94,20 @@ void GCSystemMessageHandler::execute ( GCSystemMessage * pPacket , Player * pPla
 
 		case SYSTEM_MESSAGE_EVENT:
 			{
-				static char cleaner[512] = { NULL, };
+				static std::string cleaner;
 				//일단 무조건.. 밀어넣자.
 				char* message = (char*)pPacket->getMessage().c_str();
 				if(NULL != message)
 				{
-					if (!strcmp(message, cleaner))
+					if (cleaner == message)
 					{
 						g_pEventMessage->Clear();
-						cleaner[0] = '\0';
+						cleaner.clear();
 					}
 					else
 					{
 						g_pEventMessage->Add( message );
-						strcpy (cleaner, message);
+						cleaner = message;
 					}
 				}
 			}
@@ -115,14 +115,14 @@ void GCSystemMessageHandler::execute ( GCSystemMessage * pPacket , Player * pPla
 		//-
 	}
 
-	static char previous[128] = { NULL, };
+	static std::string previous;
 
 	const char* message = pPacket->getMessage().c_str();
 	
 	//--------------------------------------------------------------------
 	// system message에 출력
 	//--------------------------------------------------------------------
-	if (strcmp(previous, message)==0)
+	if (previous == message)
 	{
 		BOOL bExist = FALSE;
 
@@ -152,7 +152,7 @@ void GCSystemMessageHandler::execute ( GCSystemMessage * pPacket , Player * pPla
 	{
 		g_pSystemMessage->Add( message );
 
-		strcpy( previous, pPacket->getMessage().c_str() );
+		previous = message;
 	}
 
 #endif

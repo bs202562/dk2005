@@ -43,19 +43,19 @@ void GQuestManager::load()
 			WORD	qID = pResult->getInt(1);
 			BYTE	sta = pResult->getInt(2);
 
-			if ( sta != QuestStatusInfo::COMPLETE && sta != QuestStatusInfo::FAIL && sta != QuestStatusInfo::CAN_REPLAY )
+			if (sta == QuestStatusInfo::CAN_REPLAY)
+				continue;
+			if (sta != QuestStatusInfo::COMPLETE && sta != QuestStatusInfo::FAIL)
 			{
-				SAFE_DELETE( pStmt );
-				filelog("GQuestError.log", "저장된 퀘스트의 status가 잘못되었습니다 : [%s]:%d/%d",
-						m_pOwner->getName().c_str(), qID, sta);
+				filelog("GQuestError.log", "Invalid saved quest status: [%s]:%d/%d",
+					m_pOwner->getName().c_str(), qID, sta);
+				continue;
 			}
-			else
-			{
-				if ( sta == QuestStatusInfo::CAN_REPLAY ) continue;
+			if (GQuestInfoManager::Instance().getInfos().find(qID) == GQuestInfoManager::Instance().getInfos().end())
+				continue;
 
-				m_QuestStatuses[qID] = new GQuestStatus(m_pOwner, qID);
-				m_QuestStatuses[qID]->setStatus(sta);
-			}
+			m_QuestStatuses[qID] = new GQuestStatus(m_pOwner, qID);
+			m_QuestStatuses[qID]->setStatus(sta);
 
 			if ( ( qID == 1001 || qID == 2001 || qID == 3001 ) && sta == QuestStatusInfo::COMPLETE )
 			{
@@ -119,35 +119,22 @@ void GQuestManager::refreshQuest(bool sendPacket)
 	unordered_map<DWORD, GQuestInfo*>::iterator itr = infos.begin();
 	unordered_map<DWORD, GQuestInfo*>::iterator endItr = infos.end();
 
-	GQuestStatus *pGQuestStatus = NULL;
-	
-	for ( ; itr != endItr ; ++itr )
+	for (; itr != endItr; ++itr)
 	{
-//		if ( m_QuestStatuses[itr->first] != NULL ) continue;
-		unordered_map<DWORD, GQuestStatus*>::iterator finditr = m_QuestStatuses.find(itr->first);
-		if ( finditr != m_QuestStatuses.end() )
+		const auto existing = m_QuestStatuses.find(itr->first);
+		if (existing != m_QuestStatuses.end())
 		{
-			pGQuestStatus = finditr->second; 
-			
-			if ( pGQuestStatus != NULL && pGQuestStatus->getStatus() == QuestStatusInfo::CAN_ACCEPT )
+			if (existing->second && existing->second->getStatus() == QuestStatusInfo::CAN_ACCEPT &&
+				!itr->second->isInstanceSuccess(GQuestInfo::HAPPEN, m_pOwner))
 			{
-				if ( !itr->second->isInstanceSuccess(GQuestInfo::HAPPEN, m_pOwner) )
-				{
-					SAFE_DELETE( finditr->second );
-					m_QuestStatuses.erase(finditr);
-					continue;
-				}
+				SAFE_DELETE(existing->second);
+				m_QuestStatuses.erase(existing);
 			}
-			else
-			{
-				continue;
-			}
+			continue;
 		}
 
-		if ( itr->second->isInstanceSuccess(GQuestInfo::HAPPEN, m_pOwner) )
-		{
+		if (itr->second->isInstanceSuccess(GQuestInfo::HAPPEN, m_pOwner))
 			m_QuestStatuses[itr->first] = itr->second->makeInitStatus(m_pOwner);
-		}
 	}
 
 	if ( sendPacket )

@@ -1,6 +1,7 @@
 // VS_UI_GameCommon.cpp
 
 #include "client_PCH.h"
+#include "MTopView.h"
 #include "VS_UI_GameCommon.h"
 #include "VS_UI_GameCommon2.h"
 #include "VS_UI_GlobalResource.h"
@@ -34,6 +35,8 @@
 #include "SkinManager.h"
 
 #include <algorithm>
+
+extern MTopView* g_pTopView;
 #include <time.h>
 #include <set>
 #include "Packet/types/WarTypes.h"
@@ -24853,7 +24856,9 @@ void C_VS_UI_INFO::Show()
 				m_info_mode == i ? C_GLOBAL_RESOURCE::SKILL_BACK_HILIGHTED : C_GLOBAL_RESOURCE::SKILL_BACK);
 			gpC_base->m_p_DDSurface_back->Unlock();
 		}
-		const char* label = i == GRADE3_INFO_MODE ? "Advancement" : "Rare skills";
+		const char* label = gC_ci->IsChinese()
+			? (i == GRADE3_INFO_MODE ? "\275\370\275\327" : "\317\241\323\320\274\274\304\334")
+			: (i == GRADE3_INFO_MODE ? "Advancement" : "Rare skills");
 		g_FL2_GetDC();
 		g_PrintColorStr(x + tab.x + 5, y + tab.y + 2, label,
 			gpC_base->m_chatting_pi, m_info_mode == i ? RGB_WHITE : RGB_GRAY);
@@ -28228,7 +28233,7 @@ C_VS_UI_MINIMAP::C_VS_UI_MINIMAP()
 	m_p_minimap_surface->SetTransparency(0xffff);
 	
 	m_surface_w = 200;
-	m_surface_w = 100;
+	m_surface_h = 100;
 	m_Block.clear();
 	m_Flag.clear();
 
@@ -28269,7 +28274,6 @@ C_VS_UI_MINIMAP::C_VS_UI_MINIMAP()
 	m_map_h = 256;
 	SetZone(11);
 	RECT rect = {110,110,140,150};
-	SetSafetyZone(rect, true);
 	SetRect(&rect, 10, 10, 30, 30);
 	SetPortal(rect, 1001);
 	MINIMAP_NPC npc;//{20, 50, 157};
@@ -28797,11 +28801,8 @@ void C_VS_UI_MINIMAP::KeyboardControl(UINT message, UINT key, long extra)
 void C_VS_UI_MINIMAP::Show()
 {
 	// 맵이 바뀌었으면 텍스쳐 세팅을 다시 해줘야 한다.
-//	if(m_bl_refresh == true)
-//	{
-//		InitMinimap(m_p_minimap_surface);
-//		m_bl_refresh = false;
-//	}
+	if (m_bl_refresh)
+		RefreshSafetyZones();
 	
 	// 2006.08.22 sjheon
 	if( m_bMiniMapDisableZone ) 
@@ -29268,8 +29269,15 @@ void C_VS_UI_MINIMAP::SetZone(int zone_id)
 
 	CSpritePack minimapSPK;
 	minimapSPK.Init(1);
-	const bool hasArtwork = zoneInfo->MinimapSpriteID != 0xffff &&
-		minimapSPK.LoadFromFileData(0, zoneInfo->MinimapSpriteID, SPK_MINIMAP, SPKI_MINIMAP);
+	const int spriteID = zoneInfo->MinimapSpriteID;
+	const auto loadArtwork = [&](const char* pack, const char* index)
+	{
+		return spriteID != 0xffff && minimapSPK.LoadFromFileData(0, spriteID, pack, index) &&
+			minimapSPK[0].GetWidth() > 0 && minimapSPK[0].GetHeight() > 0;
+	};
+	// The supplemental pack uses the Zone.inf indices for artwork verified against the field maps.
+	const bool hasAlignedArtwork = loadArtwork(_ROOT"spk\\MinimapAligned.spk", _ROOT"spk\\MinimapAligned.spki");
+	const bool hasArtwork = hasAlignedArtwork || loadArtwork(SPK_MINIMAP, SPKI_MINIMAP);
 
 	m_bMiniMapDisableZone = (
 		m_zone_id == 1212 || m_zone_id == 1222 || m_zone_id == 1232 ||
@@ -29291,30 +29299,30 @@ void C_VS_UI_MINIMAP::SetZone(int zone_id)
 		m_p_minimap_surface->InitOffsurface(m_surface_w, m_surface_h, DDSCAPS_SYSTEMMEMORY);
 		m_p_minimap_surface->SetTransparency(0xffff);
 		m_p_minimap_surface->FillSurface(0x0000);
+		m_minimapArtwork.clear();
 
 		if (m_p_minimap_surface->Lock())
 		{
-			if (hasArtwork)
+			if (!hasAlignedArtwork && g_pZone && g_pTopView && g_pTopView->BuildMinimapArtwork(
+				*g_pZone, m_surface_w, m_surface_h, m_minimapArtwork))
 			{
-				POINT origin = {0, 0};
-				m_p_minimap_surface->BltSprite(&origin, &minimapSPK[0]);
-			}
-			else if (g_pZone != NULL && m_map_w > 0 && m_map_h > 0)
-			{
-				// Draw walkable terrain when the area's minimap artwork is unavailable.
-				const WORD walkableColor = static_cast<WORD>(CDirectDraw::Get_G_Bitmask());
 				WORD* pixels = static_cast<WORD*>(m_p_minimap_surface->GetSurfacePointer());
 				const int stride = m_p_minimap_surface->GetSurfacePitch() / sizeof(WORD);
 				for (int row = 0; row < m_surface_h; ++row)
+					std::copy_n(m_minimapArtwork.data() + row * m_surface_w, m_surface_w, pixels + row * stride);
+			}
+			else
+			{
+				if (hasArtwork)
 				{
-					const int tileY = row * m_map_h / m_surface_h;
-					for (int col = 0; col < m_surface_w; ++col)
-					{
-						const int tileX = col * m_map_w / m_surface_w;
-						if (!g_pZone->GetSector(tileX, tileY).IsBlockGround())
-							pixels[row * stride + col] = walkableColor;
-					}
+					POINT origin = {0, 0};
+					m_p_minimap_surface->BltSprite(&origin, &minimapSPK[0]);
 				}
+				const WORD* pixels = static_cast<const WORD*>(m_p_minimap_surface->GetSurfacePointer());
+				const int stride = m_p_minimap_surface->GetSurfacePitch() / sizeof(WORD);
+				m_minimapArtwork.resize(static_cast<size_t>(m_surface_w) * m_surface_h);
+				for (int row = 0; row < m_surface_h; ++row)
+					std::copy_n(pixels + row * stride, m_surface_w, m_minimapArtwork.data() + row * m_surface_w);
 			}
 			m_p_minimap_surface->Unlock();
 		}
@@ -29390,65 +29398,64 @@ void	C_VS_UI_MINIMAP::SetFlagArea(POINT pt)
 //
 // 안전지대 설정
 //-----------------------------------------------------------------------------
-void C_VS_UI_MINIMAP::SetSafetyZone(RECT rect, bool my_zone)
+void C_VS_UI_MINIMAP::RefreshSafetyZones()
 {
 	m_bl_refresh = true;
-	
-	m_p_minimap_surface->Lock();
-	WORD *mem = (WORD *)m_p_minimap_surface->GetSurfacePointer();
-	int pitch = m_p_minimap_surface->GetSurfacePitch();
-	
-	//int map_w = m_surface_w, map_h = m_surface_h;
-	//	if(m_map_w != m_map_h)
-	//	{
-	//		if(m_map_w > m_map_h)map_h = map_h * m_map_h / m_map_w;
-	//		if(m_map_h > m_map_w)map_w = map_w * m_map_w / m_map_h;
-	//	}
-	
-	int remainy = rect.bottom % m_map_h;
-	int remainx = rect.right % m_map_w;
+	if (!g_pZone || !g_pPlayer || !m_p_minimap_surface || g_pZone->GetID() != m_zone_id ||
+		!g_pZone->GetWidth() || !g_pZone->GetHeight() ||
+		m_minimapArtwork.size() != static_cast<size_t>(m_surface_w) * m_surface_h)
+		return;
 
-	if(remainy)
-		remainy = 1;
-	else remainy = 0;
+	DDPIXELFORMAT format = {};
+	format.dwSize = sizeof(format);
+	const auto surface = m_p_minimap_surface->GetSurface();
+	if (!surface || FAILED(surface->GetPixelFormat(&format)) || !m_p_minimap_surface->Lock())
+		return;
 
-	if(remainx)
-		remainx = 1;
-	else remainx = 0;
-
-	if(m_map_w && m_map_h)
+	m_map_w = g_pZone->GetWidth();
+	m_map_h = g_pZone->GetHeight();
+	// Tint safe tiles while retaining the colors and contrast of their landmarks.
+	const bool rgb565 = format.dwGBitMask == 0x07e0;
+	const int redShift = rgb565 ? 11 : 10;
+	const int greenMax = rgb565 ? 63 : 31;
+	const ZONETABLE_INFO* zoneInfo = g_pZoneTable->Get(m_zone_id);
+	const bool fullSafety = !g_pZone->HasServerSafety() && zoneInfo && zoneInfo->Safety;
+	const BYTE raceFlag = g_pPlayer->IsSlayer() ? FLAG_SECTOR_SAFE_SLAYER :
+		(g_pPlayer->IsVampire() ? FLAG_SECTOR_SAFE_VAMPIRE : FLAG_SECTOR_SAFE_OUSTERS);
+	WORD* pixels = static_cast<WORD*>(m_p_minimap_surface->GetSurfacePointer());
+	const int stride = m_p_minimap_surface->GetSurfacePitch() / sizeof(WORD);
+	for (int y = 0; y < m_surface_h; ++y)
 	{
-		for(int y = rect.top*m_surface_h/m_map_h ; 
-		y <= min((remainy+rect.bottom)*m_surface_h/m_map_h ,m_surface_h-1); y++)
+		const int tileY = (2 * y + 1) * m_map_h / (2 * m_surface_h);
+		for (int x = 0; x < m_surface_w; ++x)
 		{
-			for(int x = rect.left*m_surface_w/m_map_w; 
-			x <= min((remainx+rect.right)*m_surface_w/m_map_w ,m_surface_w-1); x++)
+			const int tileX = (2 * x + 1) * m_map_w / (2 * m_surface_w);
+			const BYTE safe = g_pZone->GetSector(tileX, tileY).GetSafe() & FLAG_SECTOR_SAFE_ZONE;
+			WORD color = m_minimapArtwork[y * m_surface_w + x];
+			const bool friendly = fullSafety || (safe & (raceFlag | FLAG_SECTOR_SAFE_COMMON));
+			if (color != 0xffff && (friendly || safe))
 			{
-				if(my_zone)
-					mem[y*pitch/2+x] = mem[y*pitch/2+x] & CDirectDraw::Get_G_Bitmask();
+				int red = (color >> redShift) & 31;
+				int green = (color >> 5) & greenMax;
+				int blue = color & 31;
+				blue = (3 * blue + 2) / 4;
+				if (friendly)
+				{
+					red = (3 * red + 2) / 4;
+					green += (greenMax - green + 2) / 5;
+				}
 				else
-					mem[y*pitch/2+x] = mem[y*pitch/2+x] & CDirectDraw::Get_R_Bitmask();
+				{
+					red += (31 - red + 2) / 5;
+					green = (3 * green + 2) / 4;
+				}
+				color = static_cast<WORD>((red << redShift) | (green << 5) | blue);
 			}
+			pixels[y * stride + x] = color;
 		}
 	}
-	
-	/*if(m_map_w && m_map_h)
-	{
-		for(int y = rect.top*map_h/m_map_h + (m_surface_h - map_h)/2; 
-		y <= min(remainy+rect.bottom*map_h/m_map_h + (m_surface_h - map_h)/2,m_surface_h-1); y++)
-		{
-			for(int x = rect.left*map_w/m_map_w + (m_surface_w - map_w)/2; 
-			x <= min(remainx+rect.right*map_w/m_map_w + (m_surface_w - map_w)/2,m_surface_w-1); x++)
-			{
-				if(my_zone)
-					mem[y*pitch/2+x] = mem[y*pitch/2+x] & CDirectDraw::Get_G_Bitmask();
-				else
-					mem[y*pitch/2+x] = mem[y*pitch/2+x] & CDirectDraw::Get_R_Bitmask();
-			}
-		}
-	}*/
-	
 	m_p_minimap_surface->Unlock();
+	m_bl_refresh = false;
 }
 
 //-----------------------------------------------------------------------------

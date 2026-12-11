@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="GBK"?>
+<QuestList>
+	<Quest id="1010">
+		<Title>进化之环</Title>
+		<Script sender="泰莉">我是EVE总部的“特里”,现在我命令你快速返回吉尔德总部,你已经有一个特殊任务,我无法告诉你更多,但请你快速返回,现在的情况如何?这是可能的吗?</Script>
+		<Happen replay="false">
+			<Race race="SLAYER" />
+			<Level min="150" />
+			<NOT><AdvancementClassLevel min="1" /></NOT>
+		</Happen>
+		<Complete>
+			<SayNPC name="泰莉" target="302" index="1">跟特里说话。</SayNPC>
+			<Script sender="泰莉" target="302" index="2">从现在开始,请仔细听我的话,这是一个上面的命令,我也不知道详细的内容,这是一个极端的任务,永远不会被泄漏。</Script>
+			<GiveQuestItem id="21" />
+			<AddEffect effectclass="462" />
+			<Script sender="泰莉" targetitem="21" index="3">接收此事 任务只需要传达此事 听起来很容易,但问题是要把这份文件传递给林波里内的吸血鬼雷贝卡 当然,你已经采取了措施,以便你可以进入吸血鬼城堡,不要担心,因为这个任务是隐藏的,所以请记住,因为使用汽车或直升机是禁止的,所以请记住,它的好处。</Script>
+			<SayNPC name="丽贝卡" target="255" index="4">向里布森内面的雷贝卡传递极端文件。</SayNPC>
+			<Script sender="丽贝卡" target="255" index="5">是的,我很想去看,那是怎么样? 用微妙的人体看美丽的林波斯的感觉......</Script>
+			<LoseQuestItem id="21" />
+			<GiveQuestItem id="22" />
+			<Script sender="丽贝卡" targetitem="22" index="6">您所提供的内容很好,现在请接受此事,好吧......也许会再见到什么事。</Script>
+			<RemoveEffect effectclass="462" />
+			<SayNPC name="泰莉" target="302" index="7">向伊斯兰北部的特里发送回复文件。</SayNPC>
+			<Script sender="泰莉" target="302" index="8">您已安全完成了,幸运的是,您可能很快就会得到新的任务,请在不远的地方等待。</Script>
+			<LoseQuestItem id="22" />
+		</Complete>
+		<FailMessage sender="泰莉" target="302">是的,你失败了,真心。</FailMessage>
+		<Fail>
+			<Killed num="1" index="1">行事时不应该死。</Killed>
+			<RideMotorcycle index="2">禁止使用摩托车</RideMotorcycle>
+			<IllegalWarp index="3">禁止使用直升机</IllegalWarp>
+		</Fail>
+		<Reward>
+		</Reward>
+	</Quest>
+	<Quest id="1011">
+		<Title>祭坛之门</Title>
+		<Script sender="泰莉">是EVE本部的“特里”,上方对上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,上方的任务,</Script>
+		<Happen replay="false">
+			<CompleteQuest id="1010" />
+			<Race race="SLAYER" />
+			<Level min="150" />
+			<NOT><AdvancementClassLevel min="1" /></NOT>
+		</Happen>
+		<Complete>
+			<SetDynamicZone zoneid="4001" canenter="1" />
+			<EnterDynamicZone zoneid="4001" index="1">向“亚当的圣地”中间的“祭司之门”走。</EnterDynamicZone>
+			<SetDynamicZone zoneid="4001" canenter="0" />
+			<ClearDynamicZone zoneid="4001" index="2">在时间内,你必须完成怪物的“魔法”的疲劳,并寻找进入的通道。</ClearDynamicZone>
+			<Script sender="泰莉" target="302" index="3">?? ... 感觉不好. 刚刚收到的... 根据资讯...  ?? ─ 祭坛门上有魔术师...... 6 个...  ?? 、 ?? 、 ?? ─。</Script>
+			<SetDynamicZone zoneid="4002" canenter="1" />
+			<EnterDynamicZone zoneid="4002" index="4">魔法要走进血的祭坛。</EnterDynamicZone>
+			<SetDynamicZone zoneid="4002" canenter="0" />
+			<Script index="5">落下! 魔法爆发时,我们无尽地落入了深暗的深渊。</Script>
+			<Script index="6">地狱:许多人和吸血鬼的尸体变成了山,一声流血的流血,一声流血的流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声</Script>
+			<Script index="7">同事们在恶魔的可怕笑声中,在被抓住的灵魂里,发出罪恶的眼光。</Script>
+			<Script index="8">背叛:“这任务是不是只是为了把我们献给牺牲的陷阱?那时的信......为了让双方的脑部握手......”</Script>
+			<Script index="9">问:“那么,这些礼物到底是为了什么?”</Script>
+			<ClearDynamicZone zoneid="4002" index="10">杀死怪物,获得“生命之路”,用它来拯救人类。</ClearDynamicZone>
+			<SetDynamicZone zoneid="72" canenter="1" />
+		</Complete>
+		<FailMessage sender="泰莉" target="302">是的,你失败了,真心。</FailMessage>
+		<Fail>
+			<Killed num="1" index="1">行事时不应该死。</Killed>
+			<Time limit="120" index="2">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+		</Reward>
+	</Quest>
+	<Quest id="1012" autostart="1" ending="1">
+		<Title>阿布拉克萨斯：雏鸟振翅</Title>
+		<Script>去“特里” 特里在“伊斯兰北西”</Script>
+		<Happen replay="false">
+			<CompleteQuest id="1011" />
+			<Race race="SLAYER" />
+			<Level min="150" />
+			<NOT><AdvancementClassLevel min="1" /></NOT>
+		</Happen>
+		<Complete>
+			<Script index="1">“EVE的领导层的人们做这些事情......吸血鬼或无别的人们,我不能原谅。</Script>
+			<SayNPC name="泰莉" target="302" index="2">跟特里说话。</SayNPC>
+			<Script sender="泰莉" target="302" index="3">工作顺利完成,幸运的是......</Script>
+			<Script sender="泰莉" target="302" index="4">是的......是的......我什么都没有......</Script>
+			<Script sender="泰莉" target="302" index="5" action="dead" warp="4003">放松,所以......</Script>
+			<SetDynamicZone zoneid="4003" canenter="1" />
+			<EnterDynamicZone zoneid="4003" index="6" />
+			<SetDynamicZone zoneid="4003" canenter="0" />
+			<ClearDynamicZone zoneid="4003" index="7">在自己的内心,保护“理性封印”,并生存“10分钟”。</ClearDynamicZone>
+			<Warp zoneid="12" x="239" y="167" />
+			<SayNPC name="泰莉" target="302" index="8" volume="5">再跟特里说话了。</SayNPC>
+		</Complete>
+		<FailMessage sender="泰莉" target="302">是的,你失败了,真心。</FailMessage>
+		<Fail>
+			<Killed num="1" index="1">行事时不应该死。</Killed>
+		</Fail>
+		<Reward>
+			<AdvanceClass />
+			<Random>
+				<GiveItem class="CARRYING_RECEIVER" type="0" option="STR+1" />
+				<GiveItem class="CARRYING_RECEIVER" type="0" option="DEX+1" />
+				<GiveItem class="CARRYING_RECEIVER" type="0" option="INT+1" />
+			</Random>
+		</Reward>
+	</Quest>
+	<Quest id="2010">
+		<Title>进化之环</Title>
+		<Script sender="塞斯">那是哪儿了?我曾多次发过电视,现在就回答......一......什么?你已经忘记了我的声音了?我说......里姆波斯的塞斯,猴子那时是好,戒指和脖子,我把一切都拿出来,你怎么能呢?孩子,看我的心,不管怎样,请你快点来我,师父有重要任务,可以来吗?然后,当你来的时候,你得到了好东西,你可以带我一起来。  </Script>
+		<Happen replay="false">
+			<Race race="VAMPIRE" />
+			<Level min="150" />
+			<NOT><AdvancementClassLevel min="1" /></NOT>
+		</Happen>
+		<Complete>
+			<SayNPC name="塞斯" target="219" index="1">和赛斯交谈。</SayNPC>
+			<Script sender="塞斯" target="219" index="2">哦......你来了,很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很久很  </Script>
+			<GiveQuestItem id="23" />
+			<Script sender="塞斯" targetitem="23" index="3">好吧,把这件事放在你的手里,做的事情只是传达它,看起来很容易,但你想告诉谁呢?  ?? ......正是人类队长凯泽,不要问我为什么要传达这件事,我也不知道这笔钱...... 好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧,好吧  </Script>
+			<SayNPC name="凯撒" target="17" index="4">向伊斯兰北西的凯撒传达极端文件。</SayNPC>
+			<Script sender="凯撒" target="17" index="5">是的,你要做什么?不要在那里,不要在那里。</Script>
+			<LoseQuestItem id="23" />
+			<GiveQuestItem id="24" />
+			<Script sender="凯撒" targetitem="24" index="6">好吧......好吧!拿这件事,小心去回去,下次你会见我,你会不会见到我,因为上部和下部可能会分开玩耍。</Script>
+			<SayNPC name="塞斯" target="219" index="7">把回信交给林波城内的赛斯。</SayNPC>
+			<Script sender="塞斯" target="219" index="8">是的......来了,来了,那就给了我,工作太多了,很快,师父会再给什么命令,等着。  </Script>
+			<LoseQuestItem id="24" />
+		</Complete>
+		<FailMessage sender="塞斯" target="219">是的,失败了,傻瓜。</FailMessage>
+		<Fail>
+			<Killed num="1" index="1">行事时不应该死。</Killed>
+			<IllegalWarp index="2">禁止使用</IllegalWarp>
+			<RideMotorcycle index="3">禁止变老鼠</RideMotorcycle>
+		</Fail>
+		<Reward>
+		</Reward>
+	</Quest>
+	<Quest id="2011">
+		<Title>祭坛之门</Title>
+		<Script sender="塞斯">是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,是啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊,啊  </Script>
+		<Happen replay="false">
+			<CompleteQuest id="2010" />
+			<Race race="VAMPIRE" />
+			<Level min="150" />
+			<NOT><AdvancementClassLevel min="1" /></NOT>
+		</Happen>
+		<Complete>
+			<SetDynamicZone zoneid="4001" canenter="1" />
+			<EnterDynamicZone zoneid="4001" index="1">向“亚当的圣地”中间的“祭司之门”走。</EnterDynamicZone>
+			<SetDynamicZone zoneid="4001" canenter="0" />
+			<ClearDynamicZone zoneid="4001" index="2">在时间内,你必须完成怪物的“魔法”的疲劳,并寻找进入的通道。</ClearDynamicZone>
+			<Script sender="塞斯" target="219" index="3">看,看,你打了多少次......你知道吗? 温 - 温 - 现在刚刚收到的信息...... 温 - 根据...... 温 - 山的门上有魔法...... 6狗的...... 威威威威。</Script>
+			<SetDynamicZone zoneid="4002" canenter="1" />
+			<EnterDynamicZone zoneid="4002" index="4">魔法要走进血的祭坛。</EnterDynamicZone>
+			<SetDynamicZone zoneid="4002" canenter="0" />
+			<Script index="5">落下! 魔法爆发时,我们无尽地落入了深暗的深渊。</Script>
+			<Script index="6">地狱:许多人和吸血鬼的尸体变成了山,一声流血的流血,一声流血的流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声</Script>
+			<Script index="7">奉献: “同进的同伴们,在恶魔的可怕笑声中,在他们的灵魂中,抓住了罪恶的眼光。</Script>
+			<Script index="8">背叛:“这任务是不是只是为了把我们献给牺牲的陷阱?那时的信......为了让双方的脑部握手......”</Script>
+			<Script index="9">问:“那么,这些礼物到底是为了什么?”</Script>
+			<ClearDynamicZone zoneid="4002" index="10">杀死怪物,获得“生命之路”,用它来拯救受牺牲的吸血鬼。</ClearDynamicZone>
+			<SetDynamicZone zoneid="72" canenter="1" />
+		</Complete>
+		<FailMessage sender="塞斯" target="219">是的,失败了,傻瓜。</FailMessage>
+		<Fail>
+			<Killed num="1" index="1">行事时不应该死。</Killed>
+			<Time limit="120" index="2">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+		</Reward>
+	</Quest>
+	<Quest id="2012" autostart="1" ending="2">
+		<Title>阿布拉克萨斯：雏鸟振翅</Title>
+		<Script>去找赛斯，他在林波城内。</Script>
+		<Happen replay="false">
+			<CompleteQuest id="2011" />
+			<Race race="VAMPIRE" />
+			<Level min="150" />
+			<NOT><AdvancementClassLevel min="1" /></NOT>
+		</Happen>
+		<Complete>
+			<Script index="1">“吸血鬼的老板是卖家属的血的,我不能原谅。</Script>
+			<SayNPC name="塞斯" target="219" index="2">和赛斯交谈。</SayNPC>
+			<Script sender="塞斯" target="219" index="3">难吗?是的,脸都很难。</Script>
+			<Script sender="塞斯" target="219" index="4">是的......不......不......我什么都没有......</Script>
+			<Script sender="塞斯" target="219" index="5" action="dead" warp="4004">放松......这就是......</Script>
+			<SetDynamicZone zoneid="4004" canenter="1" />
+			<EnterDynamicZone zoneid="4004" index="6" />
+			<SetDynamicZone zoneid="4004" canenter="0" />
+			<ClearDynamicZone zoneid="4004" index="7">在自己的内心,保护“理性封印”,并生存“10分钟”。</ClearDynamicZone>
+			<Warp zoneid="1003" x="48" y="100" />
+			<SayNPC name="塞斯" target="219" index="8" volume="5">再说一遍,我对朱西。</SayNPC>
+		</Complete>
+		<FailMessage sender="塞斯" target="219">是的,失败了,傻瓜。</FailMessage>
+		<Fail>
+			<Killed num="1" index="1">行事时不应该死。</Killed>
+		</Fail>
+		<Reward>
+			<AdvanceClass />
+			<Random>
+				<GiveItem class="DERMIS" type="0" option="STR+1" />
+				<GiveItem class="DERMIS" type="0" option="DEX+1" />
+				<GiveItem class="DERMIS" type="0" option="INT+1" />
+			</Random>
+		</Reward>
+	</Quest>
+
+	<Quest id="3010">
+		<Title>进化之环</Title>
+		<Script sender="霍拉">我向您传达一封信,请求灵魔斯村的霍拉,精神的力量,拉维尼亚说你有紧急事务,请你马上回到村子,我现在不能告诉你详细信息,我会再说一次,但紧急事务,你一定需要,你会来吗?  </Script>
+		<Happen replay="false">
+			<Race race="OUSTERS" />
+			<Level min="150" />
+			<NOT><AdvancementClassLevel min="1" /></NOT>
+		</Happen>
+		<Complete>
+			<SayNPC name="霍拉" target="658" index="1">向霍拉说话。</SayNPC>
+			<Script sender="霍拉" target="658" index="2">感谢你,我希望你与水灵的灵灵灵的纯洁心灵和祝福在一起,你有一个重要的秘密任务。  </Script>
+			<GiveQuestItem id="25" />
+			<Script sender="霍拉" targetitem="25" index="3">接到这,你要做的事情就是遇到某人,接到这,接到那就是伊丹吸血鬼“拉尔瓦”的,通常你不只是遇到它,但你会成为灵魂状态,你会得到这个证据,你会对对话的回应,我会为你祈求伊拉姆的力量,我会为你做魔法,如果有点,身体和灵魂会分开,不要担心身体,我会很好地保存,你会去拉尔瓦,哦,在灵魂状态下,你不会做魔法,攻击,还有很多事情,但你会担心,你不会受到任何攻击。  </Script>
+			<SayNPC name="拉尔瓦" target="368" index="4">向林波森南部的拉尔瓦传递极端文件。</SayNPC>
+			<Script sender="拉尔瓦" target="368" index="5">那个小灵魂是谁来到我那个地方?哦,那是拉维尼亚的...</Script>
+			<LoseQuestItem id="25" />
+			<GiveQuestItem id="26" />
+			<Script sender="拉尔瓦" targetitem="26" index="6">带回这件事,又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又又  </Script>
+			<SayNPC name="霍拉" target="658" index="7">向灵魔斯村的霍拉发送回复文件。</SayNPC>
+			<Script sender="霍拉" target="658" index="8">是的,你努力了,你很担心,是的,人类和吸血鬼之间发生了这样的事情......拉尔瓦的说法,我知道,我会告诉拉维尼亚,我会很快再传达你的消息。  </Script>
+			<LoseQuestItem id="26" />
+		</Complete>
+		<FailMessage sender="霍拉" target="658">失败了,可惜。</FailMessage>
+		<Fail>
+			<Killed num="1" index="1">行事时不应该死。</Killed>
+			<IllegalWarp index="2">禁止使用大陆指挥官的角</IllegalWarp>
+			<RideMotorcycle index="3">禁止使用丝绸</RideMotorcycle>
+		</Fail>
+		<Reward>
+		</Reward>
+	</Quest>
+	<Quest id="3011">
+		<Title>祭坛之门</Title>
+		<Script sender="霍拉">以灵灵的恩典,霍拉,我向你传达拉比尼亚的预言,亚当圣地的中央高层开启了通往亚当圣地的入口,你需要帮助,以便消除吸血鬼和人类的欲望,你能调查吗?</Script>
+		<Happen replay="false">
+			<CompleteQuest id="3010" />
+			<Race race="OUSTERS" />
+			<Level min="150" />
+			<NOT><AdvancementClassLevel min="1" /></NOT>
+		</Happen>
+		<Complete>
+			<SetDynamicZone zoneid="4001" canenter="1" />
+			<EnterDynamicZone zoneid="4001" index="1">向“亚当的圣地”中间的“祭司之门”走。</EnterDynamicZone>
+			<SetDynamicZone zoneid="4001" canenter="0" />
+			<ClearDynamicZone zoneid="4001" index="2">在时间内,你必须完成怪物的“魔法”的疲劳,并寻找进入的通道。</ClearDynamicZone>
+			<Script sender="霍拉" target="658" index="3">听我说吗? 乌赫......刚刚收到的...... 根据信息...... 乌赫...... 祭坛门上有魔法...... 6狗的......乌乌乌英雄。</Script>
+			<SetDynamicZone zoneid="4002" canenter="1" />
+			<EnterDynamicZone zoneid="4002" index="4">魔法要走进血的祭坛。</EnterDynamicZone>
+			<SetDynamicZone zoneid="4002" canenter="0" />
+			<Script index="5">落下! 魔法爆发时,我们无尽地落入了深暗的深渊。</Script>
+			<Script index="6">地狱:许多人和吸血鬼的尸体变成了山,一声流血的流血,一声流血的流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声流血,一声</Script>
+			<Script index="7">祭物:同胞们在恶魔的可怕笑声中,在被抓住灵魂,发出罪恶的眼光。</Script>
+			<Script index="8">背叛:“这任务只是为了把我们当作牺牲的陷阱吗? 恶人和吸血鬼握手,把这些事情做得很容易。</Script>
+			<Script index="9">问:但是,这些牺牲的目的在于什么呢?</Script>
+			<ClearDynamicZone zoneid="4002" index="10">杀死怪物,获得“生命之路”,用它来拯救受牺牲的灵魔。</ClearDynamicZone>
+			<SetDynamicZone zoneid="72" canenter="1" />
+		</Complete>
+		<FailMessage sender="霍拉" target="658">失败了,可惜。</FailMessage>
+		<Fail>
+			<Killed num="1" index="1">行事时不应该死。</Killed>
+			<Time limit="120" index="2">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+		</Reward>
+	</Quest>
+	<Quest id="3012" autostart="1" ending="3">
+		<Title>阿布拉克萨斯：雏鸟振翅</Title>
+		<Script>去“霍拉”。</Script>
+		<Happen replay="false">
+			<CompleteQuest id="3011" />
+			<Race race="OUSTERS" />
+			<Level min="150" />
+			<NOT><AdvancementClassLevel min="1" /></NOT>
+		</Happen>
+		<Complete>
+			<Script index="1"> 可怕的事情,直到卖同事,才想满足欲望......人和吸血鬼是不可分割的人......我要快点报告。  </Script>
+			<SayNPC name="霍拉" target="658" index="2">向霍拉说话。</SayNPC>
+			<Script sender="霍拉" target="658" index="3">耶和华的恩典与你同在。</Script>
+			<Script sender="霍拉" target="658" index="4">即使你说是......</Script>
+			<Script sender="霍拉" target="658" index="5" action="dead" warp="4005">好吗?你在哪里?你在哪里?</Script>
+			<SetDynamicZone zoneid="4005" canenter="1" />
+			<EnterDynamicZone zoneid="4005" index="6" />
+			<SetDynamicZone zoneid="4005" canenter="0" />
+			<ClearDynamicZone zoneid="4005" index="7">在自己的内心,保护“理性封印”,并生存“10分钟”。</ClearDynamicZone>
+			<Warp zoneid="1311" x="88" y="24" />
+			<SayNPC name="霍拉" target="658" index="8" volume="5">再来谈谈霍拉。</SayNPC>
+		</Complete>
+		<FailMessage sender="霍拉" target="658">失败了,可惜。</FailMessage>
+		<Fail>
+			<Killed num="1" index="1">行事时不应该死。</Killed>
+		</Fail>
+		<Reward>
+			<AdvanceClass />
+			<Random>
+				<GiveItem class="FASCIA" type="0" option="STR+1" />
+				<GiveItem class="FASCIA" type="0" option="DEX+1" />
+				<GiveItem class="FASCIA" type="0" option="INT+1" />
+			</Random>
+		</Reward>
+	</Quest>
+</QuestList>

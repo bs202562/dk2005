@@ -2258,7 +2258,7 @@ MTopView::InitSprites()
 //			return false;
 //		m_ItemTileISPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_ISPRITE_ITEMTILE").c_str());
 //		itemTileFile2.close();
-		m_ItemTileISPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_ISPRITE_ITEMTILE").c_str());
+		m_ItemTileISPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_ISPRITE_ITEMTILE").c_str(), true);
 	}
 
 	//------------------------------------------------------------
@@ -2279,7 +2279,7 @@ MTopView::InitSprites()
 //			return false;
 //		m_ItemDropISPK.LoadFromFileRunning(itemDropFile2);
 //		itemDropFile2.close();
-		m_ItemDropISPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_ISPRITE_ITEMDROP").c_str());
+		m_ItemDropISPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_ISPRITE_ITEMDROP").c_str(), true);
 	}
 
 	//------------------------------------------------------------
@@ -18699,71 +18699,25 @@ MTopView::DrawItem(POINT* pPoint, MItem* pItem)
 	//---------------------------------------------------------
 	// m_ItemDropFPK와 m_ItemDropSPK를 이용..
 	//---------------------------------------------------------
+	const CFrame* dropFrame = NULL;
 	if (pItem->IsDropping())
 	{
-		int dropFrameID = pItem->GetDropFrameID();
-		int frame = pItem->GetFrame();
+		const auto dropID = pItem->GetDropFrameID();
+		const auto frameID = pItem->GetFrame();
+		if (dropID < m_ItemDropFPK.GetSize() && frameID < m_ItemDropFPK[dropID].GetSize())
+		{
+			const CFrame& frame = m_ItemDropFPK[dropID][frameID];
+			if (frame.GetSpriteID() < m_ItemDropISPK.GetSize())
+				dropFrame = &frame;
+		}
+	}
 
-		//#ifdef OUTPUT_DEBUG
-			if (dropFrameID >= m_ItemDropFPK.GetSize())
-			{
-				DEBUG_ADD_FORMAT("[Error] DrawDropItem:item exceed Max : id=%d, itemFrame=%d", pItem->GetID(), dropFrameID);
-				return;
-			}
-			else if (frame >= m_ItemDropFPK[dropFrameID].GetSize())
-			{
-				DEBUG_ADD_FORMAT("[Error] DrawDropItem:frame exceed Max : id=%d, itemFrame=%d, Frame=%d", pItem->GetID(), dropFrameID, frame);
-				return;
-			}
-		//#endif
-
-		//---------------------------------------------------------
-		// 이거 고치고나서.. MZone::AddItem( ...) 에서
-		// if (bDropping) 뒤의 주석부분을 살려야 한다..
-		//---------------------------------------------------------
-// for문 부터 colse까지 아이템드롭프레임afpk파일의 프레임 순서와 좌표조정값을  재설정 해주는 부분입니다.DJ 2006.12.19
-/*
-			const int numFrames = 6;
-			int nFrame[numFrames] = {3, 0, 1, 2, 3, 0};
-			
-			for(TYPE_SPRITEID dropIndex = 0 ; dropIndex < m_ItemDropFPK.GetSize(); dropIndex++ )
-			{
-				
-				for(TYPE_FRAMEID Index = 0; Index <  numFrames; Index++)
-				{
-					CFrame &dropFrameID = m_ItemDropFPK[ dropIndex ][ Index ];
-					int sid = dropIndex*4 + nFrame[Index];
-					int cx = TILE_X_HALF - (m_ItemDropISPK[sid].GetWidth()>>1);
-					int cy = TILE_Y_HALF - (m_ItemDropISPK[sid].GetHeight()>>1);
-					m_ItemDropFPK[ dropIndex ][ Index ].Set(sid, cx, cy);
-				}
-			}
-			
-			std::ofstream itemdropfilsave;
-			std::ofstream itemdropfilsaveI;
-			
-			itemdropfilsave.open(g_pFileDef->getProperty("FILE_AFRAME_ITEMDROP").c_str(), ios::binary);
-			itemdropfilsaveI.open(g_pFileDef->getProperty("FILE_AFRAMEINDEX_ITEMDROP").c_str(), ios::binary);
-			m_ItemDropFPK.SaveToFile(itemdropfilsave,itemdropfilsaveI);
-			
-			itemdropfilsave.close();
-			itemdropfilsaveI.close();
-			/**/
-			
-			CFrame &Frame = m_ItemDropFPK[ dropFrameID ][ frame ];
-		//CFrame &Frame = m_ItemTileFPK[ pItem->GetTileFrameID() ];
-
+	if (dropFrame)
+	{
+		const CFrame& Frame = *dropFrame;
 		POINT pointTemp;
 		pointTemp.x = pPoint->x + Frame.GetCX();
 		pointTemp.y = pPoint->y + Frame.GetCY() - pItem->GetDropHeight();
-
-		#ifdef OUTPUT_DEBUG
-			if (Frame.GetSpriteID() >= m_ItemDropISPK.GetSize())
-			{
-				DEBUG_ADD_FORMAT("[Error] DrawDropItem:sprite exceed Max : id=%d, spriteid=%d", pItem->GetID(), Frame.GetSpriteID());
-				return;
-			}			
-		#endif
 
 		CIndexSprite* pSprite = &m_ItemDropISPK[ Frame.GetSpriteID() ];
 		//CSprite* pSprite = &m_ItemTileSPK[ Frame.GetSpriteID() ];
@@ -18820,13 +18774,8 @@ MTopView::DrawItem(POINT* pPoint, MItem* pItem)
 		pointTemp.x = pPoint->x + Frame.GetCX();
 		pointTemp.y = pPoint->y + Frame.GetCY();
 
-		#ifdef OUTPUT_DEBUG
-			if (Frame.GetSpriteID() >= m_ItemTileISPK.GetSize())
-			{
-				DEBUG_ADD_FORMAT("[Error] DrawItem:sprite exceed Max : id=%d, spriteid=%d", pItem->GetID(), Frame.GetSpriteID());
-				return;
-			}			
-		#endif
+		if (Frame.GetSpriteID() >= m_ItemTileISPK.GetSize())
+			return;
 
 		CIndexSprite* pSprite = &m_ItemTileISPK[ Frame.GetSpriteID() ];
 
@@ -19180,6 +19129,143 @@ MTopView::DrawItemShadow(POINT* pPoint, MItem* pItem)
 //----------------------------------------------------------------------
 // pSurface의 pPoint에 pImageObject을 출력한다.
 //----------------------------------------------------------------
+bool MTopView::BuildMinimapArtwork(const MZone& zone, int width, int height, std::vector<WORD>& pixels)
+{
+	if (width <= 0 || height <= 0 || zone.GetWidth() == 0 || zone.GetHeight() == 0 || m_TileSPK.GetSize() == 0)
+		return false;
+
+	// Composite nine samples within each minimap pixel using the field coordinates.
+	constexpr int samplesPerAxis = 3;
+	const int sampleWidth = width * samplesPerAxis, sampleHeight = height * samplesPerAxis;
+	const int worldWidth = zone.GetWidth() * TILE_X;
+	const int worldHeight = zone.GetHeight() * TILE_Y;
+	std::vector<int> worldX(sampleWidth), worldY(sampleHeight);
+	for (int x = 0; x < sampleWidth; ++x)
+		worldX[x] = (2 * x + 1) * worldWidth / (2 * sampleWidth);
+	for (int y = 0; y < sampleHeight; ++y)
+		worldY[y] = (2 * y + 1) * worldHeight / (2 * sampleHeight);
+
+	struct Sample
+	{
+		WORD color;
+		bool building;
+	};
+	std::vector<Sample> samples(static_cast<size_t>(sampleWidth) * sampleHeight);
+	for (int y = 0; y < sampleHeight; ++y)
+	{
+		for (int x = 0; x < sampleWidth; ++x)
+		{
+			const int px = worldX[x], py = worldY[y];
+			const unsigned int spriteID = zone.GetSector(px / TILE_X, py / TILE_Y).GetSpriteID();
+			if (spriteID != SPRITEID_NULL && spriteID < m_TileSPK.GetSize())
+				samples[y * sampleWidth + x].color = m_TileSPK[spriteID].GetPixel(px % TILE_X, py % TILE_Y);
+		}
+	}
+
+	std::vector<const MImageObject*> objects;
+	for (const auto& entry : zone.GetImageObjects())
+	{
+		const MImageObject* object = entry.second;
+		if (object->GetObjectType() == MObject::TYPE_IMAGEOBJECT || object->IsAnimation())
+			objects.push_back(object);
+	}
+	std::stable_sort(objects.begin(), objects.end(), [](const MImageObject* first, const MImageObject* second)
+	{
+		return first->GetViewpoint() < second->GetViewpoint();
+	});
+
+	for (const MImageObject* object : objects)
+	{
+		int left = object->GetPixelX(), top = object->GetPixelY();
+		unsigned int spriteID = object->GetSpriteID();
+		if (object->IsAnimation())
+		{
+			const auto* animated = static_cast<const MAnimationObject*>(object);
+			const unsigned int frameID = animated->GetFrameID();
+			if (animated->GetBltType() != BLT_NORMAL || frameID >= m_ImageObjectFPK.GetSize())
+				continue;
+			FRAME_ARRAY& frames = m_ImageObjectFPK[frameID];
+			if (frames.GetSize() == 0)
+				continue;
+			const CFrame& frame = frames[0];
+			spriteID = frame.GetSpriteID();
+			left += frame.GetCX();
+			top += frame.GetCY();
+		}
+		if (spriteID == SPRITEID_NULL || spriteID >= m_ImageObjectSPK.GetSize())
+			continue;
+
+		CSprite& sprite = m_ImageObjectSPK[spriteID];
+		const auto firstX = std::lower_bound(worldX.begin(), worldX.end(), left);
+		const auto lastX = std::lower_bound(firstX, worldX.end(), left + sprite.GetWidth());
+		const auto firstY = std::lower_bound(worldY.begin(), worldY.end(), top);
+		const auto lastY = std::lower_bound(firstY, worldY.end(), top + sprite.GetHeight());
+		for (auto y = firstY; y != lastY; ++y)
+		{
+			for (auto x = firstX; x != lastX; ++x)
+			{
+				const int spriteX = *x - left, spriteY = *y - top;
+				const WORD color = sprite.GetPixel(spriteX, spriteY);
+				if (color || sprite.IsColorPixel(spriteX, spriteY))
+					samples[(y - worldY.begin()) * sampleWidth + (x - worldX.begin())] = {color, true};
+			}
+		}
+	}
+
+	const bool rgb565 = m_TileSPK.Is565();
+	const int redShift = rgb565 ? 11 : 10;
+	const int greenMax = rgb565 ? 63 : 31;
+	const auto pack = [redShift](int red, int green, int blue) -> WORD
+	{
+		const WORD color = static_cast<WORD>((red << redShift) | (green << 5) | blue);
+		return color == 0xffff ? 0xfffe : color; // The minimap surface reserves white as its color key.
+	};
+
+	std::vector<WORD> averaged(static_cast<size_t>(width) * height);
+	for (int y = 0; y < height; ++y)
+	{
+		for (int x = 0; x < width; ++x)
+		{
+			int red = 0, green = 0, blue = 0, totalWeight = 0;
+			for (int row = 0; row < samplesPerAxis; ++row)
+			{
+				for (int col = 0; col < samplesPerAxis; ++col)
+				{
+					const Sample& sample = samples[(y * samplesPerAxis + row) * sampleWidth + x * samplesPerAxis + col];
+					const int weight = sample.building ? 2 : 1;
+					red += ((sample.color >> redShift) & 31) * weight;
+					green += ((sample.color >> 5) & greenMax) * weight;
+					blue += (sample.color & 31) * weight;
+					totalWeight += weight;
+				}
+			}
+			averaged[y * width + x] = pack((red + totalWeight / 2) / totalWeight,
+				(green + totalWeight / 2) / totalWeight, (blue + totalWeight / 2) / totalWeight);
+		}
+	}
+
+	// Restore local edge contrast after shrinking the fine ground texture.
+	pixels = averaged;
+	for (int y = 1; y < height - 1; ++y)
+	{
+		for (int x = 1; x < width - 1; ++x)
+		{
+			const size_t i = y * width + x;
+			const auto sharpen = [&](int shift, int channelMax)
+			{
+				const auto channel = [&](size_t j) { return (averaged[j] >> shift) & channelMax; };
+				const int center = channel(i);
+				const int neighbors = channel(i - 1) + channel(i + 1) + channel(i - width) + channel(i + width);
+				const int limit = (channelMax + 1) / 8;
+				const int detail = (std::max)(-limit, (std::min)((4 * center - neighbors) / 8, limit));
+				return (std::max)(0, (std::min)(center + detail, channelMax));
+			};
+			pixels[i] = pack(sharpen(redShift, 31), sharpen(5, greenMax), sharpen(0, 31));
+		}
+	}
+	return true;
+}
+
 void	
 MTopView::DrawImageObject(POINT* pPoint, MImageObject* pImageObject)
 {		

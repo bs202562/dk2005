@@ -10,6 +10,7 @@
 #include "Client_PCH.h"
 #include "GCSetPosition.h"
 #include "ClientDef.h"
+#include "Cpackets/CGRequestInfo.h"
 
 #ifdef __GAME_CLIENT__
 	#include "ClientPlayer.h"
@@ -47,6 +48,11 @@ void GCSetPositionHandler::execute ( GCSetPosition * pPacket , Player * pPlayer 
 	// 게임 시작..
 	//--------------------------------------------------------
 	SetMode( MODE_GAME );
+
+	CGRequestInfo safetyRequest;
+	safetyRequest.setCode(CGRequestInfo::REQUEST_ZONE_SAFETY);
+	safetyRequest.setValue(g_pZone->GetID());
+	pClientPlayer->sendPacket(&safetyRequest);
 	
 
 #endif

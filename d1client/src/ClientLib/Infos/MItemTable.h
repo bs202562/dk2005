@@ -256,6 +256,7 @@ private :
 //
 //----------------------------------------------------------------------
 class ITEMCLASS_TABLE : public CTypeTable<ITEMTYPE_TABLE> {
+	void InitQuestItems(bool chinese);
 
 	public :
 		ITEMCLASS_TABLE();

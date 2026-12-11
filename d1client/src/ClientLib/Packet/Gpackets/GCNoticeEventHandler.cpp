@@ -9,6 +9,7 @@
 // include files
 #include "Client_PCH.h"
 #include "GCNoticeEvent.h"
+#include "Cpackets/CGRequestInfo.h"
 #include "MEventManager.h"
 #include "MGameStringTable.h"
 #include "CMessageArray.h"
@@ -60,6 +61,63 @@ void GCNoticeEventHandler::execute ( GCNoticeEvent * pPacket , Player * pPlayer 
 	
 	switch(pPacket->getCode())
 	{
+	case NOTICE_EVENT_VISIBLE_MONSTERS:
+	{
+		const uint header = pPacket->getParameter();
+		const std::string& monsters = pPacket->getNoticeData();
+		if (!g_pZone || (header & 0xffff) != g_pZone->GetID() ||
+			monsters.size() != (header >> 16) * szObjectID)
+			break;
+
+		for (size_t offset = 0; offset < monsters.size(); offset += szObjectID)
+		{
+			ObjectID_t id;
+			std::memcpy(&id, monsters.data() + offset, sizeof(id));
+			if (g_pZone->GetCreature(id))
+				continue;
+			CGRequestInfo request;
+			request.setCode(CGRequestInfo::REQUEST_VISIBLE_MONSTER);
+			request.setValue(id);
+			pPlayer->sendPacket(&request);
+		}
+		break;
+	}
+	case NOTICE_EVENT_ZONE_SAFETY:
+	{
+		const uint header = pPacket->getParameter();
+		const unsigned int width = ZoneSafetyWire::width(header), height = ZoneSafetyWire::height(header);
+		const std::string& tiles = pPacket->getNoticeData();
+		if (!g_pZone || ZoneSafetyWire::zone(header) != g_pZone->GetID() ||
+			width != g_pZone->GetWidth() || height != g_pZone->GetHeight() ||
+			tiles.size() != ZoneSafetyWire::bytes(header))
+			break;
+
+		bool allCommonSafe = true;
+		for (unsigned int y = 0; y < height; ++y)
+		{
+			for (unsigned int x = 0; x < width; ++x)
+			{
+				const unsigned int tile = y * width + x;
+				const auto packed = static_cast<unsigned char>(tiles[tile / 2]);
+				const BYTE flags = static_cast<BYTE>(ZoneSafetyWire::decode(packed >> ((tile % 2) * 4)));
+				g_pZone->SetTileSafety(x, y, flags);
+				allCommonSafe = allCommonSafe && (flags & FLAG_SECTOR_SAFE_COMMON);
+			}
+		}
+		g_pZone->SetServerSafetyReceived();
+		g_bZoneSafe = allCommonSafe;
+		gC_vs_ui.RefreshSafetyZones();
+		break;
+	}
+	case NOTICE_EVENT_ZONE_SAFETY_CHANGED:
+	{
+		if (!g_pZone) break;
+		CGRequestInfo request;
+		request.setCode(CGRequestInfo::REQUEST_ZONE_SAFETY);
+		request.setValue(g_pZone->GetID());
+		pPlayer->sendPacket(&request);
+		break;
+	}
 	case NOTICE_EVENT_SHOP_TAX_CHANGE :
 		event.eventID = EVENTID_TAX_CHANGE;
 		event.eventType = EVENTTYPE_ZONE;

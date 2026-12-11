@@ -19,6 +19,7 @@
 #include "Connection.h"
 
 #include "Statement.h"
+#include "Utility.h"
 
 
 
@@ -44,7 +45,7 @@ Connection::Connection ()
 
 	throw ( Error )
 
-: m_bConnected(false), m_bBusy(false)
+: m_bConnected(false), m_Port(0), m_bBusy(false)
 
 {
 
@@ -65,6 +66,8 @@ Connection::Connection ()
 	}
 
 
+
+	m_bInitialized = true;
 
 	__END_CATCH
 
@@ -96,34 +99,10 @@ Connection::Connection ( string host , string db , string user , string password
 
 	throw ( SQLConnectException , Error )
 
-: m_bConnected(false), m_Host(host), m_Port(port), m_Database(db), m_User(user), m_Password(password)
-
+: Connection()
 {
-
-	__BEGIN_TRY
-
-
-
-	m_Mutex.setName("Connection");
-
-		
-
-	// MYSQL 객체를 초기화한다.
-
-	if ( mysql_init(&m_Mysql) == NULL )
-
-		throw Error( mysql_error(&m_Mysql) );
-
-
-
-	// 바로 연결을 시도한다.
-
-	connect( m_Host , m_Database , m_User , m_Password , m_Port );
-
-	
-
-	__END_CATCH
-
+	// A delegating constructor also closes the handle when this connect fails.
+	connect(host, db, user, password, port);
 }
 
 
@@ -152,13 +131,9 @@ Connection::~Connection()
 
 	// 연결되어 있을 경우, 연결을 끊는다.
 
-    if ( m_bConnected ) {
+	if (m_bInitialized)
+		mysql_close(&m_Mysql);
 
-		close();
-
-    }
-
-	
 
 	__END_CATCH
 
@@ -292,23 +267,36 @@ void Connection::connect ()
 
 	//--------------------------------------------------
 
-	m_bConnected = ( mysql_real_connect( &m_Mysql, m_Host.c_str(), m_User.c_str(), m_Password.c_str(), m_Database.c_str(), m_Port , 0, 0 ) != NULL );
-
-	//cout << "Connection Calls~~~" << endl;
-
-	
-
-	// 연결상태가 아니라면 에러다.
-
-	if( ! m_bConnected ) 
-
+	if (!m_bInitialized)
 	{
-
-		throw SQLConnectException( mysql_error(&m_Mysql) );
-
+		if (!mysql_init(&m_Mysql))
+			throw SQLConnectException("Could not initialize a MySQL connection");
+		m_bInitialized = true;
 	}
 
-	
+	// Reconnect explicitly so the client library never replays a write.
+	const my_bool reconnect = 0;
+	const unsigned int connectTimeout = 2;
+	const unsigned int readTimeout = 10;
+	const unsigned int writeTimeout = 5;
+	mysql_options(&m_Mysql, MYSQL_OPT_RECONNECT, &reconnect);
+	mysql_options(&m_Mysql, MYSQL_OPT_CONNECT_TIMEOUT, &connectTimeout);
+	mysql_options(&m_Mysql, MYSQL_OPT_READ_TIMEOUT, &readTimeout);
+	mysql_options(&m_Mysql, MYSQL_OPT_WRITE_TIMEOUT, &writeTimeout);
+
+	m_bConnected = mysql_real_connect(&m_Mysql, m_Host.c_str(), m_User.c_str(),
+		m_Password.c_str(), m_Database.c_str(), m_Port, NULL, 0) != NULL;
+	if (!m_bConnected)
+	{
+		const string message = mysql_error(&m_Mysql);
+		mysql_close(&m_Mysql);
+		m_bInitialized = false;
+		throw SQLConnectException(message);
+	}
+
+	m_LastUse = Clock::now();
+	m_LastConnectionError.clear();
+
 
 	__END_CATCH
 
@@ -354,13 +342,10 @@ void Connection::close ()
 
 	// void 이므로 무시.. - -;
 
-    mysql_close( &m_Mysql );
-
-
-
+	mysql_close(&m_Mysql);
+	m_bInitialized = false;
 	m_bConnected = false;
 
-	
 
 	__END_CATCH
 
@@ -416,3 +401,50 @@ Statement * Connection::createStatement ()
 
 }
 
+
+void Connection::loseConnection(const string& reason)
+{
+	m_LastConnectionError = reason;
+	if (m_bInitialized)
+		mysql_close(&m_Mysql);
+	m_bInitialized = false;
+	m_bConnected = false;
+	m_ReconnectAfter = Clock::time_point();
+	filelog("DBReconnect.log", "Lost MySQL connection to %s:%u/%s: %s",
+		m_Host.c_str(), m_Port, m_Database.c_str(), reason.c_str());
+}
+
+void Connection::ensureConnected()
+{
+	const auto now = Clock::now();
+	if (m_bConnected)
+	{
+		// Check idle sockets before sending a command. Busy connections are
+		// already checked by their regular traffic.
+		if (now - m_LastUse < std::chrono::seconds(15) || mysql_ping(&m_Mysql) == 0)
+		{
+			m_LastUse = Clock::now();
+			return;
+		}
+		loseConnection(mysql_error(&m_Mysql));
+	}
+
+	if (now >= m_ReconnectAfter)
+	{
+		try
+		{
+			connect();
+			filelog("DBReconnect.log", "Reconnected to MySQL %s:%u/%s",
+				m_Host.c_str(), m_Port, m_Database.c_str());
+			return;
+		}
+		catch (const SQLConnectException& error)
+		{
+			m_LastConnectionError = error.toString();
+			m_ReconnectAfter = Clock::now() + std::chrono::seconds(2);
+			filelog("DBReconnect.log", "MySQL reconnect failed for %s:%u/%s: %s",
+				m_Host.c_str(), m_Port, m_Database.c_str(), m_LastConnectionError.c_str());
+		}
+	}
+	throw SQLDatabaseUnavailable(m_LastConnectionError, false);
+}

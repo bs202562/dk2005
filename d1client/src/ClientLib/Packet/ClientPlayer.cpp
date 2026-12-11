@@ -95,7 +95,7 @@ ClientPlayer::ClientPlayer ( Socket * pSocket )
 
 #ifdef __USE_ENCRYPTER__
 	// create socket input stream
-	m_pInputStream = new SocketEncryptInputStream( m_pSocket, 32768 );
+	m_pInputStream = new SocketEncryptInputStream(m_pSocket, 65536);
 
 	Assert( m_pInputStream != NULL );
 	
@@ -105,7 +105,7 @@ ClientPlayer::ClientPlayer ( Socket * pSocket )
 	Assert( m_pOutputStream != NULL );
 #else
 	// create socket input stream
-	m_pInputStream = new SocketInputStream( m_pSocket, 32768 );
+	m_pInputStream = new SocketInputStream(m_pSocket, 65536);
 
 	Assert( m_pInputStream != NULL );
 	

@@ -73,6 +73,7 @@
 #include "MTimeItemManager.h"
 
 #include "VS_UI.h"
+#include "Ci.h"
 
 #include "MGuildType.h"
 #include "MFakeCreature.h"
@@ -3125,72 +3126,17 @@ LoadZoneInfo(int n)
 			//------------------------------------------------
 			// ¾ÈÀüÁö´ë Á¤º¸
 			//------------------------------------------------
-			int numSafe;
-			
-			zoneInfoFile.read((char*)&numSafe, 4);
-
-			DEBUG_ADD_FORMAT("numSafe = %d", numSafe);
-
-			B_RECT	rect2;
-
-			DEBUG_ADD_FORMAT("[g_pPlayer] %x", g_pPlayer);
-			//BYTE bSlayer = (g_pPlayer==NULL || g_pPlayer->IsSlayer());
-			Race MyRace = g_pPlayer->GetRace();
-			DEBUG_ADD("bSlayer OK");
-
-			for (int i=0; i<numSafe; i++)
-			{			
-				zoneInfoFile.read((char*)&rect2, SIZE_B_RECT);
-
-				RECT safeRect = 
-				{ 
-					rect2.left,
-					rect2.top,
-					rect2.right,
-					rect2.bottom
-				};
-				
-				DEBUG_ADD_FORMAT("UI SetSafety. f=%d, (%d, %d, %d, %d)", rect2.flag, safeRect.left, safeRect.top, safeRect.right, safeRect.bottom);
-
-				if (rect2.flag != 0)
+			int numSafe = 0;
+			zoneInfoFile.read(reinterpret_cast<char*>(&numSafe), sizeof(numSafe));
+			const int remaining = iovfs_base::get_vfs()->GetFileSize(pZoneInfo->InfoFilename.GetString()) - zoneInfoFile.tellg();
+			for (int i = 0; i < numSafe && i < remaining / static_cast<int>(SIZE_B_RECT); ++i)
+			{
+				B_RECT record{};
+				zoneInfoFile.read(reinterpret_cast<char*>(&record), SIZE_B_RECT);
+				if (!g_pZone->HasServerSafety())
 				{
-					BYTE fSafe = 0;
-
-					if (rect2.flag & FLAG_MIP_SAFE_COMMON)
-					{
-						fSafe = FLAG_SECTOR_SAFE_COMMON;
-					}
-					
-					if (rect2.flag & FLAG_MIP_SAFE_SLAYER)
-					{
-						fSafe |= FLAG_SECTOR_SAFE_SLAYER;
-					}
-
-					if (rect2.flag & FLAG_MIP_SAFE_VAMPIRE)
-					{
-						fSafe |= FLAG_SECTOR_SAFE_VAMPIRE;
-					}
-					if (rect2.flag & FLAG_MIP_SAFE_OUSTERS)
-					{
-						fSafe |= FLAG_SECTOR_SAFE_OUSTERS;
-					}
-					
-					g_pZone->SetSafeSector( safeRect, fSafe );
-
-					// ³»°¡ ¾ÈÀüÇÑ À§Ä¡ÀÎ°¡?
-
-					if(MyRace == RACE_OUSTERS && ( rect2.flag & FLAG_MIP_SAFE_OUSTERS ) ||
-						MyRace == RACE_VAMPIRE && ( rect2.flag & FLAG_MIP_SAFE_VAMPIRE) ||
-						MyRace == RACE_SLAYER && (rect2.flag & FLAG_MIP_SAFE_SLAYER) ||
-						(rect2.flag & FLAG_MIP_SAFE_COMMON) )
-					{
-						gC_vs_ui.SetSafetyZone( safeRect, true );						
-					}
-					// ´Ù¸¥ Á¾Á·ÀÌ ¾ÈÀüÇÑ À§Ä¡ÀÎ°¡?
-					else
-					{
-						gC_vs_ui.SetSafetyZone( safeRect, false );
-					}
+					const RECT rect = {record.left, record.top, record.right, record.bottom};
+					g_pZone->SetSafeSector(rect, record.flag);
 				}
 			}
 			DEBUG_ADD("NUMSAFE OK");
@@ -3351,6 +3297,7 @@ LoadZoneInfo(int n)
 		DEBUG_ADD("[Load Zone] ZoneInfo File OpenError");
 	}
 
+	gC_vs_ui.RefreshSafetyZones();
 	DEBUG_ADD("[Load Zone] OK");
 
 	return TRUE;
@@ -4776,6 +4723,29 @@ FileOpenBinary(const char* filename, ivfstream& file)
 		file.close();
 	}
 
+	if (gC_ci && gC_ci->IsChinese())
+	{
+		std::string path;
+		for (const char* input = filename; *input; ++input)
+		{
+			const char ch = *input == '\\' ? '/' : *input;
+			if (ch != '/' || path.empty() || path.back() != '/')
+				path.push_back(ch);
+		}
+		constexpr char infoPrefix[] = "Data/Info/";
+		if (_strnicmp(path.c_str(), infoPrefix, sizeof(infoPrefix) - 1) == 0)
+		{
+			const auto leaf = path.substr(sizeof(infoPrefix) - 1);
+			if (leaf.find_first_of("/:") == std::string::npos && leaf.size() > 4 &&
+				_stricmp(leaf.c_str() + leaf.size() - 4, ".inf") == 0)
+			{
+				const auto localized = std::string(infoPrefix) + "zh-CN/" + leaf;
+				file.open(localized.c_str(), std::ios::binary);
+				if (file.is_open())
+					return true;
+			}
+		}
+	}
 	file.open(filename, std::ios::binary);
 
 	/*

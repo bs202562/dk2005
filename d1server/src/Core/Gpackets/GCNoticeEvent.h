@@ -9,6 +9,7 @@
 
 #include "Packet.h"
 #include "PacketFactory.h"
+#include "ZoneSafetyWire.h"
 
 #ifndef __GAME_CLIENT__
 	#include "Utility.h"
@@ -106,6 +107,9 @@ enum
 	NOTICE_EVENT_ALREADY_DISPLAYED,				// 이미 진열된 아이템입니다.
 	NOTICE_EVENT_CANNOT_SELL,					// 팔 수 없는 아이템입니다.
 
+	NOTICE_EVENT_ZONE_SAFETY,
+	NOTICE_EVENT_ZONE_SAFETY_CHANGED,
+	NOTICE_EVENT_VISIBLE_MONSTERS,
 	NOTICE_EVENT_MAX
 };
 
@@ -134,6 +138,9 @@ public:
 	BYTE getCode(void) const throw() { return m_Code;}
 	void setCode(WORD code) throw() { m_Code = code;}
 
+	const std::string& getNoticeData() const { return m_NoticeData; }
+	void setNoticeData(const std::string& data) { m_NoticeData = data; }
+
 	uint getParameter(void) const throw() { return m_Parameter; }
 	void setParameter(uint parameter) throw() { m_Parameter = parameter; }
 
@@ -144,6 +151,7 @@ public:
 private: 
 	WORD m_Code;
 	uint m_Parameter;
+	std::string m_NoticeData;
 
 };
 
@@ -158,7 +166,7 @@ public:
 	Packet* createPacket() throw() { return new GCNoticeEvent(); }
 	string getPacketName() const throw() { return "GCNoticeEvent"; }
 	PacketID_t getPacketID() const throw() { return Packet::PACKET_GC_NOTICE_EVENT; }
-	PacketSize_t getPacketMaxSize() const throw() { return szWORD + szuint; }
+	PacketSize_t getPacketMaxSize() const throw() { return szWORD + szuint + ZoneSafetyWire::MaxBytes; }
 };
 
 

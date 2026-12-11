@@ -108,6 +108,9 @@ void FlagWar::executeStart() throw(Error)
 {
 	__BEGIN_TRY
 
+	if (!g_pFlagManager->hasFlagWar())
+		g_pFlagManager->clearFlagStatistics();
+
 	GCNoticeEvent gcNE;
 	gcNE.setCode( NOTICE_EVENT_FLAG_WAR_START );
 
@@ -153,6 +156,8 @@ void FlagWar::executeFinish() throw(Error)
 void FlagWar::executeEnd() throw(Error)
 {
 	__BEGIN_TRY
+
+	g_pFlagManager->clearFlagStatistics();
 
 	// 생성했던 깃발들을 쫓아가서 다 지워뿐다.
 	vector<ItemID_t>::iterator itr = m_Flags.begin();

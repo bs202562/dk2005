@@ -10,6 +10,7 @@
 #include "Client_PCH.h"
 #include "GCGQuestInventory.h"
 #include "Client.h"
+#include "MItemTable.h"
 #include "vs_ui.h"
 //////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////
@@ -41,6 +42,12 @@ void GCGQuestInventoryHandler::execute ( GCGQuestInventory * pGCGQuestInventory 
 		for(int i = 0; i<TempItemList.size(); i++)
 		{
 			ItemType_t TempType = TempItemList[i];
+			if (TempType >= (*g_pItemTable)[ITEM_CLASS_GQUEST_ITEM].GetSize())
+			{
+				// Keep the slot number used by the server.
+				QuestItemList.push_back(NULL);
+				continue;
+			}
 
 			MItem* pItem;
 			pItem = MItem::NewItem( ITEM_CLASS_GQUEST_ITEM );

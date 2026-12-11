@@ -4,6 +4,8 @@
 // Description	:
 //////////////////////////////////////////////////////////////////////////////
 
+#include <random>
+
 #include "Zone.h"
 
 #include <stdio.h>
@@ -137,6 +139,7 @@
 #include "Gpackets/GCSystemMessage.h"
 
 #include "Gpackets/GCFastMove.h"
+#include "Gpackets/GCNoticeEvent.h"
 #include "Gpackets/GCMove.h"
 #include "Gpackets/GCMoveOK.h"
 #include "Gpackets/GCMoveError.h"
@@ -10043,7 +10046,10 @@ void Zone::addNPCInfo(NPCInfo* pInfo)
 
 const BPOINT& Zone::getRandomMonsterRegenPosition() const
 {
-	return m_MonsterRegenPositions[random() % m_MonsterRegenPositions.size()];
+	// Windows rand() cannot reach the end of large maps' spawn lists.
+	static thread_local std::mt19937 generator(std::random_device{}());
+	std::uniform_int_distribution<size_t> position(0, m_MonsterRegenPositions.size() - 1);
+	return m_MonsterRegenPositions[position(generator)];
 }
 
 const BPOINT& Zone::getRandomEmptyTilePosition() const
@@ -10437,6 +10443,17 @@ void Zone::releaseSafeZone()
 		for (ZoneCoord_t y = 0; y < m_Height; y++)
 			m_ppLevel[x][y] = m_ZoneLevel;
 
+	try
+	{
+		GCNoticeEvent notice;
+		notice.setCode(NOTICE_EVENT_ZONE_SAFETY_CHANGED);
+		broadcastPacket(&notice);
+	}
+	catch (const Throwable& error)
+	{
+		filelog("ZoneSafety.log", "%s", error.toString().c_str());
+	}
+
 	__END_CATCH
 }
 
@@ -10451,6 +10468,17 @@ void Zone::resetSafeZone()
 	for (ZoneCoord_t x = 0; x < m_Width; x++)
 		for (ZoneCoord_t y = 0; y < m_Height; y++)
 			m_ppLevel[x][y] = m_ZoneLevel;
+
+	try
+	{
+		GCNoticeEvent notice;
+		notice.setCode(NOTICE_EVENT_ZONE_SAFETY_CHANGED);
+		broadcastPacket(&notice);
+	}
+	catch (const Throwable& error)
+	{
+		filelog("ZoneSafety.log", "%s", error.toString().c_str());
+	}
 
 	__END_CATCH
 }

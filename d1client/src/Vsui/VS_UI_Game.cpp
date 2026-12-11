@@ -4211,11 +4211,11 @@ void C_VS_UI_GAME::SetSize(SIZE size)
 //
 // 
 //-----------------------------------------------------------------------------
-void C_VS_UI_GAME::SetSafetyZone(RECT rect, bool my_zone)
+void C_VS_UI_GAME::RefreshSafetyZones()
 {
 	if (m_pC_tribe_interface != NULL)
 	{
-		m_pC_tribe_interface->SetSafetyZone(rect, my_zone);
+		m_pC_tribe_interface->RefreshSafetyZones();
 	}
 }
 

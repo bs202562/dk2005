@@ -1,3 +1,5 @@
+#include <memory>
+#include <thread>
 #include <stdio.h>
 #include <chrono>
 
@@ -53,87 +55,52 @@ void DBExecuteUnit::RequestExecQuery(const string& strQuery)
 
 void DBExecuteUnit::ProcessExecQuery()
 {
-	Statement *pStmt;
-	
-	string strQuery;
-	bool bIsEmptyQueue = true;
-	int iRemainQueueCount;
+	char logName[32];
+	sprintf(logName, "DBExecute.%d.log", GetIndex());
 
-	__ENTER_CRITICAL_SECTION(m_QueryQueueMutex)
-	
-	// 연결유지를 위해 DummyQuery 실행
-	if ( m_QueryQueue.size() == 0 )
+	bool checkIdleConnection = true;
+	for (;;)
 	{
-		BEGIN_DB 
+		string query;
 		{
-			pStmt = m_pConnection->createStatement();
-			pStmt->executeQuery("SELECT 1");
-			
-			SAFE_DELETE(pStmt)
+			std::lock_guard<std::mutex> lock(*m_QueryQueueMutex.getMutex());
+			if (!m_QueryQueue.empty())
+			{
+				query = m_QueryQueue.front();
+				m_QueryQueue.pop_front();
+			}
 		}
-		END_DB(pStmt)
-		
-		bIsEmptyQueue = true;
-	}
-	else
-	{
-		bIsEmptyQueue = false;
-	}
 
-	__LEAVE_CRITICAL_SECTION(m_QueryQueueMutex)
-	
-	if ( bIsEmptyQueue )
-	{
-		return;
-	}
-	
-	char strFileName[32];
-	sprintf(strFileName, "DBExecute.%d.log", GetIndex());
-	
-	while( true )
-	{
-		__ENTER_CRITICAL_SECTION(m_QueryQueueMutex)
-		
-		iRemainQueueCount = (int)m_QueryQueue.size();
-		
-		if ( m_QueryQueue.size() > 0 )
+		if (query.empty())
 		{
-			strQuery = *m_QueryQueue.begin();
-			m_QueryQueue.pop_front();
-
-			bIsEmptyQueue = false;
-		}
-		else
-		{
-			bIsEmptyQueue = true;
-		}
-		
-		__LEAVE_CRITICAL_SECTION(m_QueryQueueMutex)
-		
-		if ( bIsEmptyQueue )
-		{
+			if (checkIdleConnection)
+				g_pDatabaseManager->executeDummyQuery(m_pConnection);
 			return;
 		}
-	
-		
-		filelog(strFileName, "Index=%d QueueCount=%d Query=%s", 
-			m_iIndex, iRemainQueueCount, strQuery.c_str()
-		);
-		
+		checkIdleConnection = false;
+
 		try
 		{
-			BEGIN_DB 
-			{
-				pStmt = m_pConnection->createStatement();
-				pStmt->executeQuery(strQuery);
-				
-				SAFE_DELETE(pStmt)
-			}
-			END_DB(pStmt)
+			std::unique_ptr<Statement> statement(m_pConnection->createStatement());
+			statement->executeQuery(query);
+			filelog(logName, "Index=%d Query=%s", m_iIndex, query.c_str());
 		}
-		catch (Throwable & t) 
+		catch (const SQLDatabaseUnavailable& error)
 		{
-			filelog(strFileName, "DBExecuteUnit::ProcessExecQuery() %s", t.toString().c_str());
+			if (!error.mayHaveExecuted())
+			{
+				{
+					std::lock_guard<std::mutex> lock(*m_QueryQueueMutex.getMutex());
+					m_QueryQueue.push_front(query);
+				}
+				std::this_thread::sleep_for(std::chrono::seconds(1));
+				return;
+			}
+			filelog(logName, "Database write outcome unknown, skipped replay: %s", error.toString().c_str());
+		}
+		catch (const Throwable& error)
+		{
+			filelog(logName, "Database statement failed: %s", error.toString().c_str());
 		}
 	}
 }
@@ -162,7 +129,7 @@ void DBExecuteUnit::run ()
 	    try
 	    {
 			std::unique_lock<std::mutex> lock(*m_QueryQueueMutex.getMutex());
-			m_QueryQueueCond.wait_until(lock, timeout);
+			m_QueryQueueCond.wait_until(lock, timeout, [this] { return !m_bRunning || !m_QueryQueue.empty(); });
 		}
 	    catch (CondVarException & t)
 	    {
@@ -186,11 +153,10 @@ void DBExecuteUnit::run ()
 
 void DBExecuteUnit::stop () throw ( Error )
 {
-	m_bRunning = false;
-
 	try
 	{
 		__ENTER_CRITICAL_SECTION(m_QueryQueueMutex)
+		m_bRunning = false;
 		m_QueryQueueCond.notify_one();
 		__LEAVE_CRITICAL_SECTION(m_QueryQueueMutex)
 	}

@@ -7479,7 +7479,7 @@ void	C_VS_UI_ARROW_TILE::Show()
 	{
 		char szTemp[256];
 		m_pC_button_group->ShowDescription();
-		g_PrintColorStrOut(x+20, y+53,"TIME ", gpC_base->m_item_name_pi,RGB_WHITE,RGB_BLACK);	
+		g_PrintColorStrOut(x+20, y+53,gC_ci->IsChinese() ? "\323\303\312\261" : "TIME ", gpC_base->m_item_name_pi,RGB_WHITE,RGB_BLACK);
 //		g_PrintColorStrOut(x+280, y+53,"My Best Score ",gpC_base->m_item_name_pi,RGB_WHITE,RGB_BLACK);
 
 //		wsprintf(szTemp,"%d.%d",m_MyBestScore/100, (m_MyBestScore%100) );
@@ -7502,8 +7502,8 @@ void	C_VS_UI_ARROW_TILE::Show()
 		}
 
 		// 최고 기록표시		
-		wsprintf(szTemp, "%s Best Score : %s %d.%d",g_pUserInformation->WorldName.GetString(),
-			m_topName.c_str(), m_topScore/100, (m_topScore%100));
+		wsprintf(szTemp, gC_ci->IsChinese() ? "\045\163\045\163\327\356\270\337\263\311\274\250\243\272\045\144\056\045\060\062\144" : "%s Best Score : %s %d.%d",
+			gC_ci->IsChinese() ? "" : g_pUserInformation->WorldName.GetString(), m_topName.c_str(), m_topScore/100, (m_topScore%100));
 		g_PrintColorStrOut(x+120, y+20, szTemp,gpC_base->m_item_name_pi, RGB_WHITE,RGB_BLACK);
 
 		wsprintf(szTemp,"#%d",m_GameCode);
@@ -8126,10 +8126,7 @@ void	C_VS_UI_ARROW_TILE::InitGame()
 {
 	BYTE MapSize = GetMapSize();	
 	
-	if(MapSize != 0)
-		m_Tile.reserve( MapSize * MapSize );
-	else
-		m_Tile.clear();
+	m_Tile.resize(MapSize * MapSize);
 
 	srand(timeGetTime() );
 	m_GameCode = rand() % 50000;
@@ -8396,12 +8393,12 @@ void	C_VS_UI_CRAZY_MINE::Show()
 	{
 		char szTemp[256];
 		
-		wsprintf(szTemp, "%s Best Score : %s %d.%d",g_pUserInformation->WorldName.GetString(),
-			m_topName.c_str(), m_topScore/100, m_topScore%100 );
+		wsprintf(szTemp, gC_ci->IsChinese() ? "\045\163\045\163\327\356\270\337\263\311\274\250\243\272\045\144\056\045\060\062\144" : "%s Best Score : %s %d.%d",
+			gC_ci->IsChinese() ? "" : g_pUserInformation->WorldName.GetString(), m_topName.c_str(), m_topScore/100, m_topScore%100 );
 		g_PrintColorStrOut(x+20, y+10, szTemp,gpC_base->m_item_desc_pi, RGB_WHITE,RGB_BLACK);				
 		m_pC_button_group->ShowDescription();
 
-		g_PrintColorStr(x+8,y+34,"TIME ", gpC_base->m_item_desc_pi, RGB_WHITE);
+		g_PrintColorStr(x+8,y+34,gC_ci->IsChinese() ? "\323\303\312\261" : "TIME ", gpC_base->m_item_desc_pi, RGB_WHITE);
 //		g_PrintColorStr(x+115,y+34,"My Best Score ", gpC_base->m_item_desc_pi, RGB_WHITE);
 		
 		if( m_bStart )
@@ -8445,16 +8442,17 @@ void	C_VS_UI_CRAZY_MINE::Show()
 
 		if ( m_bSuccess ) 
 		{
-			wsprintf(szTemp,"Success!");
+			wsprintf(szTemp, "%s", gC_ci->IsChinese() ? "\263\311\271\246\243\241" : "Success!");
 			g_PrintColorStrOut(x+180, y+170, szTemp,gpC_base->m_item_name_pi, RGB_WHITE,RGB_BLACK);				
 		} 
 		else if ( m_bDead )
 		{
-			wsprintf(szTemp,"Dead!");
+			wsprintf(szTemp, "%s", gC_ci->IsChinese() ? "\323\316\317\267\312\247\260\334\243\241" : "Dead!");
 			g_PrintColorStrOut(x+180, y+170, szTemp,gpC_base->m_item_name_pi, RGB_WHITE,RGB_RED);				
 		}
 
-		wsprintf(szTemp,(*g_pGameStringTable)[STRING_MESSAGE_SEARCHING_MINE].GetString(),m_MineCount,m_FlagCount);
+		wsprintf(szTemp, gC_ci->IsChinese() ? "\265\330\300\327\327\334\312\375\243\272\045\144\241\241\322\321\261\352\274\307\243\272\045\144" :
+			(*g_pGameStringTable)[STRING_MESSAGE_SEARCHING_MINE].GetString(), m_MineCount, m_FlagCount);
 		g_PrintColorStrOut(x+20, y+205, szTemp, gpC_base->m_item_desc_pi, RGB_WHITE, RGB_BLACK);
 		g_FL2_ReleaseDC();
 	}
@@ -16485,13 +16483,14 @@ void	C_VS_UI_QUEST_MANAGER::RunQuestFail_or_Sucess(const XMLTree *pElement, int 
 				_TempAttr = pElement2->GetAttribute("targetitem");
 				if(NULL != _TempAttr)
 				{
-					int TempItemType = _TempAttr->ToInt();
-					int TempDescriptionID = (*g_pItemTable)[ITEM_CLASS_GQUEST_ITEM][TempItemType].DescriptionFrameID;
-					if(0 != TempDescriptionID)
+					const int itemType = _TempAttr->ToInt();
+					const auto& items = (*g_pItemTable)[ITEM_CLASS_GQUEST_ITEM];
+					if (itemType >= 0 && itemType < items.GetSize())
 					{
+						const auto& item = items[itemType];
 						IsShowItemDescription = true;
-						NpcID = TempDescriptionID;
-						Sender = (*g_pItemTable)[ITEM_CLASS_GQUEST_ITEM][TempItemType].HName.GetString();
+						NpcID = item.DescriptionFrameID;
+						Sender = item.HName.GetString();
 					}
 				}
 			}
@@ -16645,13 +16644,14 @@ void	C_VS_UI_QUEST_MANAGER::RunGQuestExcuteElement(DWORD qID, BYTE bCondition, W
 					_TempAttr = pElement3->GetAttribute("targetitem");
 					if(NULL != _TempAttr)
 					{
-						int TempItemType = _TempAttr->ToInt();
-						int TempDescriptionID = (*g_pItemTable)[ITEM_CLASS_GQUEST_ITEM][TempItemType].DescriptionFrameID;
-						if(0 != TempDescriptionID)
+						const int itemType = _TempAttr->ToInt();
+						const auto& items = (*g_pItemTable)[ITEM_CLASS_GQUEST_ITEM];
+						if (itemType >= 0 && itemType < items.GetSize())
 						{
+							const auto& item = items[itemType];
 							IsShowItemDescription = true;
-							NpcID = TempDescriptionID;
-							Sender = (*g_pItemTable)[ITEM_CLASS_GQUEST_ITEM][TempItemType].HName.GetString();
+							NpcID = item.DescriptionFrameID;
+							Sender = item.HName.GetString();
 						}
 					}
 				}
@@ -16801,6 +16801,15 @@ void	C_VS_UI_QUEST_LIST::Finish()
 	gpC_window_manager->DisappearWindow(this);	
 }
 
+namespace
+{
+void DrawQuestLabel(int left, int top, int width, const char* text)
+{
+	auto& font = gpC_base->m_chatting_pi;
+	g_PrintColorStr(left + (width - g_GetStringWidth(text, font.hfont)) / 2, top, text, font, RGB_WHITE);
+}
+}
+
 void	C_VS_UI_QUEST_LIST::Show()
 {
 	int ScrPos = m_pC_scroll_bar->GetScrollPos();
@@ -16808,7 +16817,8 @@ void	C_VS_UI_QUEST_LIST::Show()
 	if(gpC_base->m_p_DDSurface_back->Lock())
 	{	
 		gpC_global_resource->DrawDialogLocked4(x, y, w, h, GetAttributes()->alpha);
-		m_pImage_Spk->BltLocked(x+115, y+7+m_OustersOffset, C_VS_UI_QUEST_MANAGER::QUEST_LIST_TITLE);
+		if (!gC_ci->IsChinese())
+			m_pImage_Spk->BltLocked(x+115, y+7+m_OustersOffset, C_VS_UI_QUEST_MANAGER::QUEST_LIST_TITLE);
 		
 		if(m_TabID == 0)
 			m_pImage_Spk->BltLocked(x+4, y+30, C_VS_UI_QUEST_MANAGER::TAB_BUTTON_PROCESS);
@@ -16842,10 +16852,32 @@ void	C_VS_UI_QUEST_LIST::Show()
 		gpC_base->m_p_DDSurface_back->Unlock();
 	}
 		
+	if (gC_ci->IsChinese())
+	{
+		RECT progress = {x + 15, y + 32, x + 61, y + 45};
+		RECT complete = {x + 72, y + 32, x + 124, y + 45};
+		RECT title = {x + 93, y + 47, x + 125, y + 63};
+		RECT status = {x + 223, y + 47, x + 257, y + 63};
+		const WORD selected = CDirectDraw::Color(9, 7, 6);
+		const WORD inactive = CDirectDraw::Color(6, 5, 4);
+		gpC_base->m_p_DDSurface_back->FillRect(&progress, m_TabID == 0 ? selected : inactive);
+		gpC_base->m_p_DDSurface_back->FillRect(&complete, m_TabID == 0 ? inactive : selected);
+		gpC_base->m_p_DDSurface_back->FillRect(&title, inactive);
+		gpC_base->m_p_DDSurface_back->FillRect(&status, inactive);
+	}
+
 	m_pC_scroll_bar->Show(x,y);
 	
 	if(g_FL2_GetDC())
 	{
+		if (gC_ci->IsChinese())
+		{
+			DrawQuestLabel(x + 36, y + 4 + m_OustersOffset, w - 72, "\310\316\316\361\301\320\261\355");
+			DrawQuestLabel(x + 15, y + 32, 46, "\275\370\320\320\326\320");
+			DrawQuestLabel(x + 72, y + 32, 52, "\322\321\315\352\263\311");
+			DrawQuestLabel(x + 93, y + 47, 32, "\261\352\314\342");
+			DrawQuestLabel(x + 223, y + 47, 34, "\327\264\314\254");
+		}
 		char szString[256] = "\0";
 
 		const static char* szQuestStatus[7]=
@@ -17348,7 +17380,8 @@ void	C_VS_UI_QUEST_DETAIL::Show()
 	if(gpC_base->m_p_DDSurface_back->Lock())
 	{	
 		gpC_global_resource->DrawDialogLocked4(x, y, w, h, GetAttributes()->alpha);
-		m_pImage_Spk->BltLocked(x+100, y+7+m_OustersOffset, C_VS_UI_QUEST_MANAGER::QUEST_DETAIL_TITLE);
+		if (!gC_ci->IsChinese())
+			m_pImage_Spk->BltLocked(x+100, y+7+m_OustersOffset, C_VS_UI_QUEST_MANAGER::QUEST_DETAIL_TITLE);
 
 		m_pImage_Spk->BltLocked(x+5, y+26+m_OustersOffset, C_VS_UI_QUEST_MANAGER::QUEST_TITLE_BG);
 		m_pImage_Spk->BltLocked(x+5, y+46+m_OustersOffset, C_VS_UI_QUEST_MANAGER::QUEST_DETAIL_BG);
@@ -17367,6 +17400,8 @@ void	C_VS_UI_QUEST_DETAIL::Show()
 	ShowDesc(x,y);
 	if(g_FL2_GetDC())
 	{
+		if (gC_ci->IsChinese())
+			DrawQuestLabel(x + 36, y + 4 + m_OustersOffset, w - 72, "\310\316\316\361\317\352\307\351");
 		char szString[64];
 		sprintf(szString,"%s", m_szTitle.c_str());
 		if(strlen(szString)>40)
@@ -17900,7 +17935,8 @@ void	C_VS_UI_QUEST_MISSION::Show()
 	if(gpC_base->m_p_DDSurface_back->Lock())
 	{	
 		gpC_global_resource->DrawDialogLocked4(x, y, w, h, GetAttributes()->alpha);
-		m_pImage_Spk->BltLocked(x+110, y+7+m_OustersOffset, C_VS_UI_QUEST_MANAGER::QUEST_MISSION_TITLE);
+		if (!gC_ci->IsChinese())
+			m_pImage_Spk->BltLocked(x+110, y+7+m_OustersOffset, C_VS_UI_QUEST_MANAGER::QUEST_MISSION_TITLE);
 
 		m_pC_button_group->Show();
 		gpC_base->m_p_DDSurface_back->Unlock();
@@ -17920,6 +17956,8 @@ void	C_VS_UI_QUEST_MISSION::Show()
 	
 	if(g_FL2_GetDC())
 	{
+		if (gC_ci->IsChinese())
+			DrawQuestLabel(x + 36, y + 4 + m_OustersOffset, w - 72, "\310\316\316\361\304\277\261\352");
 		const static char* szQuestStatus[4]=
 		{
 			(*g_pGameStringTable)[UI_STRING_GQUEST_CAN_NOT].GetString(),// = "수행불가";
@@ -18405,7 +18443,8 @@ void	C_VS_UI_QUEST_ITEM::Show()
 	if(gpC_base->m_p_DDSurface_back->Lock())
 	{	
 		gpC_global_resource->DrawDialogLocked4(x, y, w, h, GetAttributes()->alpha);
-		m_pImage_Spk->BltLocked(x+115, y+7+m_OustersOffset, C_VS_UI_QUEST_MANAGER::QUEST_ITEM_TITLE);
+		if (!gC_ci->IsChinese())
+			m_pImage_Spk->BltLocked(x+115, y+7+m_OustersOffset, C_VS_UI_QUEST_MANAGER::QUEST_ITEM_TITLE);
 		if(GetAttributes()->alpha)
 		{
 //			m_pImage_Spk->BltLockedAlpha(x+5, y+35+m_OustersOffset, INVENTORY_SLOT,16);
@@ -18535,6 +18574,8 @@ void	C_VS_UI_QUEST_ITEM::Show()
 	
 	if(g_FL2_GetDC())
 	{
+		if (gC_ci->IsChinese())
+			DrawQuestLabel(x + 36, y + 4 + m_OustersOffset, w - 72, "\310\316\316\361\265\300\276\337");
 	
 		m_pC_button_group->ShowDescription();
 		g_FL2_ReleaseDC();

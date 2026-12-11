@@ -17,6 +17,7 @@
 #include "SkillDef.h"
 #include "SoundDef.h"
 #include "MGameStringTable.h"
+#include "Ci.h"
 
 #ifdef __GAME_CLIENT__
 	#include "DebugInfo.h"
@@ -753,9 +754,11 @@ bool ITEMCLASS_TABLE::LoadResource(ivfstream& file)
     reader.Rewind();
     reader.Skip(sizeof(classes));
     Release();
-    Init(classes);
+    Init(max(classes, static_cast<int>(ITEM_CLASS_GQUEST_ITEM) + 1));
     for (int category = 0; category < classes; ++category)
         m_pTypeInfo[category].LoadFromFile(file, legacy);
+    if (m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM].GetSize() == 0)
+        InitQuestItems(gC_ci && gC_ci->IsChinese());
     return true;
 }
 
@@ -22205,331 +22208,7 @@ ITEMCLASS_TABLE::ITEMCLASS_TABLE()
 	m_pTypeInfo[ITEM_CLASS_CORE_ZAP][3].Price	= 0;
 
 
-	//------------------------------------------------------------------
-	//	ITEM_CLASS_GQUEST_ITEM
-	//------------------------------------------------------------------
-	InitClass(ITEM_CLASS_GQUEST_ITEM, 27
-#if __CONTENTS(__QUEST_RENEWAL)
-		+3
-#endif
-		);
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].HName = "ºê¸®ÄÝ¶óÄ«½ºÀÇ ÆíÁö";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].EName = "Bricolakas's Letter";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].SetFrameID( 108, 70, 0  );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].SetDropFrameID( 108 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].SetGrid(1, 1);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].Price	= 0;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].HName = "¶ó¸£¹ÙÀÇ ÆíÁö";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].EName = "Larva's Letter";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].SetFrameID( 108, 70, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].SetDropFrameID( 108 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].SetGrid(1, 1);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].Price	= 0;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].HName = "º¸±ÞÇ¥";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].EName = "Supply Ticket";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].SetSoundID(SOUND_ITEM_MOVE_SCROLL,SOUND_ITEM_MOVE_SCROLL,SOUND_ITEM_MOVE_SCROLL,SOUND_ITEM_MOVE_SCROLL);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].SetFrameID(  118, 39, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].SetDropFrameID( 118 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].SetGrid(1, 1);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].Price	= 0;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].HName = "µ¥ÀÌÅÍ µð½ºÅ©";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].EName = "Data Disk";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].SetFrameID( 110, 66, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].SetDropFrameID( 110  );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].SetGrid(1, 1);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].Price	= 0;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].HName = "ÁýÇàÀÎÀÇ Ç÷¼® 1´Ü°è";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].EName = "Bloody Stone 1";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].SetFrameID( 876, 899, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].SetDropFrameID( 876  );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].SetGrid(2, 2);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].Price	= 0;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].HName = "ÁýÇàÀÎÀÇ Ç÷¼® 2´Ü°è";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].EName = "Bloody Stone 2";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].SetFrameID( 877, 900, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].SetDropFrameID( 877  );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].SetGrid(2, 2);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].Price	= 0;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].HName = "ÁýÇàÀÎÀÇ Ç÷¼® 3´Ü°è";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].EName = "Bloody Stone 3";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].SetFrameID( 878, 901, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].SetDropFrameID( 878  );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].SetGrid(2, 2);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].Price	= 0;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].HName = "±³°ü ¼öÃ¸ 1´Ü°è";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].EName = "Professor License 1";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].SetFrameID( 873, 896, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].SetDropFrameID( 873  );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].SetGrid(2, 2);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].Price	= 0;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].HName = "±³°ü ¼öÃ¸ 2´Ü°è";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].EName = "Professor License 2";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].SetFrameID( 874, 897, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].SetDropFrameID( 874  );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].SetGrid(2, 2);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].Price	= 0;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].HName = "±³°ü ¼öÃ¸ 3´Ü°è";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].EName = "Professor License 3";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].SetFrameID( 875, 898, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].SetDropFrameID( 875  );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].SetGrid(2, 2);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].Price	= 0;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].HName = "ÀÎµµÀÇ ³¯°³ 1´Ü°è";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].EName = "Guide Wing 1";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].SetFrameID( 879, 902, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].SetDropFrameID( 879  );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].SetGrid(2, 2);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].Price	= 0;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].HName = "ÀÎµµÀÇ ³¯°³ 2´Ü°è";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].EName = "Guide Wing 2";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].SetFrameID( 880, 903, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].SetDropFrameID( 880  );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].SetGrid(2, 2);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].Price	= 0;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].HName = "ÀÎµµÀÇ ³¯°³ 3´Ü°è";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].EName = "Guide Wing 3";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].SetFrameID( 881, 904, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].SetDropFrameID( 881  );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].SetGrid(2, 2);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].Price	= 0;
-
-	// 2004, 9, 13, sobeit add start - »óÀÚ..¶Ç-_-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].HName = "»¡°£»ö ¼±¹°»óÀÚ";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].EName = "Red Present Box";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].Description = "½Å±Ô »ý¼º Ä³¸¯ÅÍ¿¡°Ô Àû¿ëµÇ´Â ÀÌº¥Æ® ÀÔ´Ï´Ù. ·¹º§ 10ÀÌ»ó¸¸ ¿­ ¼ö ÀÖ½À´Ï´Ù.";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].SetSoundID( SOUND_XMAS_GIFTBOX, SOUND_XMAS_GIFTBOX, SOUNDID_NULL, SOUND_XMAS_GIFTBOX );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].SetFrameID( 833, 856, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].SetDropFrameID( 833 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].SetGrid(2, 2);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].Price	= 5000;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].HName = "ÁÖÈ²»ö ¼±¹°»óÀÚ";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].EName = "Orange Present Box";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].Description = "½Å±Ô »ý¼º Ä³¸¯ÅÍ¿¡°Ô Àû¿ëµÇ´Â ÀÌº¥Æ® ÀÔ´Ï´Ù. ·¹º§ 20ÀÌ»ó¸¸ ¿­ ¼ö ÀÖ½À´Ï´Ù.";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].SetSoundID( SOUND_XMAS_GIFTBOX, SOUND_XMAS_GIFTBOX, SOUNDID_NULL, SOUND_XMAS_GIFTBOX );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].SetFrameID( 899, 922, 0);	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].SetDropFrameID( 899 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].SetGrid(2, 2);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].Price	= 5000;
-	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].HName = "³ë¶õ»ö ¼±¹°»óÀÚ";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].EName = "Yellow Present Box";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].Description = "½Å±Ô »ý¼º Ä³¸¯ÅÍ¿¡°Ô Àû¿ëµÇ´Â ÀÌº¥Æ® ÀÔ´Ï´Ù. ·¹º§ 30ÀÌ»ó¸¸ ¿­ ¼ö ÀÖ½À´Ï´Ù.";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].SetSoundID( SOUND_XMAS_GIFTBOX, SOUND_XMAS_GIFTBOX, SOUNDID_NULL, SOUND_XMAS_GIFTBOX );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].SetFrameID( 836, 859, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].SetDropFrameID( 836 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].SetGrid(2, 2);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].Price	= 5000;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].HName = "ÃÊ·Ï»ö ¼±¹°»óÀÚ";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].EName = "Green Present Box";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].Description = "½Å±Ô »ý¼º Ä³¸¯ÅÍ¿¡°Ô Àû¿ëµÇ´Â ÀÌº¥Æ® ÀÔ´Ï´Ù. ·¹º§ 40ÀÌ»ó¸¸ ¿­ ¼ö ÀÖ½À´Ï´Ù.";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].SetSoundID( SOUND_XMAS_GIFTBOX, SOUND_XMAS_GIFTBOX, SOUNDID_NULL, SOUND_XMAS_GIFTBOX );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].SetFrameID( 835, 858, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].SetDropFrameID( 835 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].SetGrid(2, 2);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].Price	= 5000;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].HName = "ÆÄ¶õ»ö ¼±¹°»óÀÚ";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].EName = "Blue Present Box";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].Description = "½Å±Ô »ý¼º Ä³¸¯ÅÍ¿¡°Ô Àû¿ëµÇ´Â ÀÌº¥Æ® ÀÔ´Ï´Ù. ·¹º§ 50ÀÌ»ó¸¸ ¿­ ¼ö ÀÖ½À´Ï´Ù.";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].SetSoundID( SOUND_XMAS_GIFTBOX, SOUND_XMAS_GIFTBOX, SOUNDID_NULL, SOUND_XMAS_GIFTBOX );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].SetFrameID( 834, 857, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].SetDropFrameID( 834 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].SetGrid(2, 2);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].Price	= 5000;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].HName = "³²»ö ¼±¹°»óÀÚ";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].EName = "Deep Blue Present Box";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].Description = "½Å±Ô »ý¼º Ä³¸¯ÅÍ¿¡°Ô Àû¿ëµÇ´Â ÀÌº¥Æ® ÀÔ´Ï´Ù. ·¹º§ 60ÀÌ»ó¸¸ ¿­ ¼ö ÀÖ½À´Ï´Ù.";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].SetSoundID( SOUND_XMAS_GIFTBOX, SOUND_XMAS_GIFTBOX, SOUNDID_NULL, SOUND_XMAS_GIFTBOX );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].SetFrameID( 897, 920, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].SetDropFrameID( 897 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].SetGrid(2, 2);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].Price	= 5000;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].HName = "º¸¶ó»ö ¼±¹°»óÀÚ";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].EName = "Violet Present Box";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].Description = "½Å±Ô »ý¼º Ä³¸¯ÅÍ¿¡°Ô Àû¿ëµÇ´Â ÀÌº¥Æ® ÀÔ´Ï´Ù. ·¹º§ 70ÀÌ»ó¸¸ ¿­ ¼ö ÀÖ½À´Ï´Ù.";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].SetSoundID( SOUND_XMAS_GIFTBOX, SOUND_XMAS_GIFTBOX, SOUNDID_NULL, SOUND_XMAS_GIFTBOX );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].SetFrameID( 898, 921, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].SetDropFrameID( 898 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].SetGrid(2, 2);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].Price	= 5000;
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].HName = "°ËÀº»ö ¼±¹°»óÀÚ";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].EName = "Black Present Box";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].Description = "½Å±Ô »ý¼º Ä³¸¯ÅÍ¿¡°Ô Àû¿ëµÇ´Â ÀÌº¥Æ® ÀÔ´Ï´Ù. ·¹º§ 80ÀÌ»ó¸¸ ¿­ ¼ö ÀÖ½À´Ï´Ù.";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].SetSoundID( SOUND_XMAS_GIFTBOX, SOUND_XMAS_GIFTBOX, SOUNDID_NULL, SOUND_XMAS_GIFTBOX );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].SetFrameID( 896, 919, 0 );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].SetDropFrameID( 896 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].SetGrid(2, 2);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].Price	= 5000;
-	// 2004, 9, 13, sobeit add end - »óÀÚ..¶Ç-_-
-
-	// 2005, 1, 14, sobeit add start
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].HName = "½½·¹ÀÌ¾îÀÇ ±Øºñ¹®¼­";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].EName = "Top Secret Letter from EVE";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].SetFrameID( 976, 1010, 0  );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].SetDropFrameID( 976 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].SetGrid(1, 1);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].Price	= 0;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].SetDescriptionFrameID(952);
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].HName = "¹ìÆÄÀÌ¾îÀÇ È¸½Å¹®¼­";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].EName = "Reply from Vampire";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].SetFrameID( 975, 1009, 0  );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].SetDropFrameID( 975 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].SetGrid(1, 1);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].Price	= 0;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].SetDescriptionFrameID(951);
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].HName = "¹ìÆÄÀÌ¾îÀÇ ±Øºñ¹®¼­'";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].EName = "Top Secret Letter from Vampire";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].SetFrameID( 975, 1009, 0  );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].SetDropFrameID( 975 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].SetGrid(1, 1);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].Price	= 0;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].SetDescriptionFrameID(951);
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].HName = "½½·¹ÀÌ¾îÀÇ È¸½Å¹®¼­";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].EName = "Reply from EVE";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].SetFrameID( 976, 1010, 0  );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].SetDropFrameID( 976 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].SetGrid(1, 1);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].Price	= 0;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].SetDescriptionFrameID(952);
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].HName = "¶óºñ´Ï¾ÆÀÇ ÁõÇ¥";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].EName = "Labinia\'s Voucher";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].SetFrameID( 974, 1008, 0  );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].SetDropFrameID( 974 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].SetGrid(1, 1);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].Price	= 0;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].SetDescriptionFrameID(950);
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].HName = "¶ó¸£¹ÙÀÇ Àü°¥";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].EName = "Larba\'s Letter";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].SetFrameID( 973, 1007, 0  );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].SetDropFrameID( 973 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].SetGrid(1, 1);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].Price	= 0;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].SetDescriptionFrameID(949);
-
-#if __CONTENTS(__QUEST_RENEWAL)
-	itemType = 27;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].HName = "½âÀº ¹ÚÁãÀÇ ¸Ó¸®";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].EName = "Rotten Bat's Head";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetFrameID( 1209, 1250, 0  );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetDropFrameID( 1209 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetGrid(1, 1);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Price	= 0;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType++].SetDescriptionFrameID(949);
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].HName = "Á×Àº ¼öÈ£ÀÚÀÇ ¿µÈ¥";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].EName = "Dead Guardian's spirit";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetFrameID( 1210, 1251, 0  );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetDropFrameID( 1210 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetGrid(1, 1);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Price	= 0;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType++].SetDescriptionFrameID(949);
-
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].HName = "¹«°øÈÆÀå";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].EName = "The Order of Military Merit";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Description = "";
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetFrameID( 1208, 1249, 0  );	
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetDropFrameID( 1208 );
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetGrid(1, 1);
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Weight = 1;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Price	= 0;
-	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType++].SetDescriptionFrameID(949);
-
-#endif
+	InitQuestItems(false);
 
 	// 2005, 1, 14, sobeit add end
 
@@ -26731,7 +26410,7 @@ ITEMCLASS_TABLE::ITEMCLASS_TABLE()
 	//
 
 	// ÇØ°ñ ´ëÃ¼¿ë º¸¼®			(271, 285) 2002.5.25
-	// ¿ùµåÄÅ ÀÌº¥Æ®¿ë Ãà±¸°ø	(272, 286) 
+	// ¿ùµåÄÅ ÀÌº¥Æ®¿ë Ãà±¸°ø	(272, 286)
 
 	// 2002.6.7 ¼º¹°µé
 	// ·Ò¸áÀÇ ÈÆÀå				(274, 288)
@@ -26795,7 +26474,7 @@ ITEMCLASS_TABLE::ITEMCLASS_TABLE()
 	// Á¤·É¼® ºÒ 5°³			(513, 527)
 	// Áöµµ						(514, 528)
 	// ÀÌ°ÍÀú°Í					(596, 610)
-	
+
 	// ¾Æ¿ì½ºÅÍÁî Ææ´øÆ®,¼­Å¬¸´,¾Ï½º¹êµå (626, 640);
 	// ¾Æ¿ì½ºÅÍÁî ÀÌ°ÍÀú°Í 53	(679, 693)
 	// ¾Æ¿ì½ºÅÍÁî Áª			(680, 694)
@@ -26817,14 +26496,14 @@ ITEMCLASS_TABLE::ITEMCLASS_TABLE()
 	// ³×ÀÌ¹Ö Ææ¾ÆÀÌÅÛ 2Á¾		 (866, 889)
 	// Áúµå·¹ ÆæÅÏÆ®µî 2Á¾ 		 (868, 891)
 	// Áúµå·¹ ÄÚ¾îÀì 4Á¾ 		 (872, 895)
-	// Äù½ºÆ® ¾ÆÀÌÅÛ 9Á¾		 (881, 904);	
-	// ¼ÕÀÇ ¿ù°è°ü				 (882, 905);	
+	// Äù½ºÆ® ¾ÆÀÌÅÛ 9Á¾		 (881, 904);
+	// ¼ÕÀÇ ¿ù°è°ü				 (882, 905);
 	// ³ë¶õ »çÅÁ, ³ì»ö»çÅÁ		 (884, 907)
 	// °ø¼ºÀü Æ®·¦,Àå¾Ö¹° 11Á¾	 (895, 918) µå·³Åë, »ï°¢´ëa, »ï°¢´ëb, »ï°¢´ëc, Àå¾Ö¹°a, Àå¾Ö¹°b, ¿ÀÅäÅÍ·¿, Å©·¹ÀÌ¸ð¾î, ·£µå¸¶ÀÎ,ÇÃ·¹Á®½ºÅ×ÀÌ, ¸ó½ºÅÍº¼
 	//À½ ÀÌº¥Æ®»óÀÚ 4Á¾, ¼ÛÆí3Á¾   (902, 925) °ËÁ¤»ö¼±¹°»óÀÚ,³²»ö¼±¹°»óÀÚ,º¸¶ó»ö¼±¹°»óÀÚ,ÁÖÈ²»ö¼±¹°»óÀÚ,²Ü¼ÛÆí,¾¦¼ÛÆí,Èò¼ÛÆí
-	// 130 ·¹º§ ½½·¹ÀÌÀÌ ¾ÆÀÌÅÛ Ãß°¡      
-	// 130 ·¹º§ ¹ìÆÄÀÌ¾î ¾ÆÀÌÅÛ Ãß°¡       
-	// 130 ·¹º§ ¾Æ¿ì½ºÅÍÁî ¾ÆÀÌÅÛ Ãß°¡       
+	// 130 ·¹º§ ½½·¹ÀÌÀÌ ¾ÆÀÌÅÛ Ãß°¡
+	// 130 ·¹º§ ¹ìÆÄÀÌ¾î ¾ÆÀÌÅÛ Ãß°¡
+	// 130 ·¹º§ ¾Æ¿ì½ºÅÍÁî ¾ÆÀÌÅÛ Ãß°¡
 	// ºí·¯µå¹ÙÀÌºí»çÀÎ 12Á¾ Ãß°¡ (939, 975) // ÀÎº¥ ÀÌ¹ÌÁö¸¸ Ãß°¡ ÇßÀ½
 	// µå·¡°ï ¾ÆÀÌ(940,976)
 	// ¼ö´É ´ë¹Ú ±â¿ø¾ÆÀÌÅÛ(941,977)
@@ -26837,6 +26516,335 @@ ITEMCLASS_TABLE::ITEMCLASS_TABLE()
 
 	// º¹Á¶¸®( 978,1012) ±îÁö
 	// ¸¶ÄÏ Ãß°¡ ¾ÆÀÌÅÛ 6Á¾( ¸ÖÆ¼ÆÑ,  ¿»·Î¿ì ½ºÅæ, ¿À¿À¶ó ½ºÅæ 4Á¾(º¸Åë,³ì»ö,³ë¶û,º¸¶ó))- ( 984,1018) ±îÁö
+#endif
+}
+
+void ITEMCLASS_TABLE::InitQuestItems(bool chinese)
+{
+	//------------------------------------------------------------------
+	// Built-in quest item metadata for resource sets without this class.
+	//------------------------------------------------------------------
+	InitClass(ITEM_CLASS_GQUEST_ITEM, 27
+#if __CONTENTS(__QUEST_RENEWAL)
+		+3
+#endif
+		);
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].HName = chinese ? "²¼Àï¿ÆÀ­¿¨Ë¹µÄÐÅ" : "ºê¸®ÄÝ¶óÄ«½ºÀÇ ÆíÁö";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].EName = "Bricolakas's Letter";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].SetFrameID( 108, 70, 0  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].SetDropFrameID( 108 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].SetGrid(1, 1);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][0].Price	= 0;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].HName = chinese ? "À­¶û°ÍµÄÐÅ" : "¶ó¸£¹ÙÀÇ ÆíÁö";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].EName = "Larva's Letter";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].SetFrameID( 108, 70, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].SetDropFrameID( 108 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].SetGrid(1, 1);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][1].Price	= 0;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].HName = chinese ? "²¹¸øÈ¯" : "º¸±ÞÇ¥";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].EName = "Supply Ticket";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].SetSoundID(SOUND_ITEM_MOVE_SCROLL,SOUND_ITEM_MOVE_SCROLL,SOUND_ITEM_MOVE_SCROLL,SOUND_ITEM_MOVE_SCROLL);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].SetFrameID(  118, 39, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].SetDropFrameID( 118 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].SetGrid(1, 1);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][2].Price	= 0;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].HName = chinese ? "Êý¾ÝÅÌ" : "µ¥ÀÌÅÍ µð½ºÅ©";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].EName = "Data Disk";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].SetFrameID( 110, 66, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].SetDropFrameID( 110  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].SetGrid(1, 1);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][3].Price	= 0;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].HName = chinese ? "ÑªÊ¯Ò»" : "ÁýÇàÀÎÀÇ Ç÷¼® 1´Ü°è";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].EName = "Bloody Stone 1";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].SetFrameID( 876, 899, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].SetDropFrameID( 876  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].SetGrid(2, 2);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][4].Price	= 0;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].HName = chinese ? "ÑªÊ¯¶þ" : "ÁýÇàÀÎÀÇ Ç÷¼® 2´Ü°è";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].EName = "Bloody Stone 2";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].SetFrameID( 877, 900, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].SetDropFrameID( 877  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].SetGrid(2, 2);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][5].Price	= 0;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].HName = chinese ? "ÑªÊ¯Èý" : "ÁýÇàÀÎÀÇ Ç÷¼® 3´Ü°è";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].EName = "Bloody Stone 3";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].SetFrameID( 878, 901, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].SetDropFrameID( 878  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].SetGrid(2, 2);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][6].Price	= 0;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].HName = chinese ? "½ÌÊÚÐí¿ÉÖ¤Ò»" : "±³°ü ¼öÃ¸ 1´Ü°è";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].EName = "Professor License 1";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].SetFrameID( 873, 896, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].SetDropFrameID( 873  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].SetGrid(2, 2);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][7].Price	= 0;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].HName = chinese ? "½ÌÊÚÐí¿ÉÖ¤¶þ" : "±³°ü ¼öÃ¸ 2´Ü°è";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].EName = "Professor License 2";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].SetFrameID( 874, 897, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].SetDropFrameID( 874  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].SetGrid(2, 2);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][8].Price	= 0;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].HName = chinese ? "½ÌÊÚÐí¿ÉÖ¤Èý" : "±³°ü ¼öÃ¸ 3´Ü°è";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].EName = "Professor License 3";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].SetFrameID( 875, 898, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].SetDropFrameID( 875  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].SetGrid(2, 2);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][9].Price	= 0;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].HName = chinese ? "ÒýÂ·Ö®ÒíÒ»" : "ÀÎµµÀÇ ³¯°³ 1´Ü°è";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].EName = "Guide Wing 1";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].SetFrameID( 879, 902, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].SetDropFrameID( 879  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].SetGrid(2, 2);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][10].Price	= 0;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].HName = chinese ? "ÒýÂ·Ö®Òí¶þ" : "ÀÎµµÀÇ ³¯°³ 2´Ü°è";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].EName = "Guide Wing 2";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].SetFrameID( 880, 903, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].SetDropFrameID( 880  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].SetGrid(2, 2);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][11].Price	= 0;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].HName = chinese ? "ÒýÂ·Ö®ÒíÈý" : "ÀÎµµÀÇ ³¯°³ 3´Ü°è";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].EName = "Guide Wing 3";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL, SOUND_ITEM_MOVE_SCROLL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].SetFrameID( 881, 904, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].SetDropFrameID( 881  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].SetGrid(2, 2);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][12].Price	= 0;
+
+	// 2004, 9, 13, sobeit add start - »óÀÚ..¶Ç-_-
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].HName = chinese ? "ºìÉ«ÀñºÐ" : "»¡°£»ö ¼±¹°»óÀÚ";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].EName = "Red Present Box";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].Description = "½Å±Ô »ý¼º Ä³¸¯ÅÍ¿¡°Ô Àû¿ëµÇ´Â ÀÌº¥Æ® ÀÔ´Ï´Ù. ·¹º§ 10ÀÌ»ó¸¸ ¿­ ¼ö ÀÖ½À´Ï´Ù.";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].SetSoundID( SOUND_XMAS_GIFTBOX, SOUND_XMAS_GIFTBOX, SOUNDID_NULL, SOUND_XMAS_GIFTBOX );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].SetFrameID( 833, 856, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].SetDropFrameID( 833 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].SetGrid(2, 2);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][13].Price	= 5000;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].HName = chinese ? "³ÈÉ«ÀñºÐ" : "ÁÖÈ²»ö ¼±¹°»óÀÚ";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].EName = "Orange Present Box";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].Description = "½Å±Ô »ý¼º Ä³¸¯ÅÍ¿¡°Ô Àû¿ëµÇ´Â ÀÌº¥Æ® ÀÔ´Ï´Ù. ·¹º§ 20ÀÌ»ó¸¸ ¿­ ¼ö ÀÖ½À´Ï´Ù.";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].SetSoundID( SOUND_XMAS_GIFTBOX, SOUND_XMAS_GIFTBOX, SOUNDID_NULL, SOUND_XMAS_GIFTBOX );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].SetFrameID( 899, 922, 0);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].SetDropFrameID( 899 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].SetGrid(2, 2);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][14].Price	= 5000;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].HName = chinese ? "»ÆÉ«ÀñºÐ" : "³ë¶õ»ö ¼±¹°»óÀÚ";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].EName = "Yellow Present Box";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].Description = "½Å±Ô »ý¼º Ä³¸¯ÅÍ¿¡°Ô Àû¿ëµÇ´Â ÀÌº¥Æ® ÀÔ´Ï´Ù. ·¹º§ 30ÀÌ»ó¸¸ ¿­ ¼ö ÀÖ½À´Ï´Ù.";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].SetSoundID( SOUND_XMAS_GIFTBOX, SOUND_XMAS_GIFTBOX, SOUNDID_NULL, SOUND_XMAS_GIFTBOX );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].SetFrameID( 836, 859, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].SetDropFrameID( 836 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].SetGrid(2, 2);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][15].Price	= 5000;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].HName = chinese ? "ÂÌÉ«ÀñºÐ" : "ÃÊ·Ï»ö ¼±¹°»óÀÚ";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].EName = "Green Present Box";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].Description = "½Å±Ô »ý¼º Ä³¸¯ÅÍ¿¡°Ô Àû¿ëµÇ´Â ÀÌº¥Æ® ÀÔ´Ï´Ù. ·¹º§ 40ÀÌ»ó¸¸ ¿­ ¼ö ÀÖ½À´Ï´Ù.";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].SetSoundID( SOUND_XMAS_GIFTBOX, SOUND_XMAS_GIFTBOX, SOUNDID_NULL, SOUND_XMAS_GIFTBOX );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].SetFrameID( 835, 858, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].SetDropFrameID( 835 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].SetGrid(2, 2);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][16].Price	= 5000;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].HName = chinese ? "À¶É«ÀñºÐ" : "ÆÄ¶õ»ö ¼±¹°»óÀÚ";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].EName = "Blue Present Box";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].Description = "½Å±Ô »ý¼º Ä³¸¯ÅÍ¿¡°Ô Àû¿ëµÇ´Â ÀÌº¥Æ® ÀÔ´Ï´Ù. ·¹º§ 50ÀÌ»ó¸¸ ¿­ ¼ö ÀÖ½À´Ï´Ù.";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].SetSoundID( SOUND_XMAS_GIFTBOX, SOUND_XMAS_GIFTBOX, SOUNDID_NULL, SOUND_XMAS_GIFTBOX );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].SetFrameID( 834, 857, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].SetDropFrameID( 834 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].SetGrid(2, 2);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][17].Price	= 5000;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].HName = chinese ? "ÉîÀ¶ÀñºÐ" : "³²»ö ¼±¹°»óÀÚ";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].EName = "Deep Blue Present Box";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].Description = "½Å±Ô »ý¼º Ä³¸¯ÅÍ¿¡°Ô Àû¿ëµÇ´Â ÀÌº¥Æ® ÀÔ´Ï´Ù. ·¹º§ 60ÀÌ»ó¸¸ ¿­ ¼ö ÀÖ½À´Ï´Ù.";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].SetSoundID( SOUND_XMAS_GIFTBOX, SOUND_XMAS_GIFTBOX, SOUNDID_NULL, SOUND_XMAS_GIFTBOX );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].SetFrameID( 897, 920, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].SetDropFrameID( 897 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].SetGrid(2, 2);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][18].Price	= 5000;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].HName = chinese ? "×ÏÉ«ÀñºÐ" : "º¸¶ó»ö ¼±¹°»óÀÚ";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].EName = "Violet Present Box";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].Description = "½Å±Ô »ý¼º Ä³¸¯ÅÍ¿¡°Ô Àû¿ëµÇ´Â ÀÌº¥Æ® ÀÔ´Ï´Ù. ·¹º§ 70ÀÌ»ó¸¸ ¿­ ¼ö ÀÖ½À´Ï´Ù.";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].SetSoundID( SOUND_XMAS_GIFTBOX, SOUND_XMAS_GIFTBOX, SOUNDID_NULL, SOUND_XMAS_GIFTBOX );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].SetFrameID( 898, 921, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].SetDropFrameID( 898 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].SetGrid(2, 2);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][19].Price	= 5000;
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].HName = chinese ? "ºÚÉ«ÀñºÐ" : "°ËÀº»ö ¼±¹°»óÀÚ";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].EName = "Black Present Box";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].Description = "½Å±Ô »ý¼º Ä³¸¯ÅÍ¿¡°Ô Àû¿ëµÇ´Â ÀÌº¥Æ® ÀÔ´Ï´Ù. ·¹º§ 80ÀÌ»ó¸¸ ¿­ ¼ö ÀÖ½À´Ï´Ù.";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].SetSoundID( SOUND_XMAS_GIFTBOX, SOUND_XMAS_GIFTBOX, SOUNDID_NULL, SOUND_XMAS_GIFTBOX );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].SetFrameID( 896, 919, 0 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].SetDropFrameID( 896 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].SetGrid(2, 2);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][20].Price	= 5000;
+	// 2004, 9, 13, sobeit add end - »óÀÚ..¶Ç-_-
+
+	// 2005, 1, 14, sobeit add start
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].HName = chinese ? "EVEÃÜÁî" : "½½·¹ÀÌ¾îÀÇ ±Øºñ¹®¼­";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].EName = "Top Secret Letter from EVE";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].SetFrameID( 976, 1010, 0  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].SetDropFrameID( 976 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].SetGrid(1, 1);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].Price	= 0;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][21].SetDescriptionFrameID(952);
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].HName = chinese ? "Ñª×å»ØÐÅ" : "¹ìÆÄÀÌ¾îÀÇ È¸½Å¹®¼­";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].EName = "Reply from Vampire";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].SetFrameID( 975, 1009, 0  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].SetDropFrameID( 975 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].SetGrid(1, 1);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].Price	= 0;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][22].SetDescriptionFrameID(951);
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].HName = chinese ? "Ñª×åÃÜÁî" : "¹ìÆÄÀÌ¾îÀÇ ±Øºñ¹®¼­'";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].EName = "Top Secret Letter from Vampire";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].SetFrameID( 975, 1009, 0  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].SetDropFrameID( 975 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].SetGrid(1, 1);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].Price	= 0;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][23].SetDescriptionFrameID(951);
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].HName = chinese ? "EVE»ØÐÅ" : "½½·¹ÀÌ¾îÀÇ È¸½Å¹®¼­";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].EName = "Reply from EVE";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].SetFrameID( 976, 1010, 0  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].SetDropFrameID( 976 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].SetGrid(1, 1);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].Price	= 0;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][24].SetDescriptionFrameID(952);
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].HName = chinese ? "À­Î¬ÄÝæ«µÄÆ¾Ö¤" : "¶óºñ´Ï¾ÆÀÇ ÁõÇ¥";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].EName = "Labinia\'s Voucher";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].SetFrameID( 974, 1008, 0  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].SetDropFrameID( 974 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].SetGrid(1, 1);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].Price	= 0;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][25].SetDescriptionFrameID(950);
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].HName = chinese ? "À­¶û°ÍµÄÐÅ" : "¶ó¸£¹ÙÀÇ Àü°¥";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].EName = "Larba\'s Letter";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].SetFrameID( 973, 1007, 0  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].SetDropFrameID( 973 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].SetGrid(1, 1);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].Price	= 0;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][26].SetDescriptionFrameID(949);
+
+#if __CONTENTS(__QUEST_RENEWAL)
+	int itemType = 27;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].HName = chinese ? "¸¯ÀÃòùòðµÄÍ·" : "½âÀº ¹ÚÁãÀÇ ¸Ó¸®";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].EName = "Rotten Bat's Head";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetFrameID( 1209, 1250, 0  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetDropFrameID( 1209 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetGrid(1, 1);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Price	= 0;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType++].SetDescriptionFrameID(949);
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].HName = chinese ? "ÍöÁéÊØÎÀÖ®»ê" : "Á×Àº ¼öÈ£ÀÚÀÇ ¿µÈ¥";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].EName = "Dead Guardian's spirit";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetFrameID( 1210, 1251, 0  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetDropFrameID( 1210 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetGrid(1, 1);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Price	= 0;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType++].SetDescriptionFrameID(949);
+
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].HName = chinese ? "¾ü¹¦Ñ«ÕÂ" : "¹«°øÈÆÀå";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].EName = "The Order of Military Merit";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Description = "";
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetSoundID( SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUND_ITEM_MOVE_SCROLL, SOUNDID_NULL );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetFrameID( 1208, 1249, 0  );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetDropFrameID( 1208 );
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].SetGrid(1, 1);
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Weight = 1;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType].Price	= 0;
+	m_pTypeInfo[ITEM_CLASS_GQUEST_ITEM][itemType++].SetDescriptionFrameID(949);
+
 #endif
 }
 

@@ -7,6 +7,7 @@
 #include "Statement.h"
 #include <stdio.h>
 #include <mysql/mysql.h>
+#include <mysql/errmsg.h>
 #include "Result.h"
 #include "Assert.h"
 #include "Mutex.h"
@@ -39,6 +40,7 @@ Statement::Statement()
 
 Statement::Statement (char * fmt , ... ) 
 	throw (Error )
+	: Statement()
 {
 	__BEGIN_TRY
 
@@ -95,6 +97,15 @@ Statement::~Statement()
 //
 //////////////////////////////////////////////////////////////////////
 
+namespace
+{
+bool isLostConnection(unsigned int error)
+{
+	return error == CR_SERVER_GONE_ERROR || error == CR_SERVER_LOST ||
+		error == CR_SERVER_LOST_EXTENDED;
+}
+}
+
 Result * Statement::executeQuery () 
 	throw (SQLQueryException , Error )
 {
@@ -109,38 +120,33 @@ Result * Statement::executeQuery ()
 		m_pResult = NULL;
 	}
 
+	m_nAffectedRows = 0;
+	m_InsertID = 0;
 	beginProfileEx("ZPM_QUERY");
 
-	if (mysql_real_query(m_pConnection->getMYSQL(), m_Statement.c_str() , m_Statement.size() ) != 0 )
-	{
-		cout << "Stmt::EQ real Query Error" << endl;
-		cout << "Stmt [" << m_Statement << "]" << endl;
-		cout << getError() << endl;
+	std::lock_guard<std::mutex> lock(m_pConnection->m_QueryMutex);
+	m_pConnection->ensureConnected();
+	MYSQL* mysql = m_pConnection->getMYSQL();
 
-		throw SQLQueryException(getError() );
-	}
-
-	MYSQL_RES * pResult = mysql_store_result(m_pConnection->getMYSQL());
-	
-	// 쿼리 결과값이 NULL일 경우는 update문이거나 에러이다.
-	if (pResult != NULL)
+	const int queryError = mysql_real_query(mysql, m_Statement.c_str(), m_Statement.size());
+	MYSQL_RES* result = queryError ? NULL : mysql_store_result(mysql);
+	if (!result && (queryError || mysql_errno(mysql) || mysql_field_count(mysql)))
 	{
-		m_pResult = new Result(pResult, m_Statement);
-	}
-	else 
-	{
-		//if (mysql_num_fields(m_pConnection->getMYSQL() ) != 0 )
-		if (mysql_field_count(m_pConnection->getMYSQL() ) != 0 )
+		const string error = mysql_error(mysql);
+		if (isLostConnection(mysql_errno(mysql)))
 		{
-			cerr << "Stmt::EQ Unknown Error > " << getError() << endl;
-
-			throw SQLQueryException(getError() );
+			m_pConnection->loseConnection(error);
+			// The server may have applied this statement before the reply was lost.
+			throw SQLDatabaseUnavailable(error, true);
 		}
-		else
-		{
-			m_nAffectedRows = mysql_affected_rows(m_pConnection->getMYSQL());
-		}
+		throw SQLQueryException(error);
 	}
+
+	m_InsertID = static_cast<uint>(mysql_insert_id(mysql));
+	if (result)
+		m_pResult = new Result(result, m_Statement);
+	else
+		m_nAffectedRows = static_cast<uint>(mysql_affected_rows(mysql));
 
 	endProfileEx("ZPM_QUERY");
 
@@ -241,6 +247,6 @@ void Statement::setStatement (char * fmt , ... )
 uint Statement::getInsertID() const throw()
 {
 	__BEGIN_TRY
-	return mysql_insert_id( m_pConnection->getMYSQL() );
+	return m_InsertID;
 	__END_CATCH
 }

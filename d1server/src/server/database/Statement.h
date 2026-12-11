@@ -85,6 +85,7 @@ private:
 
 	// insert, update, delete 했을 때 영향을 받은 row 의 개수
 	uint m_nAffectedRows;
+	uint m_InsertID = 0;
 
 };
 

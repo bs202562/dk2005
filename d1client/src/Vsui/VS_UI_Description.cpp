@@ -2722,16 +2722,13 @@ void	_Skill_Description_Show(Rect rect, void * void_ptr, long left, long right)
 	g_PrintColorStr(px, py, szSkillName, gpC_base->m_item_name_pi, RGB_WHITE);
 
 	py += NORMAL_FONT_Y_GAP;
-	std::string SkillEName;
-	SkillEName = "(";
-	if( bEnable )
-		SkillEName += (*g_pSkillInfoTable)[left].GetName();
-	else
-		SkillEName += szTemp2;
-	SkillEName += ")";
-
-	g_PrintColorStr(px, py, SkillEName.c_str(), gpC_base->m_item_desc_pi, RGB_GRAY);
-	py += NORMAL_FONT_Y_GAP;
+	if (!gC_ci->IsChinese())
+	{
+		const std::string englishName = std::string("(") +
+			(bEnable ? (*g_pSkillInfoTable)[left].GetName() : szTemp2) + ")";
+		g_PrintColorStr(px, py, englishName.c_str(), gpC_base->m_item_desc_pi, RGB_GRAY);
+		py += NORMAL_FONT_Y_GAP;
+	}
 
 	if( !bEnable )
 	{
@@ -3166,15 +3163,13 @@ void	_SkillTree_Description_Show(Rect rect, void * void_ptr, long left, long rig
 	g_PrintColorStr(px, py, szSkillName, gpC_base->m_item_name_pi, RGB_WHITE );
 
 	py += NORMAL_FONT_Y_GAP;
-	std::string SkillEName;
-	SkillEName = "(";
-	if( bEnable )
-		SkillEName += (*g_pSkillInfoTable)[left].GetName();
-	else
-		SkillEName += szTemp2;
-	SkillEName += ")";
-	g_PrintColorStr(px, py, SkillEName.c_str(), gpC_base->m_item_desc_pi, RGB_GRAY);
-	py += NORMAL_FONT_Y_GAP;
+	if (!gC_ci->IsChinese())
+	{
+		const std::string englishName = std::string("(") +
+			(bEnable ? (*g_pSkillInfoTable)[left].GetName() : szTemp2) + ")";
+		g_PrintColorStr(px, py, englishName.c_str(), gpC_base->m_item_desc_pi, RGB_GRAY);
+		py += NORMAL_FONT_Y_GAP;
+	}
 	int vx;
 
 	if( !bEnable ) 

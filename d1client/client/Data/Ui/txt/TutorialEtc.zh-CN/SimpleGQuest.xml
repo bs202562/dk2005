@@ -1,0 +1,867 @@
+<?xml version="1.0" encoding="GBK"?>
+<QuestList>
+	<Quest id="101">
+		<Title>在黑暗中睁开双眼</Title>
+		<Script sender="布里科拉卡斯">好吧,你想感觉到新得的力量吗?后后......但你力量还没有弱点,在这种状态下,你不得不走出城堡,你就不能生存,但现在在同一场展上,你没有机会教你,但你自己能证明可能的话,我会教你。 1楼层等,你现在也可能受苦,让那里的垃圾处理,时间来的时候我会叫你。</Script>
+		<Happen replay="false">
+			<Race race="VAMPIRE" />
+			<Level max="3" />
+		</Happen>
+		<CompleteMessage sender="布里科拉卡斯" target="92">好吧......好吧!你那里的风,血的气味,是很有用的,我把力量交给你。</CompleteMessage>
+		<Complete>
+			<Level min="6" index="1">等级 6 以上</Level>
+		</Complete>
+		<FailMessage sender="布里科拉卡斯" target="92">怎么办?这就是如何成为人类的猎人。</FailMessage>
+		<Fail>
+			<Time limit="30" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveVampireExp amount="100" />
+			<GiveMoney amount="10000" />
+		</Reward>
+	</Quest>
+	<Quest id="102">
+		<Title>觉醒为吸血鬼</Title>
+		<Script sender="丽贝卡">吸血鬼小!你为什么还拒绝血的诱惑? 
+难道人们在头脑中沉浸的恶人道德是关心吗?在自己想要而放弃人类胜利的主题上,他们仍然关心这种事,在恶人世界的记忆是无用的,我们一群人的强大力量不只是生来,通过生命的源头的血,我们的力量就变得更加强大,为了变得强大,我们必须喝血。</Script>
+		<Happen replay="false">
+			<Race race="VAMPIRE" />
+			<Level min="3" max="5" />
+		</Happen>
+		<CompleteMessage sender="丽贝卡" target="255">现在你已经习惯了正确的吸血吗? 之后,你还必须在战斗中总是记住吸血,现在让你得到你把东西交给村里的卡康。</CompleteMessage>
+		<Complete>
+			<BloodDrain num="20" index="1">%s吸血回收: %d / 20会议</BloodDrain>
+		</Complete>
+		<FailMessage sender="丽贝卡" target="255">是的,我希望......在变成 ?? 底后,你会后悔的,没用。</FailMessage>
+		<Fail>
+			<Time limit="15" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveItem class="SERUM" type="0" num="9" />
+			<GiveVampireExp amount="100" />
+		</Reward>
+	</Quest>
+	<Quest id="103">
+		<Title>说服拉尔瓦</Title>
+		<Script sender="布里科拉卡斯">主人,你越来越多地想着你成长,你很满意,当然,你相信你将来也不会看到你放弃期望的样子,但有时也会发现愚蠢的男人,那些得到了一个人的优秀力量,甚至是人类的时候,不忘记的男人,拉尔巴拉的男人,因为他正在帮助这些男人,这件事发生了,主人不知道你用什么想法不把他推下来,当然拉尔巴的力量是不可忽视的,如果他能把力量推下来,那就更强大了,那就更强大了,那就更强大了,那就更强大了,那就更强大了,那就更强大了,那就更强大了,那就更强大了,那就更强大了,那就更强大了,那就更强大了,那就更强大了,那就更强大了,那就更强大了,那就更强大了,那就更强大了,那就更强大了,那就更强大了,那就更强大了,那就更强大了,那就强大了,那就强大了,那就强大了,那就强大了,那就强大了,</Script>
+		<Happen replay="false">
+			<Race race="VAMPIRE" />
+			<Level min="10" max="14" />
+		</Happen>
+		<Complete>
+			<SayNPC name="布里科拉卡斯" target="92" index="1">收到布里克拉卡斯的信</SayNPC>
+			<GiveQuestItem id="0" />
+			<SayNPC name="拉尔瓦" target="368" index="2">给拉尔巴写信。</SayNPC>
+			<Message index="3">我把布里科拉卡斯的信传递出来,试着说服,但为什么拉尔瓦只是毫不说话地向我说话,拉尔瓦只是在他的手中拿出他的信,并要求他把它传递给布里科拉卡斯。</Message>
+			<LoseQuestItem id="0" />
+			<GiveQuestItem id="1" />
+			<GiveVampireExp amount="200" />
+
+			<SayNPC name="布里科拉卡斯" target="92" index="4">给布里克拉卡斯写信</SayNPC>
+			<Script sender="布里科拉卡斯" target="92" index="5">这是真的,我不知道如何勇敢做出这样的决定,如果这样做,有一天会体验到师父的愤怒......好吧,我还是努力,让我继续忠实地为师父服务。</Script>
+			<LoseQuestItem id="1" />
+			<GiveVampireExp amount="200" />
+		</Complete>
+		<FailMessage sender="布里科拉卡斯" target="92">不要太过分,我觉得你太过分了。</FailMessage>
+		<Fail>
+			<Killed num="1" index="1">不能在交付过程中死亡。</Killed>
+		</Fail>
+		<Reward>
+			<GiveItem class="VAMPIRE_WEAPON" type="1" option="STR+3" />
+			<GiveVampireExp amount="100" />
+		</Reward>
+	</Quest>
+	<Quest id="104">
+		<Title>驯服野兽</Title>
+		<Script sender="卡昆" target="220">与反抗低层主题的人相比,其他动物是服从的,当然不是因为这样,所以不是所有人都是有用的,在伊斯兰地区,从前有种植的树枝,这些人只是很容易走路,人也说他们使用这些人,起初是走路,但我只会用,这些人喜欢肉堆,不要忘记准备。</Script>
+		<Happen replay="false">
+			<Race race="VAMPIRE" />
+			<Level min="20" max="20" />
+		</Happen>
+		<CompleteMessage sender="卡昆" target="220">现在看起来不太有用,但如果不断培养,就有相当的 ?? 子,如果好好,也会影响你的能力,但到哪里都应该很幸运,但也许你是那个患有弱病的人,如果你给林波的卡帕蒂尼看,你会好好看。</CompleteMessage>
+		<Complete>
+			<TamePet num="1" index="1">走路,救了乌尔弗。</TamePet>
+		</Complete>
+		<FailMessage sender="卡昆" target="220">克克克,真的很可怕,没有一个可怕的动物走路......你能在这里生存吗?</FailMessage>
+		<Fail>
+			<Time limit="20" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveItem class="PET_FOOD" type="3" num="5" />
+			<GiveItem class="VAMPIRE_WEAPON" type="2" option="DAM+3" />
+		</Reward>
+	</Quest>
+	<Quest id="105" type="tutorial">
+		<Title>恶魔的契约</Title>
+		<HappenRegion zoneid="22" x="230" y="231" />
+		<RewardMessage>名称: 莉莉斯·杰拉(Lilith Jera)
+Option: VIS+2
+Exp: 200
+Money: 10,000吉尔德</RewardMessage>
+		<Script sender="恶魔">好吧,里利斯的力量回来了吗?之后......我的声音对你的男孩听起来很生动,但你还不值得见我,如果你拒绝我的话,你就成为秘密代理人的玩具,在现在的同情情况下,你没有机会教你,但你自己向战士的可能性,里利斯的伟大教训会与你同在,但只有一个条件,你必须从现在开始与我签约,然后你必须在我签约之前去里利斯的布里卡斯,并开始接受基本设备和资金,并开始与我签约,你不会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你会说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,你说什么,</Script>
+		<Happen replay="false">
+			<Race race="VAMPIRE" />
+			<Level min="4" />
+		</Happen>
+		<CompleteMessage sender="恶魔" target="1022">好吧,这是我的礼物,我会帮助你在任务中,如果你被夺走或失去,你的生命就是我的,这就是我的指示,我的指示就是你的血,不要忘记我的话。 </CompleteMessage>
+		<Complete>
+			<SayNPC name="布里科拉卡斯" target="92" index="1">对布里克拉卡斯说话</SayNPC>
+		</Complete>
+		<FailMessage sender="恶魔" target="1022">那是你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你,我必定要追你。 </FailMessage>
+		<Fail>
+		</Fail>
+		<Reward>
+			<GiveVampireExp amount="200" />
+			<GiveMoney amount="10000" />
+			<GiveItem class="VAMPIRE_AMULET" type="15" option="VIS+2" limitedtime="2592000" />
+		</Reward>
+	</Quest>
+	<Quest id="106" type="adventure">
+		<Title>占领地下据点</Title>
+		<HappenRegion zoneid="22" x="230" y="231" />
+		<RewardMessage>(重定向自域名无随机武器)
+名称: 利利斯·萨夫·努克尔(Lilith SAV Knuckle)
+Option: STR+3 / INT+3</RewardMessage>
+		<Script sender="恶魔">现在你和我可以通过合同随时随地指示我的任务,你已经与我签约了,你会更好地知道没有逃避的路,你会给任何人发言的时刻死亡,所以你会很高兴,我会先试着确保里利斯预言的战士是对的,你会看到这里的丹尼,垃圾太多了,按照我的指示,让怪物的脖子拿起!然后你会看到你所拥有的珠宝流血,很重要,如果你不确认,我会很失望,你现在不要忘记我的财产!</Script>
+		<Happen replay="false">
+			<Race race="VAMPIRE" />
+			<Level min="7" />
+			<EnterZone ZoneID="1003" />
+		</Happen>
+		<CompleteMessage sender="恶魔" target="1022">哦,你比想想更有能力,不要忘记我总是看着你,这份奖励是我给的,所以你要让我更快乐!</CompleteMessage>
+		<Complete>
+			<KillMonster num="5" sort="1" index="1">%s 切夫德巴迪头发狩猎: %d / 5 
+		    	<Target type="564" />
+			</KillMonster>
+		</Complete>
+		<FailMessage sender="恶魔" target="1022">你的男人需要更大的痛苦,需要死亡吗?</FailMessage>
+		<Fail>
+			<Time limit="60" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<Random>
+	    		<GiveItem class="VAMPIRE_WEAPON" type="25" option="STR+3" limitedtime="2592000" />
+	    		<GiveItem class="VAMPIRE_WEAPON" type="25" option="INT+3" limitedtime="2592000" />
+			</Random>
+		</Reward>
+	</Quest>
+	<Quest id="107" type="charge">
+		<Title>拉尔瓦的喜好</Title>
+		<HappenRegion zoneid="23" x="130" y="86" />
+		<RewardMessage>老鼠翼 20狗(Bat Wing)
+No. 108 开启Quest</RewardMessage>
+		<Script sender="恶魔">现在我要下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下下</Script>
+		<Happen replay="false">
+			<Race race="VAMPIRE" />
+			<Level min="11" />
+		</Happen>
+		<CompleteMessage sender="拉尔瓦" target="368">是啊,你是利利斯的后裔吗?但是你怎么把那可怕的头发带到呢?事实上,这是我收集的材料之一,有几个人知道......好吧,你不需要现在,但也许以后会发生紧紧的事情,请把它拿好。</CompleteMessage>
+		<Complete>
+			<GiveQuestItem id="27" />
+			<SayNPC name="拉尔瓦" target="368" index="1">对拉尔巴说话。</SayNPC>
+			<LoseQuestItem id="27" />
+		</Complete>
+		<FailMessage sender="恶魔" target="1022">为什么回来了? 是的! 老鼠头已经消失了? 到底是什么? 这个愚蠢的男人!</FailMessage>
+		<Fail>
+		</Fail>
+		<Reward>
+			<GiveItem class="VAMPIRE_ETC" type="1" num="20" limitedtime="2592000" />
+			<StartOtherQuest id="108" />
+       	</Reward>
+	</Quest>
+	<Quest id="108" type="charge">
+		<Title>令人厌恶的任务</Title>
+		<HappenRegion zoneid="23" x="130" y="86" />
+		<RewardMessage>名称: 利利斯·斯利佩里罗夫(Lilith Slipery Robe)
+Option: ATTR+2
+利利特普鲁姆时钟(Lilith Plume Cloak)
+Option: ATTR+2 (南方/ 南方)</RewardMessage>
+		<Script sender="恶魔">现在我要给你的任务,最近出现了让我种植不舒服的男人,事实上,他们是我可以轻易处理的非常简单的男人,但你也是一个不好的存在!如果他们不对抗,你甚至不值得和我谈话!最近在林波森南东地区,他们是像我们一样的眼睛和探测垃圾的男人,也许在哪里接受低级训练,用眼光,他们似乎在哪里使用眼光,他们在林波森南东地区去,把脏的人拿出来!林波森南东点,你必须快速处理我! 然后开始努力! </Script>
+		<Happen replay="false">
+			<Race race="VAMPIRE" />
+			<Level min="11" />
+			<CompleteQuest id="107" />	
+		</Happen>
+		<CompleteMessage sender="恶魔" target="1022">将来会做出更残酷的任务,请小心......哈哈</CompleteMessage>
+		<Complete>
+			<KillMonster num="5" sort="1" index="1">%s 芯片 儿童 头发 猎物: %d / 5
+		              <Target type="567" />
+			</KillMonster>
+		</Complete>
+		<FailMessage sender="恶魔" target="1022">那是不值得失望的可怜的男人!如果不在我眼前消失,我会杀了你!</FailMessage>
+		<Fail>
+			<Time limit="60" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveItem class="VAMPIRE_COAT" type="26" option="ATTR+2" limitedtime="2592000" />
+       	</Reward>
+	</Quest>
+	<Quest id="109" type="adventure">
+		<Title>绘制血色地图</Title>
+		<HappenRegion zoneid="14" x="196" y="240" />
+		<RewardMessage>名称: 利利斯 反太阳戒(Lilith Anti-Sun Ring) 2狗狗
+Option: RES+1</RewardMessage>
+		<Script sender="恶魔">你的上次任务做得很好,拉尔瓦也喜欢我的礼物,上次任务只是为了赞扬,但因为你做了一件事,你不自豪,因为你没有足够的,现在你会很快死,哈哈,然后不要让下次任务,这个任务是很危险的,你已经在时间限制下按照指示狩猎了芯片级怪物,但一切都没有例外。 里利斯的战士,因为他的强大,他的生命会落下,甚至从地狱里回来,但他从外面手中活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地狱里活着,从地</Script>
+		<Happen replay="false">
+			<Race race="VAMPIRE" />
+		    <Level min="16" />
+	        <EnterZone ZoneID="14" />
+		</Happen>
+		<CompleteMessage sender="恶魔" target="1022">努力了,不要让你得到一份奖励,但请记住,我没有做好赞美,然后,请安静地等待我的声音,直到下一个任务被授予,永远不要忘记,无论在哪里,我都在看! 哈哈!</CompleteMessage>
+		<Complete>
+			<KillMonster num="5" sort="1" index="1">%s 芯片阿尔坎头发狩猎: %d / 5 
+		              <Target type="469" />
+			</KillMonster>
+		</Complete>
+		<FailMessage sender="恶魔" target="1022">还能否在我想要的能力之外?你想看到地狱的火味吗?</FailMessage>
+		<Fail>
+			<Time limit="60" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveItem class="VAMPIRE_RING" type="16" option="RES+1" limitedtime="2592000" />
+			<GiveItem class="VAMPIRE_RING" type="16" option="RES+1" limitedtime="2592000" />
+       	</Reward>
+	</Quest>
+	<Quest id="110" type="adventure">
+		<Title>恶魔的召唤</Title>
+		<HappenRegion zoneid="33" x="206" y="190" />
+		<RewardMessage>塞伯罗斯的封印(Cerberus’s seal) 5狗狗
+卡布拉卡姆的心脏B1(Heart of Cabracam B1) 4狗狗
+No. 111 开启Quest </RewardMessage>
+		<Script sender="恶魔">若你还活着!你就走过一个战士的步骤,以实现里利斯的荣耀,但你还没有足够的,你在我的城堡里,在这个意义上,我再试一次你的能力,我的细胞全能的能力,我抓住了人类人移动,在一个民众,在德罗贝塔的废水场附近,一个愚蠢的吸血鬼,隐藏了重要的东西,而人类人发现了它,位置是你在地图上,我没有时间,所以我用了你,我用了我的细胞全能的能力,我抓住了人类人移动,在一个民众,在德罗贝塔的废水场附近,一个愚蠢的吸血鬼,在一个民众中,我发现了它,在一个民众中,我发现了它,在一个民众中,我发现了它。</Script>
+		<Happen replay="false">
+			<Race race="VAMPIRE" />
+		    <Level min="21" />
+	        <EnterZone ZoneID="22" />
+		</Happen>
+		<CompleteMessage sender="恶魔" target="1022">好吧,你就接下来的指示吧。 </CompleteMessage>
+		<Complete>
+			<TouchWayPoint zoneid="33" x="206" y="190" index="1">德罗贝塔 南东 X=206, Y=190 寻找区域</TouchWayPoint>
+		</Complete>
+		<FailMessage sender="恶魔" target="1022">没想到你会失败,但你不是真的很可笑,如果愚蠢的男人在我眼前回来,我会杀了你!</FailMessage>
+		<Fail>
+			<Killed num="3" index="1">正在进行 3会议不应该死。</Killed>
+			<IllegalWarp index="2">禁止使用</IllegalWarp>
+			<Time limit="20" index="3">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveItem class="COMMON_QUEST_ITEM" type="6" num="5" />
+			<GiveItem class="COMMON_QUEST_ITEM" type="12" num="4" />
+			<StartOtherQuest id="111" />
+       	</Reward>
+	</Quest>
+	<Quest id="111" type="charge">
+		<Title>黑暗战士</Title>
+		<HappenRegion zoneid="22" x="219" y="230" />
+		<RewardMessage>塞伯罗斯的封印(Cerberus’s seal) 20狗狗
+Exp: 3000
+Money: 50,000吉尔德</RewardMessage>
+		<Script sender="恶魔">工作了! 好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事好事1走到楼上,拿着人类人拿着那张可爱的卡布拉卡姆,因为他有很贵的东西,要进去,就必须带这封信给利姆波森西北部的贝莱戈斯特,然后进去,把弱势四个周围的人和力量聚集在一起,以我所赐的这心,让老板比他们先抓住,如果我抓住他,就可以得到一个伟大的奥西里斯的证据,这证据是不适合你这样的人的珍贵,但特别不给你!如果我得到证据,我会给你一个特别的奖金! 然后,我会把他带到地狱! 然后,我会把他带到地狱! 1可以留在楼上的时间 1不要忘记时间!</Script>
+		<Happen replay="false">
+			<Race race="VAMPIRE" />
+		    <Level min="21" />
+			<CompleteQuest id="110" />	
+		</Happen>
+		<CompleteMessage sender="恶魔" target="1022">是的,我只是在做这件事吗?我只是在做这件事吗?</CompleteMessage>
+		<Complete>
+			<KillMonster num="1" sort="2" index="1">%s卡布拉卡姆狩猎: %d / 1会议 
+		              <Target type="1021" />
+			</KillMonster>
+		</Complete>
+		<FailMessage sender="恶魔" target="1022">有一点预期,但也没说话,不管怎样,我承认我受苦,去找受伤的地方,或者去治好,因为他似乎是无用的男人。</FailMessage>
+		<Fail>
+		</Fail>
+		<Reward>
+			<GiveItem class="COMMON_QUEST_ITEM" type="6" num="20" />
+			<GiveVampireExp amount="3000" />
+			<GiveMoney amount="50000" />
+       	</Reward>
+	</Quest>
+
+	<Quest id="201">
+		<Title>生存训练</Title>
+		<Script sender="凯撒">你是这次转派的新兵吗? 这种,无论情况如何紧急,总部也急于发送没有训练的士兵,现在要把命令部送出去,这将不止是给吸血鬼吃饭,好,特别是在部队内特种训练场上不要让硬训练,现在就让坦尼亚接受训练场的指导,主要特种训练将随后进行。</Script>
+		<Happen replay="false">
+			<Race race="SLAYER" />
+			<Level max="3" />
+		</Happen>
+		<CompleteMessage sender="凯撒" target="17">好吧,我要在本日的初级教育,现在就准备好。</CompleteMessage>
+		<Complete>
+			<Level min="5" index="1">等级 5 以上</Level>
+		</Complete>
+		<FailMessage sender="泰莉" target="302">这是,又一个酷刑员出生了,这样年轻的未来,我几乎会受到杰克教师的相当酷刑,如果真的很困难,我还会买到一个补充品。</FailMessage>
+		<Fail>
+			<Time limit="50" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveDomainExp amount="100" />
+			<GiveMoney amount="10000" />
+		</Reward>
+	</Quest>
+	<Quest id="202">
+		<Title>训练没有终点</Title>
+		<Script sender="扎克">现在,你已经成为一个能学习的水平,只有一个技能,只要用得好,就能轻易地引领战斗,而且,只要经常使用技能,就能快速成长,一旦想看到你的技能,无论技能如何,就让你去看到XX级。</Script>
+		<Happen replay="false">
+			<Race race="SLAYER" />
+			<Level min="5" max="5" />
+		</Happen>
+		<CompleteMessage sender="扎克" target="16">好,比想想的更有能力,我似乎还能在未来做得足够的救援,如果我拿到纳西的付费报价,我会得到报价。</CompleteMessage>
+		<Complete>
+			<SkillLevel min="3" index="1">斯基尔级3以上月亮</SkillLevel>
+		</Complete>
+		<FailMessage sender="扎克" target="16">看你......你到底在做什么,你知道我们面对的是静静站着的无情的父亲吗?这里不是玩乐园,心灵直直走是好事!</FailMessage>
+		<Fail>
+			<Time limit="20" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveQuestItem id="2" />
+			<SayNPC name="南希" target="303" index="1">拿出报价,去纳西拿出报价。</SayNPC>
+			<Message index="2">收到供品。</Message>
+			<GiveDomainExp amount="100" />
+			<GiveItem class="POTION" type="1" num="9" />
+			<GiveItem class="POTION" type="1" num="9" />
+			<GiveItem class="POTION" type="1" num="9" />
+			<GiveItem class="POTION" type="1" num="9" />
+			<GiveItem class="POTION" type="1" num="9" />
+			<GiveItem class="POTION" type="6" num="9" />
+			<GiveItem class="POTION" type="6" num="9" />
+			<GiveItem class="POTION" type="6" num="9" />
+			<GiveItem class="POTION" type="6" num="9" />
+			<GiveItem class="POTION" type="6" num="9" />
+		</Reward>
+	</Quest>
+	<Quest id="203">
+		<Title>回收情报资料</Title>
+		<Script sender="凯撒">阿军的搜索部队一直在进行间谍调查吸血鬼的本地,但最近发生了从调查位于费罗纳州北西部的吸血鬼的本地的人员的通信中断事件,可能是被杀的,但他收集的资料必须恢复,因为它与敌人的本地接近,需要一个分离的周围,确认他的最后发送是伊斯兰北西坐标 67, 58 是的,因为摩托车的噪音可以吸引吸血鬼的注意力,所以在这个任务中,我们将禁止使用摩托车。</Script>
+		<Happen>
+			<Race race="SLAYER" />
+			<Level min="15" max="19" />
+		</Happen>
+		<Complete>
+			<TouchWayPoint zoneid="12" x="58" y="48" type="636" dir="1" index="1">数据磁盘恢复</TouchWayPoint>
+			<Message sender="凯撒" target="17" index="2">幸运的是,他不是吸血鬼......如果得到数据,就立即撤回,让他交给坦尼亚。</Message>
+			<GiveQuestItem id="3" />
+			<GiveDomainExp amount="200" />
+			<SayNPC name="塔妮娅" target="26" index="3">向坦尼亚发送磁盘</SayNPC>
+			<Message sender="凯撒" target="17" index="2">好吧,你回来了,很努力,然后到下一个任务完成个人保养。 </Message>
+			<LoseQuestItem id="3" />
+			<GiveDomainExp amount="200" />
+		</Complete>
+		<FailMessage sender="凯撒" target="17">这是一个错误,你把信息回收等重要任务交给了你一样的新发送者,我不会根据任务失败的文件,好......从上方看来我得到了文件。</FailMessage>
+		<Fail>
+			<Killed num="1" index="1">行事时不应该死。</Killed>
+			<RideMotorcycle index="2">禁止使用摩托车。</RideMotorcycle>
+		</Fail>
+		<Reward>
+			<GiveItem class="RING" type="2" option="STR+2" />
+		</Reward>
+	</Quest>
+	<Quest id="204">
+		<Title>军犬训练指南</Title>
+		<Script sender="史密斯">居住在伊斯兰的野生山谷被报道通过训练可以作为军兵使用,当然有军兵将有助于进行行动,从现在开始,军兵将使军兵训练任务完成,首先要抓住山谷,山谷将非常喜欢肉,所以不要忘记准备。</Script>
+		<Happen replay="false">
+			<Race race="SLAYER" />
+			<Level min="20" max="20" />
+		</Happen>
+		<CompleteMessage sender="史密斯" target="103">??  ?? 的成功,首先要做军兵合格性检查,所以要回到部队,部队的特里将进行检查。</CompleteMessage>
+		<Complete>
+			<TamePet num="1" index="1">狗的训练。</TamePet>
+		</Complete>
+		<FailMessage sender="史密斯" target="103">那就没想到,你怎么能抓到吸血鬼呢?你想知道,你怎么能成为EVE的成员,没有完成这个简单的任务。</FailMessage>
+		<Fail>
+			<Time limit="20" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveItem class="PET_FOOD" type="3" num="5" />
+			<GiveItem class="HELM" type="4" option="HP+2" />
+		</Reward>
+	</Quest>
+	<Quest id="205" type="tutorial">
+		<Title>成为秘密特工</Title>
+		<HappenRegion zoneid="12" x="218" y="96" />
+		 <RewardMessage>名称:Valkirie中间带(Valkirie Medium Belt)
+Option: HP+2
+Exp: 200
+Money: 10,000雷</RewardMessage>
+		<Script sender="秘密行动指挥官">祝你被任命为EVE的秘密代理人,我是新的指挥官,负责秘密代理人的技能和任务,我的名字即将知道,现在我不知道我是谁,你的神灵喜欢,不管怎样,我必须在未来通过所有的测试,但在新秘密代理系统通过时,你会承担更危险的任务,你会成为一个真正的海兰德,现在情况非常紧张,但当它发生时,你会知道为什么你从一开始就训练球,然后你必须在未来测试中接受所有必要的设备和训练,但当你开始训练我,你必须在所有事情上,以便你可以接受必要的基本设备和训练!</Script>
+		<Happen replay="false">
+			<Race race="SLAYER" />
+			<Level min="4" />
+		</Happen>
+		<CompleteMessage sender="秘密行动指挥官" target="1021">您正在认真训练,好吧,不要错过训练,准备下一个测试!</CompleteMessage>
+		<Complete>
+			<SayNPC name="扎克" target="16" index="1">跟杰克说话。</SayNPC>
+		</Complete>
+		<FailMessage sender="秘密行动指挥官" target="1021">要放弃神圣的使命? </FailMessage>
+		<Fail>
+		</Fail>
+		<Reward>
+			<GiveDomainExp amount="200" />
+			<GiveMoney amount="10000" />
+			<GiveItem class="BELT" type="9" option="HP+2" limitedtime="2592000" />
+		</Reward>
+	</Quest>
+	<Quest id="206" type="adventure">
+		<Title>第一次训练</Title>
+		<HappenRegion zoneid="12" x="220" y="103" />
+		<RewardMessage>(域名巴尔基里武器)
+Option: STR+3 / INT+3
+Bonus Exp: 400</RewardMessage>
+		<Script sender="秘密行动指挥官">祝你成为EVE的正式代理人,你在任何时候,在任何地方,我都可以为你提供任务的系统,这就是我作为一个特殊代理人和指挥官,专门为你提供信息而制作的,这就是安全规定的方法,所以你要保持密切! 然后我要下载你的第一命令,你要进入虚拟训练场,试试你的能力,你要与更强大的男人作斗争,在有限的时间内,你要追逐任务指示的芯片级怪物,不要忘记你还在训练!</Script>
+		<Happen replay="false">
+			<Race race="SLAYER" />
+			<Level min="7" />
+			<EnterZone ZoneID="12" />
+		</Happen>
+		<CompleteMessage sender="秘密行动指挥官" target="1021">哦,你比想想更有好技能,不要忘了我总是看着你,我似乎有足够的机会在未来作为秘密代理人来完成我的救援。</CompleteMessage>
+		<Complete>
+			<KillMonster num="10" sort="1" index="1">%s切夫德巴迪头发狩猎: %d / 10
+		    	<Target type="564" />
+			</KillMonster>
+		</Complete>
+		<FailMessage sender="秘密行动指挥官" target="1021">你的秘密不适合你吗?</FailMessage>
+		<Fail>
+			<Time limit="60" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveDomainExp amount="400" />
+            <OR>
+				<SlayerHighestSkillDomain domain="blade">
+	                <GiveItem class="BLADE" type="20" option="STR+3" limitedtime="2592000" />
+		        </SlayerHighestSkillDomain>
+
+	            <SlayerHighestSkillDomain domain="sword">
+	                <GiveItem class="SWORD" type="20" option="STR+3" limitedtime="2592000" />
+	            </SlayerHighestSkillDomain>
+
+	            <SlayerHighestSkillDomain domain="gun">
+	                <Random>
+	                    <GiveItem class="AR" type="20" option="DEX+3" limitedtime="2592000" />
+	                    <GiveItem class="SMG" type="18" option="DEX+3" limitedtime="2592000" />
+	                    <GiveItem class="SG" type="18" option="DEX+3" limitedtime="2592000" />
+	                    <GiveItem class="SR" type="20" option="DEX+3" limitedtime="2592000" />
+	                </Random>
+	            </SlayerHighestSkillDomain>
+
+	            <SlayerHighestSkillDomain domain="heal">
+	                <GiveItem class="CROSS" type="18" option="INT+3" limitedtime="2592000" />
+	            </SlayerHighestSkillDomain>
+
+	            <SlayerHighestSkillDomain domain="enchant">
+	                <GiveItem class="MACE" type="18" option="INT+3" limitedtime="2592000" />
+	            </SlayerHighestSkillDomain>
+            </OR>
+		</Reward>
+	</Quest>
+	<Quest id="207" type="charge">
+		<Title>寻找杰克</Title>
+		<HappenRegion zoneid="12" x="160" y="168" />
+		<RewardMessage>名称:Valkirie Scorpion Key(Valkirie Scorpion Key)
+No. 208 开启Quest</RewardMessage>
+		<Script sender="秘密行动指挥官">祝你能安全地通过测试,让训练到此刻完成,你现在必须秘密完成各种任务,当然,你会跟随很多困难,但你不会忘记,在所有过程之后,你会回到你的荣誉的标题! 然后我会正式给你作为一个秘密代理的第一个特殊任务, 首先你必须去找杰克,向杰克展示这个无空纪念碑,并要求特殊设备,他会帮助你作为一个秘密代理, 现在只是开始, 然后你必须去杰克的秘密代理, 让他接受我的任务!</Script>
+		<Happen replay="false">
+			<Race race="SLAYER" />
+			<Level min="11" />
+		</Happen>
+		<CompleteMessage sender="杰克" target="109">是的,你是完成训练的代理人!如果我完成了测试,我会带你想要的东西吗?好吧!请你得到奖励。</CompleteMessage>
+		<Complete>
+			<GiveQuestItem id="29" />
+			<SayNPC name="杰克" target="109" index="1">跟杰克说话。</SayNPC>
+			<LoseQuestItem id="29" />
+		</Complete>
+		<FailMessage sender="秘密行动指挥官" target="1021">为什么回来了?好吧?无空纪念碑消失了?只是一个不去杰克的神秘遗体,他完成了任务。</FailMessage>
+		<Fail>
+		</Fail>
+		<Reward>
+			<GiveItem class="KEY" type="17" limitedtime="2592000" />
+			<StartOtherQuest id="208" />
+       	</Reward>
+	</Quest>
+	<Quest id="208" type="charge">
+		<Title>艰巨的任务</Title>
+		<HappenRegion zoneid="12" x="160" y="168" />
+		<RewardMessage>名称:Valkirie Battle Suit M 瓦尔基里战斗套件(Valkirie Battle Suit M)
+Option: ATTR+1 / ATTR+1
+名称:Valkirie Battle Suit W 瓦尔基里战斗套件(Valkirie Leggings W)
+Option: ATTR+1 / ATTR+1(南方/ 南方)
+Bonus Exp: 1000</RewardMessage>
+		<Script sender="秘密行动指挥官">现在,我会给你的任务,军队的特殊特工自成立以来最快地对伊斯兰地区进行了探索,但最近对伊斯兰西北部地区进行调查的特工最近在这个地区进行了探索,与我们相同的目的,也许高训练的人似乎使用眼镜,他们必须去确认他们的主要出陆区,并将污&lt;unk&gt;的人赶出去,伊斯兰西北部点,杰克会得到礼物吗?他们必须用摩托车以比他们更快的速度来探索,然后开始任务!</Script>
+		<Happen replay="false">
+			<Race race="SLAYER" />
+			<Level min="11" />
+			<CompleteQuest id="207" />	
+		</Happen>
+		<CompleteMessage sender="秘密行动指挥官" target="1021">未来的任务也将不容易,请小心。</CompleteMessage>
+		<Complete>
+			<KillMonster num="10" sort="1" index="1">%s 芯片 儿童 头发 猎物: %d / 10 
+		              <Target type="567" />
+			</KillMonster>
+		</Complete>
+		<FailMessage sender="秘密行动指挥官" target="1021">恐惧吗?没有能力吗?不要让我不断失望!</FailMessage>
+		<Fail>
+			<Time limit="60" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveDomainExp amount="1000" />
+			<GiveItem class="COAT" type="30" option="ATTR+1" limitedtime="2592000" />
+			<GiveItem class="TROUSER" type="30" option="ATTR+1" limitedtime="2592000" />
+       	</Reward>
+	</Quest>
+	<Quest id="209" type="adventure">
+		<Title>荣耀地图</Title>
+		<HappenRegion zoneid="14" x="196" y="240" />
+		<RewardMessage>英文名称:Valkirie Aurous Ring 2狗狗
+Option: RES+1 / RES+1
+Bonus Exp: 2000 </RewardMessage>
+		<Script sender="秘密行动指挥官">我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们,我们的我们的我们,我们的我们,我们的我们的我们,我们的我们,我们的我们的我们,我们的我们,我们的我们的我们的我们,我们的我们,我们的我们的我们的我们,我们的我们的我们的我们,我们的我们,我们的我们,我们的我们的我们的我们,我们的我们的我们的我们,我们的我们的我们,我们的我们,我们的我们的我们的我们,我们的我们的我们的我们的我们的我们的我们,我们的我们的我们,我们的我们的我们的我们,我们的我们的我们的我们的我们的我们,我们的我们的我们的我们的我们的我们,我们的我们的我们,</Script>
+		<Happen replay="false">
+			<Race race="SLAYER" />
+		    <Level min="16" />
+	        <EnterZone ZoneID="14" />
+		</Happen>
+		<CompleteMessage sender="秘密行动指挥官" target="1021">要小心,直到下一个任务被交付。</CompleteMessage>
+		<Complete>
+			<KillMonster num="5" sort="1" index="1">%s 芯片阿尔坎头发狩猎: %d / 5
+		              <Target type="469" />
+			</KillMonster>
+		</Complete>
+		<FailMessage sender="秘密行动指挥官" target="1021">为什么你没有自慰?我还在想的能力之外?我想立刻打死你,但我会给你一个机会,但不要忘记我的耐心也有一个限制!</FailMessage>
+		<Fail>
+			<Time limit="60" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveDomainExp amount="2000" />
+			<GiveItem class="RING" type="16" option="RES+1" limitedtime="2592000" />
+			<GiveItem class="RING" type="16" option="RES+1" limitedtime="2592000" />
+       	</Reward>
+	</Quest>
+	<Quest id="210" type="adventure">
+		<Title>神秘指令</Title>
+		<HappenRegion zoneid="33" x="206" y="190" />
+		<RewardMessage>塞伯罗斯的封印(Cerberus’s seal) 5狗狗
+卡布拉卡姆的心脏B1(Heart of Cabracam B1) 4狗狗
+No. 211 开启Quest</RewardMessage>
+		<Script sender="秘密行动指挥官">要想起你,你可以说,你已经在巴基里行动的中心,将我们带到天堂的土地,但走的路仍然很艰难,很遥远! 这个行动是你能评估你的力量和能力的好机会, 根据最新信息,在一个民间的附近的德罗贝塔防御区, 说,在最近的传送行动中发现了被剥夺的物品, 准确的坐标是未知的,但你有GPS通信导航地图上显示的点没有时间, 用摩托车去, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御工作, 用防御, 用防御, 用防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御, 防御</Script>
+		<Happen replay="false">
+			<Race race="SLAYER" />
+		    <Level min="21" />
+	        <EnterZone ZoneID="12" />
+		</Happen>
+		<CompleteMessage sender="秘密行动指挥官" target="1021">是的,我要做,我要做下一个任务。</CompleteMessage>
+		<Complete>
+			<TouchWayPoint zoneid="33" x="206" y="190" index="1">德罗贝塔 南东 X=206, Y=190 寻找区域</TouchWayPoint>
+		</Complete>
+		<FailMessage sender="秘密行动指挥官" target="1021">没想到你失败了,但我真的很失望,你怎么办?</FailMessage>
+		<Fail>
+			<Killed num="3" index="1">正在进行 3会议不应该死。</Killed>
+			<IllegalWarp index="2">禁止使用直升机。</IllegalWarp>
+			<Time limit="20" index="3">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveItem class="COMMON_QUEST_ITEM" type="6" num="5" />
+			<GiveItem class="COMMON_QUEST_ITEM" type="12" num="4" />
+			<StartOtherQuest id="211" />
+       	</Reward>
+	</Quest>
+	<Quest id="211" type="charge">
+		<Title>深入黑暗地下</Title>
+		<HappenRegion zoneid="12" x="49" y="179" />
+		<RewardMessage>塞伯罗斯的封印(Cerberus’s seal) 20狗狗
+Exp: 3000
+Money: 50,000雷</RewardMessage>
+		<Script sender="秘密行动指挥官">努力了! 军! 您好回收了物品! 然后我会立即下令! 这次行动非常危险,以便快速回来! 您回收了物品, 立即在梅内格罗斯地下登山1要走到楼上,让老板打死! 卡布拉卡姆从前就打死了我们进去的代理人,以便忍受吸血鬼, 阿尔戈纳斯在战斗指挥部西部的指挥官, 把这封信带到门口, 然后用心召唤老板卡布拉卡姆, 与我们在地上沉没的代理人合作, 让他打死, 可怕,但如果他抓住他,他会得到一个伟大的卡利的证据, 证据不允许你去! 把老板打死, 和他回来, 就不会再给你一个特别的奖金! 和他说, 梅格尼! 1可以留在楼上的时间 1不要忘了,时间是! 然后活着回来!</Script>
+		<Happen replay="false">
+			<Race race="SLAYER" />
+		    <Level min="21" />
+			<CompleteQuest id="210" />	
+		</Happen>
+		<CompleteMessage sender="秘密行动指挥官" target="1021">要小心,直到下一个任务被交付。 </CompleteMessage>
+		<Complete>
+			<KillMonster num="1" sort="2" index="1">%s卡布拉卡姆狩猎: %d / 1会议 
+		              <Target type="1021" />
+			</KillMonster>
+		</Complete>
+		<FailMessage sender="秘密行动指挥官" target="1021">有一点预期,但到目前为止,这也是一个任务的群体,无论如何,我都很努力,受伤的地方,让歌曲接受治疗,只是休息。</FailMessage>
+		<Fail>
+		</Fail>
+		<Reward>
+			<GiveItem class="COMMON_QUEST_ITEM" type="6" num="20" />
+			<GiveDomainExp amount="3000" />
+			<GiveMoney amount="50000" />
+       	</Reward>
+	</Quest>
+
+	<Quest id="301">
+		<Title>夺回你的力量</Title>
+		<Script sender="马内斯库">愿圣自然的荣耀永远在一起,我很高兴,朋友,你的甜蜜的睡眠在吸血鬼的沉没中醒来,但你的力量仍然感到软弱,为了面对村外的破坏者,你可能需要时间来唤醒你的沉睡的力量,和长久的睡眠。 1它是可用的,但有时有弱势的存在会出现,你会能够对这些人一点点地打开你的力量,现在,没有时间,你必须很快恢复你的力量。</Script>
+		<Happen replay="false">
+			<Race race="OUSTERS" />
+			<Level max="3" />
+		</Happen>
+		<CompleteMessage sender="马内斯库" target="655">你的力量,我觉得有些是开放的,这样我们的力量就会变得更大,我们可以得到村里的拉比尼亚的帮助。</CompleteMessage>
+		<Complete>
+			<Level min="6" index="1">等级 6 月亮</Level>
+		</Complete>
+		<FailMessage sender="拉维尼娅" target="653">自然永远不会厌倦,你是自然的一部分,你也必须遵循自然的法则,让它更加激动人心。 </FailMessage>
+		<Fail>
+			<Time limit="20" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveMoney amount="10000" />
+			<GiveOustersExp amount="100" />
+		</Reward>
+	</Quest>
+	<Quest id="302">
+		<Title>力量之源：灵魂</Title>
+		<Script sender="拉维尼娅">人工教导对我们来说毫无意义,自然的能力如何发展,我们都必须根据自己的意志决定,但不要忘记,为了利用这种能力,需要灵魂的力量,不要忘记,保持灵魂的力量是不可耗尽的。</Script>
+		<Happen replay="false">
+			<Race race="OUSTERS" />
+			<Level min="3" max="5" />
+		</Happen>
+		<CompleteMessage sender="拉维尼娅" target="653">为了力量的开放,灵魂的吸收永远不会被遗忘,请利法蒂为他准备,这将有助于他未来的旅程。</CompleteMessage>
+		<Complete>
+			<BloodDrain num="20" index="1">%s吸烟回归: %d / 20会议</BloodDrain>
+		</Complete>
+		<FailMessage sender="拉维尼娅" target="653">不要以为吸烟是令人不安或残酷的事情,这是为了清理吸血鬼而不可避免的事情,但如果你不愿意,你不能强迫它。</FailMessage>
+		<Fail>
+			<Time limit="30" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveOustersExp amount="100" />
+			<GiveItem class="PUPA" type="1" num="9" />
+		</Reward>
+	</Quest>
+	<Quest id="303">
+		<Title>大地污染的威胁</Title>
+		<Script sender="希奥拉姆">被排斥的我们的亲属一直一直在期待着善良的自然,但人类和吸血鬼不断地污染了母亲的地球,现在仍在继续,更重要的是,我们银河系和附近的人工设施什么时候被吸血鬼摧毁,什么时候会成为威胁,我认为你可以看看那里的情况,因为丝绸的不稳定力量会产生不好的影响,所以丝绸的力量应该是好事,暂时封闭。</Script>
+		<Happen replay="false">
+			<Race race="OUSTERS" />
+			<Level min="10" max="14" />
+		</Happen>
+		<CompleteMessage sender="希奥拉姆" target="656">幸运的是,到目前为止还没有一个大威胁,但消息称破坏性吸血鬼继续在那里登陆并不是一个大担忧,需要更多的注意力。</CompleteMessage>
+		<Complete>
+			<TouchWayPoint zoneid="32" x="15" y="185" type="673" dir="2" index="1">德罗贝塔NW(15,185) 探索</TouchWayPoint>
+		</Complete>
+		<FailMessage sender="希奥拉姆" target="656">哦......你心中感觉到麻烦,如果那样,这件事似乎很困难处理,让未来不要忘记你需要知道如何统治自己,要统治自己,你必须知道自己。 </FailMessage>
+		<Fail>
+			<Killed num="1" index="1">行事时不死。</Killed>
+			<RideMotorcycle index="2">禁止使用丝绸</RideMotorcycle>
+		</Fail>
+		<Reward>
+			<GiveOustersExp amount="350" />
+			<GiveItem class="OUSTERS_COAT" type="1" option="STR+2" />
+		</Reward>
+	</Quest>
+	<Quest id="304">
+		<Title>新的伙伴</Title>
+		<Script sender="马内斯库">自然孕育的生灵愿意助我们一臂之力。入侵者使野犬的数量减少了，但幸存的野犬仍在等人帮助。如果你替它们找来食物，这段时间它们就会忠实地跟随你。</Script>
+		<Happen replay="false">
+			<Race race="OUSTERS" />
+			<Level min="20" max="20" />
+		</Happen>
+		<CompleteMessage sender="马内斯库" target="655">他们也是与自然相匹配的生命,你要作为助手培养他们的能力,共同生活,如果你是跟着你的人,你也要得到卡里萨斯的守护。</CompleteMessage>
+		<Complete>
+			<TamePet num="1" index="1">狗的训练。</TamePet>
+		</Complete>
+		<FailMessage sender="马内斯库" target="655">自然不是被强迫统治,如果我们想用力量获得一切,就不会与吸血鬼不同,对我们来说,与自然相处是最重要的,这次我们失败了,但请你慢慢地表现出自己正在好转。</FailMessage>
+		<Fail>
+			<Time limit="30" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveItem class="PET_FOOD" type="3" num="5" />
+			<GiveItem class="OUSTERS_CIRCLET" type="4" option="HP+2" />
+		</Reward>
+	</Quest>
+	<Quest id="305" type="tutorial">
+		<Title>大自然的愤怒</Title>
+		<HappenRegion zoneid="81" x="173" y="83" />
+		<RewardMessage>名称: 纳特尔的波浪(Nature's Wave Armsband)
+Option: HP+2
+Exp: 200
+Money: 10,000雅德</RewardMessage>
+		<Script sender="大自然的守护者">什么是做?我的尖叫声听不见?不存在不见,现在你必须倾听我的话,如果你拒绝我的话,我们只剩下毁灭,现在情况非常紧迫,但你自己试着得到自然的力量,如果你表现出这种意志,大自然的伟大力量会聚集在一起,但如果你想得到自然的力量,有条件,从现在开始,你必须跟我同行,遵循我的指示,你必须去灵魔斯村的利法蒂,并开始旅行,以获得基本设备和必要的资金,并开始你的同胞的灭亡!</Script>
+		<Happen replay="false">
+			<Race race="OUSTERS" />
+			<Level min="4" />
+		</Happen>
+		<CompleteMessage sender="大自然的守护者" target="1023">你听见了我的声音吗?我会给你一个礼物,在所有这些任务中,我会强烈地引导你,你永远不会被夺走或失去,这就像我的生活一样,我的指示就像所有人的生活一样,永远不要忘记我的话! </CompleteMessage>
+		<Complete>
+			<SayNPC name="里帕提" target="654" index="1">对里斯蒂说话。</SayNPC>
+		</Complete>
+		<FailMessage sender="大自然的守护者" target="1023">不要这么弱!我们只需要中间世界!同胞们!</FailMessage>
+		<Fail>
+		</Fail>
+		<Reward>
+			<GiveOustersExp amount="200" />
+			<GiveMoney amount="10000" />
+			<GiveItem class="OUSTERS_ARMSBAND" type="15" option="HP+2" limitedtime="2592000" />
+		</Reward>
+	</Quest>
+	<Quest id="306" type="adventure">
+		<Title>疾如风</Title>
+		<HappenRegion zoneid="81" x="173" y="83" />
+		<RewardMessage>(重定向自域名无随机武器)
+原名:Naturer's Raetra Chakram
+Option: STR+3
+名称: 纳希尔斯·拉克里马·里斯特莱特(Nature's Lacrima Wristlet)
+Option: INT+3</RewardMessage>
+		<Script sender="大自然的守护者">突然,你会对我的声音感到非常惊讶,但现在你和我可以通过合同,在任何时候,在任何地方,我可以指示任务,我的力量总是会帮助你,但你不应该告诉任何人这个事实! 然后我会让任务,这里的Dunjan有很多邪恶的生物,请按照我的指示,你可以把怪物打破! 然后你会看到你所拥有的地图在祝福中流动,你不应该确保它是非常重要的,你现在永远和我在一起,不要忘记!</Script>
+		<Happen replay="false">
+			<Race race="OUSTERS" />
+			<Level min="7" />
+			<EnterZone ZoneID="1311" />
+		</Happen>
+		<CompleteMessage sender="大自然的守护者" target="1023">想想的比想想的更好,不要忘了我一直在看着你,为了保护你,这份奖励是我给予的祝福,请你在未来继续发光!</CompleteMessage>
+		<Complete>
+			<KillMonster num="5" sort="1" index="1">%s 切夫德巴迪头发狩猎: %d / 5 
+		    	<Target type="564" />
+			</KillMonster>
+		</Complete>
+		<FailMessage sender="大自然的守护者" target="1023">你不知道什么是更大的痛苦?你想独自一人,用两只眼睛检查同胞的死亡?</FailMessage>
+		<Fail>
+			<Time limit="60" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<Random>
+	    		<GiveItem class="OUSTERS_CHAKRAM" type="20" option="STR+3" limitedtime="2592000" />
+	    		<GiveItem class="OUSTERS_WRISTLET" type="60" option="INT+3" limitedtime="2592000" />
+	    		<GiveItem class="OUSTERS_WRISTLET" type="61" option="INT+3" limitedtime="2592000" />
+	    		<GiveItem class="OUSTERS_WRISTLET" type="62" option="INT+3" limitedtime="2592000" />
+			</Random>
+		</Reward>
+	</Quest>
+	<Quest id="307" type="charge">
+		<Title>阿玛塔的礼物</Title>
+		<HappenRegion zoneid="81" x="173" y="83" />
+		<RewardMessage>名称: 纳特尔的波浪(Nature's Wave Armsband)
+Option: HP+2
+No. 208 开启Quest</RewardMessage>
+		<Script sender="大自然的守护者">最后,中间征服的任务开始了,大自然的伟大力量将引导你,首先,如果你现在去寻找阿马塔,他会帮助你克服所有成就,现在,这只是开始,然后,你可以把它带到灵魔斯村的阿马塔,并接受任务。</Script>
+		<Happen replay="false">
+			<Race race="OUSTERS" />
+			<Level min="11" />
+		</Happen>
+		<CompleteMessage sender="阿玛塔" target="657">努力了!未来还需要作为灵魔斯的战士更痛苦的痛苦,你会带我想要的东西吗?好吧!请你得到奖励。</CompleteMessage>
+		<Complete>
+			<GiveQuestItem id="28" />
+			<SayNPC name="阿玛塔" target="657" index="1">对阿玛塔说话。</SayNPC>
+			<LoseQuestItem id="28" />
+		</Complete>
+		<FailMessage sender="大自然的守护者" target="1023">为什么回来了?是的?灵魂消失了?为什么?</FailMessage>
+		<Fail>
+		</Fail>
+		<Reward>
+			<GiveItem class="OUSTERS_ARMSBAND" type="15" option="HP+2" limitedtime="2592000" />
+			<StartOtherQuest id="308" />
+       	</Reward>
+	</Quest>
+	<Quest id="308" type="charge">
+		<Title>利刃之风</Title>
+		<HappenRegion zoneid="23" x="130" y="86" />
+		 <RewardMessage>自然的斯普里特(Nature's Sprite's Coat)
+Option: ATTR+1
+自然的斯普里特鞋(Nature's Sprite's Boots)
+Option: ATTR+1</RewardMessage>
+		<Script sender="大自然的守护者">现在我要给你一个危险的任务,最近我们的灵魂已经对这个地区进行了探索,但最近在卡斯塔尔调查北西地区,最近有很多人在这个地区进行探索,以同样的目的,也许我认为高训练的人使用眼镜,他们必须去确认他们的主要出陆区,林波森南东地区,快速消灭污&lt;unk&gt;的人,使用受帮助的设备,以比他们更快的速度消灭他们,然后开始任务!</Script>
+		<Happen replay="false">
+			<Race race="OUSTERS" />
+			<Level min="11" />
+			<CompleteQuest id="307" />	
+		</Happen>
+		<CompleteMessage sender="大自然的守护者" target="1023">未来的任务也将永远不会容易,请小心。</CompleteMessage>
+		<Complete>
+			<KillMonster num="5" sort="1" index="1">%s 芯片 儿童 头发 猎物: %d / 5 
+		              <Target type="567" />
+			</KillMonster>
+		</Complete>
+		<FailMessage sender="大自然的守护者" target="1023">还没有感觉到我有能力......我没有感觉到吗?请加大力量!</FailMessage>
+		<Fail>
+			<Time limit="60" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveItem class="OUSTERS_COAT" type="15" option="ATTR+1" limitedtime="2592000" />
+			<GiveItem class="OUSTERS_BOOTS" type="15" option="ATTR+1" limitedtime="2592000" />
+       	</Reward>
+	</Quest>
+	<Quest id="309" type="adventure">
+		<Title>闪耀的徽章</Title>
+		<HappenRegion zoneid="14" x="196" y="240" />
+		<RewardMessage>名称: 纳希斯·艾波斯戒指(Nature's Mpos Ring)2狗狗
+Option: RES+1</RewardMessage>
+		<Script sender="大自然的守护者">最后一次任务是非常出色的,我听到阿马塔,但你做了一件事,所以你不应该自豪,你没有缺点,因为你在寻找时刻,黑暗的死亡的阴影即将到来,然后我会让你下一个任务,这个任务可能有点危险,你已经在有限的时间内按照指示狩猎了芯片级怪物,但一切都准备好有例外,但如果有大自然的力量,你可以在任何情况下生存! 生命会危险,但我已经相信你。 爱斯兰尼的SW的区域,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地,在那里有圣地</Script>
+		<Happen replay="false">
+			<Race race="OUSTERS" />
+		    <Level min="16" />
+	        <EnterZone ZoneID="14" />
+		</Happen>
+		<CompleteMessage sender="大自然的守护者" target="1023">求你努力,我会给你一份奖励,所以请安静地等待我的声音,直到下一个任务被授予,不要忘记,我随时随地守护你。</CompleteMessage>
+		<Complete>
+			<KillMonster num="5" sort="1" index="1">%s 芯片阿尔坎头发狩猎: %d / 5
+		              <Target type="469" />
+			</KillMonster>
+		</Complete>
+		<FailMessage sender="大自然的守护者" target="1023">还没有我想要的能力?请不要让我离开同胞!</FailMessage>
+		<Fail>
+			<Time limit="60" index="1">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveItem class="OUSTERS_RING" type="16" option="RES+1" limitedtime="2592000" />
+			<GiveItem class="OUSTERS_RING" type="16" option="RES+1" limitedtime="2592000" />
+       	</Reward>
+	</Quest>
+	<Quest id="310" type="adventure">
+		<Title>暴风地带</Title>
+		<HappenRegion zoneid="33" x="206" y="190" />
+        <RewardMessage>塞伯罗斯的封印(Cerberus’s seal) 5狗狗
+卡布拉卡姆的心脏B1(Heart of Cabracam B1) 4狗狗
+No. 211 开启Quest</RewardMessage>
+		<Script sender="大自然的守护者">你们努力了! 到目前为止,你们已经活着了,可以说你们已经站在这场将同胞带到和平的纳希特征服的中心,但走的路仍然很艰难,很遥远! 这就是为什么我要再一次考虑你们的能力, 风的声音说,现在在某个地方,在自然的保护下,正在发生低层存在的斗争, 一个民众, 位于德罗贝塔大道的废水场附近, 吸血鬼和人类在周围, 他们开始争吵, 他们开始争吵, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 他们开始战争, 战争, 他们开始战争, 他们开始战争, 他们开始战争, 战争, 战争, 战争, 战争, 战争, 战争, 战争, 战争, 战争, 战争, 战争, 战争, 战争, 战争, </Script>
+		<Happen replay="false">
+			<Race race="OUSTERS" />
+		    <Level min="21" />
+	        <EnterZone ZoneID="81" />
+		</Happen>
+		<CompleteMessage sender="大自然的守护者" target="1023">好吧,你就开始下一个任务吧。</CompleteMessage>
+		<Complete>
+			<TouchWayPoint zoneid="33" x="206" y="190" index="1">德罗贝塔 南东 X=206, Y=190 寻找区域</TouchWayPoint>
+		</Complete>
+		<FailMessage sender="大自然的守护者" target="1023">我不会失望,但我很担心未来同胞的命运会发生什么。</FailMessage>
+		<Fail>
+			<Killed num="3" index="1">正在进行 3会议不应该死。</Killed>
+			<IllegalWarp index="2">禁止使用大陆指挥官的角</IllegalWarp>
+			<Time limit="20" index="3">%s剩下的时间: %d那人</Time>
+		</Fail>
+		<Reward>
+			<GiveItem class="COMMON_QUEST_ITEM" type="6" num="5" />
+			<GiveItem class="COMMON_QUEST_ITEM" type="12" num="4" />
+			<StartOtherQuest id="311" />
+       	</Reward>
+	</Quest>
+	<Quest id="311" type="charge">
+		<Title>将黑暗化作光明</Title>
+		<HappenRegion zoneid="81" x="192" y="111" />
+        <RewardMessage>塞伯罗斯的封印(Cerberus’s seal) 20狗狗
+Exp: 3000
+Money: 50,000雅德</RewardMessage>
+		<Script sender="大自然的守护者">工作了! 然后我会立即完成任务,这个任务是非常危险的,也没有时间。1请走到楼上! 有人听到地下老板叫卡布拉卡姆正在杀死我们的同胞,要进去,你必须带这封信给灵魔斯村东部的艾亚,你必须进去,用这个心来召唤老板卡布拉卡姆,然后与守护的同胞团结起来,把老板交给他,这会是可怕的,但如果你抓住老板,你可以得到一个伟大的里尔的证据,那证据的主人就是你。 1可以留在楼上的时间 1不要忘了时间。</Script>
+		<Happen replay="false">
+			<Race race="OUSTERS" />
+		    <Level min="21" />
+			<CompleteQuest id="310" />	
+		</Happen>
+		<CompleteMessage sender="大自然的守护者" target="1023">请你平静,直到下一个任务被授予。</CompleteMessage>
+		<Complete>
+			<KillMonster num="1" sort="2" index="1">%s卡布拉卡姆狩猎: %d / 1会议 
+		              <Target type="1021" />
+			</KillMonster>
+		</Complete>
+		<FailMessage sender="大自然的守护者" target="1023">有一点预期,但到目前为止,这也是一个任务的群体,无论如何,你都努力了,受伤的地方,让歌曲接受治疗,只是休息。</FailMessage>
+		<Fail>
+		</Fail>
+		<Reward>
+			<GiveItem class="COMMON_QUEST_ITEM" type="6" num="20" />
+			<GiveOustersExp amount="3000" />
+			<GiveMoney amount="50000" />
+       	</Reward>
+	</Quest>
+</QuestList>

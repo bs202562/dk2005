@@ -61,6 +61,7 @@
 #include "MViewDef.h"
 #include <map>
 #include <queue>
+#include <vector>
 
 //----------------------------------------------------------------------
 //
@@ -288,6 +289,7 @@ class MTopView : public MRequestMode {
 		//
 		//------------------------------------------------------
 		static POINT	PixelToMap(const int& Xp, const int& Yp)	{ POINT p; p.x=Xp/TILE_X; p.y=Yp/TILE_Y; return p; }//{ POINT p; p.x=Xp>>6; p.y=Yp>>5; return p; }
+		bool BuildMinimapArtwork(const MZone& zone, int width, int height, std::vector<WORD>& pixels);
 		static POINT	MapToPixel(const int& Xm, const int& Ym)	{ POINT p; p.x=Xm*TILE_X; p.y=Ym*TILE_Y; return p; }//{ POINT p; p.x=Xm<<6; p.y=Ym<<5; return p; }
 
 		static int		PixelToMapX(const int& Xp)		{ return (Xp/TILE_X); }

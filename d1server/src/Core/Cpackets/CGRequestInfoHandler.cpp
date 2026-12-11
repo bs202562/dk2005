@@ -4,16 +4,22 @@
 // Description : 
 //////////////////////////////////////////////////////////////////////////////
 
+#include <algorithm>
+#include <memory>
 #include "CGRequestInfo.h"
 
 #ifdef __GAME_SERVER__
 	#include "GamePlayer.h"
+	#include "CreatureUtil.h"
+	#include "VisionInfo.h"
+	#include "Monster.h"
 	#include "Zone.h"
 	#include "Slayer.h"
 	#include "Vampire.h"
 	#include "Ousters.h"
 	#include "Gpackets/GCOtherModifyInfo.h"
 	#include "Gpackets/GCOtherGuildName.h"
+	#include "Gpackets/GCNoticeEvent.h"
 #endif
 
 //////////////////////////////////////////////////////////////////////////////
@@ -34,6 +40,86 @@ void CGRequestInfoHandler::execute (CGRequestInfo* pPacket , Player* pPlayer)
 
 	switch (pPacket->getCode())
 	{
+		case CGRequestInfo::REQUEST_VISIBLE_MONSTER:
+		{
+			Creature* viewer = pGamePlayer->getCreature();
+			Zone* zone = viewer ? viewer->getZone() : NULL;
+			Creature* target = zone ? zone->getCreature(pPacket->getValue()) : NULL;
+			if (!target || !target->isMonster() || target->isDead() || viewer->getVisionState(target->getX(), target->getY()) < IN_SIGHT)
+				break;
+			std::unique_ptr<Packet> packet(zone->createMonsterAddPacket(static_cast<Monster*>(target), viewer));
+			if (packet) pGamePlayer->sendPacket(packet.get());
+			break;
+		}
+		case CGRequestInfo::REQUEST_VISIBLE_MONSTERS:
+		{
+			Creature* viewer = pGamePlayer->getCreature();
+			const Zone* zone = viewer ? viewer->getZone() : NULL;
+			if (!zone || zone->getZoneID() != pPacket->getValue())
+				break;
+
+			const int x = viewer->getX(), y = viewer->getY();
+			const int left = std::max<int>(0, x - maxViewportWidth);
+			const int top = std::max<int>(0, y - maxViewportUpperHeight);
+			const int right = std::min<int>(zone->getWidth(), x + maxViewportWidth + 1);
+			const int bottom = std::min<int>(zone->getHeight(), y + maxViewportLowerHeight + 1);
+			std::string monsters;
+			for (int row = top; row < bottom; ++row)
+			{
+				for (int col = left; col < right; ++col)
+				{
+					if (viewer->getVisionState(col, row) < IN_SIGHT)
+						continue;
+					for (Object* object : zone->getTile(col, row).getObjectList())
+					{
+						if (object->getObjectClass() != Object::OBJECT_CLASS_CREATURE)
+							continue;
+						Creature* target = static_cast<Creature*>(object);
+						if (!target->isMonster() || target->isDead() || !canSee(viewer, target))
+							continue;
+						const ObjectID_t id = target->getObjectID();
+						monsters.append(reinterpret_cast<const char*>(&id), sizeof(id));
+					}
+				}
+			}
+			if (monsters.size() > ZoneSafetyWire::MaxBytes)
+				break;
+
+			GCNoticeEvent notice;
+			notice.setCode(NOTICE_EVENT_VISIBLE_MONSTERS);
+			notice.setParameter(zone->getZoneID() | (static_cast<uint>(monsters.size() / szObjectID) << 16));
+			notice.setNoticeData(monsters);
+			pGamePlayer->sendPacket(&notice);
+			break;
+		}
+		case CGRequestInfo::REQUEST_ZONE_SAFETY:
+		{
+			const Creature* creature = pGamePlayer->getCreature();
+			const Zone* zone = creature ? creature->getZone() : NULL;
+			if (!zone || zone->getZoneID() != pPacket->getValue())
+				break;
+
+			const unsigned int width = zone->getWidth(), height = zone->getHeight();
+			if (!width || !height || width > ZoneSafetyWire::MaxDimension || height > ZoneSafetyWire::MaxDimension)
+				break;
+
+			const uint header = ZoneSafetyWire::header(zone->getZoneID(), width, height);
+			std::string tiles(ZoneSafetyWire::bytes(header), '\0');
+			for (unsigned int y = 0; y < height; ++y)
+			{
+				for (unsigned int x = 0; x < width; ++x)
+				{
+					const unsigned int tile = y * width + x;
+					tiles[tile / 2] |= static_cast<char>(ZoneSafetyWire::encode(zone->getZoneLevel(x, y)) << ((tile % 2) * 4));
+				}
+			}
+			GCNoticeEvent notice;
+			notice.setCode(NOTICE_EVENT_ZONE_SAFETY);
+			notice.setParameter(header);
+			notice.setNoticeData(tiles);
+			pGamePlayer->sendPacket(&notice);
+			break;
+		}
 		//------------------------------------------------------------
 		// 다른 캐릭터의 정보를 요청하는 경우
 		//------------------------------------------------------------

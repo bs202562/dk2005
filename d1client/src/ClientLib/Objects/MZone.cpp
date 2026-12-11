@@ -253,6 +253,7 @@ MZone::~MZone()
 void
 MZone::Init(TYPE_SECTORPOSITION width, TYPE_SECTORPOSITION height)
 {
+	m_hasServerSafety = false;
 	// 0 이 있으면 return
 	if (width==0 || height==0) 
 		return;
@@ -4245,29 +4246,27 @@ MZone::CanAddEffect(MEffect* pNewEffect)
 
 	const TYPE_FRAMEID frameID = pNewEffect->GetFrameID();
 
-	bool bDarkNess =	frameID >= (*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_DARKNESS_1_1].FrameID		&&
-						frameID <= (*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_DARKNESS_3_5].FrameID		||
-						frameID >= (*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_GRAY_DARKNESS_1_1].FrameID &&
-						frameID <= (*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_GRAY_DARKNESS_3_5].FrameID;
+	// Older resource tables do not contain every later ground-effect entry.
+	const auto frameFor = [](int type) -> int
+	{
+		return static_cast<unsigned int>(type) < g_pEffectSpriteTypeTable->GetSize()
+			? (*g_pEffectSpriteTypeTable)[type].FrameID : -1;
+	};
+	const auto inFrameRange = [&](int frame, int first, int last)
+	{
+		const int begin = frameFor(first), end = frameFor(last);
+		return begin >= 0 && end >= 0 && frame >= begin && frame <= end;
+	};
 
-	bool bAcidSwamp =	(*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_ACID_SWAP_1].FrameID <= frameID &&
-						(*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_ACID_SWAP_3].FrameID >= frameID;
+	const bool bDarkNess = inFrameRange(frameID, EFFECTSPRITETYPE_DARKNESS_1_1, EFFECTSPRITETYPE_DARKNESS_3_5) ||
+		inFrameRange(frameID, EFFECTSPRITETYPE_GRAY_DARKNESS_1_1, EFFECTSPRITETYPE_GRAY_DARKNESS_3_5);
+	const bool bAcidSwamp = inFrameRange(frameID, EFFECTSPRITETYPE_ACID_SWAP_1, EFFECTSPRITETYPE_ACID_SWAP_3);
+	const bool bProminence = inFrameRange(frameID, EFFECTSPRITETYPE_PROMINENCE_ING, EFFECTSPRITETYPE_PROMINENCE_START) ||
+		inFrameRange(frameID, EFFECTSPRITETYPE_PROMINENCE2_ING, EFFECTSPRITETYPE_PROMINENCE3_START);
+	const bool bBloodWall = inFrameRange(frameID, EFFECTSPRITETYPE_BLOODY_WALL_1, EFFECTSPRITETYPE_BLOODY_WALL_3);
+	const bool bHellFire = inFrameRange(frameID, EFFECTSPRITETYPE_HELLFIRE_END, EFFECTSPRITETYPE_HELLFIRE_BODY_GROUND);
+	const bool bFuryOfGnome = inFrameRange(frameID, EFFECTSPRITETYPE_FURY_OF_GNOME_GROUND_START, EFFECTSPRITETYPE_FURY_OF_GNOME_STONE_LOOP);
 
-	bool bProminence =	(*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_PROMINENCE_ING].FrameID <= frameID		&&
-						(*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_PROMINENCE_START].FrameID >= frameID	||
-						(*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_PROMINENCE2_ING].FrameID <= frameID	&&
-						(*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_PROMINENCE3_START].FrameID >= frameID;
-
-	bool bBloodWall =	(*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_BLOODY_WALL_1].FrameID <= frameID	&&
-						(*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_BLOODY_WALL_3].FrameID >= frameID;
-
-	bool bHellFire =	(*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_HELLFIRE_END].FrameID <= frameID	&&
-						(*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_HELLFIRE_BODY_GROUND].FrameID >= frameID;
-
-	bool bFuryOfGnome =	(*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_FURY_OF_GNOME_GROUND_START].FrameID <= frameID	&&
-						(*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_FURY_OF_GNOME_STONE_LOOP].FrameID >= frameID;
-
-	
 	if (bDarkNess && x >= 0 && x < GetWidth() && y >= 0 && y < GetHeight())
 	{
 		const MSector& sector = m_ppSector[y][x];
@@ -4286,20 +4285,9 @@ MZone::CanAddEffect(MEffect* pNewEffect)
 	// 어떤 이팩트가 걸려있는 경우 그 위에 걸리지 않는 이팩트가 있다.
 	if( bDarkNess || bAcidSwamp || bProminence || bBloodWall || bHellFire || bFuryOfGnome)
 	{
-		bool bCantUseMercyGround				= bDarkNess || bAcidSwamp || bProminence;
-		TYPE_FRAMEID frameIDMercyGroundBegin	= (*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_MERCY_GROUND_1].FrameID;
-		TYPE_FRAMEID frameIDMercyGroundEnd		= (*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_MERCY_GROUND_9].FrameID;
-
-		bool bCantUseRegenTower					= bDarkNess || bAcidSwamp || bProminence;
-		TYPE_FRAMEID frameIDRegenTower			= (*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_REGEN_TOWER_GROUND].FrameID;
-
-		bool bCantUseHeavenGround				= bDarkNess || bAcidSwamp || bProminence || bBloodWall || bHellFire || bFuryOfGnome;
-		TYPE_FRAMEID frameIDHeavenGroundBegin	= (*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_HEAVEN_GROUND_REPEAT].FrameID;
-		TYPE_FRAMEID frameIDHeavenGroundEnd		= (*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_HEAVEN_GROUND_START].FrameID;
-
-		bool bCantUseSummonClay					= bDarkNess || bAcidSwamp || bBloodWall;
-		TYPE_FRAMEID frameIDSummonClayBegin		= (*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_SUMMON_CLAY_START].FrameID;
-		TYPE_FRAMEID frameIDSummonClayEnd		= (*g_pEffectSpriteTypeTable)[EFFECTSPRITETYPE_SUMMON_CLAY_END].FrameID;
+		const bool bCantUseMercyGround = bDarkNess || bAcidSwamp || bProminence;
+		const bool bCantUseRegenTower = bDarkNess || bAcidSwamp || bProminence;
+		const bool bCantUseSummonClay = bDarkNess || bAcidSwamp || bBloodWall;
 
 		EFFECT_MAP::iterator iGroundEffect = m_mapGroundEffect.begin();
 		
@@ -4313,11 +4301,10 @@ MZone::CanAddEffect(MEffect* pNewEffect)
 
 			// Mercy Ground 가 깔려 있으면 다크니스 찍지 않는다.
 			if(bCantUseMercyGround							&&
-			   SearchedFrameID >= frameIDMercyGroundBegin	&&
-			   SearchedFrameID <= frameIDMercyGroundEnd)
+			   inFrameRange(SearchedFrameID, EFFECTSPRITETYPE_MERCY_GROUND_1, EFFECTSPRITETYPE_MERCY_GROUND_9))
 			{
-				int fix_y = (SearchedFrameID - frameIDMercyGroundBegin) / 3 - 1;
-				int fix_x = (SearchedFrameID - frameIDMercyGroundBegin) % 3 - 1;
+				int fix_y = (SearchedFrameID - frameFor(EFFECTSPRITETYPE_MERCY_GROUND_1)) / 3 - 1;
+				int fix_x = (SearchedFrameID - frameFor(EFFECTSPRITETYPE_MERCY_GROUND_1)) % 3 - 1;
 
 				if(effectX + fix_x == x && effectY + fix_y == y)
 				{
@@ -4326,13 +4313,11 @@ MZone::CanAddEffect(MEffect* pNewEffect)
 			}
 			else if(bCantUseRegenTower						&&
 					x == effectX && y == effectY			&&
-					SearchedFrameID == frameIDRegenTower)
+					SearchedFrameID == frameFor(EFFECTSPRITETYPE_REGEN_TOWER_GROUND))
 			{
 				return false;
 			}
-			else if(bCantUseHeavenGround							&&
-					SearchedFrameID >= frameIDHeavenGroundBegin		&&
-					SearchedFrameID <= frameIDHeavenGroundEnd)
+			else if(inFrameRange(SearchedFrameID, EFFECTSPRITETYPE_HEAVEN_GROUND_REPEAT, EFFECTSPRITETYPE_HEAVEN_GROUND_START))
 			{
 				if(x <= effectX + 2 && x >= effectX - 2 &&
 				   y <= effectY + 2 && y >= effectY - 2)
@@ -4341,8 +4326,7 @@ MZone::CanAddEffect(MEffect* pNewEffect)
 				}
 			}
 			else if(bCantUseSummonClay							&&
-					SearchedFrameID >= frameIDSummonClayBegin	&&
-					SearchedFrameID <= frameIDSummonClayEnd)
+					inFrameRange(SearchedFrameID, EFFECTSPRITETYPE_SUMMON_CLAY_START, EFFECTSPRITETYPE_SUMMON_CLAY_END))
 			{
 				if(x <= effectX + 2 && x >= effectX - 2 &&
 				   y <= effectY + 2 && y >= effectY - 2)

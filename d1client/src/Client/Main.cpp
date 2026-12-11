@@ -2017,6 +2017,7 @@ WinMain(HINSTANCE hInstance,
 	catch (...) {}
 
 	DARKEDEN_LANGUAGE Language = CheckDarkEdenLanguage();
+	CRarFile::UseSimplifiedChinese(Language == DARKEDEN_CHINESE);
 	
 	switch( Language )
 	{

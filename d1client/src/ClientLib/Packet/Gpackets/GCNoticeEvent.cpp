@@ -16,6 +16,23 @@ void GCNoticeEvent::read ( SocketInputStream & iStream )
 	__BEGIN_TRY
 
 	iStream.read(m_Code);
+	if (m_Code == NOTICE_EVENT_ZONE_SAFETY)
+	{
+		iStream.read(m_Parameter);
+		iStream.read(m_NoticeData, ZoneSafetyWire::bytes(m_Parameter));
+		return;
+	}
+	if (m_Code == NOTICE_EVENT_VISIBLE_MONSTERS)
+	{
+		iStream.read(m_Parameter);
+		const unsigned int bytes = (m_Parameter >> 16) * szObjectID;
+		if (bytes > ZoneSafetyWire::MaxBytes)
+			throw ProtocolException("Invalid visible monster list size");
+		m_NoticeData.clear();
+		if (bytes)
+			iStream.read(m_NoticeData, bytes);
+		return;
+	}
 
 	switch (m_Code)
 	{
@@ -60,6 +77,13 @@ void GCNoticeEvent::write ( SocketOutputStream & oStream ) const
 	__BEGIN_TRY
 
 	oStream.write(m_Code);
+	if (m_Code == NOTICE_EVENT_ZONE_SAFETY || m_Code == NOTICE_EVENT_VISIBLE_MONSTERS)
+	{
+		oStream.write(m_Parameter);
+		if (!m_NoticeData.empty())
+			oStream.write(m_NoticeData);
+		return;
+	}
 
 	switch (m_Code)
 	{
@@ -114,6 +138,9 @@ PacketSize_t GCNoticeEvent::getPacketSize () const
 	throw() 
 {
 	__BEGIN_TRY
+
+	if (m_Code == NOTICE_EVENT_ZONE_SAFETY || m_Code == NOTICE_EVENT_VISIBLE_MONSTERS)
+		return szWORD + szuint + m_NoticeData.size();
 
 	PacketSize_t size = szWORD;
 

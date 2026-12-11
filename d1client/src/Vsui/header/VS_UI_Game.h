@@ -594,7 +594,7 @@ public:
 	void	SetSize(SIZE size);
 	int		GetX()						{ return m_pC_tribe_interface->GetX(); }
 	int		GetY()						{ return m_pC_tribe_interface->GetY(); }
-	void	SetSafetyZone(RECT rect, bool my_zone);
+	void	RefreshSafetyZones();
 	void	SetNPC(MINIMAP_NPC npc);
 	void	ClearNPC();
 	void	SetPortal(RECT rect, int id);

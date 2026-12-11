@@ -1300,15 +1300,15 @@ void C_VS_UI_NPC_DIALOG::InitNpcDlg(int sprite_num, const char* pname , bool IsS
 
 			m_p_NPCFace.Init( 1 );		// 임시로 1개만 loading.. - -;;
 
-			bool re;
-			re = m_p_NPCFace.LoadFromFileData( 0, m_iSprite, SPK_ITEM, SPKI_ITEM );
-			Assert(re);
-//			re = m_p_NPCFace.LoadFromFileData( 1, 0, SPK_NPCFACE, SPKI_NPCFACE );
-//			Assert(re);
-
-			m_client_rect.x += m_p_NPCFace[0].GetWidth();
-			m_client_rect.w -= m_p_NPCFace[0].GetWidth();
-
+			if (m_p_NPCFace.LoadFromFileData(0, m_iSprite, SPK_ITEM, SPKI_ITEM))
+			{
+				m_client_rect.x += m_p_NPCFace[0].GetWidth();
+				m_client_rect.w -= m_p_NPCFace[0].GetWidth();
+			}
+			else
+			{
+				m_iSprite = -1;
+			}
 		}
 	}
 

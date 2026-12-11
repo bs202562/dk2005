@@ -1,3 +1,4 @@
+#include <memory>
 #include "FlagManager.h"
 #include "FlagWar.h"
 #include "NewbieFlagWar.h"
@@ -24,6 +25,7 @@
 FlagManager* g_pFlagManager = NULL;
 
 FlagManager::FlagManager()
+: m_bHasFlagWar(false)
 {
 	m_Mutex.setName("FlagManager");
 	m_FlagCount.clear();
@@ -276,6 +278,12 @@ Race_t FlagManager::getWinnerRace()
 {
 }*/
 
+void FlagManager::clearFlagStatistics()
+{
+	std::unique_ptr<Statement> statement(NEW_STMT);
+	statement->executeQuery("DELETE FROM FlagWarStat");
+}
+
 void FlagManager::resetFlagCounts()
 {
 	m_FlagCount[SLAYER] = 0;
@@ -317,17 +325,6 @@ void FlagManager::resetFlagCounts()
 			}
 		}
 	}
-
-	// Reset 할 때 FlagWarStat 테이블을 정리한다
-	Statement* pStmt = NULL;
-	Result* pResult  = NULL;
-
-	BEGIN_DB
-	{
-		pStmt = g_pDatabaseManager->getConnection("DARKEDEN")->createStatement();
-		pResult = pStmt->executeQuery("DELETE FROM FlagWarStat");
-	}
-	END_DB(pStmt)
 }
 
 bool FlagManager::isInPoleField( ZONE_COORD zc )

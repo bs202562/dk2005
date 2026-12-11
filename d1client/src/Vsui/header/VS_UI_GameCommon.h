@@ -1817,6 +1817,7 @@ private:
 	C_SPRITE_PACK			* m_pC_minimap_spk;
 	
 	CSpriteSurface			* m_p_minimap_surface;
+	std::vector<WORD> m_minimapArtwork;
 	ButtonGroup *			m_pC_button_group;
 
 	bool								m_bl_refresh;
@@ -1891,7 +1892,7 @@ public:
 	void	SetPortal(RECT rect, int id);
 	void	SetNPC(MINIMAP_NPC npc);
 	void	ClearNPC() { m_npc.clear(); }
-	void	SetSafetyZone(RECT rect, bool my_zone);
+	void	RefreshSafetyZones();
 	void	SetFlagArea(POINT pt);
 	void	SetXY(int x, int y)	{ m_map_x = x; m_map_y = y; }
 	int		GetX()	{ return m_map_x; }
@@ -2653,7 +2654,7 @@ public:
 	void	SetXY(int x, int y)					{ m_pC_minimap->SetXY(x, y); }
 	int		GetX()								{ return m_pC_minimap->GetX(); }
 	int		GetY()								{ return m_pC_minimap->GetY(); }
-	void	SetSafetyZone(RECT rect, bool my_zone)	{ m_pC_minimap->SetSafetyZone(rect, my_zone); }
+	void	RefreshSafetyZones()	{ m_pC_minimap->RefreshSafetyZones(); }
 	void	SetNPC(MINIMAP_NPC npc)					{ m_pC_minimap->SetNPC(npc); }
 	void	ClearNPC()								{ m_pC_minimap->ClearNPC(); }
 	void	SetPortal(RECT rect, int id)			{ m_pC_minimap->SetPortal(rect, id); }

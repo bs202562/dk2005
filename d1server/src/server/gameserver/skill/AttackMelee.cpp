@@ -6,6 +6,7 @@
 
 #include "AttackMelee.h"
 #include "CrossCounter.h"
+#include "Uninvisibility.h"
 
 #include "EffectPoison.h"
 #include "EffectProtectionFromPoison.h"
@@ -503,9 +504,10 @@ void AttackMelee::execute(Monster* pMonster, Creature* pEnemy)
 		}
 		if (pMonster->isFlag(Effect::EFFECT_CLASS_INVISIBILITY))
 		{
-			Effect* pInvi = pMonster->findEffect( Effect::EFFECT_CLASS_INVISIBILITY );
-			if ( pInvi ) pInvi->setDeadline(0);
-			//addVisibleCreature(pZone, pMonster, true);
+			// Send the reveal to the victim before sending a hit from this monster.
+			g_Uninvisibility.execute(pMonster);
+			if (pMonster->isFlag(Effect::EFFECT_CLASS_INVISIBILITY))
+				return;
 		}
 
 		GCAttackMeleeOK2 _GCAttackMeleeOK2;

@@ -121,9 +121,9 @@ private:
 			try {
 
 #define __LEAVE_CRITICAL_SECTION(mutex) \
-			} catch ( Throwable & t ) { \
+			} catch (...) { \
 				mutex.unlock(); \
-				throw t; \
+				throw; \
 			} \
 			mutex.unlock();
 

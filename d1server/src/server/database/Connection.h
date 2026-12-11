@@ -14,6 +14,8 @@
 #include "Exception.h"
 #include <mysql/mysql.h>
 #include "Mutex.h"
+#include <chrono>
+#include <mutex>
 
 // forward declaration
 class Statement;
@@ -25,6 +27,17 @@ class Statement;
 // 데이터 베이스에 연결하고, 관리한다.
 //
 //////////////////////////////////////////////////////////////////////
+
+class SQLDatabaseUnavailable : public SQLQueryException
+{
+public:
+	SQLDatabaseUnavailable(const string& message, bool mayHaveExecuted)
+		: SQLQueryException(message), m_MayHaveExecuted(mayHaveExecuted) {}
+	bool mayHaveExecuted() const { return m_MayHaveExecuted; }
+
+private:
+	bool m_MayHaveExecuted;
+};
 
 class Connection {
 
@@ -84,13 +97,25 @@ public:
 	void setBusy(bool busy=true) throw() { m_bBusy = busy;}
 
 	// get error
-	string getError() throw() { return mysql_error(&m_Mysql); }
+	string getError() throw() { return m_bInitialized ? mysql_error(&m_Mysql) : m_LastConnectionError; }
 
 	// lock/unlock
 	void lock() throw(Error) { m_Mutex.lock(); }
 	void unlock() throw(Error) { m_Mutex.unlock(); }
 	
 private:
+	friend class Statement;
+
+	using Clock = std::chrono::steady_clock;
+	void ensureConnected();
+	void loseConnection(const string& reason);
+
+	std::mutex m_QueryMutex;
+	Clock::time_point m_LastUse;
+	Clock::time_point m_ReconnectAfter;
+	string m_LastConnectionError;
+	bool m_bInitialized = false;
+
 	
 	// ??
     MYSQL m_Mysql;

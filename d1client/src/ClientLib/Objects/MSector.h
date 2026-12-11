@@ -87,14 +87,14 @@ class MEffect;
 //----------------------------------------------------------------------
 // Flag2
 //----------------------------------------------------------------------
-#define	FLAG_SECTOR_SAFE_COMMON				0x01	// 전부 다 안전한 곳
-#define	FLAG_SECTOR_SAFE_SLAYER				0x02	// slayer만 안전한 곳
-#define	FLAG_SECTOR_SAFE_VAMPIRE			0x04	// vampire만 안전한 곳
+#define	FLAG_SECTOR_SAFE_COMMON				0x04	// 전부 다 안전한 곳
+#define	FLAG_SECTOR_SAFE_SLAYER				0x01	// slayer만 안전한 곳
+#define	FLAG_SECTOR_SAFE_VAMPIRE			0x02	// vampire만 안전한 곳
 #define FLAG_SECTOR_SAFE_NO_PK_ZONE			0x08	// 노 피케존 
 #define	FLAG_SECTOR_SAFE_OUSTERS			0x10	// ousters만 안전한 곳
 #define FLAG_SECTOR_SAFE_ZONE				0x17
 // server에 block된 것
-#define FLAG_SECTOR_BLOCK_SERVER_UNDERGROUND	0x10
+#define FLAG_SECTOR_BLOCK_SERVER_UNDERGROUND	0x80
 #define FLAG_SECTOR_BLOCK_SERVER_GROUND			0x20
 #define FLAG_SECTOR_BLOCK_SERVER_FLYING			0x40
 
@@ -408,7 +408,7 @@ class MSector {
 		// Safe - 안전지대
 		//
 		//------------------------------------------------
-		void				SetSafe(BYTE flag)		{ m_fProperty2 = flag; }
+		void				SetSafe(BYTE flag)		{ m_fProperty2 = (m_fProperty2 & ~FLAG_SECTOR_SAFE_ZONE) | (flag & FLAG_SECTOR_SAFE_ZONE); }
 		void				AddSafe(BYTE flag)		{ m_fProperty2 |= flag; }
 		void				RemoveSafe(BYTE flag)	{ m_fProperty2 &= ~flag; }
 		BYTE				GetSafe() const			{ return m_fProperty2; }

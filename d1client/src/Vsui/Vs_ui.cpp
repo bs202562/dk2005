@@ -713,10 +713,10 @@ void C_VS_UI::SetSize(SIZE size)
 //
 // 미니맵 안전지대를 설정한다.
 //-----------------------------------------------------------------------------
-void C_VS_UI::SetSafetyZone(RECT rect, bool my_zone)
+void C_VS_UI::RefreshSafetyZones()
 {
 	if (m_pC_game)
-		m_pC_game->SetSafetyZone(rect, my_zone);
+		m_pC_game->RefreshSafetyZones();
 }
 
 

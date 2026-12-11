@@ -83,6 +83,7 @@ public:
 
 //	VSDateTime getNextFlagWarTime();
 
+	void clearFlagStatistics();
 	void resetFlagCounts();
 	bool isInPoleField( ZONE_COORD zc );
 

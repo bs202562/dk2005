@@ -63,6 +63,7 @@ class CRarFile
 {
 private:
 	std::string m_rar_filename;
+	std::string m_resource_path;
 	std::string m_password;
 
 	VirtualTempFileIO* m_pTempFile;
@@ -87,6 +88,7 @@ public:
 
 	// rarÆÄÀÏ ÀÌ¸§ & ÆÐ½º ¼¼ÆÃ
 	void SetRAR(const char *rar_filename, const char *pass);
+	static void UseSimplifiedChinese(bool enabled);
 
 	// ÆÄÀÏ ¿­±â
 	bool Open(const char *in_filename);

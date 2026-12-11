@@ -17,6 +17,8 @@
 	#include "PCVampireInfo2.h"
 	#include "Cpackets/CGReady.h"
 	#include "ClientDef.h"
+	#include "MCreatureTable.h"
+	#include "MZone.h"
 	#include "UIFunction.h"
 
 #endif
@@ -46,6 +48,13 @@ void GCNPCInfoHandler::execute ( GCNPCInfo * pPacket , Player * pPlayer )
 
 		const char* pName = pInfo->getName().c_str();
 		int npcID = pInfo->getNPCID();
+		if (g_pZone && g_pZone->GetID() >= 21 && g_pZone->GetID() <= 24 &&
+			g_pCreatureTable && npcID >= 0 && npcID < g_pCreatureTable->GetSize())
+		{
+			const char* resourceName = (*g_pCreatureTable)[npcID].Name.GetString();
+			if (resourceName && resourceName[0])
+				pName = resourceName;
+		}
 		int x = pInfo->getX();
 		int y = pInfo->getY();
 

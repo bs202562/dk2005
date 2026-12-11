@@ -696,103 +696,80 @@ XMLParser::~XMLParser()
 //////////////////////////////////////////////////////////////////////////////
 char* XMLParser::parse(char* buffer, XMLTree *pTree, bool IsUseOnlyVector)
 {
-	Assert(buffer != NULL && pTree != NULL);
-//	Assert(m_pHandler != NULL);
-	char name[1024];
-	char name2[1024];
-
-	char *pXml = strchr( buffer, chXMLTagOpen );
-	if( pXml == NULL )
+	if (buffer == NULL || pTree == NULL)
 		return NULL;
 
-	if( memcmp( pXml, "<?xml", 5 ) == 0 )
-		pXml = strchr( pXml+1, chXMLTagOpen );
-		
-//	// Close Tag
-//	if( *(pXml+1) == chXMLTagPre ) // </Close
-//		return;
+	char* node = strchr(buffer, chXMLTagOpen);
+	if (node && strncmp(node, "<?xml", 5) == 0)
+		node = strchr(node + 1, chXMLTagOpen);
+	if (!node)
+		return NULL;
 
-	// XML Node Tag Name Open
-	pXml = pXml + strspn( pXml, chXMLTrimToken );
-	size_t nameLen = strcspn( pXml, chXMLTrimToken );
-	memcpy( name, pXml, nameLen );
-	name[nameLen] = '\0';
-	pTree->SetName( name );
-	pXml += nameLen;
+	node += strspn(node, chXMLTrimToken);
+	const size_t nameLength = strcspn(node, chXMLTrimToken);
+	if (nameLength == 0)
+		return NULL;
+	pTree->SetName(std::string(node, nameLength));
+	node += nameLength;
 
-	// attr load
-	char *pCloseTag = strchr( pXml, chXMLTagClose );
-	while( 1 )
+	char* openingEnd = strchr(node, chXMLTagClose);
+	if (!openingEnd)
+		return NULL;
+	while (node < openingEnd)
 	{
-		pXml = pXml + strspn( pXml, chXMLTrimToken );
-		
-		if( pXml >= pCloseTag )
+		node += strspn(node, chXMLTrimToken);
+		if (node >= openingEnd)
 			break;
 
-		size_t nameLen = strcspn( pXml, chXMLTrimToken );
-		memcpy( name, pXml, nameLen );
-		name[nameLen] = '\0';
-		pXml += nameLen;
+		const size_t attributeLength = strcspn(node, chXMLTrimToken);
+		const std::string attribute(node, attributeLength);
+		node += attributeLength;
+		node += strspn(node, " \r\t\n=");
+		if (*node != '"' && *node != '\'')
+			return NULL;
 
-		// 2004, 08, 07, 석민씨 수정 start - 주석이 수정
-		pXml = pXml + strspn( pXml, chXMLTrimToken );
-		//pXml = pXml + strspn( pXml, chXMLAttrToken )+1;
-		// 2004, 08, 07, 석민씨 수정 end
-		size_t nameLen2 = strcspn( pXml, chXMLAttrToken );
-		memcpy( name2, pXml, nameLen2 );
-		name2[nameLen2] = '\0';
-		pXml += nameLen2;
-		pTree->AddAttribute( name, name2 );
+		const char delimiter = *node++;
+		const char* valueEnd = strchr(node, delimiter);
+		if (!valueEnd || valueEnd > openingEnd)
+			return NULL;
+		pTree->AddAttribute(attribute, std::string(node, valueEnd - node));
+		node += valueEnd - node + 1;
 	}
-	
-	pXml = pCloseTag;
 
-	if( *(pCloseTag-1) == chXMLTagPre )
-		return pXml;
+	if (openingEnd[-1] == chXMLTagPre)
+		return openingEnd + 1;
 
-	char *pChildTag = strchr( pXml, chXMLTagOpen );
+	char* childTag = strchr(openingEnd + 1, chXMLTagOpen);
+	if (!childTag)
+		return NULL;
+	const char* text = openingEnd + 1;
+	text += strspn(text, " \r\t\n");
+	const char* textEnd = childTag;
+	while (textEnd > text && strchr(" \r\t\n", textEnd[-1]))
+		--textEnd;
+	if (textEnd > text)
+		pTree->SetText(std::string(text, textEnd - text));
 
-	char *pTextFirst = pXml + strspn( pXml, chXMLTrimToken );
-	if( pTextFirst < pChildTag )
+	while (childTag[1] != chXMLTagPre)
 	{
-		nameLen = pChildTag - pTextFirst;
-
-		while( nameLen > 0 )
+		XMLTree* child = new XMLTree;
+		char* next = parse(childTag, child, IsUseOnlyVector);
+		if (!next)
 		{
-			if( pTextFirst[nameLen-1] != '\t' && pTextFirst[nameLen-1] != '\n' && pTextFirst[nameLen-1] != '\r' && pTextFirst[nameLen-1] != ' ')
-				break;
-
-			nameLen--;
+			delete child;
+			return NULL;
 		}
-		if( nameLen > 0 )
-		{
-			memcpy( name, pTextFirst, nameLen );
-			name[nameLen] = '\0';
-			pTree->SetText( name );
-		}
-	}
-	
-	pXml = pChildTag;	
-	
-	// child load
-	while(*(pChildTag+1) != chXMLTagPre)
-	{
-		XMLTree *pChildTree = new XMLTree;
-		pXml = parse( pChildTag, pChildTree, IsUseOnlyVector );
-		// 2004, 7, 9, sobeit add start
-		if(IsUseOnlyVector)
-		{
-			pTree->AddChildOnlyVector( pChildTree );
-		}
+		if (IsUseOnlyVector)
+			pTree->AddChildOnlyVector(child);
 		else
-		{
-		// 2004, 7, 9, sobeit add end
-			pTree->AddChild( pChildTree );
-		}
-		pChildTag = strchr( pXml, chXMLTagOpen );
-	}
+			pTree->AddChild(child);
 
-	return strchr(pChildTag+1, chXMLTagOpen);
+		childTag = strchr(next, chXMLTagOpen);
+		if (!childTag)
+			return NULL;
+	}
+	char* closingEnd = strchr(childTag + 2, chXMLTagClose);
+	return closingEnd ? closingEnd + 1 : NULL;
 
 	// SAX 파서 오브젝트를 생성한다. 그리고 feature를 설정한다.
 	// feature에 관한 사항은 XMLParser::parseURL() 함수를 참고하기 바란다.

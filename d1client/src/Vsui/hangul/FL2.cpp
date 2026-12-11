@@ -4,6 +4,7 @@
 
 #include "FL2.h"
 #include "VS_UI_Base.h"
+#include "Ci.h"
 
 //-----------------------------------------------------------------------------
 // Utilities for IO.
@@ -18,6 +19,47 @@
 //
 LPDIRECTDRAWSURFACE7	gpC_fl2_surface = NULL;
 HDC gh_FL2_DC = NULL;
+
+namespace
+{
+std::wstring ChineseText(const char* text, int length)
+{
+    if (length <= 0 || !gC_ci || !gC_ci->IsChinese())
+        return {};
+
+    bool hasChinese = false;
+    for (int index = 0; index < length && !hasChinese; ++index)
+        hasChinese = static_cast<unsigned char>(text[index]) >= 0x80;
+    if (!hasChinese)
+        return {};
+
+    constexpr UINT simplifiedChineseCodePage = 936;
+    const int size = MultiByteToWideChar(simplifiedChineseCodePage, 0, text, length, NULL, 0);
+    std::wstring result(size, L'\0');
+    if (size)
+        MultiByteToWideChar(simplifiedChineseCodePage, 0, text, length, &result[0], size);
+    return result;
+}
+
+void MeasureText(HDC dc, const char* text, int length, SIZE* size)
+{
+    const auto chinese = ChineseText(text, length);
+    if (chinese.empty())
+        GetTextExtentPoint32A(dc, text, length, size);
+    else
+        GetTextExtentPoint32W(dc, chinese.data(), static_cast<int>(chinese.size()), size);
+}
+
+void DrawTextBlock(HDC dc, const std::string& text, RECT* rect, UINT format)
+{
+    const auto chinese = ChineseText(text.data(), static_cast<int>(text.size()));
+    if (chinese.empty())
+        DrawTextA(dc, text.data(), static_cast<int>(text.size()), rect, format);
+    else
+        DrawTextW(dc, chinese.data(), static_cast<int>(chinese.size()), rect, format);
+}
+}
+
 
 //-----------------------------------------------------------------------------
 // g_SetFL2Surface
@@ -103,8 +145,8 @@ int g_GetStringWidth2(const char * sz_str, int Index, HFONT hfont)
 	if (hfont != NULL)
 		SelectObject(hdc, hfont);
 
-	SIZE size;
-	GetTextExtentPoint32(hdc, sz_str, Index, &size);
+	SIZE size = {};
+	MeasureText(hdc, sz_str, Index, &size);
 
 	if(bGetDC)
 		g_FL2_ReleaseDC();
@@ -204,8 +246,8 @@ int g_GetStringWidth(const char * sz_str, HFONT hfont)
 	if (hfont != NULL)
 		SelectObject(hdc, hfont);
 
-	SIZE size;
-	GetTextExtentPoint32(hdc, sz_str, strlen(sz_str), &size);
+	SIZE size = {};
+	MeasureText(hdc, sz_str, static_cast<int>(strlen(sz_str)), &size);
 
 	if(bGetDC)
 		g_FL2_ReleaseDC();
@@ -240,8 +282,8 @@ int g_GetStringHeight(const char * sz_str, HFONT hfont)
 	if (hfont != NULL)
 		SelectObject(hdc, hfont);
 
-	SIZE size;
-	GetTextExtentPoint32(hdc, sz_str, strlen(sz_str), &size);
+	SIZE size = {};
+	MeasureText(hdc, sz_str, static_cast<int>(strlen(sz_str)), &size);
 
 	if(bGetDC)
 		g_FL2_ReleaseDC();
@@ -282,7 +324,11 @@ void g_PrintLen(int x, int y, const char * sz_str, int str_length, PrintInfo * p
 			SelectObject(hdc, p_print_info->hfont);
 		}
 
-		TextOut(hdc, x, y, sz_str, str_length);
+		const auto chinese = ChineseText(sz_str, str_length);
+		if (chinese.empty())
+			TextOutA(hdc, x, y, sz_str, str_length);
+		else
+			TextOutW(hdc, x, y, chinese.data(), static_cast<int>(chinese.size()));
 
 		if(bGetDC)
 			g_FL2_ReleaseDC();
@@ -370,14 +416,14 @@ void g_DrawText(RECT *pRt, const char* sz_str, PrintInfo * p_print_info)
 //그림자 출력
 			SetTextColor(hdc, 0);
 			RECT sRt = {pRt->left+1, pRt->top+1, pRt->right+1, pRt->bottom+1};
-			DrawText(hdc, srcStr.c_str(), srcStr.length(), &sRt, p_print_info->text_align);
+			DrawTextBlock(hdc, srcStr, &sRt, p_print_info->text_align);
 //문자열 출력
 			SetTextColor(hdc, p_print_info->text_color);
-			DrawText(hdc, srcStr.c_str(), srcStr.length(), pRt, p_print_info->text_align);
+			DrawTextBlock(hdc, srcStr, pRt, p_print_info->text_align);
 
 		}
 		else
-			DrawText(hdc, srcStr.c_str(), srcStr.length(), pRt, DT_LEFT);
+			DrawTextBlock(hdc, srcStr, pRt, DT_LEFT);
 
 		if(bGetDC)
 			g_FL2_ReleaseDC();

@@ -332,6 +332,7 @@ class MZone {
 		//--------------------------------------------------------------		
 		TYPE_SECTORPOSITION			GetWidth() const				{ return m_Width; }
 		TYPE_SECTORPOSITION			GetHeight()	const				{ return m_Height; }
+		const IMAGEOBJECT_MAP& GetImageObjects() const { return m_mapImageObject; }
 		const MSector&	GetSector(TYPE_SECTORPOSITION x, TYPE_SECTORPOSITION y) const	{ return m_ppSector[y][x]; }
 		//const MPlayer&	GetPlayer()	const				{ return *m_pPlayer; }
 	
@@ -362,6 +363,9 @@ class MZone {
 		//
 		//--------------------------------------------------------------		
 		void						SetSafeSector( const RECT& safeRect, BYTE fSafe );
+		bool HasServerSafety() const { return m_hasServerSafety; }
+		void SetServerSafetyReceived() { m_hasServerSafety = true; }
+		void SetTileSafety(int x, int y, BYTE flags) { m_ppSector[y][x].SetSafe(flags); }
 
 
 		//--------------------------------------------------------------
@@ -409,6 +413,7 @@ class MZone {
 	protected :
 		// Zone File Header
 		FILEINFO_ZONE_HEADER	m_Info;
+		bool m_hasServerSafety = false;
 
 		TYPE_SECTORPOSITION					m_Width;		// Zone의 가로 크기
 		TYPE_SECTORPOSITION					m_Height;		// Zone의 세로 크기

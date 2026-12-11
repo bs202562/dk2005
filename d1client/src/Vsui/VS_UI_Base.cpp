@@ -132,7 +132,10 @@ void Base::SetDefaultLogfont(LOGFONT &lf) const
 		lf.lfClipPrecision = CLIP_DEFAULT_PRECIS;
 		lf.lfQuality = DEFAULT_QUALITY;
 		lf.lfPitchAndFamily = DEFAULT_PITCH|FF_DONTCARE;
-		strcpy(lf.lfFaceName, "±¼¸²Ã¼");//"Times New Roman");
+		if (gC_ci->IsChinese())
+			strcpy(lf.lfFaceName, "SimSun");
+		else
+			strcpy(lf.lfFaceName, "±¼¸²Ã¼");//"Times New Roman");
 	}
 }
 

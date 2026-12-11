@@ -1,3 +1,4 @@
+#include <memory>
 #include <stdio.h>
 #include "DatabaseManager.h"
 #include "Properties.h"
@@ -460,16 +461,15 @@ void DatabaseManager::executeDummyQuery(Connection* pConnection)
 {
 	__BEGIN_TRY
 
-	Statement* pStmt = NULL;
-	BEGIN_DB
+	std::unique_ptr<Statement> statement(pConnection->createStatement());
+	try
 	{
-		pStmt = pConnection->createStatement();
-		pStmt->executeQuery("SELECT 1");
-
-		SAFE_DELETE(pStmt);
-	} END_DB(pStmt) {
-		 SAFE_DELETE(pStmt);
-	} 
+		statement->executeQuery("SELECT 1");
+	}
+	catch (const SQLDatabaseUnavailable&)
+	{
+		// A keepalive must not stop the thread while the database reconnects.
+	}
 
 	__END_CATCH
 }

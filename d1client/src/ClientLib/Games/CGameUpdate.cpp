@@ -17,6 +17,7 @@
 #include "UserInformation.h"
 #include "ServerInfo.h"
 #include "PacketDef.h"
+#include "Cpackets/CGRequestInfo.h"
 #include "VS_UI.h"
 #include "VS_UI_Mouse_pointer.h"
 #include "UIDialog.h"
@@ -2840,10 +2841,13 @@ CGameUpdate::Update(void)
 	__BEGIN_PROFILE("GameUpdate")
 
 	static DWORD lastTime = g_CurrentTime;
+	static DWORD lastVisibilitySync = 0;
+	static int lastVisibilityZone = -1;
 	//bool bChanged = false;
 
 	if (g_Mode!=MODE_GAME || g_pClientConfig==NULL)
 	{
+		lastVisibilityZone = -1;
 		#ifdef OUTPUT_DEBUG_UPDATE_LOOP
 			DEBUG_ADD("UE1");
 		#endif
@@ -2889,6 +2893,18 @@ CGameUpdate::Update(void)
 		return;
 	}
 #endif //__080405_FIREST_UI_UPDATE
+
+	if (g_pZone && g_pSocket &&
+		(lastVisibilityZone != g_pZone->GetID() || g_CurrentTime - lastVisibilitySync >= 500))
+	{
+		// Reconcile visible monsters independently of combat and player movement.
+		lastVisibilityZone = g_pZone->GetID();
+		lastVisibilitySync = g_CurrentTime;
+		CGRequestInfo request;
+		request.setCode(CGRequestInfo::REQUEST_VISIBLE_MONSTERS);
+		request.setValue(lastVisibilityZone);
+		g_pSocket->sendPacket(&request);
+	}
 
 	//------------------------------------------
 	// Sound Stream

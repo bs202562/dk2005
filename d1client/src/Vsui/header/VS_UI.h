@@ -294,7 +294,7 @@ public:
 	void	SetSize(SIZE size);
 	int		GetX()							{ return m_pC_game->GetX(); }
 	int		GetY()							{ return m_pC_game->GetY(); }
-	void	SetSafetyZone(RECT rect, bool my_zone);
+	void	RefreshSafetyZones();
 	void	SetNPC(int x, int y, int id,const char *name);
 	void	SetNPC(MINIMAP_NPC npc);
 	void	SetPortal(RECT rect, int id);

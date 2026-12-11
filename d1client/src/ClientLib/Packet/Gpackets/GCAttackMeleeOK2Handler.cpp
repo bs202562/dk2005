@@ -9,6 +9,7 @@
 // include files
 #include "Client_PCH.h"
 #include "GCAttackMeleeOK2.h"
+#include "Player.h"
 #include "ClientDef.h"
 #include "MActionInfoTable.h"
 #include "SkillDef.h"
@@ -43,7 +44,7 @@ void GCAttackMeleeOK2Handler::execute ( GCAttackMeleeOK2 * pPacket , Player * pP
 	if (pCreature==NULL)
 	{
 		// 그런 creature가 없을 경우
-		DEBUG_ADD_FORMAT("There's no such creature : ID=%d", pPacket->getObjectID());				
+		DEBUG_ADD_FORMAT("There's no such creature : ID=%d", pPacket->getObjectID());
 		
 		//------------------------------------------------------------------
 		// 바로 맞는 모습

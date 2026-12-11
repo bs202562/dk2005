@@ -151,6 +151,12 @@ void ZoneGroupThread::run ()
 			// endProfileEx("ZGT_MAIN");
 			endProfileExNoCatch("ZGT_MAIN");
 		}
+		catch (const SQLDatabaseUnavailable&)
+		{
+			endProfileExNoCatch("ZGT_MAIN");
+			Sleep(100);
+			continue;
+		}
 		catch (Throwable&) {
 			endProfileExNoCatch("ZGT_MAIN");
 			throw;

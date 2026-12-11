@@ -347,18 +347,25 @@ void ClientManager::run ()
 		}
 
 		// 전쟁~
-		if (g_pVariableManager->isWarActive())
+		try
 		{
-			g_pWarSystem->heartbeat();
-		}
+			if (g_pVariableManager->isWarActive())
+			{
+				g_pWarSystem->heartbeat();
+			}
 
-		if (g_pVariableManager->isActiveFlagWar())
+			if (g_pVariableManager->isActiveFlagWar())
+			{
+				g_pFlagManager->heartbeat();
+			}
+
+			// 지워준다.
+			g_pParkingCenter->heartbeat();
+		}
+		catch (const SQLDatabaseUnavailable&)
 		{
-			g_pFlagManager->heartbeat();
+			// Keep serving players while the next scheduled operation reconnects.
 		}
-
-		// 지워준다.
-		g_pParkingCenter->heartbeat();
 
 		// CPU 점유율을 줄이기 위해 0.001초 동안 쉰다.
 		// 타임 체커 업데이트

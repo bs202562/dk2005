@@ -827,6 +827,7 @@ public:
 	virtual bool SaveToFile(std::ofstream &dataFile, std::ofstream &indexFile);
 	
 	virtual bool LoadFromFileRunning(LPCTSTR lpszFilename);
+	bool LoadFromFileRunning(LPCTSTR lpszFilename, bool allowIndexedPrefix);
 	virtual bool LoadFromFile(LPCTSTR lpszFilename);
 	virtual bool LoadFromFilePart(int first, int last);
 	virtual bool LoadFromFilePart(CSpriteSetManager& SSM);
@@ -896,8 +897,8 @@ void CTypePack2<TypeBase, Type1, Type2>::Release()
 	{
 		delete []m_pData;
 		m_pData = NULL;
-		m_Size = 0;
 	}
+	m_Size = 0;
 }
 
 template <class TypeBase, class Type1, class Type2>
@@ -1074,6 +1075,12 @@ bool CTypePack2<TypeBase, Type1, Type2>::SaveToFile(LPCTSTR lpszFilename)
 template <class TypeBase, class Type1, class Type2>
 bool CTypePack2<TypeBase, Type1, Type2>::LoadFromFileRunning(LPCTSTR lpszFilename)
 {
+	return LoadFromFileRunning(lpszFilename, false);
+}
+
+template <class TypeBase, class Type1, class Type2>
+bool CTypePack2<TypeBase, Type1, Type2>::LoadFromFileRunning(LPCTSTR lpszFilename, bool allowIndexedPrefix)
+{
 	Release();
 
 	//다음으로 인덱스 파일이 있다면 로드한다.
@@ -1185,10 +1192,29 @@ bool CTypePack2<TypeBase, Type1, Type2>::LoadFromFileRunning(LPCTSTR lpszFilenam
 		m_file->read((char*)&m_Size, 2);
 
 
-		if(!bLoadIndexFile || indexSize != m_Size)
+		if (!bLoadIndexFile || indexSize == 0 || indexSize > m_Size ||
+			(indexSize != m_Size && !allowIndexedPrefix))
 		{
 			Release();
 			return false;
+		}
+
+		if (indexSize < m_Size)
+		{
+			// The legacy item packs declare extra sprites beyond their indexed data.
+			const int fileSize = iovfs_base::get_vfs()->GetFileSize(lpszFilename);
+			int previous = sizeof(WORD) - 1;
+			for (WORD index = 0; index < indexSize; ++index)
+			{
+				const int offset = m_file_index[index];
+				if (offset <= previous || offset >= fileSize)
+				{
+					Release();
+					return false;
+				}
+				previous = offset;
+			}
+			m_Size = indexSize;
 		}
 	}
 

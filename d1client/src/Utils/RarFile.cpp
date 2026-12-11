@@ -3,6 +3,8 @@
 //////////////////////////////////////////////////////////////////////
 
 #include <io.h>
+#include <fstream>
+#include <limits>
 
 #include "RarFile.h"
 #include "vfstream.h"
@@ -83,6 +85,7 @@ void CRarFile::DeleteTempFile()
 void CRarFile::SetRAR(const char *rar_filename, const char *pass)
 {
 	DeleteTempFile();
+	m_resource_path = rar_filename;
 
 	LPCSTR szRealFileName = rar_filename;
 	
@@ -103,15 +106,54 @@ void CRarFile::SetRAR(const char *rar_filename, const char *pass)
 // Open
 // RAR 파일을 연다.
 //////////////////////////////////////////////////////////////////////
+namespace
+{
+bool useSimplifiedChinese = false;
+// Original Chinese RPK format used by the archived client.
+constexpr const char* chinesePackKey = "darkeden";
+}
+
+void CRarFile::UseSimplifiedChinese(bool enabled)
+{
+	useSimplifiedChinese = enabled;
+}
+
 bool CRarFile::Open(const char *in_filename)
 {
 	Release();
-	bool re = urarlib_get(&m_data, &m_size, in_filename, m_rar_filename.c_str(), m_password.c_str());
+	const auto extension = m_resource_path.find_last_of('.');
+	const bool resourcePack = extension != std::string::npos &&
+		_stricmp(m_resource_path.c_str() + extension, ".rpk") == 0;
+	if (useSimplifiedChinese && resourcePack)
+	{
+		const std::string member(in_filename);
+		if (member.find_first_of("/\\:") == std::string::npos && member != "." && member != "..")
+		{
+			const auto overridePath = m_resource_path.substr(0, extension) + ".zh-CN/" + member;
+			std::ifstream text(overridePath, std::ios::binary | std::ios::ate);
+			const auto size = text.tellg();
+			if (size > 0 && size <= (std::numeric_limits<int>::max)())
+			{
+				char* content = static_cast<char*>(malloc(static_cast<size_t>(size) + 1));
+				if (content && text.seekg(0).read(content, static_cast<std::streamsize>(size)))
+				{
+					content[static_cast<size_t>(size)] = 0;
+					m_data = m_file_pointer = content;
+					m_size = static_cast<int>(size);
+					return true;
+				}
+				free(content);
+			}
+		}
+		if (urarlib_get(&m_data, &m_size, in_filename, m_rar_filename.c_str(), chinesePackKey))
+		{
+			m_file_pointer = m_data;
+			return true;
+		}
+	}
+	const bool loaded = urarlib_get(&m_data, &m_size, in_filename, m_rar_filename.c_str(), m_password.c_str());
 	m_file_pointer = m_data;
-
-	int k = 3;
-
-	return re;
+	return loaded;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -894,7 +936,7 @@ bool ExtrFile(void)
     /* *** file found! ***                                                  */
     {
       {
-        temp_output_buffer=(char*)malloc(NewLhd.UnpSize);/* allocate memory for the*/
+        temp_output_buffer = static_cast<char*>(calloc(static_cast<size_t>(NewLhd.UnpSize) + 1, 1));
       }
       *temp_output_buffer_offset=0;         /* file. The default offset     */
                                             /* within the buffer is 0       */

@@ -77,8 +77,11 @@ void Uninvisibility::execute(Monster* pMonster)
 		if (pMonster->isFlag(Effect::EFFECT_CLASS_INVISIBILITY))
 		{
 			Effect* pInvi = pMonster->findEffect( Effect::EFFECT_CLASS_INVISIBILITY );
-			if ( pInvi ) pInvi->setDeadline(0);
-			//addVisibleCreature(pZone, pMonster, true);
+			if (pInvi)
+			{
+				pInvi->unaffect();
+				pMonster->deleteEffect(Effect::EFFECT_CLASS_INVISIBILITY);
+			}
 		}
 	} 
 	catch(Throwable & t) 
