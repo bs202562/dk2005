@@ -724,12 +724,6 @@ private:
 		BUTTON_GUILD_HILIGHTED_PUSHED,
 		BUTTON_GUILD_SELECTED,
 		BUTTON_GUILD_SELECTED_PUSHED,
-		BUTTON_UNION,
-		BUTTON_UNION_HILIGHTED,
-		BUTTON_UNION_HILIGHTED_PUSHED,
-		BUTTON_UNION_SELECTED,
-		BUTTON_UNION_SELECTED_PUSHED,
-		BUTTON_CHANNEL,
 	};
 
 	enum
@@ -973,12 +967,6 @@ protected:
 		INVENTORY_ITEMBACK,
 		INVENTORY_ITEMBACK_ALPHA,
 		INVENTORY_WINDOW_BOTTOM,
-		//*
-		INVENTORY_CONTRACT_OF_BLOOD_SLOT_1,
-		INVENTORY_CONTRACT_OF_BLOOD_SLOT_2,
-		INVENTORY_CONTRACT_OF_BLOOD_SLOT_3,
-		INVENTORY_CONTRACT_OF_BLOOD_SLOT_4,
-		/**/
 	};
 
 	enum EXEC_ID
@@ -1124,7 +1112,7 @@ protected:
 		GEAR_CHANGE_ID2_UNCHECK,
 
 		// 여기서부턴 슬레이어 전용 (슬레 전용 상수는 사용하지 않는 것으로 보임 - Gamecommon.cpp에 찾아봐도 안나옴.)
-		BUTTON_FIRST,
+		BUTTON_FIRST = 2,
 		BUTTON_FIRST_HILIGHTED,
 		BUTTON_FIRST_HILIGHTED_PUSHED,
 		BUTTON_SECOND,
@@ -1197,6 +1185,7 @@ private:
 	void	AcquireDisappear();
 	void	AcquireMouseFocus();
 	void	UnacquireMouseFocus();
+	bool ContainsGearPixel(int px, int py) const;
 	bool	AnyMatchWindowPixel(int _x, int _y) const;
 	bool	AllMatchWindowPixel(int _x, int _y) const;
 	bool	TestSlotRect(int _x, int _y) const;
@@ -1221,7 +1210,7 @@ public:
 #if __CONTENTS(__GEAR_SWAP_CHANGE)			// C_VS_UI_GEAR 장착창 교체 함수 및 버튼 보이기 함수 선언
 	void	GearChange();
 	void	GearChange(DWORD	dwGearID);
-	void	GearChangeButtonShow();
+	void GearChangeButtonShow(C_VS_UI_EVENT_BUTTON& button);
 #endif //__GEAR_SWAP_CHANGE
 
 };
@@ -1326,7 +1315,7 @@ protected:
 
 	void	ProcessSkillCastingProgress();
 
-	void	DrawSkillIcon(CPoint ptPos, int nSkillID);
+	bool	DrawSkillIcon(CPoint ptPos, int nSkillID, int slot);
 
 public:
 	C_VS_UI_SKILL();
@@ -1439,15 +1428,6 @@ private:
 
 		OUSTERS_MAX,
 
-		OUSTERS_2ND_MPBAR_WIDTH = 40,
-		OUSTERS_2ND_MPBAR_HEIGHT,
-		OUSTERS_3ND_MPBAR_WIDTH,
-		OUSTERS_3ND_MPBAR_HEIGHT,
-
-		OUSTERS_2ND_SMALL_MPBAR_WIDTH,
-		OUSTERS_2ND_SMALL_MPBAR_HEIGHT,
-		OUSTERS_3ND_SMALL_MPBAR_WIDTH,
-		OUSTERS_3ND_SMALL_MPBAR_HEIGHT,
 	};
 
 	enum EXEC_ID
@@ -2238,9 +2218,9 @@ protected:
 		SYSTEM_ID,
 
 		MENU_INFO_ID,
+		MENU_EXP_ID,
 		MENU_GUILD_ID,
 		MENU_COMMUNITY_ID,
-		MENU_SHOP_ID,
 		MENU_HELP_ID,
 
 		//////////////////////////////////////////////////////////////////////////
@@ -2783,6 +2763,8 @@ private:
 
 	C_VS_UI_DIALOG			*m_pC_learn_grade_skill_confirm;
 	Rect					m_rt_tab;
+	int GetInfoTabAt(int localX, int localY) const;
+	Rect GetInfoTabRect(int tab) const;
 
 	int						m_focused_skill_id;
 	//bool					m_skill_info_mode;

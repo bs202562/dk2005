@@ -1059,6 +1059,40 @@ C_VS_UI_VAMPIRE_GEAR::C_VS_UI_VAMPIRE_GEAR()
 //	}
 //	
 	
+	if (!m_bl_Abvencement)
+	{
+		m_slot_rect[SN_NECKLACE].Set(81, 12, 30, 30);
+		m_slot_rect[SN_COAT].Set(83, 47, 60, 90);
+		m_slot_rect[SN_BRACELET1].Set(42, 108, 30, 30);
+		m_slot_rect[SN_BRACELET2].Set(151, 108, 30, 30);
+		m_slot_rect[SN_RING1].Set(42, 143, 30, 30);
+		m_slot_rect[SN_RING2].Set(79, 143, 30, 30);
+		m_slot_rect[SN_RING3].Set(116, 143, 30, 30);
+		m_slot_rect[SN_RING4].Set(151, 143, 30, 30);
+		m_slot_rect[SN_EARRING1].Set(44, 12, 30, 30);
+		m_slot_rect[SN_EARRING2].Set(151, 12, 30, 30);
+		m_slot_rect[SN_LEFTHAND].Set(18, 46, 60, 60);
+		m_slot_rect[SN_RIGHTHAND].Set(149, 46, 60, 60);
+		m_slot_rect[SN_AMULET1].Set(42, 178, 30, 30);
+		m_slot_rect[SN_AMULET2].Set(79, 178, 30, 30);
+		m_slot_rect[SN_AMULET3].Set(116, 178, 30, 30);
+		m_slot_rect[SN_AMULET4].Set(151, 178, 30, 30);
+		m_slot_rect[SN_COREZAP1].Set(42, 143, 30, 30);
+		m_slot_rect[SN_COREZAP2].Set(79, 143, 30, 30);
+		m_slot_rect[SN_COREZAP3].Set(116, 143, 30, 30);
+		m_slot_rect[SN_COREZAP4].Set(151, 143, 30, 30);
+		m_slot_rect[SN_PERSONA].Set(159, 45, 60, 60);
+		m_slot_rect[SN_DERMIS].Set(26, 45, 60, 60);
+		m_slot_rect[SN_BLOODBIBLE1].Set(20, m_pC_gear_spk->GetHeight(GEAR_WINDOW) + 5, 30, 30);
+		m_slot_rect[SN_BLOODBIBLE2].Set(56, m_pC_gear_spk->GetHeight(GEAR_WINDOW) + 5, 30, 30);
+		m_slot_rect[SN_BLOODBIBLE3].Set(92, m_pC_gear_spk->GetHeight(GEAR_WINDOW) + 5, 30, 30);
+		m_slot_rect[SN_BLOODBIBLE4].Set(128, m_pC_gear_spk->GetHeight(GEAR_WINDOW) + 5, 30, 30);
+		m_slot_rect[SN_BLOODBIBLE5].Set(164, m_pC_gear_spk->GetHeight(GEAR_WINDOW) + 5, 30, 30);
+		m_slot_rect[SN_BLOODBIBLE6].Set(200, m_pC_gear_spk->GetHeight(GEAR_WINDOW) + 5, 30, 30);
+		m_slot_rect[SN_NECK_CHAIN].Set(81, 12, 30, 30);
+		m_slot_rect[SN_CUEOFADAM1].Set(42, 108, 30, 30);
+		m_slot_rect[SN_CUEOFADAM2].Set(151, 108, 30, 30);
+	}
 	m_p_slot_rect = m_slot_rect;
 	m_p_slot_image = m_slot_image;
 }

@@ -553,6 +553,40 @@ C_VS_UI_OUSTERS_GEAR::C_VS_UI_OUSTERS_GEAR()
 //	}
 	
 	
+	if (!m_bl_Abvencement)
+	{
+		m_slot_rect[SN_CIRCLET].Set(114, 25, 60, 60);
+		m_slot_rect[SN_COAT].Set(114, 127, 60, 90);
+		m_slot_rect[SN_LEFTHAND].Set(201, 127, 60, 90);
+		m_slot_rect[SN_RIGHTHAND].Set(27, 127, 60, 90);
+		m_slot_rect[SN_BOOTS].Set(114, 223, 60, 90);
+		m_slot_rect[SN_ARMSBAND1].Set(26, 61, 60, 60);
+		m_slot_rect[SN_ARMSBAND2].Set(201, 61, 60, 60);
+		m_slot_rect[SN_RING1].Set(42, 247, 30, 30);
+		m_slot_rect[SN_RING2].Set(218, 247, 30, 30);
+		m_slot_rect[SN_PENDENT1].Set(93, 91, 30, 30);
+		m_slot_rect[SN_PENDENT2].Set(129, 91, 30, 30);
+		m_slot_rect[SN_PENDENT3].Set(165, 91, 30, 30);
+		m_slot_rect[SN_STONE1].Set(77, 246, 30, 30);
+		m_slot_rect[SN_STONE2].Set(181, 246, 30, 30);
+		m_slot_rect[SN_STONE3].Set(77, 282, 30, 30);
+		m_slot_rect[SN_STONE4].Set(181, 282, 30, 30);
+		m_slot_rect[SN_COREZAP1].Set(77, 246, 30, 30);
+		m_slot_rect[SN_COREZAP2].Set(181, 246, 30, 30);
+		m_slot_rect[SN_COREZAP3].Set(77, 282, 30, 30);
+		m_slot_rect[SN_COREZAP4].Set(181, 282, 30, 30);
+		m_slot_rect[SN_FASCIA].Set(26, 37, 60, 60);
+		m_slot_rect[SN_MITTEN].Set(203, 37, 60, 60);
+		m_slot_rect[SN_BLOODBIBLE1].Set(37, m_pC_gear_spk->GetHeight(GEAR_WINDOW) + 5, 30, 30);
+		m_slot_rect[SN_BLOODBIBLE2].Set(73, m_pC_gear_spk->GetHeight(GEAR_WINDOW) + 5, 30, 30);
+		m_slot_rect[SN_BLOODBIBLE3].Set(109, m_pC_gear_spk->GetHeight(GEAR_WINDOW) + 5, 30, 30);
+		m_slot_rect[SN_BLOODBIBLE4].Set(145, m_pC_gear_spk->GetHeight(GEAR_WINDOW) + 5, 30, 30);
+		m_slot_rect[SN_BLOODBIBLE5].Set(181, m_pC_gear_spk->GetHeight(GEAR_WINDOW) + 5, 30, 30);
+		m_slot_rect[SN_BLOODBIBLE6].Set(217, m_pC_gear_spk->GetHeight(GEAR_WINDOW) + 5, 30, 30);
+		m_slot_rect[SN_NECK_CHAIN].Set(129, 91, 30, 30);
+		m_slot_rect[SN_CUEOFADAM1].Set(42, 247, 30, 30);
+		m_slot_rect[SN_CUEOFADAM2].Set(218, 247, 30, 30);
+	}
 	m_p_slot_rect = m_slot_rect;
 	m_p_slot_image = m_slot_image;
 }
@@ -596,7 +630,7 @@ C_VS_UI_OUSTERS_QUICKITEM::C_VS_UI_OUSTERS_QUICKITEM()
 	int pushpin_button_offset_x = 14, pushpin_button_offset_y = 23;
 	int rotate_button_offset_x = 5, rotate_button_offset_y = 8;
 	#if __CONTENTS(__080405_FIREST_UI_UPDATE)
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_offset_x, alpha_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD));
+	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_offset_x, alpha_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA));
 	#else
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_offset_x, alpha_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA));
 	#endif //__080405_FIREST_UI_UPDATE
@@ -1101,9 +1135,9 @@ void	C_VS_UI_OUSTERS_QUICKITEM::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button
 			{
 			#if __CONTENTS(__080405_FIREST_UI_UPDATE)
 				if(GetAttributes()->alpha)
-					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD);
+					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
 				else
-					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED_OLD);
+					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED);
 			#else
 				if(GetAttributes()->alpha)
 					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
@@ -1135,9 +1169,9 @@ void	C_VS_UI_OUSTERS_QUICKITEM::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button
 			{
 			#if __CONTENTS(__080405_FIREST_UI_UPDATE)
 				if(GetAttributes()->alpha)
-					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(x+w-p_button->x-gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD), p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD);
+					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(x+w-p_button->x-gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
 				else
-					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(x+w-p_button->x-gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD), p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED_OLD);
+					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(x+w-p_button->x-gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED);
 			#else
 				if(GetAttributes()->alpha)
 					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(x+w-p_button->x-gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
@@ -1173,9 +1207,9 @@ void	C_VS_UI_OUSTERS_QUICKITEM::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button
 			{
 			#if __CONTENTS(__080405_FIREST_UI_UPDATE)
 				if(GetAttributes()->alpha)
-					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->y+x, p_button->x+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD);
+					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->y+x, p_button->x+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
 				else
-					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->y+x, p_button->x+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED_OLD);
+					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->y+x, p_button->x+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED);
 			#else
 				if(GetAttributes()->alpha)
 					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->y+x, p_button->x+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
@@ -1207,9 +1241,9 @@ void	C_VS_UI_OUSTERS_QUICKITEM::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button
 			{
 			#if __CONTENTS(__080405_FIREST_UI_UPDATE)
 				if(GetAttributes()->alpha)
-					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(x+p_button->y, y+h-p_button->x-gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD), C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD);
+					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(x+p_button->y, y+h-p_button->x-gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
 				else
-					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(x+p_button->y, y+h-p_button->x-gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD), C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED_OLD);
+					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(x+p_button->y, y+h-p_button->x-gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED);
 			#else
 				if(GetAttributes()->alpha)
 					gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(x+p_button->y, y+h-p_button->x-gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);

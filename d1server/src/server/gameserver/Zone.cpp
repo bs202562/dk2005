@@ -1104,7 +1104,7 @@ try {
 		m_InnerRect = m_CoreRect = m_OuterRect;
 	}
 
-	const auto collision = loadClientCollision(pZoneInfo->getSMPFilename(), zoneID, m_Width, m_Height);
+	const auto collision = loadClientCollision(pZoneInfo->getSMPFilename(), m_ZoneID, m_Width, m_Height);
 
 	char str[80];
 	char str2[80];
@@ -2056,7 +2056,7 @@ try {
 	}
 
 
-	const auto collision = loadClientCollision(pZoneInfo->getSMPFilename(), zoneID, m_Width, m_Height);
+	const auto collision = loadClientCollision(pZoneInfo->getSMPFilename(), m_ZoneID, m_Width, m_Height);
 
 	char str[80];
 	char str2[80];

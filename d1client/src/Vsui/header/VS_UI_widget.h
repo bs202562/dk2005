@@ -664,96 +664,32 @@ public:
 			gpC_base->m_p_DDSurface_back->Unlock();
 		}
 	}
-	void	Show3(int _x, int _y)
+	void Show3(int originX, int originY)
 	{
-		C_SPRITE_PACK *spk = m_spk;
-		if(spk == NULL)
-			spk = gpC_global_resource->m_pC_scroll_bar_spk;
+		auto* pack = m_spk ? m_spk : gpC_global_resource->m_pC_scroll_bar_spk;
+		if (!pack || !gpC_base->m_p_DDSurface_back->Lock())
+			return;
 
-		if(gpC_base->m_p_DDSurface_back->Lock())
+		const int left = originX + x;
+		const int top = originY + y;
+		const int up = C_GLOBAL_RESOURCE::SB3_BUTTON_UP +
+			(m_up_button_focused ? (m_up_button_pushed ? 2 : 1) : 0);
+		const int down = C_GLOBAL_RESOURCE::SB3_BUTTON_DOWN +
+			(m_down_button_focused ? (m_down_button_pushed ? 2 : 1) : 0);
+		Rect track(0, 0, pack->GetWidth(C_GLOBAL_RESOURCE::SB3_BAR), h);
+		pack->BltLockedClip(left, top, track, C_GLOBAL_RESOURCE::SB3_BAR);
+		pack->BltLocked(left + m_button_plus, top - m_button_height, up);
+		pack->BltLocked(left + m_button_plus, top + h, down);
+		if (m_pos_max > 1)
 		{
-			int i = 0;
-#if __CONTENTS(__TITLE_UI_RENWEAL)
-			i	= 8;	// OptionTilteScroll.SPK에만 추가해 주었다.
-			if(spk)
-			{
-				Rect rect;
-				rect.Set(0, 0, spk->GetWidth(C_GLOBAL_RESOURCE::SB_BAR + i), h);
-				spk->BltLockedClip(_x+x+1, _y+y-1, rect, C_GLOBAL_RESOURCE::SB_BAR);
-
-				spk->BltLocked(_x+x+1, _y+y-9, C_GLOBAL_RESOURCE::SB3_BAR + i);
-				spk->BltLocked(_x+x+1, _y+y-9, C_GLOBAL_RESOURCE::SB3_BUTTON_UP + i);
-				spk->BltLocked(_x+x+1, _y+y+h-3, C_GLOBAL_RESOURCE::SB3_BUTTON_DOWN + i);
-				if(m_up_button_focused)
-				{
-					if(m_up_button_pushed)
-						spk->BltLocked(_x+x, _y+y-9, C_GLOBAL_RESOURCE::SB3_BUTTON_UP_PUSHED + i);
-					else
-						spk->BltLocked(_x+x, _y+y-9, C_GLOBAL_RESOURCE::SB3_BUTTON_UP_HILIGHTED  + i);
-				}
-				else
-					spk->BltLocked(_x+x, _y+y-9, C_GLOBAL_RESOURCE::SB3_BUTTON_UP  + i);
-				if(m_down_button_focused)
-				{
-					if(m_up_button_pushed)
-						spk->BltLocked(_x+x+1, _y+y+h-3, C_GLOBAL_RESOURCE::SB3_BUTTON_DOWN_PUSHED  + i);
-					else
-						spk->BltLocked(_x+x+1, _y+y+h-3, C_GLOBAL_RESOURCE::SB3_BUTTON_DOWN_HILIGHTED  + i);
-				}
-				else
-					spk->BltLocked(_x+x+1, _y+y+h-3, C_GLOBAL_RESOURCE::SB3_BUTTON_DOWN  + i);
-				
-				if(m_pos_max > 1)
-				{
-					if(m_bl_reverse)
-						m_pos = (m_pos_max-1) - m_pos;
-					spk->BltLocked(_x+x+2, _y+y+m_tag_height+m_pos*(h-8-m_tag_height)/(m_pos_max-1)-5, C_GLOBAL_RESOURCE::SB3_TAG + i);
-					
-					if(m_bl_reverse)
-						m_pos = (m_pos_max-1) - m_pos;
-				}
-			}
-#else //__TITLE_UI_RENWEAL
-			if(spk)
-			{
-				Rect rect;
-				rect.Set(0, 0, spk->GetWidth(C_GLOBAL_RESOURCE::SB_BAR + i), h);
-				spk->BltLockedClip(_x+x+1, _y+y-1, rect, C_GLOBAL_RESOURCE::SB_BAR);
-
-				spk->BltLocked(_x+x, _y+y-1, C_GLOBAL_RESOURCE::SB3_BUTTON_UP_PUSHED + i);
-				if(m_up_button_focused)
-				{
-					if(m_up_button_pushed)
-						spk->BltLocked(_x+x+m_button_plus, _y+y-m_button_height-1, C_GLOBAL_RESOURCE::SB3_BUTTON_UP_PUSHED + i);
-					else
-						spk->BltLocked(_x+x+m_button_plus, _y+y-m_button_height-1, C_GLOBAL_RESOURCE::SB3_BUTTON_UP_HILIGHTED  + i);
-				}
-				else
-					spk->BltLocked(_x+x+m_button_plus, _y+y-m_button_height-1, C_GLOBAL_RESOURCE::SB3_BUTTON_UP  + i);
-				if(m_down_button_focused)
-				{
-					if(m_up_button_pushed)
-						spk->BltLocked(_x+x+m_button_plus, _y+y+h-1, C_GLOBAL_RESOURCE::SB3_BUTTON_DOWN_PUSHED  + i);
-					else
-						spk->BltLocked(_x+x+m_button_plus, _y+y+h-1, C_GLOBAL_RESOURCE::SB3_BUTTON_DOWN_HILIGHTED  + i);
-				}
-				else
-					spk->BltLocked(_x+x+m_button_plus, _y+y+h-1, C_GLOBAL_RESOURCE::SB3_BUTTON_DOWN  + i);
-				
-				if(m_pos_max > 1)
-				{
-					if(m_bl_reverse)
-						m_pos = (m_pos_max-1) - m_pos;
-					spk->BltLocked(_x+x+m_tag_plus, _y+y+m_pos*(h-m_tag_height)/(m_pos_max-1)-1, C_GLOBAL_RESOURCE::SB3_TAG + i);
-					
-					if(m_bl_reverse)
-						m_pos = (m_pos_max-1) - m_pos;
-				}
-			}
-#endif //__TITLE_UI_RENWEAL
-			gpC_base->m_p_DDSurface_back->Unlock();
+			const int tagHeight = pack->GetHeight(C_GLOBAL_RESOURCE::SB3_TAG);
+			const int position = m_bl_reverse ? m_pos_max - 1 - m_pos : m_pos;
+			pack->BltLocked(left + m_tag_plus, top + position * (h - tagHeight) / (m_pos_max - 1),
+				C_GLOBAL_RESOURCE::SB3_TAG);
 		}
+		gpC_base->m_p_DDSurface_back->Unlock();
 	}
+
 	bool	MouseControl(UINT message, int _x, int _y)
 	{
 		switch(message)

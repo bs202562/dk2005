@@ -468,7 +468,7 @@
 
 // 2004, 8, 2 sobeit add start
 #define SPK_TITLE_OPTION						_ROOT"spk\\OptionTitle.spk"
-#define SPK_TITLE_OPTION_1024						_ROOT"spk\\OptionTitle1024.spk"
+#define SPK_TITLE_OPTION_1024						_ROOT"spk\\OptionTitle_1024.spk"
 
 #define SPK_TITLE_OPTION_SCROLL					_ROOT"spk\\OptionTitleScroll.spk"
 

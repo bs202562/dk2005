@@ -268,40 +268,6 @@ inline		bool			IsAffectFromDarkness()
 //
 //----------------------------------------------------------------------
 
-static CSprite& GetRainDropSprite(int variant)
-{
-	static CSprite565 drops[3];
-	if (drops[0].GetWidth() == 0)
-	{
-		const WORD transparent = CSprite::GetColorkey();
-		const WORD tail = CDirectDraw::Color(12, 18, 25);
-		const WORD edge = CDirectDraw::Color(17, 24, 29);
-		const WORD highlight = CDirectDraw::Color(24, 29, 31);
-		WORD pixels[3][15] = {
-			{ transparent, transparent, tail,
-			  transparent, tail, edge,
-			  edge, highlight, edge,
-			  transparent, edge, transparent,
-			  transparent, transparent, transparent },
-			{ transparent, transparent, tail,
-			  transparent, edge, edge,
-			  edge, highlight, transparent,
-			  transparent, edge, transparent,
-			  transparent, transparent, transparent },
-			{ transparent, tail, transparent,
-			  tail, highlight, edge,
-			  transparent, edge, transparent,
-			  transparent, transparent, transparent,
-			  transparent, transparent, transparent }
-		};
-		const WORD heights[] = { 4, 4, 3 };
-		for (int i = 0; i < 3; ++i)
-			drops[i].SetPixel(pixels[i], 3 * sizeof(WORD), 3, heights[i]);
-	}
-
-	return drops[variant];
-}
-
 static int WrapRainCoordinate(int coordinate, int extent)
 {
 	const int wrapped = coordinate % extent;
@@ -17166,6 +17132,9 @@ if (!m_pSurface->Lock()) return;
 					continue;
 
 				const TYPE_SPRITEID sprite = effect.GetSpriteID();
+				if (sprite >= m_WeatherSPK.GetSize())
+					continue;
+
 				point.x = effect.GetX() - gapX;
 				point.y = effect.GetY() - gapY;
 
@@ -17173,15 +17142,9 @@ if (!m_pSurface->Lock()) return;
 				{
 					point.x = WrapRainCoordinate(point.x, SURFACE_WIDTH);
 					point.y = WrapRainCoordinate(point.y, SURFACE_HEIGHT);
-					if (effect.GetType() == MAP_EFFECT::MAP_EFFECT_FALL && sprite < 3)
-						m_pSurface->BltSpriteAlpha(&point, &GetRainDropSprite(sprite), 21);
-					else if (sprite < m_WeatherSPK.GetSize())
-						m_pSurface->BltSpriteAlpha(&point, &m_WeatherSPK[sprite], 19);
+					m_pSurface->BltSpriteAlpha(&point, &m_WeatherSPK[sprite], 19);
 					continue;
 				}
-
-				if (sprite >= m_WeatherSPK.GetSize())
-					continue;
 
 				if (point.x < 0) point.x += SURFACE_WIDTH;
 				else if (point.x > SURFACE_WIDTH) point.x -= SURFACE_WIDTH;

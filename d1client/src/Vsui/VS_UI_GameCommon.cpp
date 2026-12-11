@@ -937,13 +937,43 @@ constexpr int MenuButtonWidth = 105;
 constexpr int MenuButtonHeight = 19;
 constexpr int SystemButtonSprite = 3;
 
+struct MainClockLayout
+{
+	int dateX;
+	int dateCenterY;
+	int timeCenterY;
+	int iconX;
+	int iconY;
+};
+
+MainClockLayout GetMainClockLayout()
+{
+	switch (g_eRaceInterface)
+	{
+	case RACE_VAMPIRE: return {128, 20, 41, 88, 35};
+	case RACE_OUSTERS: return {146, 31, 52, 106, 45};
+	default: return {128, 14, 35, 88, 29};
+	}
+}
+
+int TextTop(int centerY, const char* text, HFONT font)
+{
+	return centerY - g_GetStringHeight(text, font) / 2;
+}
+
+void PrintCenteredText(int centerX, int centerY, const char* text, PrintInfo& font, COLORREF color)
+{
+	g_PrintColorStr(centerX - g_GetStringWidth(text, font.hfont) / 2,
+		TextTop(centerY, text, font.hfont), text, font, color);
+}
+
 enum MenuTabSprite
 {
 	InfoTab = 0,
+	ExperienceTab = 3,
 	GuildTab = 6,
 	CommunityTab = 9,
-	HelpTab = 12,
-	ShopTab = 66
+	HelpTab = 12
 };
 }
 
@@ -961,25 +991,31 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 
 	//////////////////////////////////////////////////////////////////////////
 	// common buttons
-	const int tab_gap = 32;
 	const int tab_y = h - 30;
 	int tab_x = 8;
-	const auto addTab = [&](id_t id, MenuTabSprite sprite)
-	{
-		m_pC_common_button_group->Add(new C_VS_UI_EVENT_BUTTON(tab_x, tab_y,
-			m_pC_sys_button_spk->GetWidth(sprite), m_pC_sys_button_spk->GetHeight(sprite),
-			id, this, sprite));
-		tab_x += tab_gap;
+	const Point tabs[] = {
+		{ MENU_INFO_ID, InfoTab }, { MENU_EXP_ID, ExperienceTab },
+		{ MENU_GUILD_ID, GuildTab }, { MENU_COMMUNITY_ID, CommunityTab },
+		{ MENU_HELP_ID, HelpTab }
 	};
-	addTab(MENU_INFO_ID, InfoTab);
-	addTab(MENU_GUILD_ID, GuildTab);
-	addTab(MENU_COMMUNITY_ID, CommunityTab);
-	addTab(MENU_SHOP_ID, ShopTab);
-	addTab(MENU_HELP_ID, HelpTab);
+	int tabPositions[MENU_BUTTON_GROUP_COUNT] = {};
+	for (const Point& tab : tabs)
+	{
+		const id_t id = tab.x;
+		const int sprite = tab.y;
+		const int width = m_pC_sys_button_spk->GetWidth(sprite);
+		const int height = m_pC_sys_button_spk->GetHeight(sprite + 1);
+		tabPositions[id - MENU_INFO_ID] = tab_x;
+		m_pC_common_button_group->Add(new C_VS_UI_EVENT_BUTTON(tab_x, tab_y,
+			width, height, id, this, sprite));
+		tab_x += width + 1;
+	}
 
-	m_pC_common_button_group->Add(new C_VS_UI_EVENT_BUTTON(w - 55, 8,
-		m_pC_main_spk->GetWidth(SystemButtonSprite), m_pC_main_spk->GetHeight(SystemButtonSprite),
-		SYSTEM_ID, this, SystemButtonSprite));
+	const int systemWidth = m_pC_main_spk->GetWidth(SystemButtonSprite);
+	const int systemHeight = m_pC_main_spk->GetHeight(SystemButtonSprite);
+	if (systemWidth > 0 && systemHeight > 0)
+		m_pC_common_button_group->Add(new C_VS_UI_EVENT_BUTTON(w - systemWidth - 5,
+			h - systemHeight, systemWidth, systemHeight, SYSTEM_ID, this, SystemButtonSprite));
 
 #if	__CONTENTS(__USER_GRADE) // 이미지가 없어서 일단 주석 처리
 //  	m_pC_common_button_group->Add( new C_VS_UI_EVENT_BUTTON(50, 161,
@@ -995,7 +1031,6 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 	// Menu Items
 	
 	// 밑에서 부터 추가 
-	const int button_x_start = 21;
 	const int button_y_start = tab_y - MenuButtonHeight - 3;
 	const int button_y_gap = MenuButtonHeight + 2;
 	const int button_w = MenuButtonWidth;
@@ -1007,7 +1042,7 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 	// 정보
 	menu_idx = MENU_INFO_ID - MENU_INFO_ID;
 	menuBtnGroup = m_pC_menu_button_groups[menu_idx];
-	button_x = button_x_start + tab_gap * menu_idx;
+	button_x = tabPositions[menu_idx];
 	button_x = min(button_x, w - button_w - 4);
 	button_y = button_y_start;
 
@@ -1031,10 +1066,26 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 		INVENTORY_ID, this, 0) );
 	button_y -= button_y_gap;
 
+	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
+		UTIL_MARKETB_ID, this, 0) );
+	button_y -= button_y_gap;
+
+#if __CONTENTS(__DARKEDEN_MARKET)
+	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
+		UTIL_MARKETM_ID, this, 0) );
+	button_y -= button_y_gap;
+#endif //__DARKEDEN_MARKET
+
+	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
+		UTIL_STORE_ID, this, 0) );
+	button_y -= button_y_gap;
+
+	// 도움말
+
 	// 팀, 클랜, 길드
 	menu_idx = MENU_GUILD_ID - MENU_INFO_ID;
 	menuBtnGroup = m_pC_menu_button_groups[menu_idx];
-	button_x = button_x_start + tab_gap * menu_idx;
+	button_x = tabPositions[menu_idx];
 	button_x = min(button_x, w - button_w - 4);
 	button_y = button_y_start;
 
@@ -1061,7 +1112,7 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 	// 커뮤니티
 	menu_idx = MENU_COMMUNITY_ID - MENU_INFO_ID;
 	menuBtnGroup = m_pC_menu_button_groups[menu_idx];
-	button_x = button_x_start + tab_gap * menu_idx;
+	button_x = tabPositions[menu_idx];
 	button_x = min(button_x, w - button_w - 4);
 	button_y = button_y_start;
 
@@ -1089,31 +1140,9 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 	button_y -= button_y_gap;
 #endif //__FRIEND_ADDITION
 
-	// 상점
-	menu_idx = MENU_SHOP_ID - MENU_INFO_ID;
-	menuBtnGroup = m_pC_menu_button_groups[menu_idx];
-	button_x = button_x_start + tab_gap * menu_idx;
-	button_x = min(button_x, w - button_w - 4);
-	button_y = button_y_start;
-
-	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		UTIL_MARKETB_ID, this, 0) );
-	button_y -= button_y_gap;
-
-#if __CONTENTS(__DARKEDEN_MARKET)
-	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		UTIL_MARKETM_ID, this, 0) );
-	button_y -= button_y_gap;
-#endif //__DARKEDEN_MARKET
-	
-	menuBtnGroup->Add( new C_VS_UI_EVENT_BUTTON(button_x, button_y,	button_w, button_h,
-		UTIL_STORE_ID, this, 0) );
-	button_y -= button_y_gap;
-
-	// 도움말
 	menu_idx = MENU_HELP_ID - MENU_INFO_ID;
 	menuBtnGroup = m_pC_menu_button_groups[menu_idx];
-	button_x = button_x_start + tab_gap * menu_idx;
+	button_x = tabPositions[menu_idx];
 	button_x = min(button_x, w - button_w - 4);
 	button_y = button_y_start;
 
@@ -1141,6 +1170,7 @@ void C_VS_UI_TRIBE::SetupMenuItems(const char* mainSpkFileName, const char* sysB
 
 void	C_VS_UI_TRIBE::Show()
 {
+	const MainClockLayout clock = GetMainClockLayout();
 	if(gpC_base->m_p_DDSurface_back->Lock())
 	{
 		m_pC_main_spk->BltLocked(x, y, MAIN_WINDOW);
@@ -1154,7 +1184,7 @@ void	C_VS_UI_TRIBE::Show()
 		sz_temp[strlen(sz_temp)-3] = '\0';
 		hour = atoi(sz_temp);
 		
-		const int icon_x = 88+24, icon_y = 29+23;
+		const int icon_x = clock.iconX, icon_y = clock.iconY;
 		if(hour >= 8 && hour < 16)	// 낮이다
 			m_pC_main_spk->BltLocked(x+icon_x, y+icon_y, ICON_SUN);
 		else if(hour >= 20 || hour < 4)	// 밤이다
@@ -1195,11 +1225,8 @@ void	C_VS_UI_TRIBE::Show()
 
 	m_pC_common_button_group->ShowDescription();
 	
-//	g_PrintColorStr(x +128 - g_GetStringWidth(m_date.c_str(), gpC_base->m_chatting_pi.hfont)/2, y+10, m_date.c_str() ,gpC_base->m_chatting_pi, RGB_WHITE);	
-//	g_PrintColorStr(x + 6+128 - g_GetStringWidth(m_time.c_str(), gpC_base->m_chatting_pi.hfont)/2, y+31, m_time.c_str(), gpC_base->m_chatting_pi, RGB_WHITE);	
-
-	g_PrintColorStr(x +152 - g_GetStringWidth(m_date.c_str(), gpC_base->m_chatting_pi.hfont)/2, y+37, m_date.c_str() ,gpC_base->m_chatting_pi, RGB_WHITE);	
-	g_PrintColorStr(x + 6+152 - g_GetStringWidth(m_time.c_str(), gpC_base->m_chatting_pi.hfont)/2, y+54, m_time.c_str(), gpC_base->m_chatting_pi, RGB_WHITE);	
+	PrintCenteredText(x + clock.dateX, y + clock.dateCenterY, m_date.c_str(), gpC_base->m_chatting_pi, RGB_WHITE);
+	PrintCenteredText(x + clock.dateX + 6, y + clock.timeCenterY, m_time.c_str(), gpC_base->m_chatting_pi, RGB_WHITE);
 
 	g_FL2_ReleaseDC();
 
@@ -1276,17 +1303,17 @@ void	C_VS_UI_TRIBE::SetSelectMenu(int tab)
  	switch(g_eRaceInterface)
  	{
  	case RACE_SLAYER:
- 		if(tab == MENU_INFO_ID || tab == MENU_GUILD_ID || tab == MENU_COMMUNITY_ID || tab == MENU_SHOP_ID || tab == MENU_HELP_ID)
+		if(tab == MENU_INFO_ID || tab == MENU_GUILD_ID || tab == MENU_COMMUNITY_ID || tab == MENU_EXP_ID || tab == MENU_HELP_ID)
  			m_selected_menu = tab;
  		break;
  
  	case RACE_VAMPIRE:
- 		if(tab == MENU_INFO_ID || tab == MENU_GUILD_ID || tab == MENU_COMMUNITY_ID || tab == MENU_SHOP_ID || tab == MENU_HELP_ID)
+		if(tab == MENU_INFO_ID || tab == MENU_GUILD_ID || tab == MENU_COMMUNITY_ID || tab == MENU_EXP_ID || tab == MENU_HELP_ID)
  			m_selected_menu = tab; 
  		break;
  
  	case RACE_OUSTERS:
- 		if(tab == MENU_INFO_ID || tab == MENU_GUILD_ID || tab == MENU_COMMUNITY_ID || tab == MENU_SHOP_ID || tab == MENU_HELP_ID)
+		if(tab == MENU_INFO_ID || tab == MENU_GUILD_ID || tab == MENU_COMMUNITY_ID || tab == MENU_EXP_ID || tab == MENU_HELP_ID)
  			m_selected_menu = tab;
  		break;		
  	}	
@@ -1663,7 +1690,7 @@ void	C_VS_UI_TRIBE::Run(id_t id)
 	case MENU_INFO_ID:
 	case MENU_GUILD_ID:
 	case MENU_COMMUNITY_ID:
-	case MENU_SHOP_ID:
+	case MENU_EXP_ID:
 	case MENU_HELP_ID:
 //	case TAB_SYSTEM_ID:
 		if(old_selected_menu != id)
@@ -1842,8 +1869,8 @@ bool C_VS_UI_TRIBE::IsPixel(int _x, int _y)
 	re |= m_pC_skill->IsPixel2(_x, _y);
 	
 	re |= m_pC_common_button_group->IsInRect(_x-x, _y-y) ? true : false;
-	for(int i = 0; i < MENU_BUTTON_GROUP_COUNT; ++i)
-		re |= m_pC_menu_button_groups[i]->IsInRect(_x-x, _y-y) ? true : false;
+	if (m_selected_menu >= MENU_INFO_ID && m_selected_menu <= MENU_HELP_ID)
+		re |= m_pC_menu_button_groups[m_selected_menu - MENU_INFO_ID]->IsInRect(_x-x, _y-y) != nullptr;
 
 	return re;
 }
@@ -3404,190 +3431,85 @@ C_VS_UI_GEAR::C_VS_UI_GEAR()
 	
 	m_pC_button_group = new ButtonGroup(this);
 
-	int level = -1;
-	int close_button_offset_x, close_button_offset_y, help_button_offset_x, help_button_offset_y;
-	int alpha_button_offset_x, alpha_button_offset_y;
+	m_bl_Abvencement = g_char_slot_ingame.m_AdvancementLevel > 0;
+	const char* gearFile = nullptr;
+	const char* slotFile = nullptr;
+	int windowX = 526;
+	int footerRight = 0;
+	int footerY = 0;
 
-	switch(g_eRaceInterface)
+	switch (g_eRaceInterface)
 	{
 	case RACE_SLAYER:
-		// by csm 2004.12.31
-//		if(g_char_slot_ingame.m_AdvancementLevel> 0) // 2차 전직 용 기어 인터페이스 
-//		{
-			m_bl_Abvencement = true;
-			m_pC_gear_spk = new C_SPRITE_PACK(SPK_SLAYER_ADVANCEMENTGEAR);	
-
-			close_button_offset_x = 183;
-			close_button_offset_y = 409;
-
-		#if __CONTENTS(__080405_FIREST_UI_UPDATE)
-			alpha_button_offset_x = 183-26-26;
-			alpha_button_offset_y = 409;
-			help_button_offset_x = 183-26;
-			help_button_offset_y = 409;
-		#else
-			help_button_offset_x = 157;
-			help_button_offset_y = 409;
-			alpha_button_offset_x = 19;
-			alpha_button_offset_y = 414;
-		#endif //__080405_FIREST_UI_UPDATE
-
-
-#if __CONTENTS(__GEAR_SWAP_CHANGE)	//  C_VS_UI_GEAR::C_VS_UI_GEAR() 장착창 초기 설정
-			m_dwGearChange_ID1_Button_Pos_X		= 13;													//자착창을 교체할 버튼의 위치
-			m_dwGearChange_ID1_Button_Pos_Y		= 21;
-			m_dwGearChange_ID2_Button_Pos_X		= 181;													//자착창을 교체할 버튼의 위치
-			m_dwGearChange_ID2_Button_Pos_Y		= 21;
-#endif	//__GEAR_SWAP_CHANGE
-			
-//		}
-//		else
-//		{
-//			m_bl_Abvencement = false;
-//			m_pC_gear_spk = new C_SPRITE_PACK(SPK_SLAYER_GEAR);
-//			close_button_offset_x = 183;
-//			close_button_offset_y = 369;
-//			help_button_offset_x = 157;
-//			help_button_offset_y = 369;
-//			alpha_button_offset_x = 19;
-//			alpha_button_offset_y = 374;
-//			
-//		}
-
-		m_pC_gear_slot_spk = new C_SPRITE_PACK(SPK_SLAYER_GEAR_SLOT);
-		Set(426, 128, m_pC_gear_spk->GetWidth(0), m_pC_gear_spk->GetHeight(0));
-		
+		gearFile = m_bl_Abvencement ? SPK_SLAYER_ADVANCEMENTGEAR : SPK_SLAYER_GEAR;
+		slotFile = SPK_SLAYER_GEAR_SLOT;
+		windowX = 426;
+		footerRight = 183;
+		footerY = 409;
 		break;
-
 	case RACE_VAMPIRE:
-
-//		if(g_char_slot_ingame.m_AdvancementLevel> 0) // 2차 전직 용 기어 인터페이스 
-//		{
-			m_bl_Abvencement = true;
-			m_pC_gear_spk = new C_SPRITE_PACK(SPK_VAMPIRE_ADVANCEMENTGEAR);
-		
-	#if __CONTENTS(__080405_FIREST_UI_UPDATE)
-			alpha_button_offset_x = 84;
-			alpha_button_offset_y = 296;
-			help_button_offset_x = 84+26;
-			help_button_offset_y = 296;
-			close_button_offset_x = 84+26+26;
-			close_button_offset_y = 296;
-	#else
-			close_button_offset_x = 175;
-			close_button_offset_y = 290;
-			help_button_offset_x = 150;
-			help_button_offset_y = 290;
-			alpha_button_offset_x = 49;
-			alpha_button_offset_y = 295;
-	#endif //__080405_FIREST_UI_UPDATE
-
-
-#if __CONTENTS(__GEAR_SWAP_CHANGE)	//  C_VS_UI_GEAR::C_VS_UI_GEAR() 장착창 초기 설정
-			m_dwGearChange_ID1_Button_Pos_X		= 25;													//자착창을 교체할 버튼의 위치
-			m_dwGearChange_ID1_Button_Pos_Y		= 16;
-			m_dwGearChange_ID2_Button_Pos_X		= 193;													//자착창을 교체할 버튼의 위치
-			m_dwGearChange_ID2_Button_Pos_Y		= 16;
-#endif	//__GEAR_SWAP_CHANGE
-
-//		}
-//		else
-//		{
-//			m_bl_Abvencement = false;
-//			m_pC_gear_spk = new C_SPRITE_PACK(SPK_VAMPIRE_GEAR);
-//			close_button_offset_x = 175;
-//			close_button_offset_y = 250;
-//			help_button_offset_x = 150;
-//			help_button_offset_y = 250;
-//			alpha_button_offset_x = 49;
-//			alpha_button_offset_y = 255;
-//		}
-		m_pC_gear_slot_spk = new C_SPRITE_PACK(SPK_VAMPIRE_GEAR_SLOT);
-		
-		Set(526, 128, m_pC_gear_spk->GetWidth(0), m_pC_gear_spk->GetHeight(0));
-		
+		gearFile = m_bl_Abvencement ? SPK_VAMPIRE_ADVANCEMENTGEAR : SPK_VAMPIRE_GEAR;
+		slotFile = SPK_VAMPIRE_GEAR_SLOT;
+		footerRight = 136;
+		footerY = 296;
 		break;
-		
 	case RACE_OUSTERS:
-//		if(g_char_slot_ingame.m_AdvancementLevel > 0) // 2차 전직 용 기어 인터페이스 
-//		{
-			m_bl_Abvencement = true;
-			m_pC_gear_spk = new C_SPRITE_PACK(SPK_OUSTERS_ADVANCEMENTGEAR);
-		
-		#if __CONTENTS(__080405_FIREST_UI_UPDATE)
-			alpha_button_offset_x = 229-26-26;
-			alpha_button_offset_y = 388;
-			help_button_offset_x = 229-26;
-			help_button_offset_y = 388;
-			close_button_offset_x = 229;
-			close_button_offset_y = 388;
-		#else
-			close_button_offset_x = 237;
-			close_button_offset_y = 395;
-			help_button_offset_x = 213;
-			help_button_offset_y = 395;
-			alpha_button_offset_x = 41;
-			alpha_button_offset_y = 395;
-		#endif //__080405_FIREST_UI_UPDATE
-			
-#if __CONTENTS(__GEAR_SWAP_CHANGE)	//  C_VS_UI_GEAR::C_VS_UI_GEAR() 장착창 초기 설정
-			m_dwGearChange_ID1_Button_Pos_X		= 99;													//자착창을 교체할 버튼의 위치
-			m_dwGearChange_ID1_Button_Pos_Y		= 32;
-			m_dwGearChange_ID2_Button_Pos_X		= 163;													//자착창을 교체할 버튼의 위치
-			m_dwGearChange_ID2_Button_Pos_Y		= 32;
-#endif	//__GEAR_SWAP_CHANGE
-			
-//		}
-//		else
-//		{
-//			m_bl_Abvencement = false;
-//			m_pC_gear_spk = new C_SPRITE_PACK(SPK_OUSTERS_GEAR);
-//			close_button_offset_x = 237;
-//			close_button_offset_y = 355;
-//			help_button_offset_x = 213;
-//			help_button_offset_y = 355;
-//			alpha_button_offset_x = 41;
-//			alpha_button_offset_y = 355;
-//			
-//		}
-		m_pC_gear_slot_spk = new C_SPRITE_PACK(SPK_OUSTERS_GEAR_SLOT);
-		Set(526, 128, m_pC_gear_spk->GetWidth(0), m_pC_gear_spk->GetHeight(0));
-		
-		break;		
+		gearFile = m_bl_Abvencement ? SPK_OUSTERS_ADVANCEMENTGEAR : SPK_OUSTERS_GEAR;
+		slotFile = SPK_OUSTERS_GEAR_SLOT;
+		footerRight = 229;
+		footerY = 388;
+		break;
 	}
 
-#if __CONTENTS(__GEAR_SWAP_CHANGE)	//C_VS_UI_GEAR::C_VS_UI_GEAR() 장착창 버튼 추가 설정
-	m_dwSendGearID						= 0;
-	m_dwAccepGearID						= 0;
-	
-	m_dwGearChange_ID1_Button_Width		= m_pC_gear_spk->GetWidth(GEAR_CHANGE_ID1_CHECK);		//장착창을 교체할 버튼의 크기
-	m_dwGearChange_ID1_Button_Height	= m_pC_gear_spk->GetHeight(GEAR_CHANGE_ID1_CHECK);
-	m_dwGearChange_ID2_Button_Width		= m_pC_gear_spk->GetWidth(GEAR_CHANGE_ID2_CHECK);		//장착창을 교체할 버튼의 크기
-	m_dwGearChange_ID2_Button_Height	= m_pC_gear_spk->GetHeight(GEAR_CHANGE_ID2_CHECK);
+	m_pC_gear_spk = new C_SPRITE_PACK(gearFile);
+	m_pC_gear_slot_spk = new C_SPRITE_PACK(slotFile);
+	const int backgroundWidth = m_pC_gear_spk->GetWidth(GEAR_WINDOW);
+	const int backgroundHeight = m_pC_gear_spk->GetHeight(GEAR_WINDOW);
+	if (!m_bl_Abvencement)
+	{
+		footerRight = backgroundWidth - 35;
+		footerY = backgroundHeight + 42;
+	}
+	Set(windowX, 128, backgroundWidth, max(backgroundHeight, footerY + 28));
 
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(
-													m_dwGearChange_ID1_Button_Pos_X, m_dwGearChange_ID1_Button_Pos_Y, 
-													m_dwGearChange_ID1_Button_Width,
-													m_dwGearChange_ID1_Button_Height,
-													GEAR_ID1, this, GEAR_CHANGE_ID1_CHECK
-													)
-							);
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(
-													m_dwGearChange_ID2_Button_Pos_X, m_dwGearChange_ID2_Button_Pos_Y, 
-													m_dwGearChange_ID2_Button_Width,
-													m_dwGearChange_ID2_Button_Height,
-													GEAR_ID2, this, GEAR_CHANGE_ID2_CHECK
-													)
-							);
+	C_SPRITE_PACK& buttons = *gpC_global_resource->m_pC_assemble_box_button_spk;
+	const auto addButton = [&](int px, int py, id_t id, int sprite, C_SPRITE_PACK& art)
+	{
+		m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(px, py,
+			art.GetWidth(sprite), art.GetHeight(sprite), id, this, sprite));
+	};
+	addButton(footerRight - 52, footerY + 4, ALPHA_ID, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA, buttons);
+	addButton(footerRight - 26, footerY, HELP_ID, C_GLOBAL_RESOURCE::AB_BUTTON_QUESTION, buttons);
+	addButton(footerRight, footerY, CLOSE_ID, C_GLOBAL_RESOURCE::AB_BUTTON_X, buttons);
+
+#if __CONTENTS(__GEAR_SWAP_CHANGE)
+	m_dwSendGearID = 0;
+	m_dwAccepGearID = 0;
+	if (!m_bl_Abvencement)
+	{
+		const bool slayer = g_eRaceInterface == RACE_SLAYER;
+		C_SPRITE_PACK& tabArt = slayer ? *m_pC_gear_spk : buttons;
+		const int first = slayer ? BUTTON_FIRST : C_GLOBAL_RESOURCE::AB_DIALOG_TAG;
+		const int second = slayer ? BUTTON_SECOND : C_GLOBAL_RESOURCE::AB_DIALOG_TAG;
+		const int buttonY = slayer ? 22 : 24;
+		addButton(13, buttonY, GEAR_ID1, first, tabArt);
+		addButton(backgroundWidth - tabArt.GetWidth(second) - 13, buttonY, GEAR_ID2, second, tabArt);
+	}
+	else
+	{
+		Point first;
+		Point second;
+		switch (g_eRaceInterface)
+		{
+		case RACE_SLAYER: first.Set(13, 21); second.Set(181, 21); break;
+		case RACE_VAMPIRE: first.Set(25, 16); second.Set(193, 16); break;
+		case RACE_OUSTERS: first.Set(99, 32); second.Set(163, 32); break;
+		}
+		addButton(first.x, first.y, GEAR_ID1, GEAR_CHANGE_ID1_UNCHECK, *m_pC_gear_spk);
+		addButton(second.x, second.y, GEAR_ID2, GEAR_CHANGE_ID2_UNCHECK, *m_pC_gear_spk);
+	}
 #endif
 
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(help_button_offset_x, help_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_QUESTION), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_QUESTION), HELP_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_QUESTION));
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(close_button_offset_x, close_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_X), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_X), CLOSE_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_X));
-#if __CONTENTS(__080405_FIREST_UI_UPDATE)
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_offset_x, alpha_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW));
-#else
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_offset_x, alpha_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA));
-#endif //__080405_FIREST_UI_UPDATE
 	m_bl_set_load = false;
 }
 
@@ -3757,17 +3679,17 @@ bool C_VS_UI_GEAR::MouseControl(UINT message, int _x, int _y)
 			if(!m_bl_Abvencement && g_eRaceInterface == RACE_VAMPIRE)
 			{
 				if(C_VS_UI_VAMPIRE_GEAR::SN_DERMIS == i|| C_VS_UI_VAMPIRE_GEAR::SN_PERSONA == i)
-					return false;
+					continue;
 			}
 			if(!m_bl_Abvencement &&g_eRaceInterface == RACE_SLAYER)
 			{
 				if(C_VS_UI_SLAYER_GEAR::SN_PDA == i|| C_VS_UI_SLAYER_GEAR::SN_SHOULDER == i)
-					return false;
+					continue;
 			}
 			if(!m_bl_Abvencement && g_eRaceInterface == RACE_OUSTERS)
 			{
 				if(C_VS_UI_OUSTERS_GEAR::SN_FASCIA == i|| C_VS_UI_OUSTERS_GEAR::SN_MITTEN == i)
-					return false;
+					continue;
 			}
 			int m;
 			int loop;
@@ -4018,11 +3940,11 @@ void	C_VS_UI_GEAR::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 	#if __CONTENTS(__080405_FIREST_UI_UPDATE)
 		if(GetAttributes()->alpha)
 		{
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW);
+			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
 		}
 		else
 		{
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED_NEW);
+			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED);
 		}
 	#else
 		if(GetAttributes()->alpha)
@@ -4050,7 +3972,7 @@ void	C_VS_UI_GEAR::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 #if __CONTENTS(__GEAR_SWAP_CHANGE) // C_VS_UI_GEAR::ShowButtonWidget 버튼 그리기
 	else if(p_button->GetID() == GEAR_ID1 || p_button->GetID() == GEAR_ID2)
 	{
-		GearChangeButtonShow();
+		GearChangeButtonShow(*p_button);
 	}
 #endif //__GEAR_SWAP_CHANGE
 	else if(p_button->GetFocusState())
@@ -4148,6 +4070,12 @@ void C_VS_UI_GEAR::Show()
 	}
 #endif	// __GEAR_SWAP_CHANGE
 
+	if (!m_bl_Abvencement)
+	{
+		const int bottom = m_pC_gear_spk->GetHeight(GEAR_WINDOW);
+		gpC_global_resource->DrawDialog(x, y + bottom - 5, w, h - bottom + 5, GetAttributes()->alpha);
+	}
+
 	if (gpC_base->m_p_DDSurface_back->Lock())
 	{
 		if(GetAttributes()->alpha)
@@ -4163,7 +4091,7 @@ void C_VS_UI_GEAR::Show()
 					}
 					else
 					{						
-						RECT alpha_rect= { x+5, y+11, x+215, y+391 };
+						RECT alpha_rect= { x+5, y+11, x+215, y+m_pC_gear_spk->GetHeight(GEAR_WINDOW)-8 };
 						DrawAlphaBox(&alpha_rect, 0, 2, 2, g_pUserOption->ALPHA_DEPTH);
 					}
 				
@@ -4179,7 +4107,7 @@ void C_VS_UI_GEAR::Show()
 					}
 					else
 					{						
-						RECT alpha_rect = { x+16, y+14, x+271, y+381 };
+						RECT alpha_rect = { x+16, y+14, x+271, y+m_pC_gear_spk->GetHeight(GEAR_WINDOW)-8 };
 						DrawAlphaBox(&alpha_rect, 0, 2, 2, g_pUserOption->ALPHA_DEPTH);
 					}
 
@@ -4234,7 +4162,7 @@ void C_VS_UI_GEAR::Show()
 			
 			if (p_item==NULL)
 			{
-				if (m_pC_gear_slot_spk != NULL && m_p_slot_image[i] != -1)
+				if (m_p_slot_image[i] >= 0 && m_p_slot_image[i] < m_pC_gear_slot_spk->GetSize())
 				{
 					// 2004, 10, 20, sobeit add & modify start
 					bool IsBloodBibleSlotClose = gC_vs_ui.IsCloseBloodBibleSlot(i);
@@ -4421,6 +4349,20 @@ void C_VS_UI_GEAR::Show()
 		}		
 		m_pC_button_group->Show();
 		gpC_base->m_p_DDSurface_back->Unlock();
+
+#if __CONTENTS(__GEAR_SWAP_CHANGE)
+		if (!m_bl_Abvencement && g_eRaceInterface != RACE_SLAYER)
+		{
+			g_FL2_GetDC();
+			for (auto id : { GEAR_ID1, GEAR_ID2 })
+			{
+				auto* button = m_pC_button_group->GetButton(id);
+				PrintCenteredText(x + button->x + button->w / 2, y + button->y + button->h / 2,
+					id == GEAR_ID1 ? "1" : "2", gpC_base->m_chatting_pi, RGB_WHITE);
+			}
+			g_FL2_ReleaseDC();
+		}
+#endif
 	}
 	m_pC_button_group->ShowDescription();
 	
@@ -4490,35 +4432,32 @@ void C_VS_UI_GEAR::Show()
 
 
 #if __CONTENTS(__GEAR_SWAP_CHANGE) // C_VS_UI_GEAR::GearChangeButtonShow()
-void	C_VS_UI_GEAR::GearChangeButtonShow()
+void C_VS_UI_GEAR::GearChangeButtonShow(C_VS_UI_EVENT_BUTTON& button)
 {
-	switch(g_pPlayer->GetRace())
+	switch (g_eRaceInterface)
 	{
-	case RACE_SLAYER:
-		m_dwAccepGearID	= g_pSlayerGear->GetAccepGearID();
-		break;
-
-	case RACE_VAMPIRE:
-		m_dwAccepGearID	= g_pVampireGear->GetAccepGearID();
-		break;
-		
-	case RACE_OUSTERS:
-		m_dwAccepGearID	= g_pOustersGear->GetAccepGearID();
-		break;
+	case RACE_SLAYER: m_dwAccepGearID = g_pSlayerGear->GetAccepGearID(); break;
+	case RACE_VAMPIRE: m_dwAccepGearID = g_pVampireGear->GetAccepGearID(); break;
+	case RACE_OUSTERS: m_dwAccepGearID = g_pOustersGear->GetAccepGearID(); break;
 	}
 
-	switch(m_dwAccepGearID)
+	const bool selected = m_dwAccepGearID == (button.GetID() == GEAR_ID2 ? 1u : 0u);
+	int sprite = button.m_image_index;
+	C_SPRITE_PACK* art = m_pC_gear_spk;
+	if (m_bl_Abvencement)
 	{
-	case 0:							// 장창착의 번호가 0이면 장착창 1번 버튼 선택
-		m_pC_gear_spk->BltLocked(x + m_dwGearChange_ID1_Button_Pos_X, y + m_dwGearChange_ID1_Button_Pos_Y, GEAR_CHANGE_ID1_CHECK);
-		m_pC_gear_spk->BltLocked(x + m_dwGearChange_ID2_Button_Pos_X, y + m_dwGearChange_ID2_Button_Pos_Y, GEAR_CHANGE_ID2_UNCHECK);
-		break;
-
-	case 1:							// 장착창의 번호가 1이면 장착창 2번 버튼 선택 
-		m_pC_gear_spk->BltLocked(x + m_dwGearChange_ID1_Button_Pos_X, y + m_dwGearChange_ID1_Button_Pos_Y, GEAR_CHANGE_ID1_UNCHECK);
-		m_pC_gear_spk->BltLocked(x + m_dwGearChange_ID2_Button_Pos_X, y + m_dwGearChange_ID2_Button_Pos_Y, GEAR_CHANGE_ID2_CHECK);
-		break;
+		if (selected)
+			sprite = button.GetID() == GEAR_ID1 ? GEAR_CHANGE_ID1_CHECK : GEAR_CHANGE_ID2_CHECK;
 	}
+	else if (g_eRaceInterface == RACE_SLAYER)
+		sprite += selected || button.GetPressState() ? 2 : button.GetFocusState() ? 1 : 0;
+	else
+	{
+		art = gpC_global_resource->m_pC_assemble_box_button_spk;
+		if (selected || button.GetPressState() || button.GetFocusState())
+			sprite = C_GLOBAL_RESOURCE::AB_DIALOG_TAG_SELECTED;
+	}
+	art->BltLocked(x + button.x, y + button.y, sprite);
 }
 #endif // __GEAR_SWAP_CHANGE
 
@@ -4542,6 +4481,9 @@ void C_VS_UI_GEAR::Start(bool bl_set_load)
 		}
 	}
 	
+	x = max(0, min(x, g_pUserInformation->iResolution_x - w));
+	y = max(0, min(y, g_pUserInformation->iResolution_y - h));
+
 	PI_Processor::Start();
 	
 	AttrPin(true);
@@ -4959,7 +4901,8 @@ void C_VS_UI_GEAR::AcquireDisappear()
 bool C_VS_UI_GEAR::IsPixel(int _x, int _y)
 {
 	if(Moving()) return true;
-	return AnyMatchWindowPixel(_x, _y);
+	return m_pC_button_group->IsInRect(_x - x, _y - y) != nullptr ||
+		AnyMatchWindowPixel(_x, _y);
 }
 
 //-----------------------------------------------------------------------------
@@ -4969,6 +4912,13 @@ bool C_VS_UI_GEAR::IsPixel(int _x, int _y)
 //
 // Item을 들고 있을 때에는 'item 참조포인트'에 따라 진행한다.
 //-----------------------------------------------------------------------------
+bool C_VS_UI_GEAR::ContainsGearPixel(int px, int py) const
+{
+	return m_pC_gear_spk->IsPixel(px - x, py - y) ||
+		(!m_bl_Abvencement && px >= x && px < x + w &&
+		py >= y + m_pC_gear_spk->GetHeight(GEAR_WINDOW) - 5 && py < y + h);
+}
+
 bool C_VS_UI_GEAR::AnyMatchWindowPixel(int _x, int _y) const
 {
 	if (gpC_mouse_pointer->GetPickUpItem())
@@ -4977,7 +4927,7 @@ bool C_VS_UI_GEAR::AnyMatchWindowPixel(int _x, int _y) const
 		{
 			int px = g_item_ref_point[i].x+gpC_mouse_pointer->GetPointerX();
 			int py = g_item_ref_point[i].y+gpC_mouse_pointer->GetPointerY();
-			if (m_pC_gear_spk->IsPixel(px-x, py-y))
+			if (ContainsGearPixel(px, py))
 				return true;
 			
 		}		
@@ -4985,7 +4935,7 @@ bool C_VS_UI_GEAR::AnyMatchWindowPixel(int _x, int _y) const
 	}
 	else
 	{
-		return m_pC_gear_spk->IsPixel(_x-x, _y-y);
+		return ContainsGearPixel(_x, _y);
 	}
 }
 
@@ -5002,7 +4952,7 @@ bool C_VS_UI_GEAR::AllMatchWindowPixel(int _x, int _y) const
 		{
 			int px = g_item_ref_point[i].x+gpC_mouse_pointer->GetPointerX();
 			int py = g_item_ref_point[i].y+gpC_mouse_pointer->GetPointerY();
-			if (m_pC_gear_spk->IsPixel(px-x, py-y) == false)
+			if (ContainsGearPixel(px, py) == false)
 				return false;
 			
 		}
@@ -5011,7 +4961,7 @@ bool C_VS_UI_GEAR::AllMatchWindowPixel(int _x, int _y) const
 	}
 	else
 	{
-		return m_pC_gear_spk->IsPixel(_x-x, _y-y);
+		return ContainsGearPixel(_x, _y);
 	}
 }
 
@@ -7404,9 +7354,9 @@ void	C_VS_UI_CHATTING::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 	{
 	#if __CONTENTS(__080405_FIREST_UI_UPDATE)
 		if(GetAttributes()->alpha)
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(x+w-p_button->x-p_button->w, y+h-p_button->y-p_button->h, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD);
+			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(x+w-p_button->x-p_button->w, y+h-p_button->y-p_button->h, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
 		else
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(x+w-p_button->x-p_button->w, y+h-p_button->y-p_button->h, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED_OLD);
+			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(x+w-p_button->x-p_button->w, y+h-p_button->y-p_button->h, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED);
 	#else
 		if(GetAttributes()->alpha)
 			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(x+w-p_button->x-p_button->w, y+h-p_button->y-p_button->h, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
@@ -7460,25 +7410,16 @@ void	C_VS_UI_CHATTING::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 		else
 			m_pC_chatting_spk->BltLocked(x+p_button->x, y+h-p_button->y-p_button->h, p_button->m_image_index);
 	}
-	else if(p_button->GetID() >= CHAT_NORMAL_ID && p_button->GetID() <= CHAT_UNION_ID)
+	else if(p_button->GetID() >= CHAT_NORMAL_ID && p_button->GetID() <= CHAT_GUILD_ID)
 	{
-		if(p_button->GetID()-CHAT_NORMAL_ID == m_chat_mode || p_button->GetID() == CHAT_WHISPER_ID && m_bl_whisper_mode)
-		{
-			if(p_button->GetPressState())
-				m_pC_chatting_spk->BltLocked(x+p_button->x, y+h-p_button->y-p_button->h, p_button->m_image_index+3);
-			else
-				m_pC_chatting_spk->BltLocked(x+p_button->x, y+h-p_button->y-p_button->h, p_button->m_image_index+3);
-		}
-		else
-			if(p_button->GetFocusState())
-			{
-				if(p_button->GetPressState())
-					m_pC_chatting_spk->BltLocked(x+p_button->x, y+h-p_button->y-p_button->h, p_button->m_image_index+2);
-				else
-					m_pC_chatting_spk->BltLocked(x+p_button->x, y+h-p_button->y-p_button->h, p_button->m_image_index+1);
-			}
-			else
-				m_pC_chatting_spk->BltLocked(x+p_button->x, y+h-p_button->y-p_button->h, p_button->m_image_index);
+		int sprite = p_button->m_image_index;
+		const bool selected = p_button->GetID() - CHAT_NORMAL_ID == m_chat_mode ||
+			(p_button->GetID() == CHAT_WHISPER_ID && m_bl_whisper_mode);
+		if(selected)
+			sprite += p_button->GetPressState() ? 4 : 3;
+		else if(p_button->GetFocusState())
+			sprite += p_button->GetPressState() ? 2 : 1;
+		m_pC_chatting_spk->BltLocked(x+p_button->x, y+h-p_button->y-p_button->h, sprite);
 	}
 	else if(p_button->GetID() >= FILTER_NORMAL_ID && p_button->GetID() <= FILTER_UNION_ID)
 	{
@@ -7975,41 +7916,33 @@ C_VS_UI_CHATTING::C_VS_UI_CHATTING()
 	}	
 
 #if __CONTENTS(__080405_FIREST_UI_UPDATE)
-	m_pC_input_right_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_offset_x, alpha_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD));
+	m_pC_input_right_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_offset_x, alpha_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA));
 #else
 	m_pC_input_right_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_offset_x, alpha_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA));
 #endif //__080405_FIREST_UI_UPDATE
 
 	m_pC_input_right_button_group->Add(new C_VS_UI_EVENT_BUTTON(pushpin_button_offset_x, pushpin_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_PUSHPIN), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_PUSHPIN), PUSHPIN_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_PUSHPIN));
 	
-	// chat buttons
-	int chat_button_offset_x = 7, chat_button_offset_y = 30, chat_button_gap = 12;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(chat_button_offset_x, chat_button_offset_y, m_pC_chatting_spk->GetWidth(BUTTON_UNION), m_pC_chatting_spk->GetHeight(BUTTON_UNION), CHAT_UNION_ID, this, BUTTON_UNION));
-	chat_button_offset_y += chat_button_gap;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(chat_button_offset_x, chat_button_offset_y, m_pC_chatting_spk->GetWidth(BUTTON_GUILD), m_pC_chatting_spk->GetHeight(BUTTON_GUILD), CHAT_GUILD_ID, this, BUTTON_GUILD));
-	chat_button_offset_y += chat_button_gap;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(chat_button_offset_x, chat_button_offset_y, m_pC_chatting_spk->GetWidth(BUTTON_PARTY), m_pC_chatting_spk->GetHeight(BUTTON_PARTY), CHAT_PARTY_ID, this, BUTTON_PARTY));
-	chat_button_offset_y += chat_button_gap;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(chat_button_offset_x, chat_button_offset_y, m_pC_chatting_spk->GetWidth(BUTTON_WHISPER), m_pC_chatting_spk->GetHeight(BUTTON_WHISPER), CHAT_WHISPER_ID, this, BUTTON_WHISPER));
-	chat_button_offset_y += chat_button_gap;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(chat_button_offset_x, chat_button_offset_y, m_pC_chatting_spk->GetWidth(BUTTON_ZONE), m_pC_chatting_spk->GetHeight(BUTTON_ZONE), CHAT_ZONE_ID, this, BUTTON_ZONE));
-	chat_button_offset_y += chat_button_gap;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(chat_button_offset_x, chat_button_offset_y, m_pC_chatting_spk->GetWidth(BUTTON_NORMAL), m_pC_chatting_spk->GetHeight(BUTTON_NORMAL), CHAT_NORMAL_ID, this, BUTTON_NORMAL));
-	
-	// filter buttons
-	chat_button_offset_x += 13; chat_button_offset_y = 31;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(chat_button_offset_x, chat_button_offset_y, m_pC_chatting_spk->GetWidth(BUTTON_FILTER), m_pC_chatting_spk->GetHeight(BUTTON_FILTER), FILTER_UNION_ID, this, BUTTON_FILTER));
-	chat_button_offset_y += chat_button_gap;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(chat_button_offset_x, chat_button_offset_y, m_pC_chatting_spk->GetWidth(BUTTON_FILTER), m_pC_chatting_spk->GetHeight(BUTTON_FILTER), FILTER_GUILD_ID, this, BUTTON_FILTER));
-	chat_button_offset_y += chat_button_gap;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(chat_button_offset_x, chat_button_offset_y, m_pC_chatting_spk->GetWidth(BUTTON_FILTER), m_pC_chatting_spk->GetHeight(BUTTON_FILTER), FILTER_PARTY_ID, this, BUTTON_FILTER));
-	chat_button_offset_y += chat_button_gap;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(chat_button_offset_x, chat_button_offset_y, m_pC_chatting_spk->GetWidth(BUTTON_FILTER), m_pC_chatting_spk->GetHeight(BUTTON_FILTER), FILTER_WHISPER_ID, this, BUTTON_FILTER));
-	chat_button_offset_y += chat_button_gap;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(chat_button_offset_x, chat_button_offset_y, m_pC_chatting_spk->GetWidth(BUTTON_FILTER), m_pC_chatting_spk->GetHeight(BUTTON_FILTER), FILTER_ZONE_ID, this, BUTTON_FILTER));
-	chat_button_offset_y += chat_button_gap;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(chat_button_offset_x, chat_button_offset_y, m_pC_chatting_spk->GetWidth(BUTTON_FILTER), m_pC_chatting_spk->GetHeight(BUTTON_FILTER), FILTER_NORMAL_ID, this, BUTTON_FILTER));
-	
+	// The chat sprite pack supplies five channel buttons and their filter light.
+	const int channelX = 7;
+	const int filterX = 20;
+	const int rowGap = 12;
+	const auto addChannel = [&](int row, id_t channel, id_t filter, MAIN_SPK_INDEX sprite)
+	{
+		const int offsetY = 30 + row * rowGap;
+		m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(channelX, offsetY,
+			m_pC_chatting_spk->GetWidth(sprite), m_pC_chatting_spk->GetHeight(sprite),
+			channel, this, sprite));
+		m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(filterX, offsetY + 1,
+			m_pC_chatting_spk->GetWidth(BUTTON_FILTER), m_pC_chatting_spk->GetHeight(BUTTON_FILTER),
+			filter, this, BUTTON_FILTER));
+	};
+	addChannel(0, CHAT_GUILD_ID, FILTER_GUILD_ID, BUTTON_GUILD);
+	addChannel(1, CHAT_PARTY_ID, FILTER_PARTY_ID, BUTTON_PARTY);
+	addChannel(2, CHAT_WHISPER_ID, FILTER_WHISPER_ID, BUTTON_WHISPER);
+	addChannel(3, CHAT_ZONE_ID, FILTER_ZONE_ID, BUTTON_ZONE);
+	addChannel(4, CHAT_NORMAL_ID, FILTER_NORMAL_ID, BUTTON_NORMAL);
+
 	// input buttons
 	int input_button_offset_x = 4, input_button_offset_y = 7, input_button_gap = 15;
 	m_pC_input_button_group->Add(new C_VS_UI_EVENT_BUTTON(input_button_offset_x, input_button_offset_y, m_pC_chatting_spk->GetWidth(BUTTON_MARK), m_pC_chatting_spk->GetHeight(BUTTON_MARK), MARK_ID, this, BUTTON_MARK));
@@ -8561,19 +8494,6 @@ C_VS_UI_INVENTORY::C_VS_UI_INVENTORY()
 		
 		m_grid_start_offset_x = 13;
 		m_grid_start_offset_y = 25;
-	
-	#if __CONTENTS(__080405_FIREST_UI_UPDATE)
-		m_money_button_offset_x = 16;
-		m_money_button_offset_y = 214;
-		desc_button_offset_x = 292-26-26-26;
-		desc_button_offset_y = 214;
-		alpha_button_offset_x = 292-26-26;
-		alpha_button_offset_y = 214;
-		help_button_offset_x = 292-26;
-		help_button_offset_y = 214;	
-		close_button_offset_x = 292;
-		close_button_offset_y = 214;
-	#else
 		m_money_button_offset_x = 90;
 		m_money_button_offset_y = 204+10;
 		desc_button_offset_x = 65;
@@ -8584,29 +8504,11 @@ C_VS_UI_INVENTORY::C_VS_UI_INVENTORY()
 		help_button_offset_y = 204+10;
 		alpha_button_offset_x = 20;
 		alpha_button_offset_y = 204+10;
-	#endif //__080405_FIREST_UI_UPDATE
 		Set(10, 128, m_pC_inventory_spk->GetWidth(INVENTORY_WINDOW), m_pC_inventory_spk->GetHeight(INVENTORY_WINDOW));
 		break;
 
 	case RACE_VAMPIRE:
 		m_pC_inventory_spk = new C_SPRITE_PACK(SPK_VAMPIRE_INVENTORY);
-#if __CONTENTS(__080405_FIREST_UI_UPDATE)
-		m_grid_start_offset_x = 17;
-		m_grid_start_offset_y = 19;
-	
-		close_button_offset_x = 294;
-		close_button_offset_y = 204;
-		
-		m_money_button_offset_y = 204;
-		m_money_button_offset_x = 18;
-		
-		desc_button_offset_x = 294-26-26-26;
-		desc_button_offset_y = 204;	
-		alpha_button_offset_x = 294-26-26;
-		alpha_button_offset_y = 204;
-		help_button_offset_x = 294-26;
-		help_button_offset_y = 204;
-#else
 		m_grid_start_offset_x = 17;
 		m_grid_start_offset_y = 19;
 		m_money_button_offset_x = 90;
@@ -8620,7 +8522,6 @@ C_VS_UI_INVENTORY::C_VS_UI_INVENTORY()
 		help_button_offset_y = 204;
 		alpha_button_offset_x = 20;
 		alpha_button_offset_y = 204;
-#endif //__080405_FIREST_UI_UPDATE
 
 		Set(10, 128, m_pC_inventory_spk->GetWidth(INVENTORY_WINDOW), m_pC_inventory_spk->GetHeight(INVENTORY_WINDOW)+m_pC_inventory_spk->GetHeight(INVENTORY_WINDOW_BOTTOM)-25);
 		break;
@@ -8630,19 +8531,6 @@ C_VS_UI_INVENTORY::C_VS_UI_INVENTORY()
 		
 		m_grid_start_offset_x = 25;
 		m_grid_start_offset_y = 35;
-
-	#if __CONTENTS(__080405_FIREST_UI_UPDATE)
-		m_money_button_offset_x = 33;
-		m_money_button_offset_y = 226;
-		desc_button_offset_x = 302-26-26-26;
-		desc_button_offset_y = 226;
-		alpha_button_offset_x = 302-26-26;
-		alpha_button_offset_y = 226;
-		help_button_offset_x = 302-26;
-		help_button_offset_y = 226;
-		close_button_offset_x = 302;
-		close_button_offset_y = 226;
-	#else
 		m_money_button_offset_x = 103;
 		m_money_button_offset_y = 224;
 		desc_button_offset_x = 78;
@@ -8653,7 +8541,6 @@ C_VS_UI_INVENTORY::C_VS_UI_INVENTORY()
 		help_button_offset_y = 224;
 		alpha_button_offset_x = 33;
 		alpha_button_offset_y = 224;
-	#endif //__080405_FIREST_UI_UPDATE
 		
 		Set(10, 128, m_pC_inventory_spk->GetWidth(INVENTORY_WINDOW), m_pC_inventory_spk->GetHeight(INVENTORY_WINDOW));
 		break;		
@@ -8669,16 +8556,7 @@ C_VS_UI_INVENTORY::C_VS_UI_INVENTORY()
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(desc_button_offset_x, desc_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_DESC), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_DESC), DESC_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_DESC));
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(help_button_offset_x, help_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_QUESTION), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_QUESTION), HELP_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_QUESTION));
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(close_button_offset_x, close_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_X), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_X), CLOSE_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_X));
-#if __CONTENTS(__080405_FIREST_UI_UPDATE)
-	C_SPRITE_PACK& buttons = *gpC_global_resource->m_pC_assemble_box_button_spk;
-	const int alphaWidth = buttons.GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW);
-	const int alphaSprite = alphaWidth > 0 && alphaWidth <= 24
-		? C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW : C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD;
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_offset_x, alpha_button_offset_y,
-		buttons.GetWidth(alphaSprite), buttons.GetHeight(alphaSprite), ALPHA_ID, this, alphaSprite));
-#else
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_offset_x, alpha_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA));
-#endif //__080405_FIREST_UI_UPDATE
 
 	m_focus_grid_x_Prev	= 0;
 	m_focus_grid_y_Prev	= 0;
@@ -9288,7 +9166,8 @@ bool C_VS_UI_INVENTORY::IsPixel(int _x, int _y)
 {
 	if(Moving()) return true;
 	
-	return AnyMatchWindowPixel(_x, _y);
+	return m_pC_button_group->IsInRect(_x - x, _y - y) != nullptr ||
+		AnyMatchWindowPixel(_x, _y);
 }
 
 //-----------------------------------------------------------------------------
@@ -9844,46 +9723,6 @@ void C_VS_UI_INVENTORY::Show()
 			g_pInventory->Next();
 		}
 
-		//* 피의 계약 장착 슬롯을 출력한다.
-		const int nSlotGap = 2;
-
-		POINT ptContractOfBloodSlot = {
-			m_grid_start_offset_x + nSlotGap + 240,
-			m_grid_start_offset_y + nSlotGap,
-		};
-
-		SIZE sizeSlot = {
-			m_pC_inventory_spk->GetWidth(INVENTORY_CONTRACT_OF_BLOOD_SLOT_1),
-			m_pC_inventory_spk->GetHeight(INVENTORY_CONTRACT_OF_BLOOD_SLOT_1),
-		};
-
-		SIZE sizeSlotSet = {
-			sizeSlot.cx*2 + nSlotGap*4,
-			sizeSlot.cy*2 + nSlotGap*4,
-		};
-		
-		for(int i = 0; i < 3; ++i)
-		{
-			int draw_y = ptContractOfBloodSlot.y;
-
-			for(int iy = 0; iy < 2; ++iy)
-			{
-				int draw_x = ptContractOfBloodSlot.x;
-
-				for(int ix = 0; ix < 2; ++ix)
-				{
-					m_pC_inventory_spk->BltLocked(
-						x+draw_x, y+draw_y,
-						INVENTORY_CONTRACT_OF_BLOOD_SLOT_1 + ix + iy*2);
-					draw_x += sizeSlot.cx + nSlotGap*2;
-				}
-				
-				draw_y += sizeSlot.cy + nSlotGap*2;
-			}
-
-			ptContractOfBloodSlot.y += sizeSlotSet.cy;
-		}
-		/**/
 
 		if(g_eRaceInterface == RACE_VAMPIRE)
 			// 뱀파이어 인터페이스는 하단 합체
@@ -10345,31 +10184,21 @@ void C_VS_UI_INVENTORY::Show()
 	// show money
 
 	// 2004, 12, 14, sobeit modify start - 오른쪽 정렬 폰트 사용
-	if(NULL != g_pMoneyManager)
+	if (g_pMoneyManager)
 	{
-		if(gC_ci->IsKorean() && g_pUserOption->ShowGameMoneyWithHANGUL)
-		{
-			std::string sstr = g_GetStringByMoney(g_pMoneyManager->GetMoney());
-			g_Print(x+m_money_button_offset_x+147, y+m_money_button_offset_y+4, sstr.c_str(), &gpC_base->m_money2_pi);
-		}
+		auto* buttons = gpC_global_resource->m_pC_assemble_box_button_spk;
+		const int bar = C_GLOBAL_RESOURCE::AB_MONEY_BAR;
+		std::string amount;
+		if (gC_ci->IsKorean() && g_pUserOption->ShowGameMoneyWithHANGUL)
+			amount = g_GetStringByMoney(g_pMoneyManager->GetMoney());
 		else
-		{
-			char money_buf[512] = {0,};
-			if( g_pMoneyManager != NULL )
-				wsprintf(money_buf, "%d", g_pMoneyManager->GetMoney());
-			
-			std::string sstr = money_buf;
-			
-			for(int i = 3; i <= 13; i += 4)
-				if(sstr.size() > i)sstr.insert(sstr.size()-i, ",");
-			
-			WriteLogLine(__LINE__);
-			sprintf(money_buf, "%s", sstr.c_str());
-
-			g_Print(x+m_money_button_offset_x+147, y+m_money_button_offset_y+4, money_buf, &gpC_base->m_money2_pi);
-		}
+			amount = g_GetNumberString(g_pMoneyManager->GetMoney());
+		const int right = x + m_money_button_offset_x + 25 + buttons->GetWidth(bar) - 8;
+		const int centerY = y + m_money_button_offset_y + buttons->GetHeight(bar) / 2;
+		g_Print(right, TextTop(centerY, amount.c_str(), gpC_base->m_money2_pi.hfont),
+			amount.c_str(), &gpC_base->m_money2_pi);
 	}
-	
+
 	// 2004, 12, 14, sobeit modify end
 
 
@@ -13074,111 +12903,110 @@ bool C_VS_UI_SKILL::MouseControl(UINT message, int _x, int _y)
 // : 스킬 아이콘을 그린다.
 //   선택된 놈과 스킬 리스트에서 출력하는 구문을 하나의 함수로 통합 by chyaya
 //-----------------------------------------------------------------------------
-void C_VS_UI_SKILL::DrawSkillIcon(CPoint ptPos, int nSkillID)
+bool C_VS_UI_SKILL::DrawSkillIcon(CPoint ptPos, int nSkillID, int slot)
 {
-	SPRITE_ID	spr_id		= (*g_pSkillInfoTable)[nSkillID].GetSpriteID();
-	CSprite*	p_sprite	= &m_C_spk[spr_id];
-	
-	if (p_sprite != NULL)
+	const SPRITE_ID spriteID = (*g_pSkillInfoTable)[nSkillID].GetSpriteID();
+	if (spriteID >= m_C_spk.GetSize())
+		return false;
+	CSprite* p_sprite = &m_C_spk[spriteID];
+
+	if (m_bl_pushed && m_focused_slot == slot)
 	{
-		if (m_bl_pushed == true && m_focused_slot == 0)
+		ptPos.x += 1;
+		ptPos.y += 1;
+	}
+
+	ptPos.x += m_extra_icon_offset_x;
+	ptPos.y += m_extra_icon_offset_y;
+
+	if (gpC_base->m_p_DDSurface_back->Lock())
+	{
+		// 사용할 수 없으면 빨간색으로..
+		if(IsEnableSkill(nSkillID) == false)
 		{
-			ptPos.x += 1;
-			ptPos.y += 1;
+			CSpriteSurface::SetEffect(CSpriteSurface::EFFECT_GRAY_SCALE);
+			gpC_base->m_p_DDSurface_back->BltSpriteEffect(&ptPos, p_sprite);
 		}
-		
-		ptPos.x += m_extra_icon_offset_x;
-		ptPos.y += m_extra_icon_offset_y;
-		
-		if (gpC_base->m_p_DDSurface_back->Lock())
+		else if ((*g_pSkillInfoTable)[nSkillID].IsPassive())
 		{
-			// 사용할 수 없으면 빨간색으로..
-			if(IsEnableSkill(nSkillID) == false)
+			gpC_base->m_p_DDSurface_back->BltSpriteColorSet(&ptPos, p_sprite, 315-256);
+		}
+		else if (AbleToUse(nSkillID) == false)
+			gpC_base->m_p_DDSurface_back->BltSpriteColor(&ptPos, p_sprite, rgb_RED);
+		else
+		{
+			gpC_base->m_p_DDSurface_back->BltSprite(&ptPos, p_sprite);
+
+			int percent = max(0,min(100,GetDelay(nSkillID) ) );
+			if(percent)
 			{
-				CSpriteSurface::SetEffect(CSpriteSurface::EFFECT_GRAY_SCALE);
-				gpC_base->m_p_DDSurface_back->BltSpriteEffect(&ptPos, p_sprite);
-			}
-			else if ((*g_pSkillInfoTable)[nSkillID].IsPassive())
-			{
-				gpC_base->m_p_DDSurface_back->BltSpriteColorSet(&ptPos, p_sprite, 315-256);
-			}
-			else if (AbleToUse(nSkillID) == false)
-				gpC_base->m_p_DDSurface_back->BltSpriteColor(&ptPos, p_sprite, rgb_RED);
-			else
-			{
-				gpC_base->m_p_DDSurface_back->BltSprite(&ptPos, p_sprite); 
-				
-				int percent = max(0,min(100,GetDelay(nSkillID) ) );
-				if(percent)
+				Rect rect;
+				RECT rt;
+				WORD pitch = gpC_base->m_p_DDSurface_back->GetSurfacePitch();
+				void *psurface = gpC_base->m_p_DDSurface_back->GetSurfacePointer();
+
+				SetRect((RECT *)&rect, 0, 0, p_sprite->GetWidth(), p_sprite->GetHeight()*(percent)/100);
+				rt.left = rect.x;
+				rt.top = rect.y;
+				rt.right = rect.x+rect.w;
+				rt.bottom = rect.y+rect.h;
+
+				if(rt.left < rt.right && rt.top < rt.bottom)
 				{
-					Rect rect;
-					RECT rt;
+					WORD * p_dest = (WORD *)psurface +ptPos.x+rt.left;
+					p_dest = (WORD *)((BYTE *)p_dest+(ptPos.y+rt.top)*pitch);
+					//슬레 gm캐릭터들 스킬 모두 배우면 튕겨서 안그려주게 해주자.
+					if(ptPos.y >= 0)
+					p_sprite->BltColorClipHeight(p_dest, pitch, &rt, rgb_RED);
+				}
+			}
+			else if(m_progress_skill_id != -1 && m_progress_skill_id == nSkillID &&
+					m_bl_show_progress && m_progress_timer.IsEnable())	// Casting Time
+			{
+				DWORD dwCastingTime	= m_progress_timer.GetTickSize();
+				DWORD dwRemainTime	= m_progress_timer.GetTimeLimit() - GetTickCount();
+				float fProgressRate = dwRemainTime / static_cast<float>(dwCastingTime);
+
+				if(fProgressRate >= 0.0f && fProgressRate <= 1.0f)
+				{
 					WORD pitch = gpC_base->m_p_DDSurface_back->GetSurfacePitch();
 					void *psurface = gpC_base->m_p_DDSurface_back->GetSurfacePointer();
 
-					SetRect((RECT *)&rect, 0, 0, p_sprite->GetWidth(), p_sprite->GetHeight()*(percent)/100);
-					rt.left = rect.x;
-					rt.top = rect.y;
-					rt.right = rect.x+rect.w;
-					rt.bottom = rect.y+rect.h;
-					
-					if(rt.left < rt.right && rt.top < rt.bottom)
-					{
-						WORD * p_dest = (WORD *)psurface +ptPos.x+rt.left;
-						p_dest = (WORD *)((BYTE *)p_dest+(ptPos.y+rt.top)*pitch);
-						//슬레 gm캐릭터들 스킬 모두 배우면 튕겨서 안그려주게 해주자.
-						if(ptPos.y >= 0)
-						p_sprite->BltColorClipHeight(p_dest, pitch, &rt, rgb_RED);
-					}
-				}
-				else if(m_progress_skill_id != -1 && m_progress_skill_id == nSkillID &&
-						m_bl_show_progress && m_progress_timer.IsEnable())	// Casting Time
-				{
-					DWORD dwCastingTime	= m_progress_timer.GetTickSize();
-					DWORD dwRemainTime	= m_progress_timer.GetTimeLimit() - GetTickCount();
-					float fProgressRate = dwRemainTime / static_cast<float>(dwCastingTime);
-					
-					if(fProgressRate >= 0.0f && fProgressRate <= 1.0f)
-					{
-						WORD pitch = gpC_base->m_p_DDSurface_back->GetSurfacePitch();
-						void *psurface = gpC_base->m_p_DDSurface_back->GetSurfacePointer();
+					CRect rcDraw(CPoint(0, 0),
+						CSize(p_sprite->GetWidth(), p_sprite->GetHeight() * fProgressRate));
 
-						CRect rcDraw(CPoint(0, 0),
-							CSize(p_sprite->GetWidth(), p_sprite->GetHeight() * fProgressRate));
-						
-						if(!rcDraw.IsRectEmpty())
-						{
-							//char szBuf[256];
-							//sprintf(szBuf, "dwRemainTime / dwCastingTime = %d / %d\n", dwRemainTime, dwCastingTime);
-							//OutputDebugString(szBuf);
-							//sprintf(szBuf, "rcDraw: (%d, %d, %d, %d)\n", rt.left, rt.top, rt.right, rt.bottom);
-							//OutputDebugString(szBuf);
-							
-							WORD * p_dest = (WORD *)psurface +ptPos.x+rcDraw.left;
-							p_dest = (WORD *)((BYTE *)p_dest+(ptPos.y+rcDraw.top)*pitch);
-							
-							p_sprite->BltColorClipHeight(p_dest, pitch, &rcDraw, rgb_GREEN);
-						}
+					if(!rcDraw.IsRectEmpty())
+					{
+						//char szBuf[256];
+						//sprintf(szBuf, "dwRemainTime / dwCastingTime = %d / %d\n", dwRemainTime, dwCastingTime);
+						//OutputDebugString(szBuf);
+						//sprintf(szBuf, "rcDraw: (%d, %d, %d, %d)\n", rt.left, rt.top, rt.right, rt.bottom);
+						//OutputDebugString(szBuf);
+
+						WORD * p_dest = (WORD *)psurface +ptPos.x+rcDraw.left;
+						p_dest = (WORD *)((BYTE *)p_dest+(ptPos.y+rcDraw.top)*pitch);
+
+						p_sprite->BltColorClipHeight(p_dest, pitch, &rcDraw, rgb_GREEN);
 					}
 				}
 			}
-			
-			if(m_selected_comboAttackskill)
-			{	
-				POINT	  point_num;
-				CSprite * p_Combosprite;
-				p_Combosprite = &m_C_spk_comboCnt[m_comboCnt -1 ];
-				point_num.x = p_sprite->GetWidth() - p_Combosprite->GetWidth() ; 
-				point_num.y = ptPos.y ; 
-				point_num.x += ptPos.x ; 
-				
-				gpC_base->m_p_DDSurface_back->BltSprite(&point_num, p_Combosprite); 
-			}
-
-			gpC_base->m_p_DDSurface_back->Unlock();
 		}
+
+		if (m_selected_comboAttackskill && m_comboCnt > 0 && m_comboCnt <= m_C_spk_comboCnt.GetSize())
+		{
+			POINT	  point_num;
+			CSprite * p_Combosprite;
+			p_Combosprite = &m_C_spk_comboCnt[m_comboCnt -1 ];
+			point_num.x = p_sprite->GetWidth() - p_Combosprite->GetWidth() ;
+			point_num.y = ptPos.y ;
+			point_num.x += ptPos.x ;
+
+			gpC_base->m_p_DDSurface_back->BltSprite(&point_num, p_Combosprite);
+		}
+
+		gpC_base->m_p_DDSurface_back->Unlock();
 	}
-	
+	return true;
 }
 
 /*-----------------------------------------------------------------------------
@@ -13187,403 +13015,186 @@ void C_VS_UI_SKILL::DrawSkillIcon(CPoint ptPos, int nSkillID)
 -----------------------------------------------------------------------------*/
 void C_VS_UI_SKILL::Show2()
 {
-	//
-	// Show Skill icon
-	//
-	// skill guard 위에 push/unpush button이 놓인다.
-	// skill을 선택하면 그것이 button으로 대체된다.
-	//
-	// 선택된 skill이 제일 처음 출력된다. 그 line은 그것을 포함해서 SPREAD_X_MAX이다.
-	//
-	int i = 0;
-	CSprite * p_sprite;
-	SPRITE_ID spr_id;
-
-	// 선택된 skill을 출력한다.
-	if (m_selected_skillid != NOT_SELECTED && g_pSkillAvailable->find( (ACTIONINFO) m_selected_skillid ) != g_pSkillAvailable->end())
+	if (m_selected_skillid == NOT_SELECTED ||
+		g_pSkillAvailable->find((ACTIONINFO)m_selected_skillid) == g_pSkillAvailable->end() ||
+		!DrawSkillIcon(CPoint(m_skill_start_x + 2, m_skill_start_y + 1), m_selected_skillid, 0))
 	{
-		DrawSkillIcon(CPoint(m_skill_start_x + 2, m_skill_start_y + 1), m_selected_skillid);
+		m_etc_spk.Blt(m_skill_start_x + m_skill_guard_extra_offset,
+			m_skill_start_y + m_skill_guard_extra_offset,
+			m_bl_pushed && m_focused_slot == 0 ? SKILL_PUSHED_BUTTON : SKILL_EMPTY_BUTTON);
+	}
 
-		/*
-		spr_id = (*g_pSkillInfoTable)[(ACTIONINFO)m_selected_skillid].GetSpriteID();
-		
-		p_sprite = &m_C_spk[spr_id];
-		
-		if (p_sprite != NULL)
+	if (m_bl_open)
+	{
+		int slot = 0;
+		for (auto it = g_pSkillAvailable->begin(); it != g_pSkillAvailable->end(); ++it)
 		{
-			POINT point;
-			point.x = m_skill_start_x+2; // 고정된 위치이다.
-			point.y = m_skill_start_y+1;
-			
-			if (m_bl_pushed == true && m_focused_slot == 0)
+			const ACTIONINFO id = it->second.SkillID;
+			if (!IsEnableSkill(id))
+				continue;
+
+			const Point origin = GetIconPoint(++slot);
+			const CPoint point(origin.x + 2, origin.y + 1);
+			if (!DrawSkillIcon(point, id, slot))
+				m_etc_spk.Blt(origin.x, origin.y, SKILL_EMPTY_BUTTON);
+			if (m_bl_pushed && m_focused_slot == slot)
+				m_etc_spk.BltColor(origin.x, origin.y, SKILL_GUARD, rgb_GREEN);
+			else
+				m_etc_spk.Blt(origin.x, origin.y, SKILL_GUARD);
+
+			// print hotkey mark
+			// 글자색이 많이 튄다는 이유로 고치랍니다.. by sigi
+			const char hotkey_mark[12][4][10] =
 			{
-				point.x += 1;
-				point.y += 1;
-			}
-			
-			point.x += m_extra_icon_offset_x;
-			point.y += m_extra_icon_offset_y;
-			
+				{"F1:1", "F1:2", "F1:3", "F1:4"},
+				{"F2:1", "F2:2", "F2:3", "F2:4"},
+				{"F3:1", "F3:2", "F3:3", "F3:4"},
+				{"F4:1", "F4:2", "F4:3", "F4:4"},
+				{"F5:1", "F5:2", "F5:3", "F5:4"},
+				{"F6:1", "F6:2", "F6:3", "F6:4"},
+				{"F7:1", "F7:2", "F7:3", "F7:4"},
+				{"F8:1", "F8:2", "F8:3", "F8:4"},
+				{"F9:1", "F9:2", "F9:3", "F9:4"},
+				{"F10:1", "F10:2", "F10:3", "F10:4"},
+				{"F11:1", "F11:2", "F11:3", "F11:4"},
+				{"F12:1", "F12:2", "F12:3", "F12:4"},
+
+				/*{"F9:1", "F9:2", "F9:3", "F9:4"},
+				{"F10:1", "F10:2", "F10:3", "F10:4"},
+				{"F11:1", "F11:2", "F11:3", "F11:4"},
+				{"F12:1", "F12:2", "F12:3", "F12:4"},
+				{"F5:1", "F5:2", "F5:3", "F5:4"},
+				{"F6:1", "F6:2", "F6:3", "F6:4"},
+				{"F7:1", "F7:2", "F7:3", "F7:4"},
+				{"F8:1", "F8:2", "F8:3", "F8:4"},*/
+			};
+
+			int widthMark[12][4] =
+			{
+			26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				32,
+				32,
+				32,
+				32,
+				32,
+				32,
+				32,
+				32,
+				32,
+				32,
+				32,
+				32,
+				/*26,
+				26,
+				26,
+				26,
+				32,
+				32,
+				32,
+				32,
+				32,
+				32,
+				32,
+				32,
+				32,
+				32,
+				32,
+				32,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,
+				26,*/
+			};
+
+			const int heightMark = 14;//g_GetStringHeight(hotkey_mark[0], gpC_base->m_item_desc_pi.hfont);
+
+			// 검은색 박스 출력..
 			if (gpC_base->m_p_DDSurface_back->Lock())
 			{
-				// 사용할 수 없으면 빨간색으로..
-				if(IsEnableSkill(m_selected_skillid) == false)
-				{
-					CSpriteSurface::SetEffect(CSpriteSurface::EFFECT_GRAY_SCALE);
-					gpC_base->m_p_DDSurface_back->BltSpriteEffect(&point, p_sprite);
-				}
-				else if (AbleToUse(m_selected_skillid) == false)
-					gpC_base->m_p_DDSurface_back->BltSpriteColor(&point, p_sprite, rgb_RED);
-				else
-				{
-					gpC_base->m_p_DDSurface_back->BltSprite(&point, p_sprite); 
-					
-					int percent = max(0,min(100,GetDelay(m_selected_skillid) ) );
-					if(percent)
-					{
-						Rect rect;
-						RECT rt;
-						S_SURFACEINFO surface_info;
-						SetSurfaceInfo(&surface_info, gpC_base->m_p_DDSurface_back->GetDDSD());
-						
-						SetRect((RECT *)&rect, 0, 0, p_sprite->GetWidth(), p_sprite->GetHeight()*(percent)/100);
-						rt.left = rect.x;
-						rt.top = rect.y;
-						rt.right = rect.x+rect.w;
-						rt.bottom = rect.y+rect.h;
-						
-						if(rt.left < rt.right && rt.top < rt.bottom)
-						{
-							WORD * p_dest = (WORD *)surface_info.p_surface+point.x+rt.left;
-							p_dest = (WORD *)((BYTE *)p_dest+(point.y+rt.top)*surface_info.pitch);
-							
-							p_sprite->BltColorClipHeight(p_dest, surface_info.pitch, &rt, rgb_RED);
-						}
-					}
-					else if(m_bl_show_progress && m_progress_skill_id != -1 &&
-							m_progress_timer.IsEnable())	// Casting Time
-					{
-						DWORD dwCastingTime	= m_progress_timer.GetTickSize();
-						DWORD dwRemainTime	= m_progress_timer.GetTimeLimit() - GetTickCount();
-						float fProgressRate = static_cast<float>(dwRemainTime) / dwCastingTime;
+				RECT rect;
 
-						S_SURFACEINFO surface_info;
-						SetSurfaceInfo(&surface_info, gpC_base->m_p_DDSurface_back->GetDDSD());
-						
-						CRect rcDraw(CPoint(0, 0),
-							CSize(p_sprite->GetWidth(), p_sprite->GetHeight() * fProgressRate));
-						
-						if(!rcDraw.IsRectEmpty())
-						{
-							char szBuf[256];
-							sprintf(szBuf, "dwRemainTime / dwCastingTime = %d / %d\n", dwRemainTime, dwCastingTime);
-							OutputDebugString(szBuf);
-							//sprintf(szBuf, "rcDraw: (%d, %d, %d, %d)\n", rt.left, rt.top, rt.right, rt.bottom);
-							//OutputDebugString(szBuf);
-
-							WORD * p_dest = (WORD *)surface_info.p_surface+point.x+rcDraw.left;
-							p_dest = (WORD *)((BYTE *)p_dest+(point.y+rcDraw.top)*surface_info.pitch);
-							
-							p_sprite->BltColorClipHeight(p_dest, surface_info.pitch, &rcDraw, rgb_GREEN);
-						}
-					}
-				}
-				
-				if(m_selected_comboAttackskill)
-				{	
-					POINT	  point_num;
-					CSprite * p_Combosprite;
-					p_Combosprite = &m_C_spk_comboCnt[m_comboCnt -1 ];
-					point_num.x = p_sprite->GetWidth() - p_Combosprite->GetWidth() ; 
-					point_num.y = point.y ; 
-					point_num.x += point.x ; 
-						 					
-					gpC_base->m_p_DDSurface_back->BltSprite(&point_num, p_Combosprite); 
-				}
-				gpC_base->m_p_DDSurface_back->Unlock();
-			}
-		}
-		*/
-	}
-	else
-	{
-		if (m_bl_pushed == true && m_focused_slot == 0)
-			m_etc_spk.Blt(m_skill_start_x+m_skill_guard_extra_offset, m_skill_start_y+m_skill_guard_extra_offset, SKILL_PUSHED_BUTTON);
-		else
-			m_etc_spk.Blt(m_skill_start_x+m_skill_guard_extra_offset, m_skill_start_y+m_skill_guard_extra_offset, SKILL_EMPTY_BUTTON);
-	}
-	
-	//	if (m_selected_skillid != NOT_SELECTED && m_bl_pushed == true && m_focused_slot == 0)
-	//		m_etc_spk.BltColor(m_skill_start_x+1, m_skill_start_y+1, SKILL_GUARD, rgb_GREEN);
-	//	else
-	//		m_etc_spk.Blt(m_skill_start_x, m_skill_start_y, SKILL_GUARD);
-	
-	if (m_bl_open == true)
-	{
-		// 선택된 skill을 제외하고 가능한 skill을 모두 출력한다.
-		MSkillSet::SKILLID_MAP::iterator iNode = g_pSkillAvailable->begin();
-		while (iNode != g_pSkillAvailable->end())
-		{
-			// skill의 id와 status
-			SKILLID_NODE node = ((*iNode).second);
-			ACTIONINFO id		= node.SkillID;
-			
-			// 2004, 11, 26, sobeit add start - 사용 불가 스킬은 아예 표시하지 말아달라고 요청이 와서..^^
-			if(IsEnableSkill(id) == false)
-			{
-				iNode ++;
-				continue;
-			}
-
-			// 2004, 11, 26, sobeit add end
-			spr_id = (*g_pSkillInfoTable)[id].GetSpriteID();
-			
-			//---------------------------------------
-			// id를 알면 (*g_pSkillInfoTable)에서 
-			// 그 id의 skill에 대한 정보를 얻을 수 있다.
-			//---------------------------------------
-			//logFile << "[" << id << "] " << (*g_pSkillInfoTable)[id].GetName()
-			//		<< " = " << (int)status << endl;
-			
-			p_sprite = &m_C_spk[spr_id];
-			
-			if (p_sprite != NULL)
-			{
-				CPoint point;
-				point.x = m_skill_start_x-(m_skill_guard_x*((i+1)%SPREAD_X_MAX))+2;
-				point.y = m_skill_start_y-(m_skill_guard_y*((i+1)/SPREAD_X_MAX))+1;
-				
-				DrawSkillIcon(point, id);
-
-				/*
-				if (m_bl_pushed == true && m_focused_slot == (i+1))
-				{
-					point.x += 1;
-					point.y += 1;
-				}
-				
-				POINT backup_pt = point;
-				point.x += m_extra_icon_offset_x;
-				point.y += m_extra_icon_offset_y;
-				
-				if (gpC_base->m_p_DDSurface_back->Lock())
-				{
-					// 사용할 수 없으면 빨간색으로..
-					if(IsEnableSkill(id) == false)
-					{
-						CSpriteSurface::SetEffect(CSpriteSurface::EFFECT_GRAY_SCALE);
-						gpC_base->m_p_DDSurface_back->BltSpriteEffect(&point, p_sprite);
-					}
-					else if ((*g_pSkillInfoTable)[id].IsPassive())
-					{
-						gpC_base->m_p_DDSurface_back->BltSpriteColorSet(&point, p_sprite, 315-256);
-					}
-					else if (AbleToUse(id) == false)
-						gpC_base->m_p_DDSurface_back->BltSpriteColor(&point, p_sprite, rgb_RED);
-					else
-					{
-						gpC_base->m_p_DDSurface_back->BltSprite(&point, p_sprite);
-						int percent = min(100,GetDelay(id));
-						if(percent)
-						{
-							Rect rect;
-							RECT rt;
-							S_SURFACEINFO surface_info;
-							SetSurfaceInfo(&surface_info, gpC_base->m_p_DDSurface_back->GetDDSD());
-							
-							SetRect((RECT *)&rect, 0, 0, p_sprite->GetWidth(), p_sprite->GetHeight()*(percent)/100);
-							rt.left = rect.x;
-							rt.top = rect.y;
-							rt.right = rect.x+rect.w;
-							rt.bottom = rect.y+rect.h;
-							
-							if(rt.left < rt.right && rt.top < rt.bottom)
-							{
-								if( point.y < 0 )
-								{
-									rt.top = -point.y;
-									point.y=0;
-								}								
-								WORD * p_dest = (WORD *)surface_info.p_surface+point.x+rt.left;
-								p_dest = (WORD *)((BYTE *)p_dest+(point.y+rt.top)*surface_info.pitch);
-
-								if( rt.top < rt.bottom )
-									p_sprite->BltColorClipHeight(p_dest, surface_info.pitch, &rt, rgb_RED);
-							}
-						}
-					}
-					
-					gpC_base->m_p_DDSurface_back->Unlock();
-				}
-				*/
-				
-				//point = backup_pt;
-				
-				if (m_bl_pushed == true && m_focused_slot == (i+1))
-					m_etc_spk.BltColor(point.x-2, point.y-1, SKILL_GUARD, rgb_GREEN);
-				//else if (m_selected_skillid != NOT_SELECTED && GetSkillID(i) == m_selected_skillid) // 그들 중 현재 선택된 거...
-				//	m_etc_spk.BltColor(point.x-2, point.y-1, SKILL_GUARD, rgb_BLUE);
-				else
-					m_etc_spk.Blt(point.x-2, point.y-1, SKILL_GUARD);
-				
-				// print hotkey mark
-				// 글자색이 많이 튄다는 이유로 고치랍니다.. by sigi
-				const char hotkey_mark[12][4][10] = 
-				{
-					{"F1:1", "F1:2", "F1:3", "F1:4"},
-					{"F2:1", "F2:2", "F2:3", "F2:4"},
-					{"F3:1", "F3:2", "F3:3", "F3:4"},
-					{"F4:1", "F4:2", "F4:3", "F4:4"},
-					{"F5:1", "F5:2", "F5:3", "F5:4"},
-					{"F6:1", "F6:2", "F6:3", "F6:4"},
-					{"F7:1", "F7:2", "F7:3", "F7:4"},
-					{"F8:1", "F8:2", "F8:3", "F8:4"},
-					{"F9:1", "F9:2", "F9:3", "F9:4"},
-					{"F10:1", "F10:2", "F10:3", "F10:4"}, 
-					{"F11:1", "F11:2", "F11:3", "F11:4"}, 
-					{"F12:1", "F12:2", "F12:3", "F12:4"},
-
-					/*{"F9:1", "F9:2", "F9:3", "F9:4"},
-					{"F10:1", "F10:2", "F10:3", "F10:4"}, 
-					{"F11:1", "F11:2", "F11:3", "F11:4"}, 
-					{"F12:1", "F12:2", "F12:3", "F12:4"},
-					{"F5:1", "F5:2", "F5:3", "F5:4"},
-					{"F6:1", "F6:2", "F6:3", "F6:4"},
-					{"F7:1", "F7:2", "F7:3", "F7:4"},
-					{"F8:1", "F8:2", "F8:3", "F8:4"},*/
-				};
-				
-				int widthMark[12][4] =
-				{
-				26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					32,
-					32,
-					32,
-					32,
-					32,
-					32,
-					32,
-					32,
-					32,
-					32,
-					32,
-					32,
-					/*26,
-					26,
-					26,
-					26,
-					32,
-					32,
-					32,
-					32,
-					32,
-					32,
-					32,
-					32,
-					32,
-					32,
-					32,
-					32,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,
-					26,*/
-				};
-				
-				const int heightMark = 14;//g_GetStringHeight(hotkey_mark[0], gpC_base->m_item_desc_pi.hfont);
-				
-				// 검은색 박스 출력..
-				if (gpC_base->m_p_DDSurface_back->Lock())
-				{
-					RECT rect;
-					
-					for (int hk=0; hk < HOTKEY_MAX; hk++)
-					{
-						for (int hl=0; hl < GRADE_MAX; hl++)
-						{
-							if (m_skill_hotkey_buf[hk][hl] == id)
-							{
-								rect.left = point.x;
-								rect.top = point.y+24;
-								rect.right = rect.left + widthMark[hk][hl];
-								rect.bottom = rect.top+heightMark;
-								
-								DrawAlphaBox(&rect, 0, 0, 0, g_pUserOption->ALPHA_DEPTH);
-							}
-						}
-					}
-					
-					gpC_base->m_p_DDSurface_back->Unlock();
-				}
-				
-				g_FL2_GetDC();
 				for (int hk=0; hk < HOTKEY_MAX; hk++)
 				{
-					for(int hl=0; hl < GRADE_MAX; hl++)
+					for (int hl=0; hl < GRADE_MAX; hl++)
 					{
 						if (m_skill_hotkey_buf[hk][hl] == id)
 						{
-							//g_Print(point.x, point.y+24, hotkey_mark[hk]);
-							COLORREF markColor = RGB(140, 140, 255);
-							
-							g_PrintColorStr(point.x+1, point.y+25, hotkey_mark[hk][hl], gpC_base->m_item_desc_pi, markColor);	
-							
+							rect.left = point.x;
+							rect.top = point.y+24;
+							rect.right = rect.left + widthMark[hk][hl];
+							rect.bottom = rect.top+heightMark;
+
+							DrawAlphaBox(&rect, 0, 0, 0, g_pUserOption->ALPHA_DEPTH);
 						}
 					}
 				}
-				g_FL2_ReleaseDC();
+
+				gpC_base->m_p_DDSurface_back->Unlock();
 			}
-			
-			// 다음
-			iNode++;
-			i++;
+
+			g_FL2_GetDC();
+			for (int hk=0; hk < HOTKEY_MAX; hk++)
+			{
+				for(int hl=0; hl < GRADE_MAX; hl++)
+				{
+					if (m_skill_hotkey_buf[hk][hl] == id)
+					{
+						//g_Print(point.x, point.y+24, hotkey_mark[hk]);
+						COLORREF markColor = RGB(140, 140, 255);
+
+						g_PrintColorStr(point.x+1, point.y+25, hotkey_mark[hk][hl], gpC_base->m_item_desc_pi, markColor);
+
+					}
+				}
+			}
+			g_FL2_ReleaseDC();
 		}
 	}
 	if(Timer() && GetSelectedSkillID() != NOT_SELECTED)
@@ -14858,7 +14469,7 @@ C_VS_UI_PARTY_MANAGER::C_VS_UI_PARTY_MANAGER()
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_offset_x, alpha_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA));
 #else
 	m_pC_bottom_button_group->Add(new C_VS_UI_EVENT_BUTTON(deny_button_x, button_y, m_p_image_spk->GetWidth(DENY_BUTTON), m_p_image_spk->GetHeight(DENY_BUTTON), DENY_ID, this, DENY_BUTTON));
-	m_pC_bottom_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_x, button_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW));
+	m_pC_bottom_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_x, button_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA));
 	m_pC_bottom_button_group->Add(new C_VS_UI_EVENT_BUTTON(help_button_x, button_y, m_p_image_spk->GetWidth(HELP_BUTTON), m_p_image_spk->GetHeight(HELP_BUTTON), HELP_ID, this, HELP_BUTTON));
 	m_pC_bottom_button_group->Add(new C_VS_UI_EVENT_BUTTON(close_button_x, button_y, m_p_image_spk->GetWidth(CLOSE_BUTTON), m_p_image_spk->GetHeight(CLOSE_BUTTON), CLOSE_ID, this, CLOSE_BUTTON));	
 #endif //__080405_FIREST_UI_UPDATE
@@ -15664,9 +15275,9 @@ void	C_VS_UI_PARTY_MANAGER::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 	{
 	#if __CONTENTS(__080405_FIREST_UI_UPDATE)
 		if(GetAttributes()->alpha)
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y+(window_default_height + window_gap*(g_pParty->GetSize()+1)), C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW);
+			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y+(window_default_height + window_gap*(g_pParty->GetSize()+1)), C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
 		else
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y+(window_default_height + window_gap*(g_pParty->GetSize()+1)), C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED_NEW);
+			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y+(window_default_height + window_gap*(g_pParty->GetSize()+1)), C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED);
 	#else
 		if(GetAttributes()->alpha)
 			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
@@ -15763,6 +15374,41 @@ void C_VS_UI_PARTY_MANAGER::Run(id_t id)
 
 //-----------------------------------------------------------------------------
 // C_VS_UI_INFO
+namespace
+{
+struct PetButtonArt
+{
+	C_SPRITE_PACK* pack;
+	int sprite;
+	bool native;
+};
+
+PetButtonArt GetPetButtonArt(C_SPRITE_PACK& pack, int sprite)
+{
+	if (sprite >= 0 && sprite + 1 < pack.GetSize())
+		return { &pack, sprite, true };
+
+	return { gpC_global_resource->m_pC_assemble_box_button_spk, C_GLOBAL_RESOURCE::AB_BUTTON_DESC, false };
+}
+
+void SetPetButtonArt(C_VS_UI_EVENT_BUTTON& button, C_SPRITE_PACK& pack, int x, int y, int sprite)
+{
+	const PetButtonArt art = GetPetButtonArt(pack, sprite);
+	button.Set(x, y, art.pack->GetWidth(art.sprite), art.pack->GetHeight(art.sprite));
+	button.m_image_index = sprite;
+}
+
+void DrawPetButton(C_VS_UI_EVENT_BUTTON& button, C_SPRITE_PACK& pack, int x, int y)
+{
+	const PetButtonArt art = GetPetButtonArt(pack, button.m_image_index);
+	int frame = art.sprite;
+	if (button.GetFocusState())
+		frame += !art.native && button.GetPressState() ? 2 : 1;
+	const int pressedOffset = art.native && button.GetPressState() ? 1 : 0;
+	art.pack->BltLocked(x + button.x, y + button.y + pressedOffset, frame);
+}
+}
+
 //
 //-----------------------------------------------------------------------------
 C_VS_UI_INFO::C_VS_UI_INFO()
@@ -15863,7 +15509,7 @@ C_VS_UI_INFO::C_VS_UI_INFO()
 		m_rt_char_box.Set(20, 22, gpC_global_resource->m_pC_info_spk->GetWidth(C_GLOBAL_RESOURCE::CHAR_BOX), gpC_global_resource->m_pC_info_spk->GetHeight(C_GLOBAL_RESOURCE::CHAR_BOX));
 		m_rt_tab.x = 20;
 		m_rt_tab.y = -6;
-		m_rt_tab.w = gpC_global_resource->m_pC_info_spk->GetWidth(C_GLOBAL_RESOURCE::TAB_CHAR) - 4;
+		m_rt_tab.w = gpC_global_resource->m_pC_info_spk->GetWidth(C_GLOBAL_RESOURCE::TAB_CHAR);
 		m_rt_tab.h = gpC_global_resource->m_pC_info_spk->GetHeight(C_GLOBAL_RESOURCE::TAB_CHAR);
 		SetRect(&m_rcSkillDesciption, 35, 127+4, 289, 279+4);
 		//Set(RESOLUTION_X/2 - 321/2, RESOLUTION_Y/2 - 330/2, 321, 330);
@@ -15879,7 +15525,7 @@ C_VS_UI_INFO::C_VS_UI_INFO()
 		m_rt_char_box.Set(20, 15, gpC_global_resource->m_pC_info_spk->GetWidth(C_GLOBAL_RESOURCE::CHAR_BOX), gpC_global_resource->m_pC_info_spk->GetHeight(C_GLOBAL_RESOURCE::CHAR_BOX));
 		m_rt_tab.x = 20;
 		m_rt_tab.y = -8;
-		m_rt_tab.w = gpC_global_resource->m_pC_info_spk->GetWidth(C_GLOBAL_RESOURCE::TAB_CHAR) - 4;
+		m_rt_tab.w = gpC_global_resource->m_pC_info_spk->GetWidth(C_GLOBAL_RESOURCE::TAB_CHAR);
 		m_rt_tab.h = gpC_global_resource->m_pC_info_spk->GetHeight(C_GLOBAL_RESOURCE::TAB_CHAR);
 		SetRect(&m_rcSkillDesciption, 43, 82+4, 297, 234+4);
 		//Set(RESOLUTION_X/2 - 336/2, RESOLUTION_Y/2 - 335/2, 336, 335);
@@ -15895,7 +15541,7 @@ C_VS_UI_INFO::C_VS_UI_INFO()
 		m_rt_char_box.Set(20, 15, gpC_global_resource->m_pC_info_spk->GetWidth(C_GLOBAL_RESOURCE::CHAR_BOX), gpC_global_resource->m_pC_info_spk->GetHeight(C_GLOBAL_RESOURCE::CHAR_BOX));
 		m_rt_tab.x = 20;
 		m_rt_tab.y = -5;
-		m_rt_tab.w = gpC_global_resource->m_pC_info_spk->GetWidth(C_GLOBAL_RESOURCE::TAB_CHAR) - 4;
+		m_rt_tab.w = gpC_global_resource->m_pC_info_spk->GetWidth(C_GLOBAL_RESOURCE::TAB_CHAR);
 		m_rt_tab.h = gpC_global_resource->m_pC_info_spk->GetHeight(C_GLOBAL_RESOURCE::TAB_CHAR);
 		SetRect(&m_rcSkillDesciption, 26, 74, 263, 206+4);
 		//Set(RESOLUTION_X/2 - 336/2, RESOLUTION_Y/2 - 335/2, 336, 335);
@@ -15968,7 +15614,7 @@ C_VS_UI_INFO::C_VS_UI_INFO()
 	m_pC_common_button_group = new ButtonGroup(this);
 	m_pC_common_button_group->Add(new C_VS_UI_EVENT_BUTTON(close_x, close_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_X), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_X), CLOSE_ID, this,C_GLOBAL_RESOURCE:: AB_BUTTON_X));
 	m_pC_common_button_group->Add(new C_VS_UI_EVENT_BUTTON(help_x, help_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_QUESTION), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_QUESTION), HELP_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_QUESTION));
-	m_pC_common_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_x, alpha_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW));
+	m_pC_common_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_x, alpha_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA));
 #else
 	//close버튼 좌표 세팅
 	int close_x = w-24, close_y = h-19;
@@ -16632,8 +16278,7 @@ void	C_VS_UI_INFO::SetPetInfo(PETINFO *pPetInfo)
 #endif	//__UPGRADE_MONSTER_PET
 
 		}
-		pButton->Set(pet_x, pet_y, m_petButtonSpk.GetWidth(petButtonIndex*2), m_petButtonSpk.GetHeight(petButtonIndex*2));
-		pButton->m_image_index = petButtonIndex*2;
+		SetPetButtonArt(*pButton, m_petButtonSpk, pet_x, pet_y, petButtonIndex * 2);
 		
 	}
 
@@ -16985,26 +16630,16 @@ void	C_VS_UI_INFO::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 	{
 		if(m_pPetInfo->EXIST == true)
 		{
-			int iPushedPlus = 0, iFocusedPlus = 0;
-			
-			if(p_button->GetFocusState())
-				iFocusedPlus = 1;
-
-			if(p_button->GetPressState())
-				iPushedPlus = 1;
-
-			int petButtonIndex = p_button->m_image_index;
-
-			m_petButtonSpk.BltLocked(p_button->x+x, p_button->y+y+iPushedPlus, petButtonIndex+iFocusedPlus);
+			DrawPetButton(*p_button, m_petButtonSpk, x, y);
 		}
 	}
 	else if(p_button->GetID() == ALPHA_ID)
 	{
 	#if __CONTENTS(__080405_FIREST_UI_UPDATE)
 		if(GetAttributes()->alpha)
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW);
+			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
 		else
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED_NEW);
+			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED);
 	#else
 		if(GetAttributes()->alpha)
 			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
@@ -17373,25 +17008,44 @@ void C_VS_UI_INFO::WindowEventReceiver(id_t event)
 //
 // 
 //-----------------------------------------------------------------------------
+namespace
+{
+constexpr int InfoTabEdges[] = { 0, 61, 118, 175, 233 };
+constexpr int OriginalInfoTabCount = _countof(InfoTabEdges) - 1;
+constexpr int ExtendedInfoTabWidth = 72;
+}
+
+Rect C_VS_UI_INFO::GetInfoTabRect(int tab) const
+{
+	if (tab < OriginalInfoTabCount)
+		return Rect(m_rt_tab.x + InfoTabEdges[tab], m_rt_tab.y,
+			InfoTabEdges[tab + 1] - InfoTabEdges[tab], m_rt_tab.h);
+
+	return Rect(m_rt_tab.x + (tab - OriginalInfoTabCount) * ExtendedInfoTabWidth,
+		m_rt_tab.y - m_rt_tab.h, ExtendedInfoTabWidth, m_rt_tab.h);
+}
+
+int C_VS_UI_INFO::GetInfoTabAt(int localX, int localY) const
+{
+	for (int i = 0; i < INFO_MODE_MAX; ++i)
+	{
+		if (i == GRADE3_INFO_MODE && !g_char_slot_ingame.m_AdvancementLevel)
+			continue;
+#if !__CONTENTS(__RARE_SKILL)
+		if (i == RARE_SKILL_INFO_MODE)
+			continue;
+#endif
+		const Rect tab = GetInfoTabRect(i);
+		if (localX >= tab.x && localX < tab.x + tab.w &&
+			localY >= tab.y && localY < tab.y + tab.h)
+			return i;
+	}
+	return -1;
+}
+
 bool C_VS_UI_INFO::IsPixel(int _x, int _y)
 {
-	//	bool re = C_VS_UI_DIALOG::IsPixel(_x, _y);
-	bool re = IsInRect(_x, _y);
-	
-	if(re == false)
-	{
-		const int TAB_IMAGE_BASIS = C_GLOBAL_RESOURCE::TAB_CHAR;
-
-		for(int i = INFO_MODE_MAX - 1; i >= 0 ; --i)
-		{
-			re = gpC_global_resource->m_pC_info_spk->IsPixel(
-				_x - x - m_rt_tab.x - m_rt_tab.w * i,
-				_y - y - m_rt_tab.y,
-				TAB_IMAGE_BASIS + i * 2);
-
-			if(re) break;
-		}
-	}
+	bool re = IsInRect(_x, _y) || GetInfoTabAt(_x - x, _y - y) >= 0;
 
 	if(re == false)
 	{
@@ -17400,8 +17054,8 @@ bool C_VS_UI_INFO::IsPixel(int _x, int _y)
 			C_VS_UI_EVENT_BUTTON *pButton = m_pC_common_button_group->GetButton(PET_INFO_ID);
 			if(pButton != NULL)
 			{
-				int petButtonIndex = pButton->m_image_index;
-				re = m_petButtonSpk.IsPixel(_x-x-pButton->x, _y-y-pButton->y, petButtonIndex);
+				const PetButtonArt art = GetPetButtonArt(m_petButtonSpk, pButton->m_image_index);
+				re = art.pack->IsPixel(_x-x-pButton->x, _y-y-pButton->y, art.sprite);
 			}
 		}
 	}
@@ -19602,20 +19256,17 @@ bool C_VS_UI_INFO::MouseControl(UINT message, int _x, int _y)
 	}
 	
 	
+	const int clickedTab = GetInfoTabAt(_x, _y);
 	switch(message)
 	{
 	case M_MOVING:
 		m_focused_skill_id = -1;
-		if (_x > m_rt_tab.x &&
-			_x < m_rt_tab.x + m_rt_tab.w * INFO_MODE_MAX &&
-			_y > m_rt_tab.y &&
-			_y < m_rt_tab.y + m_rt_tab.h)
+		if (clickedTab >= 0)
 		{
-			//if(_x > m_rt_tab.x+m_rt_tab.w/2)
-			int temp_mode = (_x - m_rt_tab.x - 4) / m_rt_tab.w;
-
-			const int desc_x = x + m_rt_tab.x + m_rt_tab.w * temp_mode;
-			const int desc_y = y + m_rt_tab.y;
+			const int temp_mode = clickedTab;
+			const Rect tab = GetInfoTabRect(temp_mode);
+			const int desc_x = x + tab.x;
+			const int desc_y = y + tab.y;
 
 			static char name[200];
 			switch(temp_mode)
@@ -19797,42 +19448,12 @@ bool C_VS_UI_INFO::MouseControl(UINT message, int _x, int _y)
 //				break;
 //			}
 			
-			if (_x > m_rt_tab.x &&
-				_x < m_rt_tab.x + m_rt_tab.w * INFO_MODE_MAX &&
-				_y > m_rt_tab.y &&
-				_y < m_rt_tab.y + m_rt_tab.h)
+			if (clickedTab >= 0)
 			{
-			/*if(_x > m_rt_tab.x+m_rt_tab.w/2)
-			m_skill_info_mode = true;
-			else
-				m_skill_info_mode = false;*/
-				int temp_mode = (_x - m_rt_tab.x - 4) / m_rt_tab.w;
-				
-				
-				if(temp_mode >= CHARACTER_INFO_MODE && temp_mode <=GRADE2_INFO_MODE
-#if __CONTENTS(__RARE_SKILL)
-					|| temp_mode == RARE_SKILL_INFO_MODE
-#endif
-					)
-				{	
-					if( GRADE1_INFO_MODE == (INFO_MODE)temp_mode && g_pSystemAvailableManager->IsAvailableRankBonusSystem() ||
-						GRADE1_INFO_MODE != (INFO_MODE)temp_mode )
-					{
-						m_info_mode =(INFO_MODE)temp_mode;					
-						
-						CheckGradeSkillIDList();
-					}
-				}
-				//else if(temp_mode >=GRADE2_INFO_MODE && temp_mode<=GRADE3_INFO_MODE)// &&	g_char_slot_ingame.m_AdvancementLevel>0)
-				else if(temp_mode >=GRADE2_INFO_MODE && temp_mode<=GRADE3_INFO_MODE &&	g_char_slot_ingame.m_AdvancementLevel>0)
+				if (clickedTab != GRADE1_INFO_MODE || g_pSystemAvailableManager->IsAvailableRankBonusSystem())
 				{
-//					if( GRADE1_INFO_MODE == (INFO_MODE)temp_mode && g_pSystemAvailableManager->IsAvailableRankBonusSystem() ||
-//						GRADE1_INFO_MODE != (INFO_MODE)temp_mode )
-//					{
-						m_info_mode =(INFO_MODE)temp_mode;					
-						
-						//CheckGradeSkillIDList();
-//					}
+					m_info_mode = static_cast<INFO_MODE>(clickedTab);
+					CheckGradeSkillIDList();
 				}
 			}
 			else if(m_focused_skill_id != -1 && GRADE3_INFO_MODE != m_info_mode)
@@ -21875,9 +21496,6 @@ void	C_VS_UI_INFO::_Show2()
 				gap_line ++;
 				
 				// 뱀파이어 명성
-				gpC_global_resource->m_pC_info_spk->BltLocked( x+ field1_x+pSkin->GetPoint( vampirepos + 12 ).x, 
-					y+ field1_y + field1_gap * gap_line + pSkin->GetPoint( vampirepos + 12 ).y, 
-					C_GLOBAL_RESOURCE::VAMPIRE_FAME);
 				rect.Set(0, 0, 113, gpC_global_resource->m_pC_info_spk->GetHeight(C_GLOBAL_RESOURCE::LARGE_BAR));
 				gpC_global_resource->m_pC_info_spk->BltLockedClip(x +field1_x2, y+field1_y+field1_gap*gap_line+5, rect, C_GLOBAL_RESOURCE::LARGE_BAR);
 				gpC_global_resource->m_pC_info_spk->BltLocked(x +field1_x2+113, y+field1_y+field1_gap*gap_line+5, C_GLOBAL_RESOURCE::LARGE_BAR_RIGHT);
@@ -21995,13 +21613,20 @@ void	C_VS_UI_INFO::_Show2()
 			if(g_char_slot_ingame.GRADE > 0 &&g_char_slot_ingame.GRADE <= GRADE_MARK_MAX)			
 				g_PrintColorStr(x+field1_x2+5,y+field1_y+field1_gap*gap_line+5+5,grade[(g_char_slot_ingame.GRADE-1)/5],gpC_base->m_chatting_pi,RGB_WHITE);
 
+			++gap_line;
+			const int fameCenterY = y + field1_y + field1_gap * gap_line + 5 +
+				gpC_global_resource->m_pC_info_spk->GetHeight(C_GLOBAL_RESOURCE::LARGE_BAR) / 2;
+			const char* fameLabel = (*g_pGameStringTable)[UI_STRING_MESSAGE_CHAR_MANAGER_FAME].GetString();
+			g_PrintColorStr(x + field1_x + pSkin->GetPoint(vampirepos + 12).x,
+				TextTop(fameCenterY, fameLabel, gpC_base->m_chatting_pi.hfont),
+				fameLabel, gpC_base->m_chatting_pi, RGB_WHITE);
 			wsprintf(sz_temp,"%d", g_char_slot_ingame.FAME);
 			sstr = sz_temp;
 			for(int i = 3; i <= 13; i += 4)
 				if(sstr.size() > i)sstr.insert(sstr.size()-i, ",");
 
-			gap_line++;
-			g_PrintColorStr(x + field1_x2+5, y+field1_y+field1_gap*gap_line+5+5, sstr.c_str(), gpC_base->m_chatting_pi,RGB_WHITE);
+			g_PrintColorStr(x + field1_x2 + 5, TextTop(fameCenterY, sstr.c_str(), gpC_base->m_chatting_pi.hfont),
+				sstr.c_str(), gpC_base->m_chatting_pi, RGB_WHITE);
 			
 			//level
 			//wsprintf(sz_temp, "%d", g_char_slot_ingame.level);
@@ -23167,7 +22792,6 @@ void	C_VS_UI_INFO::_Show5()
 		{
 			if(gpC_base->m_p_DDSurface_back->Lock())
 			{	
-				//gpC_global_resource->m_pC_info_spk->BltLocked(x+m_rt_tab.x-m_modify_wide-10, y+m_rt_tab.y, C_GLOBAL_RESOURCE::TAB_GRADE3);
 				
 				gpC_global_resource->m_pC_info_spk->BltLocked(x+grade_text_x,y+grade_text_y,C_GLOBAL_RESOURCE::ADVANCEMENT_CHINGHO_NAME);
 				gpC_global_resource->m_pC_info_spk->BltLocked(x+grade_text_x,y+grade_text_y+20,C_GLOBAL_RESOURCE::ADVANCEMENT_CHINGHO_EXP);
@@ -23262,7 +22886,6 @@ void	C_VS_UI_INFO::_Show5()
 			if(gpC_base->m_p_DDSurface_back->Lock())
 			{
 	
-				//gpC_global_resource->m_pC_info_spk->BltLocked(x+m_rt_tab.x-m_modify_wide-7, y+m_rt_tab.y, C_GLOBAL_RESOURCE::TAB_GRADE3);
 				
 				gpC_global_resource->m_pC_info_spk->BltLocked(x+grade_text_x,y+grade_text_y,C_GLOBAL_RESOURCE::ADVANCEMENT_VAMPIRE_CHINGHO_NAME);
 				gpC_global_resource->m_pC_info_spk->BltLocked(x+grade_text_x,y+grade_text_y+20,C_GLOBAL_RESOURCE::ADVANCEMENT_VAMPIRE_CHINGHO_EXP);
@@ -23351,7 +22974,6 @@ void	C_VS_UI_INFO::_Show5()
 	case RACE_OUSTERS:
 		if(gpC_base->m_p_DDSurface_back->Lock())
 		{	
-			//gpC_global_resource->m_pC_info_spk->BltLocked(x+m_rt_tab.x-m_modify_wide-5, y+m_rt_tab.y, C_GLOBAL_RESOURCE::TAB_GRADE3);
 			
 			gpC_global_resource->m_pC_info_spk->BltLocked(x+grade_text_x,y+grade_text_y,C_GLOBAL_RESOURCE::ADVANCEMENT_OUSTERS_CHINGHO_NAME);
 			gpC_global_resource->m_pC_info_spk->BltLocked(x+grade_text_x,y+grade_text_y+20,C_GLOBAL_RESOURCE::ADVANCEMENT_OUSTERS_CHINGHO_EXP);
@@ -23588,7 +23210,6 @@ void	C_VS_UI_INFO::_Show5()
 				}			
 				
 				
-				gpC_global_resource->m_pC_info_spk->BltLocked(x+m_rt_tab.x-m_modify_wide-10, y+m_rt_tab.y, C_GLOBAL_RESOURCE::TAB_GRADE3);
 				
 				gpC_global_resource->m_pC_info_spk->BltLocked(x+grade_text_x,y+grade_text_y,C_GLOBAL_RESOURCE::ADVANCEMENT_CHINGHO_NAME);
 				gpC_global_resource->m_pC_info_spk->BltLocked(x+grade_text_x,y+grade_text_y+20,C_GLOBAL_RESOURCE::ADVANCEMENT_CHINGHO_EXP);
@@ -23900,7 +23521,6 @@ void	C_VS_UI_INFO::_Show5()
 					}
 				}	
 				
-				gpC_global_resource->m_pC_info_spk->BltLocked(x+m_rt_tab.x-m_modify_wide-7, y+m_rt_tab.y, C_GLOBAL_RESOURCE::TAB_GRADE3);
 				
 				gpC_global_resource->m_pC_info_spk->BltLocked(x+grade_text_x,y+grade_text_y,C_GLOBAL_RESOURCE::ADVANCEMENT_VAMPIRE_CHINGHO_NAME);
 				gpC_global_resource->m_pC_info_spk->BltLocked(x+grade_text_x,y+grade_text_y+20,C_GLOBAL_RESOURCE::ADVANCEMENT_VAMPIRE_CHINGHO_EXP);
@@ -24218,7 +23838,6 @@ void	C_VS_UI_INFO::_Show5()
 							}			
 							
 							
-							gpC_global_resource->m_pC_info_spk->BltLocked(x+m_rt_tab.x-m_modify_wide-5, y+m_rt_tab.y, C_GLOBAL_RESOURCE::TAB_GRADE3);
 							
 							gpC_global_resource->m_pC_info_spk->BltLocked(x+grade_text_x,y+grade_text_y,C_GLOBAL_RESOURCE::ADVANCEMENT_OUSTERS_CHINGHO_NAME);
 							gpC_global_resource->m_pC_info_spk->BltLocked(x+grade_text_x,y+grade_text_y+20,C_GLOBAL_RESOURCE::ADVANCEMENT_OUSTERS_CHINGHO_EXP);
@@ -24506,7 +24125,6 @@ void	C_VS_UI_INFO::_Show5()
 				}			
 				
 				
-				gpC_global_resource->m_pC_info_spk->BltLocked(x+m_rt_tab.x-m_modify_wide-5, y+m_rt_tab.y, C_GLOBAL_RESOURCE::TAB_GRADE3);
 				
 				gpC_global_resource->m_pC_info_spk->BltLocked(x+grade_text_x,y+grade_text_y,C_GLOBAL_RESOURCE::ADVANCEMENT_OUSTERS_CHINGHO_NAME);
 				gpC_global_resource->m_pC_info_spk->BltLocked(x+grade_text_x,y+grade_text_y+20,C_GLOBAL_RESOURCE::ADVANCEMENT_OUSTERS_CHINGHO_EXP);
@@ -25214,38 +24832,33 @@ void C_VS_UI_INFO::Show()
 
 
 
-	// show tab
-	const int TAB_IMAGE_BASIS = C_GLOBAL_RESOURCE::TAB_CHAR;
-	
-	gpC_base->m_p_DDSurface_back->Lock();
-
-
-	int i = INFO_MODE_MAX - 1;
-
-#if !__CONTENTS(__RARE_SKILL)
-	--i;
-#endif
-
-	for(; i >= 0 ; --i)
+	// The sprite contains the complete strip with one original tab highlighted.
+	if (gpC_base->m_p_DDSurface_back->Lock())
 	{
-		if(m_info_mode != i)
-		{
-			gpC_global_resource->m_pC_info_spk->BltLocked(
-				x + m_rt_tab.x + m_rt_tab.w * i,
-				y + m_rt_tab.y,
-				TAB_IMAGE_BASIS + i * 2);
-		}
+		const int sprite = m_info_mode < OriginalInfoTabCount
+			? m_info_mode : C_GLOBAL_RESOURCE::TAB_CHAR;
+		gpC_global_resource->m_pC_info_spk->BltLocked(x + m_rt_tab.x, y + m_rt_tab.y, sprite);
+		gpC_base->m_p_DDSurface_back->Unlock();
 	}
 
-	i = m_info_mode;
-
-	gpC_global_resource->m_pC_info_spk->BltLocked(
-		x + m_rt_tab.x + m_rt_tab.w * i,
-		y + m_rt_tab.y,
-		TAB_IMAGE_BASIS + i * 2 + 1);
-
-	gpC_base->m_p_DDSurface_back->Unlock();
-
+	for (int i = OriginalInfoTabCount; i < INFO_MODE_MAX; ++i)
+	{
+		const Rect tab = GetInfoTabRect(i);
+		if (GetInfoTabAt(tab.x, tab.y) != i)
+			continue;
+		if (gpC_base->m_p_DDSurface_back->Lock())
+		{
+			Rect clip(0, 0, tab.w, tab.h);
+			gpC_global_resource->m_pC_info_spk->BltLockedClip(x + tab.x, y + tab.y, clip,
+				m_info_mode == i ? C_GLOBAL_RESOURCE::SKILL_BACK_HILIGHTED : C_GLOBAL_RESOURCE::SKILL_BACK);
+			gpC_base->m_p_DDSurface_back->Unlock();
+		}
+		const char* label = i == GRADE3_INFO_MODE ? "Advancement" : "Rare skills";
+		g_FL2_GetDC();
+		g_PrintColorStr(x + tab.x + 5, y + tab.y + 2, label,
+			gpC_base->m_chatting_pi, m_info_mode == i ? RGB_WHITE : RGB_GRAY);
+		g_FL2_ReleaseDC();
+	}
 
 	switch(m_info_mode)
 	{
@@ -26526,8 +26139,6 @@ void C_VS_UI_HPBAR::Show()
 			if(gpC_base->m_p_DDSurface_back->Lock())
 			{
 				int MaxMP = max(g_char_slot_ingame.MP_MAX, 1);
-				int Magnification = min(2, (g_char_slot_ingame.MP / (MaxMP+1))) ;
-				int CurrentMP = g_char_slot_ingame.MP - (MaxMP*Magnification);
 				int mp = min(max(0, g_char_slot_ingame.MP), MaxMP);
 				
 				if(m_width_mode)
@@ -26558,32 +26169,11 @@ void C_VS_UI_HPBAR::Show()
 					rect.Set(m_pC_hpbar_spk->GetWidth(OUSTERS_HPBAR_SILVER_WIDTH+m_small_offset)-m_pC_hpbar_spk->GetWidth(OUSTERS_HPBAR_SILVER_WIDTH+m_small_offset)*g_char_slot_ingame.SILVER_HP/g_char_slot_ingame.HP_MAX, 0, m_pC_hpbar_spk->GetWidth(OUSTERS_HPBAR_SILVER_WIDTH+m_small_offset)*g_char_slot_ingame.SILVER_HP/g_char_slot_ingame.HP_MAX, m_pC_hpbar_spk->GetHeight(OUSTERS_HPBAR_SILVER_WIDTH+m_small_offset));
 					m_pC_hpbar_spk->BltLockedClip(x+hpbar_x, y+hpbar_y, rect, OUSTERS_HPBAR_SILVER_WIDTH+m_small_offset);
 
-					//mpbar
-					if(Magnification == 0)
-					{
-						rect.Set(0, 0, m_pC_hpbar_spk->GetWidth(MPBAR_WIDTH+m_small_offset)*mp/MaxMP, m_pC_hpbar_spk->GetHeight(MPBAR_WIDTH+m_small_offset));
-						m_pC_hpbar_spk->BltLockedClip(x+mpbar_x, y+mpbar_y, rect, MPBAR_WIDTH+m_small_offset);
-					}
-					else if( Magnification == 1)
-					{
-						int sprIndex1 = OUSTERS_2ND_MPBAR_WIDTH +((BYTE)m_small_mode*4);
+					const int mpSprite = MPBAR_WIDTH + m_small_offset;
+					rect.Set(0, 0, m_pC_hpbar_spk->GetWidth(mpSprite) * mp / MaxMP,
+						m_pC_hpbar_spk->GetHeight(mpSprite));
+					m_pC_hpbar_spk->BltLockedClip(x + mpbar_x, y + mpbar_y, rect, mpSprite);
 
-						rect.Set(0, 0, m_pC_hpbar_spk->GetWidth(MPBAR_WIDTH+m_small_offset), m_pC_hpbar_spk->GetHeight(MPBAR_WIDTH+m_small_offset));
-						m_pC_hpbar_spk->BltLockedClip(x+mpbar_x, y+mpbar_y, rect, MPBAR_WIDTH+m_small_offset);
-						rect.Set(0, 0, m_pC_hpbar_spk->GetWidth(sprIndex1)*CurrentMP/MaxMP, m_pC_hpbar_spk->GetHeight(sprIndex1));
-						m_pC_hpbar_spk->BltLockedClip(x+mpbar_x, y+mpbar_y, rect, sprIndex1);
-					}
-					else if( Magnification == 2)
-					{
-						int sprIndex1 = OUSTERS_2ND_MPBAR_WIDTH +((BYTE)m_small_mode*4);
-						int sprIndex2 = OUSTERS_3ND_MPBAR_WIDTH +((BYTE)m_small_mode*4);
-
-						rect.Set(0, 0, m_pC_hpbar_spk->GetWidth(sprIndex1), m_pC_hpbar_spk->GetHeight(sprIndex1));
-						m_pC_hpbar_spk->BltLockedClip(x+mpbar_x, y+mpbar_y, rect, sprIndex1);
-						rect.Set(0, 0, m_pC_hpbar_spk->GetWidth(sprIndex2)*CurrentMP/MaxMP, m_pC_hpbar_spk->GetHeight(sprIndex2));
-						m_pC_hpbar_spk->BltLockedClip(x+mpbar_x, y+mpbar_y, rect, sprIndex2);
-					}
-					
 					int exp_remain = g_char_slot_ingame.EXP_REMAIN;
 					__int64 goal_exp = g_pExperienceTable->GetOustersInfo( g_char_slot_ingame.level ).GoalExp;
 					int exp_width = m_pC_hpbar_spk->GetWidth(OUSTERS_EXPBAR_WIDTH+m_small_offset);
@@ -26628,41 +26218,13 @@ void C_VS_UI_HPBAR::Show()
 					rect.Set(0, 0, m_pC_hpbar_spk->GetWidth(OUSTERS_HPBAR_SILVER_HEIGHT+m_small_offset), m_pC_hpbar_spk->GetHeight(OUSTERS_HPBAR_SILVER_HEIGHT+m_small_offset)*g_char_slot_ingame.SILVER_HP/g_char_slot_ingame.HP_MAX);
 					m_pC_hpbar_spk->BltLockedClip(x+hpbar_x, y+hpbar_y, rect, OUSTERS_HPBAR_SILVER_HEIGHT+m_small_offset);
 					
-					//mpbar
-					if(Magnification == 0)
-					{
-						rect.Set(0, m_pC_hpbar_spk->GetHeight(MPBAR_HEIGHT+m_small_offset)-m_pC_hpbar_spk->GetHeight(MPBAR_HEIGHT+m_small_offset)*mp/MaxMP, m_pC_hpbar_spk->GetWidth(MPBAR_HEIGHT+m_small_offset), m_pC_hpbar_spk->GetHeight(MPBAR_HEIGHT+m_small_offset)*mp/MaxMP);
-						m_pC_hpbar_spk->BltLockedClip(x+mpbar_x, y+mpbar_y, rect, MPBAR_HEIGHT+m_small_offset);
-					}
-					else if( Magnification == 1)
-					{
-						int sprIndex1 = OUSTERS_2ND_MPBAR_HEIGHT +((BYTE)m_small_mode*4);
-											
-						rect.Set(0, m_pC_hpbar_spk->GetHeight(MPBAR_HEIGHT+m_small_offset)-m_pC_hpbar_spk->GetHeight(MPBAR_HEIGHT+m_small_offset), 
-							m_pC_hpbar_spk->GetWidth(MPBAR_HEIGHT+m_small_offset), m_pC_hpbar_spk->GetHeight(MPBAR_HEIGHT+m_small_offset));
+					// Mana uses the same original strip in every orientation and size.
+					const int mpSprite = MPBAR_HEIGHT + m_small_offset;
+					const int mpHeight = m_pC_hpbar_spk->GetHeight(mpSprite);
+					const int filled = mpHeight * mp / MaxMP;
+					rect.Set(0, mpHeight - filled, m_pC_hpbar_spk->GetWidth(mpSprite), filled);
+					m_pC_hpbar_spk->BltLockedClip(x + mpbar_x, y + mpbar_y, rect, mpSprite);
 
-						m_pC_hpbar_spk->BltLockedClip(x+mpbar_x, y+mpbar_y, rect, MPBAR_HEIGHT+m_small_offset);
-						float mp_rate = CurrentMP/MaxMP;
-						mp_rate = min(max(mp_rate, 0.0f), 1.0f);
-						rect.Set(0, 0,
-							//m_pC_hpbar_spk->GetHeight(sprIndex1)-m_pC_hpbar_spk->GetHeight(sprIndex1)*CurrentMP/MaxMP, 
-							m_pC_hpbar_spk->GetWidth(sprIndex1), m_pC_hpbar_spk->GetHeight(sprIndex1)*mp_rate);
-					}
-					else if( Magnification == 2)
-					{
-						int sprIndex1 = OUSTERS_2ND_MPBAR_HEIGHT +((BYTE)m_small_mode*4);
-						int sprIndex2 = OUSTERS_3ND_MPBAR_HEIGHT +((BYTE)m_small_mode*4);
-
-						rect.Set(0, m_pC_hpbar_spk->GetHeight(sprIndex1)-m_pC_hpbar_spk->GetHeight(sprIndex1)*mp/MaxMP, m_pC_hpbar_spk->GetWidth(sprIndex1), m_pC_hpbar_spk->GetHeight(sprIndex1));
-						m_pC_hpbar_spk->BltLockedClip(x+mpbar_x, y+mpbar_y, rect, sprIndex1);
-
-						float mp_rate = CurrentMP/MaxMP;
-						mp_rate = min(max(mp_rate, 0.0f), 1.0f);
-
-						rect.Set(0, m_pC_hpbar_spk->GetHeight(sprIndex2)-m_pC_hpbar_spk->GetHeight(sprIndex2)*mp_rate,
-							m_pC_hpbar_spk->GetWidth(sprIndex2), m_pC_hpbar_spk->GetHeight(sprIndex2)*mp_rate);
-						m_pC_hpbar_spk->BltLockedClip(x+mpbar_x, y+mpbar_y, rect, sprIndex2);	
-					}					
 					int exp_remain = g_char_slot_ingame.EXP_REMAIN;
 					__int64 goal_exp = g_pExperienceTable->GetOustersInfo( g_char_slot_ingame.level ).GoalExp;
 					int exp_width = m_pC_hpbar_spk->GetWidth(OUSTERS_EXPBAR_HEIGHT+m_small_offset);
@@ -28631,7 +28193,7 @@ C_VS_UI_MINIMAP::C_VS_UI_MINIMAP()
 	pushpin_button_offset_x = 23; pushpin_button_offset_y = 36;
 
 #if __CONTENTS(__080405_FIREST_UI_UPDATE)
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_offset_x, alpha_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD));
+	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_offset_x, alpha_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA));
 #else
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_button_offset_x, alpha_button_offset_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA));
 #endif //__080405_FIREST_UI_UPDATE
@@ -28809,9 +28371,9 @@ void	C_VS_UI_MINIMAP::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 	{
 	#if __CONTENTS(__080405_FIREST_UI_UPDATE)
 		if(GetAttributes()->alpha)
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x+m_board_x, p_button->y+y+m_board_y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD);
+			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x+m_board_x, p_button->y+y+m_board_y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
 		else
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x+m_board_x, p_button->y+y+m_board_y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED_OLD);
+			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x+m_board_x, p_button->y+y+m_board_y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED);
 	#else
 		if(GetAttributes()->alpha)
 			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x+m_board_x, p_button->y+y+m_board_y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
@@ -31204,15 +30766,8 @@ bool	C_VS_UI_TEAM_LIST::MouseControl(UINT message, int _x, int _y)
 //-----------------------------------------------------------------------------
 bool	C_VS_UI_TEAM_LIST::IsPixel(int _x, int _y)
 {
-	bool re = m_guild_spk.IsPixel(SCR2WIN_X(_x), SCR2WIN_Y(_y));
-	
-	if(re == false)
-	{
-		if(m_guild_spk.IsPixel(_x - (x+w-14), _y - (y+h-49), CLOSE_BUTTON))
-			re = true;
-	}
-	
-	return re;
+	return m_pC_button_group->IsInRect(_x, _y) != nullptr ||
+		m_guild_spk.IsPixel(SCR2WIN_X(_x), SCR2WIN_Y(_y));
 }
 
 
@@ -31415,7 +30970,7 @@ void C_VS_UI_TEAM_MEMBER_LIST::Show()
 	
 
 	g_FL2_GetDC();
-	g_PrintColorStr(x+w/2-g_GetStringWidth(g_char_slot_ingame.sz_guild_name.c_str(), gpC_base->m_info_pi.hfont), y+guildNameY, g_char_slot_ingame.sz_guild_name.c_str(), gpC_base->m_info_pi, RGB_WHITE);
+	g_PrintColorStr(x+w/2-g_GetStringWidth(g_char_slot_ingame.sz_guild_name.c_str(), gpC_base->m_info_pi.hfont)/2, y+guildNameY, g_char_slot_ingame.sz_guild_name.c_str(), gpC_base->m_info_pi, RGB_WHITE);
 
 //	
 //	g_PrintColorStr(x+m_print_x[0], y+m_print_y+8, menu_string[0], gpC_base->m_chatting_pi, RGB_YELLOW);
@@ -32334,6 +31889,28 @@ void	C_VS_UI_TEAM_LIST::AddRegistTeamList(const C_VS_UI_TEAM_LIST::REGIST_TEAM_L
 }
 
 ///----------------------------------------------------------------------------
+namespace
+{
+constexpr int GuildActionWidth = 60;
+constexpr int GuildActionHeight = 19;
+
+void DrawGuildActionFrame(C_SPRITE_PACK& art, C_VS_UI_EVENT_BUTTON& button, int normal, int highlighted)
+{
+	Rect clip(0, 0, button.w, button.h);
+	art.BltLockedClip(button.x, button.y, clip, button.GetFocusState() ? highlighted : normal);
+}
+
+void DrawGuildActionLabel(ButtonGroup& group, id_t id, const char* label)
+{
+	if (auto* button = group.GetButton(id))
+	{
+		const int offset = button->GetPressState() ? 1 : 0;
+		g_PrintColorStr(button->x + 5, button->y + 3 + offset, label,
+			gpC_base->m_chatting_pi, button->GetFocusState() ? RGB_WHITE : RGB_GRAY);
+	}
+}
+}
+
 C_VS_UI_TEAM_INFO::C_VS_UI_TEAM_INFO(bool ready, void *info, bool IsUnion)
 {
 	m_bl_ready = ready;
@@ -32419,13 +31996,13 @@ C_VS_UI_TEAM_INFO::C_VS_UI_TEAM_INFO(bool ready, void *info, bool IsUnion)
 				if(!m_bl_ready && g_pUserInformation->GuildGrade == 1)// 내가 마스터 이면
 				{
 					if(g_pUserInformation->dwUnionID == 0 ) //연합 중이 아니면
-						m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-200, m_guild_spk.GetWidth(INDEX_UNITED_JOIN), m_guild_spk.GetHeight(INDEX_UNITED_JOIN), UNITED_JOIN_ID, this, INDEX_UNITED_JOIN));	
+						m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-200, GuildActionWidth, GuildActionHeight, UNITED_JOIN_ID, this, BAR_DARKEN));
 					else
 					{
 						if(m_IsUnion && g_pUserInformation->bUnionGrade == 0 ) //연합 마스터 추방가능 탈퇴 불가
-							m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-140, m_guild_spk.GetWidth(INDEX_UNITED_EXPEL), m_guild_spk.GetHeight(INDEX_UNITED_EXPEL), UNUTED_EXPEL_ID, this, INDEX_UNITED_EXPEL));	
+							m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-140, GuildActionWidth, GuildActionHeight, UNUTED_EXPEL_ID, this, BAR_DARKEN));
 					//	else // 탈퇴 가능 추방 불가
-					//		m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-170, m_guild_spk.GetWidth(INDEX_UNITED_WITHDRAWAL), m_guild_spk.GetHeight(INDEX_UNITED_WITHDRAWAL), UNITED_WITHDRAWAL_ID, this, INDEX_UNITED_WITHDRAWAL));	
+					//		m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-170, GuildActionWidth, GuildActionHeight, UNITED_WITHDRAWAL_ID, this, BAR_DARKEN));
 					}
 				}
 			}
@@ -32435,7 +32012,7 @@ C_VS_UI_TEAM_INFO::C_VS_UI_TEAM_INFO(bool ready, void *info, bool IsUnion)
 			m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2,y+h-49-30,m_guild_spk.GetWidth(MODIFY_BUTTON), m_guild_spk.GetHeight(MODIFY_BUTTON),MODIFY_ID, this, MODIFY_BUTTON));
 			if(m_IsUnion && g_pUserInformation->dwUnionID != 0 && g_pUserInformation->bUnionGrade != 0 ) //연합 중이고 연합마스터가 아닐
 			{
-				m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-170, m_guild_spk.GetWidth(INDEX_UNITED_WITHDRAWAL), m_guild_spk.GetHeight(INDEX_UNITED_WITHDRAWAL), UNITED_WITHDRAWAL_ID, this, INDEX_UNITED_WITHDRAWAL));	
+				m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-170, GuildActionWidth, GuildActionHeight, UNITED_WITHDRAWAL_ID, this, BAR_DARKEN));
 			}
 
 		}
@@ -32448,9 +32025,9 @@ C_VS_UI_TEAM_INFO::C_VS_UI_TEAM_INFO(bool ready, void *info, bool IsUnion)
 	//JOIN, CLOSE버튼	
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-49, m_guild_spk.GetWidth(CLOSE_BUTTON), m_guild_spk.GetHeight(CLOSE_BUTTON), CLOSE_ID, this, CLOSE_BUTTON));
 
-//	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-200, m_guild_spk.GetWidth(INDEX_UNITED_JOIN), m_guild_spk.GetHeight(INDEX_UNITED_JOIN), UNITED_JOIN_ID, this, INDEX_UNITED_JOIN));	
-//	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-170, m_guild_spk.GetWidth(INDEX_UNITED_WITHDRAWAL), m_guild_spk.GetHeight(INDEX_UNITED_WITHDRAWAL), UNITED_WITHDRAWAL_ID, this, INDEX_UNITED_WITHDRAWAL));	
-//	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-140, m_guild_spk.GetWidth(INDEX_UNITED_EXPEL), m_guild_spk.GetHeight(INDEX_UNITED_EXPEL), UNUTED_EXPEL_ID, this, INDEX_UNITED_EXPEL));	
+//	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-200, GuildActionWidth, GuildActionHeight, UNITED_JOIN_ID, this, BAR_DARKEN));
+//	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-170, GuildActionWidth, GuildActionHeight, UNITED_WITHDRAWAL_ID, this, BAR_DARKEN));
+//	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-140, GuildActionWidth, GuildActionHeight, UNUTED_EXPEL_ID, this, BAR_DARKEN));
 	
 
 
@@ -32850,6 +32427,9 @@ void C_VS_UI_TEAM_INFO::Show()
 			gpC_base->m_p_DDSurface_back->BltSprite(&guild_point, p_guild_mark);
 		}
 	}
+	DrawGuildActionLabel(*m_pC_button_group, UNITED_JOIN_ID, "Join");
+	DrawGuildActionLabel(*m_pC_button_group, UNITED_WITHDRAWAL_ID, "Leave");
+	DrawGuildActionLabel(*m_pC_button_group, UNUTED_EXPEL_ID, "Expel");
 	m_pC_button_group->ShowDescription();
 	
 	SHOW_WINDOW_ATTR;
@@ -32896,6 +32476,11 @@ void	C_VS_UI_TEAM_INFO::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 	
 	switch(p_button->GetID())
 	{
+	case UNITED_JOIN_ID:
+	case UNITED_WITHDRAWAL_ID:
+	case UNUTED_EXPEL_ID:
+		DrawGuildActionFrame(m_guild_spk, *p_button, BAR_DARKEN, BAR_HILIGHTED);
+		break;
 	case X_ID:
 	case HELP_ID:
 	case SCROLL_UP_ID:
@@ -32909,9 +32494,6 @@ void	C_VS_UI_TEAM_INFO::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 	case MODIFY_ID :
 	case JOIN_ID:
 	case CLOSE_ID:
-	case UNITED_JOIN_ID:
-	case UNITED_WITHDRAWAL_ID:
-	case UNUTED_EXPEL_ID:
 
 		if(p_button->GetFocusState())
 		{
@@ -33010,19 +32592,8 @@ bool	C_VS_UI_TEAM_INFO::MouseControl(UINT message, int _x, int _y)
 //-----------------------------------------------------------------------------
 bool	C_VS_UI_TEAM_INFO::IsPixel(int _x, int _y)
 {
-	bool re = m_guild_spk.IsPixel(SCR2WIN_X(_x), SCR2WIN_Y(_y), INFO_WINDOW);
-	
-	if(re == false)
-	{
-		if(m_guild_spk.IsPixel(_x - (x+w-2), _y - (y+h-49), CLOSE_BUTTON) ||
-			m_guild_spk.IsPixel(_x - (x+w-2), _y - (y+h-49-30), JOIN_BUTTON) || 
-			m_guild_spk.IsPixel(_x - (x+w-2), _y - (y+h-200), INDEX_UNITED_JOIN) ||
-			m_guild_spk.IsPixel(_x - (x+w-2), _y - (y+h-170), INDEX_UNITED_WITHDRAWAL) ||
-			m_guild_spk.IsPixel(_x - (x+w-2), _y - (y+h-140), INDEX_UNITED_EXPEL) )
-			re = true;
-	}
-	
-	return re;
+	return m_guild_spk.IsPixel(SCR2WIN_X(_x), SCR2WIN_Y(_y), INFO_WINDOW) ||
+		m_pC_button_group->IsInRect(_x, _y) != nullptr;
 }
 
 C_VS_UI_TEAM_INFO::REGIST_TEAM_INFO		C_VS_UI_TEAM_INFO::m_regist_info;
@@ -33223,12 +32794,12 @@ C_VS_UI_TEAM_MEMBER_INFO::C_VS_UI_TEAM_MEMBER_INFO(MEMBER_INFO *info)
 			m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-49-60, m_guild_member_spk.GetWidth(EXPEL_BUTTON), m_guild_member_spk.GetHeight(EXPEL_BUTTON), EXPEL_ID, this, EXPEL_BUTTON));
 
 			if(info->GRADE != 2) // 서브마스터가 아니면 임명 버튼
-				m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-49-90, m_guild_member_spk.GetWidth(INDEX_GUILD_APPOINT), m_guild_member_spk.GetHeight(INDEX_GUILD_APPOINT), APPOINT_ID, this, INDEX_GUILD_APPOINT));
+				m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-49-90, GuildActionWidth, GuildActionHeight, APPOINT_ID, this, BAR_DARKEN));
 
 			// 권한 이임 버튼
-			int nDelegationOfPowerW	= m_guild_member_spk.GetWidth(INDEX_GUILD_DELEGATION_OF_POWER);
-			int nDelegationOfPowerH	= m_guild_member_spk.GetHeight(INDEX_GUILD_DELEGATION_OF_POWER);
-			m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x-nDelegationOfPowerW+2, y+100, nDelegationOfPowerW, nDelegationOfPowerH, DELEGATION_OF_POWER_ID, this, INDEX_GUILD_DELEGATION_OF_POWER));
+			int nDelegationOfPowerW	= GuildActionWidth;
+			int nDelegationOfPowerH	= GuildActionHeight;
+			m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x-nDelegationOfPowerW+2, y+100, nDelegationOfPowerW, nDelegationOfPowerH, DELEGATION_OF_POWER_ID, this, BAR_DARKEN));
 		}
 	}
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(x+w-2, y+h-49, m_guild_member_spk.GetWidth(CLOSE_BUTTON), m_guild_member_spk.GetHeight(CLOSE_BUTTON), CLOSE_ID, this, CLOSE_BUTTON));	
@@ -33434,6 +33005,8 @@ void C_VS_UI_TEAM_MEMBER_INFO::Show()
 		gpC_base->m_p_DDSurface_back->HLine(print_x, py+line_gap, w - (print_x - x) -30, 0);
 		py += print_gap;
 	}
+	DrawGuildActionLabel(*m_pC_button_group, APPOINT_ID, "Appoint");
+	DrawGuildActionLabel(*m_pC_button_group, DELEGATION_OF_POWER_ID, "Transfer");
 	m_pC_button_group->ShowDescription();
 	/*					 길드 멤버 정보에 길드마크 x
 	// 길드 마크 출력
@@ -33487,6 +33060,10 @@ void	C_VS_UI_TEAM_MEMBER_INFO::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 	
 	switch(p_button->GetID())
 	{
+	case APPOINT_ID:
+	case DELEGATION_OF_POWER_ID:
+		DrawGuildActionFrame(m_guild_member_spk, *p_button, BAR_DARKEN, BAR_HILIGHTED);
+		break;
 	case X_ID:
 	case HELP_ID:
 	case SCROLL_UP_ID:
@@ -33598,41 +33175,8 @@ bool	C_VS_UI_TEAM_MEMBER_INFO::MouseControl(UINT message, int _x, int _y)
 //-----------------------------------------------------------------------------
 bool	C_VS_UI_TEAM_MEMBER_INFO::IsPixel(int _x, int _y)
 {
-	bool re = m_guild_member_spk.IsPixel(SCR2WIN_X(_x), SCR2WIN_Y(_y), INFO_WINDOW);
-	
-	if(re == false)
-	{
-		if(m_guild_member_spk.IsPixel(_x - (x+w-2), _y - (y+h-49), CLOSE_BUTTON))// ||
-			re = true;
-	}
-	if(re == false && g_pUserInformation->GuildGrade == 1 || g_pUserInformation->GuildGrade == 2)
-	{
-		if(m_member_info.GRADE == 3)	// 대기자일때
-		{
-			if(m_guild_member_spk.IsPixel(_x - (x+w-2), _y - (y+h-49-60), ACCEPT_BUTTON) ||
-				m_guild_member_spk.IsPixel(_x - (x+w-2), _y - (y+h-49-90), DENY_BUTTON))
-			re = true;
-		}
-		else if(m_member_info.GRADE != 1 && g_pUserInformation->GuildGrade == 1) // 내가 마스터 일때만 추방
-		{
-			// 추방 버튼
-			if(m_guild_member_spk.IsPixel(_x - (x+w-2), _y - (y+h-49-60), EXPEL_BUTTON))// ||
-				re = true;
-			if(m_member_info.GRADE != 2) // 서브마스터가 아니면 임명 버튼
-				if(m_guild_member_spk.IsPixel(_x - (x+w-2), _y - (y+h-49-90), INDEX_GUILD_APPOINT))// ||
-					re = true; 
-			if(m_guild_member_spk.IsPixel(_x - (x-m_guild_member_spk.GetWidth(INDEX_GUILD_DELEGATION_OF_POWER)+2), _y - (y+100), INDEX_GUILD_DELEGATION_OF_POWER))
-				re = true;
-		}
-		
-	}
-	if(m_own_info)
-	{
-		if(m_guild_member_spk.IsPixel( _x - (x+w-2),_y-(y+h-49-30), MODIFY_BUTTON))
-			re = true;
-	}
-	
-	return re;
+	return m_guild_member_spk.IsPixel(SCR2WIN_X(_x), SCR2WIN_Y(_y), INFO_WINDOW) ||
+		m_pC_button_group->IsInRect(_x, _y) != nullptr;
 }
 
 //-----------------------------------------------------------------------------
@@ -34461,7 +34005,7 @@ C_VS_UI_OTHER_INFO::C_VS_UI_OTHER_INFO()
 	
 	//공통버튼
 	m_pC_button_group = new ButtonGroup(this);
-	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_x, alpha_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW));
+	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_x, alpha_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA));
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(help_x, help_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_QUESTION), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_QUESTION), HELP_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_QUESTION));
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(close_x, close_y, gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_X), gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_X), CLOSE_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_X));
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(0, 0, 0, 0, PET_INFO_ID, this, 0));
@@ -34638,8 +34182,7 @@ void	C_VS_UI_OTHER_INFO::SetPetInfo(PETINFO *pPetInfo)
 #endif	//__UPGRADE_MONSTER_PET
 
 		}
-		pButton->Set(pet_x, pet_y, m_petButtonSpk.GetWidth(petButtonIndex*2), m_petButtonSpk.GetHeight(petButtonIndex*2));
-		pButton->m_image_index = petButtonIndex*2;
+		SetPetButtonArt(*pButton, m_petButtonSpk, pet_x, pet_y, petButtonIndex * 2);
 	}
 }
 //-----------------------------------------------------------------------------
@@ -34707,25 +34250,15 @@ void	C_VS_UI_OTHER_INFO::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 {
 	if(p_button->GetID() == PET_INFO_ID && m_pPetInfo->EXIST == true)
 	{
-		int iPushedPlus = 0, iFocusedPlus = 0;
-		
-		if(p_button->GetFocusState())
-			iFocusedPlus = 1;
-
-		if(p_button->GetPressState())
-			iPushedPlus = 1;
-
-		int petButtonIndex = p_button->m_image_index;
-
-		m_petButtonSpk.BltLocked(p_button->x+x, p_button->y+y+iPushedPlus, petButtonIndex+iFocusedPlus);
+		DrawPetButton(*p_button, m_petButtonSpk, x, y);
 	}
 #if __CONTENTS(__080405_FIREST_UI_UPDATE)
 	else if(p_button->GetID() == ALPHA_ID)
 	{
 		if(GetAttributes()->alpha)
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW);
+			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
 		else
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED_NEW);
+			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED);
 	}
 	else if(p_button->GetID() == HELP_ID || p_button->GetID() == CLOSE_ID)
 	{
@@ -36410,8 +35943,8 @@ bool	C_VS_UI_OTHER_INFO::IsPixel(int _x, int _y)
 		C_VS_UI_EVENT_BUTTON *pButton = m_pC_button_group->GetButton(PET_INFO_ID);
 		if(pButton != NULL)
 		{
-			int petButtonIndex = pButton->m_image_index;
-			re = m_petButtonSpk.IsPixel(_x-x-pButton->x, _y-y-pButton->y, petButtonIndex);
+			const PetButtonArt art = GetPetButtonArt(m_petButtonSpk, pButton->m_image_index);
+			re = art.pack->IsPixel(_x-x-pButton->x, _y-y-pButton->y, art.sprite);
 		}
 	}
 	return re;	
@@ -38152,9 +37685,9 @@ C_VS_UI_BLOOD_BIBLE_STATUS::C_VS_UI_BLOOD_BIBLE_STATUS()
 		PUSHPIN_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_PUSHPIN));
 #if __CONTENTS(__080405_FIREST_UI_UPDATE)
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_x, alpha_y, 
-		gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD), 
-		gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD), 
-		ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD));	
+		gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA),
+		gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA),
+		ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA));
 #else
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_x, alpha_y, 
 		gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA), 
@@ -38243,9 +37776,9 @@ void	C_VS_UI_BLOOD_BIBLE_STATUS::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_butto
 	{
 	#if __CONTENTS(__080405_FIREST_UI_UPDATE)
 		if(GetAttributes()->alpha)
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_OLD);
+			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
 		else
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED_OLD);
+			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED);
 	#else
 		if(GetAttributes()->alpha)
 			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
@@ -39463,9 +38996,9 @@ C_VS_UI_QUEST_STATUS::C_VS_UI_QUEST_STATUS()
 
 #if __CONTENTS(__080405_FIREST_UI_UPDATE)
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_x, alpha_y,
-		gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW),
-		gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW),
-		ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW));	
+		gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA),
+		gpC_global_resource->m_pC_assemble_box_button_spk->GetHeight(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA),
+		ALPHA_ID, this, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA));
 #else
 	m_pC_button_group->Add(new C_VS_UI_EVENT_BUTTON(alpha_x, alpha_y,
 		gpC_global_resource->m_pC_assemble_box_button_spk->GetWidth(C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA),
@@ -40166,9 +39699,9 @@ void	C_VS_UI_QUEST_STATUS::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 	{
 	#if __CONTENTS(__080405_FIREST_UI_UPDATE)
 		if(GetAttributes()->alpha)
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_NEW);
+			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
 		else
-			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED_NEW);
+			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA_PUSHED);
 	#else
 		if(GetAttributes()->alpha)
 			gpC_global_resource->m_pC_assemble_box_button_spk->BltLocked(p_button->x+x, p_button->y+y, C_GLOBAL_RESOURCE::AB_BUTTON_ALPHA);
