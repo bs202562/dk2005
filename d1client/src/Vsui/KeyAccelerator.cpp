@@ -5,7 +5,7 @@
 #include "client_PCH.h"
 #include <fstream>
 #include "KeyAccelerator.h"
-#include "CDirectInput.h"
+#include "WindowInput.h"
 //----------------------------------------------------------------------
 // define functions
 //----------------------------------------------------------------------

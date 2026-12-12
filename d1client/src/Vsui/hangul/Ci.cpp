@@ -1,7 +1,7 @@
 // CI.cpp
 
 #include "client_PCH.h"
-#include "DXLib.h"
+#include "GamePlatform.h"
 #include "CI.h"
 #include "Timer2.h"
 #include <malloc.h>
@@ -88,7 +88,7 @@ void CI::FinishImeRunning()
 	m_bl_ime_running = false;
 
 	//SendMessage(g_hWnd, WM_IME_ENDCOMPOSITION, 0, 0);
-	//SendMessage(CDirectDraw::GetHwnd(), WM_KEYDOWN, VK_LEFT, 0);
+	//SendMessage(CFrameBuffer::GetHwnd(), WM_KEYDOWN, VK_LEFT, 0);
 }
 
 //-----------------------------------------------------------------------------
@@ -242,11 +242,11 @@ void CI_CHINESE::IME_MessageProcessor(UINT message, WPARAM wParam, LPARAM lParam
 	case WM_IME_STARTCOMPOSITION:
 		// When focus change, enter garbage value in input buffer.
 		gbl_skip_escape = true;
-		g_pDXInput->SetAcquire(false);
+		g_pInput->SetAcquire(false);
 		ShowWindow( ImehWnd , SW_HIDE );
 		ShowWindow( ImehWnd , SW_SHOWNORMAL );
 		SetFocus(g_hWnd);
-		g_pDXInput->SetAcquire(true);
+		g_pInput->SetAcquire(true);
 		
 		//			SetStartComposition();
 		//			IME_StartComposition();
@@ -387,11 +387,11 @@ void CI_JAPAN::IME_MessageProcessor(UINT message, WPARAM wParam, LPARAM lParam)/
 	case WM_IME_STARTCOMPOSITION:
 		gbl_skip_escape = true;
 		m_bCompositionMode	= true;
-		g_pDXInput->SetAcquire(false);
+		g_pInput->SetAcquire(false);
 		ShowWindow( ImehWnd , SW_HIDE );
 		ShowWindow( ImehWnd , SW_SHOWNORMAL );
 		SetFocus(g_hWnd);
-		g_pDXInput->SetAcquire(true);
+		g_pInput->SetAcquire(true);
 		break;
 	case WM_IME_ENDCOMPOSITION:
 		// m_bl_end_of_ime = true;

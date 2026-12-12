@@ -5,7 +5,7 @@
 #include "MObjectSelector.h"
 #include "MPlayer.h"
 #include "MJusticeAttackManager.h"
-#include "CDirectInput.h"
+#include "WindowInput.h"
 #include "MEventManager.h"
 #include "MWarManager.h"
 #include "MZone.h"
@@ -64,14 +64,14 @@ MObjectSelector::CanSelect(MCreature* pCreature)
 //		int spriteType = (*g_pCreatureTable)[pCreature->GetCreatureType()].SpriteType;
 //		if((*g_pCreatureSpriteTable)[spriteType].IsPlayerOnlySprite() && !pCreature->IsNPC())
 //		{
-//			if( g_pPlayer->GetCreatureTribe() != pCreature->GetCreatureTribe() || g_pDXInput->KeyDown(DIK_LSHIFT))
+//			if( g_pPlayer->GetCreatureTribe() != pCreature->GetCreatureTribe() || g_pInput->KeyDown(DIK_LSHIFT))
 //				IsAvailablePK = false;
 //		}
 //	}
 	// 2004, 9, 15, sobeit add end
 
 	return	(g_pCGameUpdate->GetForceAttack()
-			||g_pDXInput->KeyDown(DIK_LSHIFT)
+			||g_pInput->KeyDown(DIK_LSHIFT)
 			|| g_pPlayer->HasEffectStatus(EFFECTSTATUS_HALLUCINATION)
 			|| m_SelectTarget==SELECT_ALL
 			|| (m_SelectBy==SELECT_BY_RACE 
@@ -134,7 +134,7 @@ MObjectSelector::CanAttack(MCreature* pCreature)
 
 	//20070605 자기 자신은 공격 할수 없다. 수정
 	return (g_pCGameUpdate->GetForceAttack()
-			||g_pDXInput->KeyDown(DIK_LSHIFT)
+			||g_pInput->KeyDown(DIK_LSHIFT)
 			|| g_pPlayer->HasEffectStatus(EFFECTSTATUS_HALLUCINATION)
 			|| m_SelectBy==SELECT_BY_RACE 
 			&& g_pPlayer->CanAttackTribe(pCreature)

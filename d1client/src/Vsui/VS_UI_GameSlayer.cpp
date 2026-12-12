@@ -392,7 +392,7 @@ bool C_VS_UI_SLAYER_QUICKITEM::Click()
 																  MAKEDWORD(item_x, item_y), 
 																  (MItem *)p_item);
 			// SHIFT누르고 클릭했을때 아이템 자동 이동 처리 -> 인벤토리
-			if(g_pDXInput->KeyDown(DIK_LSHIFT))
+			if(g_pInput->KeyDown(DIK_LSHIFT))
 			{
 				POINT point;
 				if(p_item != NULL && g_pInventory->GetFitPosition((MItem *)p_item, point))
@@ -2805,7 +2805,7 @@ void C_VS_UI_SLAYER::SetSafetyZone(RECT rect)
 	{
 		for(int x = rect.left*map_w/m_map_w + (200 - map_w)/2; x <= rect.right*map_w/m_map_w + (200 - map_w)/2; x++)
 		{
-			mem[y*pitch/2+x] = mem[y*pitch/2+x] & CDirectDraw::Get_G_Bitmask();
+			mem[y*pitch/2+x] = mem[y*pitch/2+x] & CFrameBuffer::Get_G_Bitmask();
 		}
 	}
 

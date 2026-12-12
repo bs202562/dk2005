@@ -131,7 +131,7 @@
 //		}
 //
 //		CSprite * p_sprite;
-//		if (CDirectDraw::Is565())
+//		if (CFrameBuffer::Is565())
 //			p_sprite = new CSprite565;
 //		else
 //			p_sprite = new CSprite555;
@@ -670,7 +670,7 @@ C_SPRITE_PACK::C_SPRITE_PACK(const char *sz_filename)
 	// 그런데 이 검사를 외부에서 하게 했다는군...
 	
 	// by sigi
-	//if (CDirectDraw::Is565())
+	//if (CFrameBuffer::Is565())
 	//	m_pC_spk_list = new CSpritePackList565;
 	//else
 	//	m_pC_spk_list = new CSpritePackList555;
@@ -817,7 +817,7 @@ void C_SPRITE_PACK::BltClip(int x, int y, Rect &rect, SPRITE_ID sprite_id)
 	assert(!gpC_base->m_p_DDSurface_back->IsLock());
 	if (gpC_base->m_p_DDSurface_back->Lock())
 	{
-		CDirectDrawSurface* psurface = gpC_base->m_p_DDSurface_back;
+		CPixelSurface* psurface = gpC_base->m_p_DDSurface_back;
 		WORD pitch = psurface->GetSurfacePitch();
 
 		RECT rt;
@@ -1179,7 +1179,7 @@ void C_SPRITE_PACK::BltLockedClip(int x, int y, Rect &rect, SPRITE_ID sprite_id)
 //OutputDebugString("party 3.0001\n");
 	assert(gpC_base->m_p_DDSurface_back->IsLock());
 
-	CDirectDrawSurface* psurface = gpC_base->m_p_DDSurface_back;
+	CPixelSurface* psurface = gpC_base->m_p_DDSurface_back;
 	WORD pitch = psurface->GetSurfacePitch();
 
 	RECT rt;

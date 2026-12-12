@@ -9,7 +9,6 @@
 #include "Client_PCH.h"
 #pragma warning(disable:4786)
 
-#include "DX3D.h"
 #include <math.h>
 #include <list>
 #include <stdio.h>
@@ -31,7 +30,7 @@
 #include "MCreatureTable.h"
 #include "MWeather.h"
 #include "CMessageArray.h"
-#include "DXLib.h"
+#include "GamePlatform.h"
 #include "SP.h"
 #include "FL2.h"
 //#include "2D.h"

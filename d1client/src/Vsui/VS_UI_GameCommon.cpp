@@ -12,7 +12,7 @@
 
 #include "MPriceManager.h"
 #include "MCreatureTable.h"
-#include "CDirectInput.h"
+#include "WindowInput.h"
 #include "MNPCTable.h"
 #include "MParty.h"
 
@@ -87,7 +87,7 @@ WORD							gwMiniMapCount	= 0;
 bool					gbl_mine_progress = false;
 DWORD					gi_mine_progress;
 
-extern CDirectInput*			g_pDXInput;
+extern CWindowInput*			g_pInput;
 extern MStorage*				g_pStorageTemp;
 
 extern BOOL g_bActiveGame;
@@ -1641,10 +1641,10 @@ void	C_VS_UI_TRIBE::ShowButtonWidget(C_VS_UI_EVENT_BUTTON * p_button)
 
 		RECT box = { x + p_button->x, y + p_button->y,
 			x + p_button->x + p_button->w, y + p_button->y + p_button->h };
-		gpC_base->m_p_DDSurface_back->FillRect(&box, CDirectDraw::Color(14, 13, 10));
+		gpC_base->m_p_DDSurface_back->FillRect(&box, CFrameBuffer::Color(14, 13, 10));
 		InflateRect(&box, -1, -1);
 		const WORD color = p_button->GetFocusState() || buttonID == m_selected_menu
-			? CDirectDraw::Color(10, 10, 7) : CDirectDraw::Color(5, 5, 4);
+			? CFrameBuffer::Color(10, 10, 7) : CFrameBuffer::Color(5, 5, 4);
 		gpC_base->m_p_DDSurface_back->FillRect(&box, color);
 
 		PrintInfo* pi = &gpC_base->m_chatting_pi;
@@ -4765,7 +4765,7 @@ bool C_VS_UI_GEAR::Click(int window_x, int window_y, Rect * slot_rect)
 					MAKEDWORD(item_x, item_y), 
 					(MItem *)p_item);
 				// SHIFT누르고 클릭했을때 아이템 자동 이동 처리 -> 인벤토리
-				if(g_pDXInput->KeyDown(DIK_LSHIFT))
+				if(g_pInput->KeyDown(DIK_LSHIFT))
 				{
 					POINT point;
 					if(p_item != NULL && g_pInventory->GetFitPosition((MItem *)p_item, point))
@@ -5912,7 +5912,7 @@ void C_VS_UI_CHATTING::KeyboardControl(UINT message, UINT key, long extra)
 		RestoreHistoryTemp();
 	}
 
-	if((message == WM_KEYDOWN || message == WM_CHAR || message == WM_KEYUP) && key == VK_SPACE && (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL)))
+	if((message == WM_KEYDOWN || message == WM_CHAR || message == WM_KEYUP) && key == VK_SPACE && (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL)))
 		return;
 	
 	int old_cursor = m_lev_chatting.GetCursor();
@@ -6520,7 +6520,7 @@ void C_VS_UI_CHATTING::Show()
 						BYTE b = (color&0xff0000)>>19;
 						BYTE g = (color&0xff00)>>11;
 						BYTE r = (color&0xff)>>3;
-						WORD c = CDirectDraw::Color(r, g, b);
+						WORD c = CFrameBuffer::Color(r, g, b);
 						gpC_base->m_p_DDSurface_back->FillRect(&rect, c);
 					}
 				}
@@ -11955,7 +11955,7 @@ bool C_VS_UI_INVENTORY::Click(int grid_start_x, int grid_start_y)
 			{
 				//#ifdef _LIB
 				// SHIFT누르고 클릭했을때 아이템 자동 이동 처리 -> 퀵아이템 -> 기어창 -> 보관함
-				if(g_pDXInput->KeyDown(DIK_LSHIFT))
+				if(g_pInput->KeyDown(DIK_LSHIFT))
 				{
 #if __CONTENTS(__GEAR_SWAP_CHANGE)	//_CGAddMouseToGear.setGearSlotID(right);
 					bool	bActive	= true;
@@ -15018,7 +15018,7 @@ void	C_VS_UI_PARTY_MANAGER::Start()
 	
 	//	if(temp_surface.InitFromBMP(profile_filename.c_str()) == true)
 	//	{
-	//		CDirectDrawSurface *p_temp_surface = new CDirectDrawSurface;
+	//		CPixelSurface *p_temp_surface = new CPixelSurface;
 	//		p_temp_surface->InitOffsurface(73, 89);
 	//		RECT dest_rect = {0, 0, p_temp_surface->GetWidth(), p_temp_surface->GetHeight()};
 	//		RECT src_rect = {0, 0, temp_surface.GetWidth(), temp_surface.GetHeight()};
@@ -15032,7 +15032,7 @@ void	C_VS_UI_PARTY_MANAGER::Start()
 	//
 	//	if(gbl_vampire_interface)
 	//	{
-	//		temp_spk.Init(2, CDirectDraw::Is565());
+	//		temp_spk.Init(2, CFrameBuffer::Is565());
 	//		for(int k = 0; k < 2; k++)
 	//		{
 	//			temp_spk.LoadFromFileData(k, 6+k, SPK_FACE, SPKI_FACE);
@@ -15040,7 +15040,7 @@ void	C_VS_UI_PARTY_MANAGER::Start()
 	//	}
 	//	else
 	//	{
-	//		temp_spk.Init(6, CDirectDraw::Is565());
+	//		temp_spk.Init(6, CFrameBuffer::Is565());
 	//		for(int k = 0; k < 6; k++)
 	//		{
 	//			temp_spk.LoadFromFileData(k, k, SPK_FACE, SPKI_FACE);
@@ -20374,7 +20374,7 @@ void	C_VS_UI_INFO::_Show1()
 								dest.y = p.y+dest.y+iconHalf;
 
 								BYTE r = 20, g = 31, b = 20;
-								WORD c = CDirectDraw::Color(r, g, b);
+								WORD c = CFrameBuffer::Color(r, g, b);
 
 								gpC_base->m_p_DDSurface_back->Line(source.x, source.y, dest.x, dest.y, c);
 
@@ -20481,7 +20481,7 @@ void	C_VS_UI_INFO::_Show1()
 								dest.y = p.y+dest.y+iconHalf;
 
 								BYTE r = 20, g = 31, b = 20;
-								WORD c = CDirectDraw::Color(r, g, b);
+								WORD c = CFrameBuffer::Color(r, g, b);
 
 								gpC_base->m_p_DDSurface_back->Line(source.x, source.y, dest.x, dest.y, c);
 
@@ -28229,7 +28229,7 @@ C_VS_UI_MINIMAP::C_VS_UI_MINIMAP()
 	
 	m_p_minimap_surface = new CSpriteSurface;
 	
-	m_p_minimap_surface->InitOffsurface(200, 100, DDSCAPS_SYSTEMMEMORY);
+	m_p_minimap_surface->InitOffsurface(200, 100);
 	m_p_minimap_surface->SetTransparency(0xffff);
 	
 	m_surface_w = 200;
@@ -28915,16 +28915,16 @@ void C_VS_UI_MINIMAP::Show()
 		}
 		
 		BYTE r = 31, g = 63, b = 31;
-		WORD portal_color = CDirectDraw::Color(r, g, b);
+		WORD portal_color = CFrameBuffer::Color(r, g, b);
 		
 		int i, _x, _y;
 		WORD _color, _color2;
 		
 		// 포탈 위치 표시 ▽
 		r = color, g = color-10, b = color;
-		_color = CDirectDraw::Color(r, g, b);
+		_color = CFrameBuffer::Color(r, g, b);
 		r = color*2/3, g = (color-10)*2/3, b = color*2/3;
-		_color2 = CDirectDraw::Color(r, g, b);
+		_color2 = CFrameBuffer::Color(r, g, b);
 		for(i = 0; i < m_portal.size(); i++)
 		{
 			_x = x+m_map_start_point.x + (m_portal[i].left+m_portal[i].right)/2*map_w/m_map_w;
@@ -28957,9 +28957,9 @@ void C_VS_UI_MINIMAP::Show()
 
 				// 포탈 위치 표시 ▽
 		r = color, g = color-10, b = color;
-		_color = CDirectDraw::Color(r, g, b);
+		_color = CFrameBuffer::Color(r, g, b);
 		r = color*2/3, g = (color-10)*2/3, b = color*2/3;
-		_color2 = CDirectDraw::Color(r, g, b);
+		_color2 = CFrameBuffer::Color(r, g, b);
 		for(i = 0; i < m_Block.size(); i++)
 		{
 			_x = x+m_map_start_point.x + (m_Block[i].x)*map_w/m_map_w;
@@ -28985,7 +28985,7 @@ void C_VS_UI_MINIMAP::Show()
 		
 		// npc위치 표시 †
 		r = color-10, g = color, b = color-10;
-		_color = CDirectDraw::Color(r, g, b);
+		_color = CFrameBuffer::Color(r, g, b);
 		for(i = 0; i < m_npc.size(); i++)
 		{
 			_x = x+m_map_start_point.x + m_npc[i].x*map_w/m_map_w;
@@ -29023,9 +29023,9 @@ void C_VS_UI_MINIMAP::Show()
 
 		// shrine위치 표시 †
 		r = color-10, g = color-10, b = color;
-		_color = CDirectDraw::Color(r, g, b);
+		_color = CFrameBuffer::Color(r, g, b);
 		r = (color-10)*2/3, g = (color-10)*2/3, b = color*2/3;
-		_color2 = CDirectDraw::Color(r, g, b);
+		_color2 = CFrameBuffer::Color(r, g, b);
 		for(i = 0; i < m_shrine.size(); i++)
 		{
 			_x = x+m_map_start_point.x + m_shrine[i].x*map_w/m_map_w;
@@ -29066,7 +29066,7 @@ void C_VS_UI_MINIMAP::Show()
 		if(g_pParty->GetSize())
 		{
 		r = color, g = color-5, b = color-5;
-		_color = CDirectDraw::Color(r, g, b);
+		_color = CFrameBuffer::Color(r, g, b);
 		for(i = 0; i < g_pParty->GetSize(); i++)
 		{
 		if(g_pParty->GetMemberInfo(i) != NULL && g_pParty->GetMemberInfo(i)->zoneID == m_zone_id)
@@ -29296,7 +29296,7 @@ void C_VS_UI_MINIMAP::SetZone(int zone_id)
 
 		DeleteNew(m_p_minimap_surface);
 		m_p_minimap_surface = new CSpriteSurface;
-		m_p_minimap_surface->InitOffsurface(m_surface_w, m_surface_h, DDSCAPS_SYSTEMMEMORY);
+		m_p_minimap_surface->InitOffsurface(m_surface_w, m_surface_h);
 		m_p_minimap_surface->SetTransparency(0xffff);
 		m_p_minimap_surface->FillSurface(0x0000);
 		m_minimapArtwork.clear();
@@ -29385,7 +29385,7 @@ void	C_VS_UI_MINIMAP::SetFlagArea(POINT pt)
 			for(int x = pt.x*m_surface_w/m_map_w; 
 			x <= (pt.x+9)*m_surface_w/m_map_w; x++)
 			{
-				mem[y*pitch/2+x] = mem[y*pitch/2+x] & CDirectDraw::Get_R_Bitmask();
+				mem[y*pitch/2+x] = mem[y*pitch/2+x] & CFrameBuffer::Get_R_Bitmask();
 			}
 		}
 	}
@@ -29406,16 +29406,13 @@ void C_VS_UI_MINIMAP::RefreshSafetyZones()
 		m_minimapArtwork.size() != static_cast<size_t>(m_surface_w) * m_surface_h)
 		return;
 
-	DDPIXELFORMAT format = {};
-	format.dwSize = sizeof(format);
-	const auto surface = m_p_minimap_surface->GetSurface();
-	if (!surface || FAILED(surface->GetPixelFormat(&format)) || !m_p_minimap_surface->Lock())
+	if (!m_p_minimap_surface->Lock())
 		return;
 
 	m_map_w = g_pZone->GetWidth();
 	m_map_h = g_pZone->GetHeight();
 	// Tint safe tiles while retaining the colors and contrast of their landmarks.
-	const bool rgb565 = format.dwGBitMask == 0x07e0;
+	const bool rgb565 = CFrameBuffer::Is565();
 	const int redShift = rgb565 ? 11 : 10;
 	const int greenMax = rgb565 ? 63 : 31;
 	const ZONETABLE_INFO* zoneInfo = g_pZoneTable->Get(m_zone_id);
@@ -33554,7 +33551,7 @@ void C_VS_UI_TEAM_REGIST::Show()
 		//파일 받아오기
 		//		if(gC_vs_ui.GetFileName())
 		//		{
-		//			m_guild_mark = new CDirectDrawSurface;
+		//			m_guild_mark = new CPixelSurface;
 		//
 		//			m_guild_mark->InitFromBMP(gC_vs_ui.GetFileName());
 		//			if(m_guild_mark->GetWidth() != 20 || m_guild_mark->GetHeight() != 20)
@@ -36758,11 +36755,11 @@ void	C_VS_UI_XMAS_CARD::Show()
 
 	g_FL2_ReleaseDC();
 
-	gpC_base->m_p_DDSurface_back->HLine(x+57, y+58+13, 115, CDirectDraw::Color(100>>3, 200>>3, 100>>3));
-	gpC_base->m_p_DDSurface_back->HLine(x+80, y+123+13, 115, CDirectDraw::Color(100>>3, 200>>3, 100>>3));
+	gpC_base->m_p_DDSurface_back->HLine(x+57, y+58+13, 115, CFrameBuffer::Color(100>>3, 200>>3, 100>>3));
+	gpC_base->m_p_DDSurface_back->HLine(x+80, y+123+13, 115, CFrameBuffer::Color(100>>3, 200>>3, 100>>3));
 
-	gpC_base->m_p_DDSurface_back->HLine(x+50, y+80+13, 121, CDirectDraw::Color(100>>3, 100>>3, 200>>3));
-	gpC_base->m_p_DDSurface_back->HLine(x+50, y+80+13+18, 121, CDirectDraw::Color(100>>3, 100>>3, 200>>3));
+	gpC_base->m_p_DDSurface_back->HLine(x+50, y+80+13, 121, CFrameBuffer::Color(100>>3, 100>>3, 200>>3));
+	gpC_base->m_p_DDSurface_back->HLine(x+50, y+80+13+18, 121, CFrameBuffer::Color(100>>3, 100>>3, 200>>3));
 
 	m_lev_to.SetPosition(x+85,y+58);
 	m_lev_to.Show();
@@ -38036,7 +38033,7 @@ void	C_VS_UI_BLOOD_BIBLE_STATUS::Show()
 			else if( m_BloodBibleStatus[i].shrine_race == RACE_OUSTERS )
 				g = 255;
 
-			color = CDirectDraw::Color(r, g, b);
+			color = CFrameBuffer::Color(r, g, b);
 
 			RECT rect = {point.x, point.y, point.x +17, point.y +17};
 
@@ -39233,7 +39230,7 @@ void	C_VS_UI_QUEST_STATUS::Show()
 		if(!GetAttributes()->alpha)
 		{
 			if( m_bl_focus )
-				gpC_base->m_p_DDSurface_back->FillRect(&rect, CDirectDraw::Color(3,3,3));	
+				gpC_base->m_p_DDSurface_back->FillRect(&rect, CFrameBuffer::Color(3,3,3));
 			else
 				gpC_base->m_p_DDSurface_back->FillRect(&rect, 0);	
 		}
@@ -40281,7 +40278,7 @@ C_VS_UI_LOTTERY_CARD::C_VS_UI_LOTTERY_CARD( int step)
 		POINT point = {0, 0};
 		
 		m_p_cover_surface = new CSpriteSurface;
-		m_p_cover_surface->InitOffsurface(coverSPK[0].GetWidth(), coverSPK[0].GetHeight(), DDSCAPS_SYSTEMMEMORY);
+		m_p_cover_surface->InitOffsurface(coverSPK[0].GetWidth(), coverSPK[0].GetHeight());
 		m_p_cover_surface->SetTransparency(0xffff);
 		
 		m_p_cover_surface->Lock();

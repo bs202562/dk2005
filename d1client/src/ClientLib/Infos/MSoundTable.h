@@ -41,7 +41,7 @@ class SOUNDTABLE_INFO {
 
 	public :
 		MString						Filename;	// Sound File이름
-		//LPDIRECTSOUNDBUFFER		pDSBuffer;		// load된 wav
+		//GameSound*		pDSBuffer;		// load된 wav
 
 	public :
 		//-------------------------------------------------------

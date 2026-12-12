@@ -23,7 +23,7 @@
 	  SOM.Add( x3,y3, 캐릭터무기 );
 
 	  // 출력한다.
-	  SOM.BltOutline( CDirectDrawSurface* );
+	  SOM.BltOutline( CPixelSurface* );
 
 
 
@@ -37,7 +37,7 @@
 	  - Sprite List에 Sprite를 추가한다.
 
 
-	BltOutline( CDirectDrawSurface* )
+	BltOutline( CPixelSurface* )
 	  - MaximumRect는 외곽선 때문에
 		실제크기보다 사방으로 1 Pixel씩 커져야 한다.
  

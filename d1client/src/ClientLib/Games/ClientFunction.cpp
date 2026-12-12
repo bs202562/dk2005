@@ -60,13 +60,13 @@ InitSound()
 	//------------------------------------------------
 	// DXSound & SoundManager 초기화
 	//------------------------------------------------
-	if (g_DXSound.Init(g_hWnd))
+	if (g_SoundEffects.Init())
 	{
 		g_pSoundManager = new CSoundPartManager;
 		g_pSoundManager->Init( g_pSoundTable->GetSize(), 50 );	// 50개의 wav만 loading한다는 의미
 
 		// BGM 초기화
-		BGMManager::Instance()->Init(g_DXSound.GetDS());
+		BGMManager::Instance()->Init();
 	}
 }
 
@@ -81,7 +81,7 @@ UnInitSound()
 	//-------------------------------------
 	g_pSoundManager->Release();	
 
-	g_DXSound.Release();
+	g_SoundEffects.Release();
 }
 
 	//---------------------------------------------------------------------------
@@ -95,7 +95,7 @@ UnInitSound()
 		//-----------------------------------------------------------
 		// 정의되지 않는 sound ID일 경우..
 		//-----------------------------------------------------------
-		if (!g_DXSound.IsInit() || soundID >= g_pSoundTable->GetSize())
+		if (!g_SoundEffects.IsInit() || soundID >= g_pSoundTable->GetSize())
 			return;
 
 		//-----------------------------------------------------------
@@ -105,7 +105,7 @@ UnInitSound()
 		{
 			// 다시 load						
 			const char* filename = (*g_pSoundTable)[soundID].Filename.GetString();
- 			LPDIRECTSOUNDBUFFER pBuffer = g_DXSound.LoadWav( (char*)filename );
+			GameSound* pBuffer = g_SoundEffects.LoadWav( (char*)filename );
 
 			//-----------------------------------------------------------
 			// Loading 실패
@@ -119,14 +119,14 @@ UnInitSound()
 			else		
 			{
 				// Replace됐으면 원래것을 메모리에서 지운다.
-				LPDIRECTSOUNDBUFFER pOld;
+				GameSound* pOld;
 				if (g_pSoundManager->SetData( soundID, pBuffer, pOld )!=0xFFFF)
 				{
 					pOld->Release();
 				}
 
 				// Play
-				g_DXSound.Play( pBuffer, false );				
+				g_SoundEffects.Play( pBuffer, false );
 			}
 		}
 		//-----------------------------------------------------------
@@ -134,10 +134,10 @@ UnInitSound()
 		//-----------------------------------------------------------
 		else
 		{
-			LPDIRECTSOUNDBUFFER pBuffer;
+			GameSound* pBuffer;
 			if (g_pSoundManager->GetData(soundID, pBuffer))
 			{			
-				g_DXSound.Play( pBuffer, false );
+				g_SoundEffects.Play( pBuffer, false );
 			}
 		}
 	}
@@ -454,7 +454,7 @@ DrawAlphaBox(RECT* pRect, BYTE r, BYTE g, BYTE b, BYTE alpha)
 			gpC_base->m_p_DDSurface_back->Lock();
 		}
 
-		color = CDirectDraw::Color(r,g,b);
+		color = CFrameBuffer::Color(r,g,b);
 
 		//-------------------------------------------------
 		// 검정색이면.. 쉽게 된다~
@@ -462,7 +462,7 @@ DrawAlphaBox(RECT* pRect, BYTE r, BYTE g, BYTE b, BYTE alpha)
 		if (color==0)
 		{
 			// 2D 5:6:5
-			if (CDirectDraw::Is565())
+			if (CFrameBuffer::Is565())
 			{
 				gpC_base->m_p_DDSurface_back->GammaBox565(pRect, reverseAlpha);
 			}

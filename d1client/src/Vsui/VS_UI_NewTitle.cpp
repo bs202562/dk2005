@@ -2689,7 +2689,7 @@ void	C_VS_UI_NEWCHAR::DrawSelect_Hair_Skin_Color()
 
 	int i, j;
 
-	CDirectDrawSurface* psurface = gpC_base->m_p_DDSurface_back;
+	CPixelSurface* psurface = gpC_base->m_p_DDSurface_back;
 
 	Rect color_unit_rect;
 
@@ -6524,7 +6524,7 @@ void C_VS_UI_LOGIN::Show()
 	{
 		RECT userCaption = {x + 5, y + 4, x + 75, y + 24};
 		RECT passCaption = {x + 5, y + 54, x + 93, y + 69};
-		const WORD panel = CDirectDraw::Color(4, 6, 8);
+		const WORD panel = CFrameBuffer::Color(4, 6, 8);
 		gpC_base->m_p_DDSurface_back->FillRect(&userCaption, panel);
 		gpC_base->m_p_DDSurface_back->FillRect(&passCaption, panel);
 		g_FL2_GetDC();
@@ -7815,7 +7815,7 @@ C_VS_UI_OPTION::C_VS_UI_OPTION(bool IsTitle)
 	
 	m_check[CHECK_ALPHA_DEPTH] = CHECK_DISABLE;
 	m_check[CHECK_DEFAULT_ALPHA] = g_pUserOption->DefaultAlpha?CHECK_CHECK:CHECK_NOT;
-	if(CDirectDraw::IsSupportGammaControl())
+	if(CFrameBuffer::IsSupportGammaControl())
 	{
 		m_check[CHECK_GAMMA] = g_pUserOption->UseGammaControl?CHECK_CHECK:CHECK_NOT;
 		m_value_gamma = g_pUserOption->GammaValue;
@@ -8650,9 +8650,9 @@ void C_VS_UI_OPTION::Run(id_t id)
 		{
 			m_check[CHECK_GAMMA] = (m_check[CHECK_GAMMA] == CHECK_CHECK)?CHECK_NOT:CHECK_CHECK;
 			g_pUserOption->UseGammaControl = m_check[CHECK_GAMMA] == CHECK_CHECK;
-			if(g_pUserOption->UseGammaControl)CDirectDraw::SetGammaRamp(m_value_gamma);
-			else if(CDirectDraw::IsSupportGammaControl())
-				CDirectDraw::RestoreGammaRamp();
+			if(g_pUserOption->UseGammaControl)CFrameBuffer::SetGammaRamp(m_value_gamma);
+			else if(CFrameBuffer::IsSupportGammaControl())
+				CFrameBuffer::RestoreGammaRamp();
 		}
 		break;
 
@@ -9011,8 +9011,8 @@ bool C_VS_UI_OPTION::MouseControl(UINT message, int _x, int _y)
 					break;
 
 				case RECT_GAMMA:
-					if(CDirectDraw::IsSupportGammaControl() && m_check[CHECK_GAMMA])
-						CDirectDraw::SetGammaRamp(m_value_gamma);
+					if(CFrameBuffer::IsSupportGammaControl() && m_check[CHECK_GAMMA])
+						CFrameBuffer::SetGammaRamp(m_value_gamma);
 					g_pUserOption->GammaValue = m_value_gamma;
 					break;
 
@@ -9588,19 +9588,19 @@ void C_VS_UI_OPTION::Show()
 			const bool selected = tab == m_i_selected_tab - TAB_CONTROL;
 			const auto* button = m_pC_button_group->GetButton(CONTROL_ID + tab);
 			const bool focused = button && button->GetFocusState();
-			const WORD color = selected ? CDirectDraw::Color(13, 2, 3) : focused ?
-				CDirectDraw::Color(18, 5, 6) : CDirectDraw::Color(10, 3, 4);
+			const WORD color = selected ? CFrameBuffer::Color(13, 2, 3) : focused ?
+				CFrameBuffer::Color(18, 5, 6) : CFrameBuffer::Color(10, 3, 4);
 			DrawOptionCaption(x + Tab_X[tab], y + Tab_Y, m_pC_main_spk->GetWidth(id),
 				m_pC_main_spk->GetHeight(id), captions[tab], color);
 		}
 		if (m_i_selected_tab == TAB_CONTROL)
 		{
-			const WORD header = CDirectDraw::Color(13, 5, 6);
+			const WORD header = CFrameBuffer::Color(13, 5, 6);
 			DrawOptionCaption(x + TitleHotkeyX, y + TitleHotkeyY, 103, 19, "\271\246\304\334", header);
 			DrawOptionCaption(x + TitleHotkeyX + 103, y + TitleHotkeyY, 151, 19, "\260\264\274\374", header);
 			auto* reset = m_pC_control_button_group->GetButton(KEY_DEFAULT_INIT);
-			const WORD color = reset->GetPressState() ? CDirectDraw::Color(13, 2, 3) :
-				reset->GetFocusState() ? CDirectDraw::Color(18, 5, 6) : CDirectDraw::Color(10, 3, 4);
+			const WORD color = reset->GetPressState() ? CFrameBuffer::Color(13, 2, 3) :
+				reset->GetFocusState() ? CFrameBuffer::Color(18, 5, 6) : CFrameBuffer::Color(10, 3, 4);
 			DrawOptionCaption(x + reset->x, y + reset->y, reset->w, reset->h, "\273\326\270\264\304\254\310\317", color);
 		}
 	}

@@ -13,7 +13,7 @@
 
 
 #include <Windows.h>
-class CDirectDrawSurface;
+class CPixelSurface;
 
 
 class CStorageSurface {
@@ -31,8 +31,8 @@ class CStorageSurface {
 		//--------------------------------------------------------
 		// Store / Restore		
 		//--------------------------------------------------------
-		void					Store(int i, CDirectDrawSurface* pSurface, POINT* pPoint);
-		void					Restore(int i, CDirectDrawSurface* pSurface, POINT* pPoint=NULL) const;
+		void					Store(int i, CPixelSurface* pSurface, POINT* pPoint);
+		void					Restore(int i, CPixelSurface* pSurface, POINT* pPoint=NULL) const;
 
 		//--------------------------------------------------------
 		// Get
@@ -42,7 +42,7 @@ class CStorageSurface {
 	protected :
 		int						m_Size;				// surface개수
 		POINT*					m_pPoint;			// surface에 기억된 위치
-		CDirectDrawSurface*		m_pStorageSurface;	// 기억된 surface내용
+		CPixelSurface*		m_pStorageSurface;	// 기억된 surface내용
 };
 
 

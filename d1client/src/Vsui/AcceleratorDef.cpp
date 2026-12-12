@@ -5,7 +5,7 @@
 
 #include "client_PCH.h"
 #include "KeyAccelerator.h"
-#include "CDirectInput.h"
+#include "WindowInput.h"
 #include "mgamestringtable.h"
 
 //#include "VS_UI_Widget.h"

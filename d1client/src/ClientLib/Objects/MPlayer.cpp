@@ -3023,7 +3023,7 @@ MPlayer::GetActionInfoRange(TYPE_ACTIONINFO nActionInfo)
 bool
 MPlayer::TraceCreatureToBasicAction(TYPE_OBJECTID id, bool bForceAttack, bool bClick)
 {
-//	if(bForceAttack && !g_pDXInput->KeyDown(DIK_LSHIFT))
+//	if(bForceAttack && !g_pInput->KeyDown(DIK_LSHIFT))
 //	{
 //		bForceAttack = false;
 //	}
@@ -3510,7 +3510,7 @@ MPlayer::TraceCreatureToSpecialAction(TYPE_OBJECTID id, bool bForceAttack)
 		)
 		return false;
 
-//	if(bForceAttack && !g_pDXInput->KeyDown(DIK_LSHIFT))
+//	if(bForceAttack && !g_pInput->KeyDown(DIK_LSHIFT))
 //	{
 //		bForceAttack = false;
 //	}

@@ -11,7 +11,7 @@ void
 CSoundPartManager::Release()
 {
 	//---------------------------------------------------
-	// 내부에 있는 LPDIRECTSOUNDBUFFER를 다 지워준다.
+	// 내부에 있는 GameSound*를 다 지워준다.
 	//---------------------------------------------------
 	if (m_pData!=NULL)
 	{
@@ -29,7 +29,7 @@ CSoundPartManager::Release()
 	//---------------------------------------------------
 	// base class release
 	//---------------------------------------------------
-	CPartManager<WORD, BYTE, LPDIRECTSOUNDBUFFER>::Release();
+	CPartManager<WORD, BYTE, GameSound*>::Release();
 }
 
 //-----------------------------------------------------------------------------
@@ -39,7 +39,7 @@ void
 CSoundPartManager::Stop()
 {
 	//---------------------------------------------------
-	// 내부에 있는 LPDIRECTSOUNDBUFFER를 다 stop한다.
+	// 내부에 있는 GameSound*를 다 stop한다.
 	//---------------------------------------------------
 	if (m_pData!=NULL)
 	{

@@ -652,7 +652,7 @@ void C_VS_UI_PROGRESS::Show()
 				Rect rect;
 				RECT rt;
 
-				CDirectDrawSurface* psurface = gpC_base->m_p_DDSurface_back;
+				CPixelSurface* psurface = gpC_base->m_p_DDSurface_back;
 				WORD pitch = psurface->GetSurfacePitch();
 
 				rect.Set(0, 0, (*m_pC_character)[0].GetWidth(), (*m_pC_character)[0].GetHeight()*(100-m_percent)/100);

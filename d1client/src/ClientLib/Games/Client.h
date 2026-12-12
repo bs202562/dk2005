@@ -12,7 +12,6 @@
 #include <Windows.h>
 #include "DebugInfo.h"
 
-#include "DX3D.h"
 
 #include "ClientDef.h"
 
@@ -23,7 +22,7 @@
 
 //#include "CInputManager.h"
 
-#include "DXLib.h"
+#include "GamePlatform.h"
 #include "SP.h"
 #include "FR.h"
 #include "VolumeLib.h"
@@ -105,8 +104,8 @@ class ivfstream;
 #define SAFE_DELETE_ARRAY(x){ if(x!=NULL) delete []x; x=NULL;}
 
 
-const LONG SOUND_MIN	= DSBVOLUME_MIN / 4;
-const LONG SOUND_RANGE	= DSBVOLUME_MAX - SOUND_MIN;
+const LONG SOUND_MIN	= (-10000) / 4;
+const LONG SOUND_RANGE	= 0 - SOUND_MIN;
 const LONG SOUND_DEGREE = SOUND_RANGE / 15;
 
 //-----------------------------------------------------------------------------
@@ -205,7 +204,6 @@ extern CMessageArray*		g_pGMMessage;
 extern CMessageArray*		g_pWorldChatingMessage;
 #endif //g_pWorldChatingMessage
 
-extern CDirectSoundStream*	g_pDXSoundStream;
 
 // Thread
 //extern MWorkThread*			g_pLoadingThread;

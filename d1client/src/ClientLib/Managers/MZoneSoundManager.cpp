@@ -4,7 +4,7 @@
 #include "Client_PCH.h"
 #include "MZoneSoundManager.h"
 #include "UserOption.h"
-#include "CDirectSound.h"
+#include "SoundEffects.h"
 #include "MSoundTable.h"
 #include "DebugInfo.h"
 #include "MTestDef.h"
@@ -86,7 +86,7 @@ ZONESOUND_NODE::Play(int x, int y, bool bLoop)
 	//-----------------------------------------------------------
 	// 소리 출력해도 되는지 체크..
 	//-----------------------------------------------------------
-	if (!g_DXSound.IsInit() 
+	if (!g_SoundEffects.IsInit()
 		|| m_SoundID >= g_pSoundTable->GetSize()
 		|| !g_pUserOption->PlaySound)
 	{
@@ -154,7 +154,7 @@ ZONESOUND_NODE::Play(int x, int y, bool bLoop)
 				DEBUG_ADD("[ZONESOUND_NODE] Load Wave");
 
 				// 다시 load						
- 				LPDIRECTSOUNDBUFFER pBuffer = g_DXSound.LoadWav( (*g_pSoundTable)[m_SoundID].Filename );
+				GameSound* pBuffer = g_SoundEffects.LoadWav( (*g_pSoundTable)[m_SoundID].Filename );
 
 				//-----------------------------------------------------------
 				// Loading 실패
@@ -171,7 +171,7 @@ ZONESOUND_NODE::Play(int x, int y, bool bLoop)
 				//-----------------------------------------------------------
 				{
 					// Replace됐으면 원래것을 메모리에서 지운다.
-					LPDIRECTSOUNDBUFFER pOld;
+					GameSound* pOld;
 					if ((*g_pSoundManager).SetData( m_SoundID, pBuffer, pOld )!=0xFFFF)
 					{
 						pOld->Release();
@@ -181,7 +181,7 @@ ZONESOUND_NODE::Play(int x, int y, bool bLoop)
 					// Duplicate해서 가지고 있는다.
 					//-----------------------------------------------------------
 					// autoRelease 하면 안된다.
-					m_pBuffer = g_DXSound.DuplicateSoundBuffer(pBuffer, false);
+					m_pBuffer = g_SoundEffects.DuplicateSoundBuffer(pBuffer, false);
 				}
 			}
 			//-----------------------------------------------------------
@@ -191,14 +191,14 @@ ZONESOUND_NODE::Play(int x, int y, bool bLoop)
 			{
 				DEBUG_ADD("[ZONESOUND_NODE] Already Exist Buffer");
 
-				LPDIRECTSOUNDBUFFER pBuffer;
+				GameSound* pBuffer;
 				if ((*g_pSoundManager).GetData(m_SoundID, pBuffer))
 				{			
 					//-----------------------------------------------------------
 					// Duplicate해서 가지고 있는다.
 					//-----------------------------------------------------------
 					// autoRelease 하면 안된다.
-					m_pBuffer = g_DXSound.DuplicateSoundBuffer(pBuffer, false);
+					m_pBuffer = g_SoundEffects.DuplicateSoundBuffer(pBuffer, false);
 				}
 			}
 		}
@@ -215,15 +215,15 @@ ZONESOUND_NODE::Play(int x, int y, bool bLoop)
 			//-----------------------------------------------------------
 			if (gapX > 3)
 			{
-				g_DXSound.CenterToRightPan( m_pBuffer, (gapX-3) << 7 );
+				g_SoundEffects.CenterToRightPan( m_pBuffer, (gapX-3) << 7 );
 			}
 			else if (gapX < -3)
 			{
-				g_DXSound.CenterToLeftPan( m_pBuffer, (abs(gapX+3)) << 7 );
+				g_SoundEffects.CenterToLeftPan( m_pBuffer, (abs(gapX+3)) << 7 );
 			}
 			else
 			{
-				g_DXSound.CenterPan( m_pBuffer );
+				g_SoundEffects.CenterPan( m_pBuffer );
 			}
 
 			//-----------------------------------------------------------
@@ -231,7 +231,7 @@ ZONESOUND_NODE::Play(int x, int y, bool bLoop)
 			//-----------------------------------------------------------
 			int sub = (dist << 2) * g_pUserOption->VolumeSound;
 			
-			g_DXSound.SubVolumeFromMax(m_pBuffer, sub);
+			g_SoundEffects.SubVolumeFromMax(m_pBuffer, sub);
 
 			//-----------------------------------------------------------
 			// 이미 연주중이면 다시 Play하지 않는다.
@@ -239,9 +239,9 @@ ZONESOUND_NODE::Play(int x, int y, bool bLoop)
 			//-----------------------------------------------------------
 			DEBUG_ADD("[ZONESOUND_NODE] Play Buffer");
 	
-			if (!g_DXSound.IsPlay( m_pBuffer ))
+			if (!g_SoundEffects.IsPlay( m_pBuffer ))
 			{
-				g_DXSound.Play( m_pBuffer, m_bLoop );
+				g_SoundEffects.Play( m_pBuffer, m_bLoop );
 			}
 		}
 	}
@@ -259,9 +259,9 @@ ZONESOUND_NODE::Stop()
 	//-----------------------------------------------------------
 	if (m_pBuffer!=NULL)
 	{
-		if (g_DXSound.IsPlay( m_pBuffer ))
+		if (g_SoundEffects.IsPlay( m_pBuffer ))
 		{
-			g_DXSound.Stop( m_pBuffer );
+			g_SoundEffects.Stop( m_pBuffer );
 		}
 	}
 
@@ -279,9 +279,9 @@ ZONESOUND_NODE::StopLoop()
 	//-----------------------------------------------------------
 	if (m_pBuffer!=NULL)
 	{
-		if (g_DXSound.IsPlay( m_pBuffer ))
+		if (g_SoundEffects.IsPlay( m_pBuffer ))
 		{
-			m_pBuffer->Play(0, 0, 0);	// loop를 멈춘다.
+			g_SoundEffects.Play(m_pBuffer, false, false);	// loop를 멈춘다.
 		}
 	}
 

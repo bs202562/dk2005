@@ -18,7 +18,6 @@
 #pragma warning(disable:4786)
 
 #include <time.h>
-#include "DX3D.h"
 #include <math.h>
 #include <list>
 #include <stdio.h>
@@ -40,7 +39,7 @@
 #include "MCreatureTable.h"
 #include "MWeather.h"
 #include "CMessageArray.h"
-#include "DXLib.h"
+#include "GamePlatform.h"
 #include "SP.h"
 #include "FL2.h"
 //#include "2D.h"
@@ -334,7 +333,6 @@ MTopView::MTopView()
 //	m_pEffectShadowManager = NULL;
 
 	// LightBuffer Texture
-	m_pLightBufferTexture = NULL;
 
 	// 3D Box Texture Surface
 //	m_p3DBoxSurface = NULL;	
@@ -452,55 +450,6 @@ MTopView::Init()
 	//------------------------------------------
 	// 적절한 Texture Memory 계산
 	//------------------------------------------
-	DDSCAPS2 ddsCaps2;
-	DWORD dwTotal;
-	DWORD dwFree;
-	ZeroMemory(&ddsCaps2, sizeof(ddsCaps2)); 
-	ddsCaps2.dwCaps = DDSCAPS_TEXTURE; 
-	HRESULT hr = CDirectDraw::GetDD()->GetAvailableVidMem(&ddsCaps2, &dwTotal, &dwFree);
-
-	DEBUG_ADD_FORMAT("[TextureMemory] Before Init View = %d/%d", dwFree, dwTotal);
-	
-	//------------------------------------------
-	// 적절한 effect texture개수
-	//------------------------------------------
-	// 1500000정도는 다른데 사용된다고 본다.
-	// 평균적인 한 Texture의 memory size = 65536 - -;;
-	//------------------------------------------
-	int freeMemory = dwFree-1500000;
-
-	if (freeMemory < 0) freeMemory = 0;
-
-	int num = freeMemory / 20000 / 12;   	
-	
-	num = max(num, 30);	// 30보다는 커야한다.
-	num = min(num, 60);	// 60이 최고다.
-	
-	//num = 20;
-
-	// 재설정.. - -;
-	//g_pClientConfig->MAX_TEXTUREPART_EFFECT				= num*3/2;
-	//g_pClientConfig->MAX_TEXTUREPART_CREATURESHADOW		= num*3;
-	//g_pClientConfig->MAX_TEXTUREPART_IMAGEOBJECTSHADOW	= num;
-	//g_pClientConfig->MAX_TEXTUREPART_ADDON_SHADOW			= 240 + num*7;
-
-	//------------------------------------------------------------------------
-	// 캐릭터 그림자를 무조건 검게 출력한다고 했을 때의 계산
-	//------------------------------------------------------------------------
-	g_pClientConfig->MAX_TEXTUREPART_EFFECT				= num*2;	//num*10;
-	g_pClientConfig->MAX_TEXTUREPART_SCREENEFFECT		= num*5;		//num*10;
-	g_pClientConfig->MAX_TEXTUREPART_CREATURESHADOW		= 1;//num*3;
-	g_pClientConfig->MAX_TEXTUREPART_IMAGEOBJECTSHADOW	= num*2;
-	g_pClientConfig->MAX_TEXTUREPART_ADDON_SHADOW		= 1;//240 + num*7;
-
-	DEBUG_ADD_FORMAT("[MTopView::TexturePart] AlphaEffect = %d", g_pClientConfig->MAX_TEXTUREPART_EFFECT);
-	DEBUG_ADD_FORMAT("[MTopView::TexturePart] ScreenEffect = %d", g_pClientConfig->MAX_TEXTUREPART_SCREENEFFECT);
-	DEBUG_ADD_FORMAT("[MTopView::TexturePart] CreatureShadow = %d", g_pClientConfig->MAX_TEXTUREPART_CREATURESHADOW);
-	DEBUG_ADD_FORMAT("[MTopView::TexturePart] ImageObjectShadow = %d", g_pClientConfig->MAX_TEXTUREPART_IMAGEOBJECTSHADOW);
-	DEBUG_ADD_FORMAT("[MTopView::TexturePart] AddonShadow = %d", g_pClientConfig->MAX_TEXTUREPART_ADDON_SHADOW);
-		
-
-
 	if (InitSurfaces() &&
 		InitColors() &&
 //		Init3DBoxSurface() &&
@@ -515,16 +464,7 @@ MTopView::Init()
 		//------------------------------------------
 		// 적절한 Texture Memory 계산
 		//------------------------------------------
-		#ifdef OUTPUT_DEBUG
-			DDSCAPS2 ddsCaps2;
-			DWORD dwTotal;
-			DWORD dwFree;
-			ZeroMemory(&ddsCaps2, sizeof(ddsCaps2)); 
-			ddsCaps2.dwCaps = DDSCAPS_TEXTURE; 
-			HRESULT hr = CDirectDraw::GetDD()->GetAvailableVidMem(&ddsCaps2, &dwTotal, &dwFree);
 
-			DEBUG_ADD_FORMAT("[TextureMemory] After Init View = %d/%d", dwFree, dwTotal);			
-		#endif
 
 		m_bInit = true;
 		
@@ -754,63 +694,6 @@ MTopView::Release()
 	//----------------------------------------------------------------------
 	// LightBuffer Texture
 	//----------------------------------------------------------------------
-	if (m_pLightBufferTexture!=NULL)
-	{
-		delete m_pLightBufferTexture;
-		m_pLightBufferTexture = NULL;
-		DEBUG_ADD("MTV-Rel-LightBuffer");
-	}	
-
-	//----------------------------------------------------------------------
-	// 3D Box Texture Surface
-	//----------------------------------------------------------------------
-//	if (m_p3DBoxSurface!=NULL)
-//	{
-//		delete m_p3DBoxSurface;
-//		m_p3DBoxSurface = NULL;
-//		DEBUG_ADD("MTV-Rel-3DBox");
-//	}	
-//
-//	if (m_p3DBoxBlackSurface!=NULL)
-//	{
-//		delete m_p3DBoxBlackSurface;
-//		m_p3DBoxBlackSurface = NULL;
-//		DEBUG_ADD("MTV-Rel-3DBoxBl");
-//	}	
-//
-//	if (m_p3DBoxHPSurface!=NULL)
-//	{
-//		delete m_p3DBoxHPSurface;
-//		m_p3DBoxHPSurface = NULL;
-//		DEBUG_ADD("MTV-Rel-3DBoxHP");
-//	}	
-//	
-//	//----------------------------------------------------------------------
-//	// Minimap
-//	//----------------------------------------------------------------------
-//	// 2001.7.14 주석처리
-//	if (m_pMinimapSPR != NULL)
-//	{
-//		delete m_pMinimapSPR;
-//		m_pMinimapSPR = NULL;
-//	}
-//
-//	if (m_pMinimapTexture != NULL)
-//	{
-//		delete m_pMinimapTexture;
-//		m_pMinimapTexture = NULL;
-//	}
-	
-
-	//----------------------------------------------------------------------
-	// 2D Light Pixel
-	//----------------------------------------------------------------------
-	if (m_p2DLightPixelWidth!=NULL)
-	{
-		delete [] m_p2DLightPixelWidth;
-		m_p2DLightPixelWidth = NULL;
-		DEBUG_ADD("MTV-Rel-2DLightPixelW");
-	}
 
 	if (m_p2DLightPixelHeight!=NULL)
 	{
@@ -1044,13 +927,7 @@ MTopView::SetSurface(CSpriteSurface*& pSurface)
 void
 MTopView::ClearShadowManager()
 {
-	if (CDirect3D::IsHAL())
-	{
-//		if (m_pImageObjectShadowManager!=NULL) m_pImageObjectShadowManager->Clear();
-//		if (m_pAddonShadowManager!=NULL) m_pAddonShadowManager->Clear();
-//		if (m_pOustersShadowManager!=NULL) m_pOustersShadowManager->Clear();
-//		if (m_pCreatureShadowManager!=NULL) m_pCreatureShadowManager->Clear();
-	}
+
 }
 
 //----------------------------------------------------------------------
@@ -1129,26 +1006,10 @@ MTopView::RestoreSurface()
 
 	//for (int i=0; i<4; i++)
 	{
-		CDirectDraw::RestoreAllSurfaces();
 
-		if (CDirect3D::IsHAL())
-		{
-			CDirect3D::Restore();
 
-			/*
-			D3DRECT rect3d;
-			rect3d.x1 = 0;
-			rect3d.y1 = 0;
-			rect3d.x2 = CLIPSURFACE_WIDTH;
-			rect3d.y2 = CLIPSURFACE_HEIGHT;			
 
-			CDirect3D::GetDevice()->Clear( 1UL, (D3DRECT *)&rect3d, 
-										D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER,
-										0x00000000, 1.0f, 0L );
-			*/
-		}
-
-	//	CDirectDraw::Flip();		
+	//	CFrameBuffer::Flip();
 	}
 
 	if (m_pSurface!=NULL)
@@ -1173,124 +1034,7 @@ MTopView::RestoreSurface()
 	// Texture가 VideoMemory에 올라가 있으므로 Restore해야 한다.
 	// 다시 Load.. - -;;
 	//------------------------------------------------------------
-	if (CDirect3D::IsHAL())
-	{	
-		//------------------------------------------------------------
-		// Part Manager
-		//------------------------------------------------------------
-		DEBUG_ADD("Restore Surfaces - m_pAlphaEffectTextureManager");
-		
-#ifdef __3D_IMAGE_OBJECT__
-//		if( m_pImageObjectTextureManager != NULL )
-//			m_pImageObjectTextureManager->Clear();
-#endif
 
-//		if (m_pAlphaEffectTextureManager!=NULL)
-//		{
-//			m_pAlphaEffectTextureManager->Clear();
-//		}
-//
-//		if (m_pScreenEffectTextureManager!=NULL)
-//		{
-//			m_pScreenEffectTextureManager->Clear();
-//		}
-
-//		if (m_pImageObjectShadowManager!=NULL)
-//		{
-//			m_pImageObjectShadowManager->Clear();
-//		}
-		
-//		if (m_pEffectShadowManager!=NULL)
-//		{
-//			m_pEffectShadowManager->Clear();
-//		}
-//
-//		if (m_pAddonShadowManager!=NULL)
-//		{
-//			m_pAddonShadowManager->Clear();
-//		}
-//
-//		if (m_pOustersShadowManager!=NULL)
-//		{
-//			m_pOustersShadowManager->Clear();
-//		}
-//		
-//		if (m_pCreatureShadowManager!=NULL)
-//		{
-//			m_pCreatureShadowManager->Clear();
-//		}
-
-		//------------------------------------------------------------
-		// Light Buffer Texture
-		//------------------------------------------------------------
-		DEBUG_ADD("Restore Surfaces - m_pLightBufferTexture");
-		
-		InitFilters();
-			/*
-		if (m_pLightBufferTexture!=NULL)
-		{
-			m_pLightBufferTexture->Restore();
-			//delete m_pLightBufferTexture;
-		}
-		*/
-
-		//m_pLightBufferTexture = new CSpriteSurface;
-		//m_pLightBufferTexture->InitTextureSurface(SCREENLIGHT_WIDTH, SCREENLIGHT_HEIGHT, 0, CDirect3D::GetPixelFormat4444());
-		//m_pLightBufferTexture->Restore();
-
-//		if (m_p3DBoxSurface!=NULL)
-//		{
-//			//m_p3DBoxSurface->Restore();
-//			delete m_p3DBoxSurface;	
-//			m_p3DBoxSurface = NULL;
-//		}
-//
-//		if (m_p3DBoxBlackSurface!=NULL)
-//		{
-//			//m_p3DBoxBlackSurface->Restore();
-//			delete m_p3DBoxBlackSurface;	
-//			m_p3DBoxBlackSurface = NULL;
-//		}
-//
-//		if (m_p3DBoxHPSurface!=NULL)
-//		{
-//			//m_p3DBoxHPSurface->Restore();
-//			delete m_p3DBoxHPSurface;	
-//			m_p3DBoxHPSurface = NULL;
-//		}
-
-
-		//------------------------------------------------------------
-		// 3DBox Surface
-		//------------------------------------------------------------
-		DEBUG_ADD("Restore Surfaces - m_p3DBoxSurface");
-		
-//		m_p3DBoxSurface = new CSpriteSurface;
-//		m_p3DBoxSurface->InitTextureSurface(1, 1, 0, CDirect3D::GetPixelFormat4444());
-//		m_p3DBoxSurface->Restore();
-//
-//		m_p3DBoxBlackSurface = new CSpriteSurface;
-//		m_p3DBoxBlackSurface->InitTextureSurface(1, 1, 0, CDirect3D::GetPixelFormat4444());
-//		m_p3DBoxBlackSurface->Restore();
-//
-//		m_p3DBoxHPSurface = new CSpriteSurface;
-//		m_p3DBoxHPSurface->InitTextureSurface(1, 1, 0, CDirect3D::GetPixelFormat4444());
-//		m_p3DBoxHPSurface->Restore();
-//		
-//		Set3DBoxColor( m_3DBoxCurrentPixel );
-//
-//		Init3DBoxSurface();
-
-		//------------------------------------------------------------
-		// minimap texture초기화
-		//------------------------------------------------------------
-		// 2001.7.14 주석처리
-//		if (m_pMinimapSPR!=NULL && m_pMinimapTexture!=NULL)
-//		{
-//			m_pMinimapTexture->Restore();
-////			InitMinimapTexture();
-//		}		
-	}
 	/*
 	if (CDirect3D::IsHAL())
 	{
@@ -1383,47 +1127,9 @@ MTopView::InitSurfaces()
 //	}
 
 
-	if (CDirect3D::IsHAL())
-	{
-		// 일단 video memory에 생성이 되도록 해보고..
-		// 안되면 system memory에 생성한다.
-//		if (!m_pTileSurface->InitOffsurface(TILESURFACE_WIDTH, TILESURFACE_HEIGHT))
-		{
-			DEBUG_ADD("[ InitGame ]  MTopView::InitSurface() - TileSurface vidmem failed");
-			
-			m_pTileSurface->InitOffsurface( TILESURFACE_WIDTH, 
-											TILESURFACE_HEIGHT, 
-											DDSCAPS_SYSTEMMEMORY);
-			
-			DEBUG_ADD("[ InitGame ]  MTopView::InitSurface() - TileSurface sysmem OK");			
-		}
-		
-		//-----------------------------------------------
-		// free
-		//-----------------------------------------------
-//		m_p3DBoxSurface = new CSpriteSurface;
-//		m_p3DBoxSurface->InitTextureSurface(1, 1, 0, CDirect3D::GetPixelFormat4444());
-//
-//		Set3DBoxColor( m_3DBoxCurrentPixel );
-//
-//		m_p3DBoxBlackSurface = new CSpriteSurface;
-//		m_p3DBoxBlackSurface->InitTextureSurface(1, 1, 0, CDirect3D::GetPixelFormat4444());
-//		m_p3DBoxBlackSurface->Restore();
-//
-//		m_p3DBoxHPSurface = new CSpriteSurface;
-//		m_p3DBoxHPSurface->InitTextureSurface(1, 1, 0, CDirect3D::GetPixelFormat4444());
-//		m_p3DBoxHPSurface->Restore();
-
-
-	}
-	//----------------------------------------------------------------
-	// 2D
-	//----------------------------------------------------------------
-	else 
 	{
 		m_pTileSurface->InitOffsurface(TILESURFACE_WIDTH, 
-									TILESURFACE_HEIGHT,
-									DDSCAPS_SYSTEMMEMORY);
+									TILESURFACE_HEIGHT);
 	}
 
 	//m_pTileSurface->InitOffsurface(TILESURFACE_WIDTH, 
@@ -1471,7 +1177,7 @@ MTopView::InitColors()
 	//---------------------------------------------------
 	// 5:6:5인 경우는 바로 값을 읽으면 된다.
 	//---------------------------------------------------
-	if (CDirectDraw::Is565())
+	if (CFrameBuffer::Is565())
 	{
 		// interactionObject
 //		m_ColorOutlineInteractionObject	= g_pClientConfig->COLOR_OUTLINE_INTERACTIONOBJECT;
@@ -1489,15 +1195,15 @@ MTopView::InitColors()
 	else
 	{
 		// interactionObject
-//		m_ColorOutlineInteractionObject	= CDirectDraw::Convert565to555(g_pClientConfig->COLOR_OUTLINE_INTERACTIONOBJECT);
+//		m_ColorOutlineInteractionObject	= CFrameBuffer::Convert565to555(g_pClientConfig->COLOR_OUTLINE_INTERACTIONOBJECT);
 
 		// item
-		m_ColorOutlineItem				= CDirectDraw::Convert565to555(g_pClientConfig->COLOR_OUTLINE_ITEM);
+		m_ColorOutlineItem				= CFrameBuffer::Convert565to555(g_pClientConfig->COLOR_OUTLINE_ITEM);
 
 		// 공격 가능?
-		m_ColorOutlineNPC				= CDirectDraw::Convert565to555(g_pClientConfig->COLOR_OUTLINE_NPC);
-		m_ColorOutlineAttackPossible	= CDirectDraw::Convert565to555(g_pClientConfig->COLOR_OUTLINE_ATTACK_POSSIBLE);
-		m_ColorOutlineAttackImpossible	= CDirectDraw::Convert565to555(g_pClientConfig->COLOR_OUTLINE_ATTACK_IMPOSSIBLE);
+		m_ColorOutlineNPC				= CFrameBuffer::Convert565to555(g_pClientConfig->COLOR_OUTLINE_NPC);
+		m_ColorOutlineAttackPossible	= CFrameBuffer::Convert565to555(g_pClientConfig->COLOR_OUTLINE_ATTACK_POSSIBLE);
+		m_ColorOutlineAttackImpossible	= CFrameBuffer::Convert565to555(g_pClientConfig->COLOR_OUTLINE_ATTACK_IMPOSSIBLE);
 	}
 
 
@@ -1516,7 +1222,7 @@ MTopView::InitColors()
 //	}
 //	else
 	{
-		m_ColorHPBar = CDirectDraw::Color(g_pClientConfig->COLOR_HP_BAR_R,
+		m_ColorHPBar = CFrameBuffer::Color(g_pClientConfig->COLOR_HP_BAR_R,
 											g_pClientConfig->COLOR_HP_BAR_G,
 											g_pClientConfig->COLOR_HP_BAR_B);
 
@@ -1558,22 +1264,22 @@ MTopView::InitSprites()
 	//------------------------------------------------------------
 	// Shadow
 	//------------------------------------------------------------
-	TempSurface.InitFromBMP("BuildingShadow0.bmp", 1024,768, DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("BuildingShadow0.bmp", 1024,768);
 	TempSurface.LockW(lpSurface, lPitch);	
 	m_ImageObjectSSPK[ 0 ].SetPixel(lpSurface, lPitch, 874, 360);
 	TempSurface.Unlock();
 
-	TempSurface.InitFromBMP("BuildingShadow1.bmp", 1024,768, DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("BuildingShadow1.bmp", 1024,768);
 	TempSurface.LockW(lpSurface, lPitch);	
 	m_ImageObjectSSPK[ 1 ].SetPixel(lpSurface, lPitch, 906, 494);
 	TempSurface.Unlock();
 
-	TempSurface.InitFromBMP("BuildingShadow2.bmp", 1024,768, DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("BuildingShadow2.bmp", 1024,768);
 	TempSurface.LockW(lpSurface, lPitch);	
 	m_ImageObjectSSPK[ 2 ].SetPixel(lpSurface, lPitch, 928, 436);
 	TempSurface.Unlock();
 
-	TempSurface.InitFromBMP("BuildingShadow3.bmp", 1024,768, DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("BuildingShadow3.bmp", 1024,768);
 	TempSurface.LockW(lpSurface, lPitch);	
 	m_ImageObjectSSPK[ 3 ].SetPixel(lpSurface, lPitch, 804, 502);	
 
@@ -1584,7 +1290,7 @@ MTopView::InitSprites()
 
 	TempSurface.Unlock();
 
-	TempSurface.InitFromBMP("ImageObjectSomeShadow.bmp", 800,600, DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("ImageObjectSomeShadow.bmp", 800,600);
 	TempSurface.LockW(lpSurface, lPitch);	
 	lpSurfaceTemp = lpSurface;
 	m_ImageObjectSSPK[ 32 ].SetPixel(lpSurfaceTemp, lPitch, 87, 82);
@@ -1692,7 +1398,7 @@ MTopView::InitSprites()
 		CreaturePackIndexFile.read((char*)&size, 2);	// Sprite의 개수
 		CreaturePackIndexFile.close();	
 
-		m_CreatureSPK.Init( size, CDirectDraw::Is565() );
+		m_CreatureSPK.Init( size, CFrameBuffer::Is565() );
 		*/
 //		if (m_CreatureSPKFile.is_open())
 //		{
@@ -1708,7 +1414,7 @@ MTopView::InitSprites()
 //
 //		TYPE_SPRITEID	numCreatureSPK;
 //		m_CreatureSPKFile.read((char*)&numCreatureSPK, SIZE_SPRITEID);
-//		m_CreatureSPK.Init( numCreatureSPK, CDirectDraw::Is565() );			
+//		m_CreatureSPK.Init( numCreatureSPK, CFrameBuffer::Is565() );
 		m_CreatureSPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_ISPRITE_CREATURE").c_str() );
 //		m_CreatureSPK.LoadFromFileThread(g_pFileDef->getProperty("FILE_ISPRITE_CREATURE").c_str());
 
@@ -1737,7 +1443,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------
 	// Shadow
 	//------------------------------------------------------------
-	TempSurface.InitFromBMP("CreatureShadow.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("CreatureShadow.bmp");
 	TempSurface.LockW(lpSurface, lPitch);	
 	m_CreatureSSPK[ 0 ].SetPixel(lpSurface, lPitch, TempSurface.GetWidth(), TempSurface.GetHeight());
 	TempSurface.Unlock();
@@ -1884,12 +1590,12 @@ MTopView::InitSprites()
 	//------------------------------------------------------------
 	/*
 	CSpritePack	ClothesSPK;
-	ClothesSPK.Init( 160, CDirectDraw::Is565() );
+	ClothesSPK.Init( 160, CFrameBuffer::Is565() );
 
 	//------------------------------------------------------------
 	// Shirts
 	//------------------------------------------------------------
-	TempSurface.InitFromBMP("Shirts.bmp", 640,480, DDSCAPS_SYSTEMMEMORY);
+	TempSurface.InitFromBMP("Shirts.bmp", 640,480);
 	TempSurface.LockW(lpSurface, lPitch);
 
 	spriteID = 0;
@@ -1909,7 +1615,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------
 	// Pants
 	//------------------------------------------------------------
-	TempSurface.InitFromBMP("Pants.bmp", 640,480, DDSCAPS_SYSTEMMEMORY);
+	TempSurface.InitFromBMP("Pants.bmp", 640,480);
 	TempSurface.LockW(lpSurface, lPitch);
 
 	for (i=0; i<4; i++)
@@ -1929,7 +1635,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------
 	// Boots
 	//------------------------------------------------------------
-	TempSurface.InitFromBMP("Boots.bmp", 640,480, DDSCAPS_SYSTEMMEMORY);
+	TempSurface.InitFromBMP("Boots.bmp", 640,480);
 	TempSurface.LockW(lpSurface, lPitch);
 
 	for (i=0; i<4; i++)
@@ -1948,7 +1654,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------
 	// Cloak
 	//------------------------------------------------------------
-	TempSurface.InitFromBMP("Cloak.bmp", 640,480, DDSCAPS_SYSTEMMEMORY);
+	TempSurface.InitFromBMP("Cloak.bmp", 640,480);
 	TempSurface.LockW(lpSurface, lPitch);
 
 	for (i=0; i<4; i++)
@@ -1989,12 +1695,12 @@ MTopView::InitSprites()
 		
 		// 2001.8.20 주석처리..
 		//m_AddonSPK.LoadFromFile(AddonFile2);
-		//m_AddonSPK.Init( 20000, CDirectDraw::Is565() );
+		//m_AddonSPK.Init( 20000, CFrameBuffer::Is565() );
 		
 		// 개수만 잡아둔다.
 		TYPE_SPRITEID addonSize;
 		AddonFile2.read((char*)&addonSize, SIZE_SPRITEID);
-		m_AddonSPK.Init( addonSize, CDirectDraw::Is565() );
+		m_AddonSPK.Init( addonSize, CFrameBuffer::Is565() );
 		AddonFile2.close();
 	}
 */	
@@ -2019,7 +1725,7 @@ MTopView::InitSprites()
 //	{
 //		TYPE_SPRITEID	numAddonSPK;
 //		m_AddonSPKFile.read((char*)&numAddonSPK, SIZE_SPRITEID);
-//		m_AddonSPK.Init( numAddonSPK, CDirectDraw::Is565() );	
+//		m_AddonSPK.Init( numAddonSPK, CFrameBuffer::Is565() );
 //	}
 	
 	m_AddonSPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_ISPRITE_ADDON").c_str());
@@ -2209,10 +1915,10 @@ MTopView::InitSprites()
 	//
 	//------------------------------------------------------------	
 	/*
-	m_ItemTileSPK.Init( 5, CDirectDraw::Is565() );
+	m_ItemTileSPK.Init( 5, CFrameBuffer::Is565() );
 
 	
-	TempSurface.InitFromBMP("ItemTile.bmp", 800,600, DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("ItemTile.bmp", 800,600);
 	TempSurface.LockW(lpSurface, lPitch);
 
 	lpSurfaceTemp = (WORD*)((BYTE*)lpSurface + lPitch*96);
@@ -2320,10 +2026,10 @@ MTopView::InitSprites()
 	//                 Tile SpritePack
 	//
 	//------------------------------------------------------------		
-	m_TileSPK.Init( 20, CDirectDraw::Is565() );
+	m_TileSPK.Init( 20, CFrameBuffer::Is565() );
 
 	
-	TempSurface.InitFromBMP("Tile.bmp", 800,600, DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("Tile.bmp", 800,600);
 	TempSurface.LockW(lpSurface, lPitch);
 
 	lpSurfaceTemp = (WORD*)((BYTE*)lpSurface + lPitch*96);
@@ -2436,7 +2142,7 @@ MTopView::InitSprites()
 	TilePackIndexFile2.close();
 	TilePackIndexFile3.close();
 
-	m_TileSPK.Init( spk.GetSize(), CDirectDraw::Is565() );
+	m_TileSPK.Init( spk.GetSize(), CFrameBuffer::Is565() );
 	*/
 
 
@@ -2508,7 +2214,7 @@ MTopView::InitSprites()
 //		m_ImageObjectSPKI.LoadFromFile( ImageObjectPackIndexFile );
 //		ImageObjectPackIndexFile.close();	
 //
-//		m_ImageObjectSPK.Init( m_ImageObjectSPKI.GetSize(), CDirectDraw::Is565() );
+//		m_ImageObjectSPK.Init( m_ImageObjectSPKI.GetSize(), CFrameBuffer::Is565() );
 //
 //		m_ImageObjectSPKFile.open(FILE_SPRITE_IMAGEOBJECT, ios::binary);
 		m_ImageObjectSPK.LoadFromFileRunning(g_pFileDef->getProperty("FILE_SPRITE_IMAGEOBJECT").c_str() );
@@ -2556,15 +2262,15 @@ MTopView::InitSprites()
 	//
 	//------------------------------------------------------------
 	/*
-	m_EffectAlphaSPK.Init( 67, CDirectDraw::Is565() );
+	m_EffectAlphaSPK.Init( 67, CFrameBuffer::Is565() );
 	
 	spriteID = 0;
 	CAlphaSprite::SetColorkey( 0x001F );
 	//------------------------------------------------------------
 	// FireEffect
 	//------------------------------------------------------------
-	TempSurface.InitFromBMP("FireTest.bmp", DDSCAPS_SYSTEMMEMORY);	
-	//TempSurface.InitFromBMP("FireEffect.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("FireTest.bmp");
+	//TempSurface.InitFromBMP("FireEffect.bmp");
 	TempSurface.LockW(lpSurface, lPitch);
 
 	lpSurfaceTemp = (WORD*)((BYTE*)lpSurface + lPitch*154);
@@ -2584,7 +2290,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------
 	// Lightning Effect
 	//------------------------------------------------------------	
-	TempSurface.InitFromBMP("Lightning.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("Lightning.bmp");
 	TempSurface.LockW(lpSurface, lPitch);
 
 	lpSurfaceTemp = (WORD*)((BYTE*)lpSurface + lPitch*96);
@@ -2603,7 +2309,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------	
 	// Light + Darkness Effect
 	//------------------------------------------------------------	
-	TempSurface.InitFromBMP("LightEffect.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("LightEffect.bmp");
 	TempSurface.LockW(lpSurface, lPitch);
 
 	lpSurfaceTemp = (WORD*)((BYTE*)lpSurface + lPitch*64);
@@ -2624,7 +2330,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------	
 	// Aura Effect
 	//------------------------------------------------------------	
-	TempSurface.InitFromBMP("Aura.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("Aura.bmp");
 	TempSurface.LockW(lpSurface, lPitch);
 	
 	lpSurfaceTemp2 = lpSurface;
@@ -2659,7 +2365,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------	
 	// Sword Effect
 	//------------------------------------------------------------	
-	TempSurface.InitFromBMP("SwordEffect.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("SwordEffect.bmp");
 	TempSurface.LockW(lpSurface, lPitch);
 
 	lpSurfaceTemp = (WORD*)((BYTE*)lpSurface + lPitch*64);
@@ -2680,7 +2386,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------	
 	// Comet Effect
 	//------------------------------------------------------------	
-	TempSurface.InitFromBMP("CometEffect.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("CometEffect.bmp");
 	TempSurface.LockW(lpSurface, lPitch);
 
 	lpSurfaceTemp = (WORD*)((BYTE*)lpSurface + lPitch*256);
@@ -2702,7 +2408,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------	
 	// Star Effect
 	//------------------------------------------------------------	
-	TempSurface.InitFromBMP("StarEffect.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("StarEffect.bmp");
 	TempSurface.LockW(lpSurface, lPitch);
 
 	lpSurfaceTemp = (WORD*)((BYTE*)lpSurface + lPitch*120);
@@ -2721,7 +2427,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------	
 	// Flare Effect
 	//------------------------------------------------------------	
-	TempSurface.InitFromBMP("FlareEffect.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("FlareEffect.bmp");
 	TempSurface.LockW(lpSurface, lPitch);
 
 	lpSurfaceTemp = (WORD*)((BYTE*)lpSurface + lPitch*100);
@@ -2790,7 +2496,7 @@ MTopView::InitSprites()
 //										g_pFileDef->getProperty("FILE_ASPRITE_ALPHAEFFECT").c_str(),
 //// 										FILE_ASPRITEINDEX_ALPHAEFFECT, 
 //										g_pClientConfig->MAX_TEXTUREPART_EFFECT );
-////		m_EffectAlphaPPK.LoadFromFile( FILE_PALETTE_ALPHAEFFECT, CDirectDraw::Is565() );
+////		m_EffectAlphaPPK.LoadFromFile( FILE_PALETTE_ALPHAEFFECT, CFrameBuffer::Is565() );
 //
 //		
 //	}
@@ -2809,7 +2515,7 @@ MTopView::InitSprites()
 //		m_EffectAlphaSPKI.LoadFromFile( effectFileIndex );
 //
 //		// 개수만큼 초기화만 해둔다.
-//		m_EffectAlphaSPK.Init( m_EffectAlphaSPKI.GetSize(), CDirectDraw::Is565() );
+//		m_EffectAlphaSPK.Init( m_EffectAlphaSPKI.GetSize(), CFrameBuffer::Is565() );
 //
 //		effectFileIndex.close();	
 //
@@ -2854,7 +2560,7 @@ MTopView::InitSprites()
 //										g_pFileDef->getProperty("FILE_SPRITE_SCREENEFFECT").c_str(),
 ////										FILE_SPRITEINDEX_SCREENEFFECT, 
 //										g_pClientConfig->MAX_TEXTUREPART_SCREENEFFECT );
-////		m_EffectScreenPPK.LoadFromFile( FILE_PALETTE_SCREENEFFECT, CDirectDraw::Is565() );
+////		m_EffectScreenPPK.LoadFromFile( FILE_PALETTE_SCREENEFFECT, CFrameBuffer::Is565() );
 //	}
 //	else
 	{
@@ -2871,7 +2577,7 @@ MTopView::InitSprites()
 //		m_EffectScreenSPKI.LoadFromFile( effectFileIndex );
 //
 //		// 개수만큼 초기화만 해둔다.
-//		m_EffectScreenSPK.Init( m_EffectScreenSPKI.GetSize(), CDirectDraw::Is565() );
+//		m_EffectScreenSPK.Init( m_EffectScreenSPKI.GetSize(), CFrameBuffer::Is565() );
 //
 //		effectFileIndex.close();	
 //
@@ -2951,10 +2657,10 @@ MTopView::InitSprites()
 	//
 	//------------------------------------------------------------	
 	/*
-	m_EtcSPK.Init( 13, CDirectDraw::Is565() );
+	m_EtcSPK.Init( 13, CFrameBuffer::Is565() );
 
 	
-	TempSurface.InitFromBMP("Etc.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("Etc.bmp");
 	TempSurface.LockW(lpSurface, lPitch);
 
 	lpSurfaceTemp = (WORD*)((BYTE*)lpSurface + lPitch*96);
@@ -3038,13 +2744,13 @@ MTopView::InitSprites()
 	//      Effect Normal
 	//
 	//------------------------------------------------------------
-	m_EffectNormalSPK.Init( 3, CDirectDraw::Is565() );
+	m_EffectNormalSPK.Init( 3, CFrameBuffer::Is565() );
 
 	CSprite::SetColorkey( 0 );
 	//------------------------------------------------------------
 	// EffectNormalSPK
 	//------------------------------------------------------------
-	TempSurface.InitFromBMP("Blood1.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("Blood1.bmp");
 	TempSurface.LockW(lpSurface, lPitch);	
 	m_EffectNormalSPK[ 0 ].SetPixel(lpSurface, lPitch, TempSurface.GetWidth(), TempSurface.GetHeight());
 	TempSurface.Unlock();
@@ -3052,7 +2758,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------
 	// EffectNormalSPK
 	//------------------------------------------------------------
-	TempSurface.InitFromBMP("Blood2.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("Blood2.bmp");
 	TempSurface.LockW(lpSurface, lPitch);	
 	m_EffectNormalSPK[ 1 ].SetPixel(lpSurface, lPitch, TempSurface.GetWidth(), TempSurface.GetHeight());
 	TempSurface.Unlock();
@@ -3060,7 +2766,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------
 	// EffectNormalSPK
 	//------------------------------------------------------------
-	TempSurface.InitFromBMP("Blood3.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("Blood3.bmp");
 	TempSurface.LockW(lpSurface, lPitch);	
 	m_EffectNormalSPK[ 2 ].SetPixel(lpSurface, lPitch, TempSurface.GetWidth(), TempSurface.GetHeight());
 	TempSurface.Unlock();
@@ -3137,15 +2843,15 @@ MTopView::InitSprites()
 	//------------------------------------------------------------
 	/*
 	CAlphaSpritePack	ShadowASPK;
-	ShadowASPK.Init( 1, CDirectDraw::Is565() );
+	ShadowASPK.Init( 1, CFrameBuffer::Is565() );
 	
 	spriteID = 0;
 	CAlphaSprite::SetColorkey( 0xFFFF );
 	//------------------------------------------------------------
 	// FireEffect
 	//------------------------------------------------------------
-	TempSurface.InitFromBMP("Shadow.bmp", DDSCAPS_SYSTEMMEMORY);	
-	//TempSurface.InitFromBMP("FireEffect.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("Shadow.bmp");
+	//TempSurface.InitFromBMP("FireEffect.bmp");
 	TempSurface.LockW(lpSurface, lPitch);
 
 	lpSurfaceTemp = (WORD*)((BYTE*)lpSurface + lPitch*32);
@@ -3190,7 +2896,7 @@ MTopView::InitSprites()
 //		m_pMinimapSPR = NULL;
 //	}
 //
-//	if (CDirectDraw::Is565())
+//	if (CFrameBuffer::Is565())
 //	{
 //		m_pMinimapSPR = new CSprite565;
 //	}
@@ -3207,7 +2913,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------
 	// MinimapSprite
 	//------------------------------------------------------------
-	TempSurface.InitFromBMP("a-minimap.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("a-minimap.bmp");
 	TempSurface.LockW(lpSurface, lPitch);	
 	m_pMinimapSPR->SetPixel(lpSurface, lPitch, TempSurface.GetWidth(), TempSurface.GetHeight());
 	TempSurface.Unlock();
@@ -3222,7 +2928,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------
 	// MinimapSprite
 	//------------------------------------------------------------
-	TempSurface.InitFromBMP("h-minimap.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("h-minimap.bmp");
 	TempSurface.LockW(lpSurface, lPitch);	
 	m_pMinimapSPR->SetPixel(lpSurface, lPitch, TempSurface.GetWidth(), TempSurface.GetHeight());
 	TempSurface.Unlock();
@@ -3237,7 +2943,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------
 	// MinimapSprite
 	//------------------------------------------------------------
-	TempSurface.InitFromBMP("e-minimap.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("e-minimap.bmp");
 	TempSurface.LockW(lpSurface, lPitch);	
 	m_pMinimapSPR->SetPixel(lpSurface, lPitch, TempSurface.GetWidth(), TempSurface.GetHeight());
 	TempSurface.Unlock();
@@ -3252,7 +2958,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------
 	// MinimapSprite
 	//------------------------------------------------------------
-	TempSurface.InitFromBMP("c-minimap.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("c-minimap.bmp");
 	TempSurface.LockW(lpSurface, lPitch);	
 	m_pMinimapSPR->SetPixel(lpSurface, lPitch, TempSurface.GetWidth(), TempSurface.GetHeight());
 	TempSurface.Unlock();
@@ -3267,7 +2973,7 @@ MTopView::InitSprites()
 	//------------------------------------------------------------
 	// MinimapSprite
 	//------------------------------------------------------------
-	TempSurface.InitFromBMP("d-minimap.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("d-minimap.bmp");
 	TempSurface.LockW(lpSurface, lPitch);	
 	m_pMinimapSPR->SetPixel(lpSurface, lPitch, TempSurface.GetWidth(), TempSurface.GetHeight());
 	TempSurface.Unlock();
@@ -3335,7 +3041,7 @@ MTopView::InitFilters()
 	/*
 	m_Filter.Init( 105 );
 	
-	TempSurface.InitFromBMP("FogTile48.bmp", DDSCAPS_SYSTEMMEMORY);	
+	TempSurface.InitFromBMP("FogTile48.bmp");
 	TempSurface.LockW(lpSurface, lPitch);
 
 	lpSurfaceTemp = (WORD*)((BYTE*)lpSurface + lPitch * TILE_Y*3);
@@ -3382,12 +3088,6 @@ MTopView::InitFilters()
 	//-----------------------------------------------
 	// LightBuffer Texture 초기화
 	//-----------------------------------------------	
-	if (m_pLightBufferTexture!=NULL)
-	{
-		//m_pLightBufferTexture->Restore();
-		delete m_pLightBufferTexture;
-		m_pLightBufferTexture = NULL;
-	}
 	//------------------------------------------------------------	
 	// 2D light에서 한 점이 차지하는 화면의 pixel크기
 	//------------------------------------------------------------	
@@ -3404,93 +3104,6 @@ MTopView::InitFilters()
 	}
 
 	
-	if (CDirect3D::IsHAL())
-	{
-		/*
-		//------------------------------------------------------
-		// Light FilterPack 초기화
-		//------------------------------------------------------
-		m_LightFTP.Init( MAX_LIGHT_SETSIZE );
-
-		//------------------------------------------------------
-		// LightFilter 생성
-		//------------------------------------------------------		
-		int maxLight = 14;
-		int maxCenter = 9;
-		int lightRange[MAX_LIGHT_SETSIZE] = { 20, 26, 36, 46, 56, 66, 76, 86, 96, 106, 116, 126};
-		int l,i,j;
-
-		// MAX_LIGHT_SETSIZE만큼 밝기의 크기 종류가 있다.		
-		for (l=0; l<MAX_LIGHT_SETSIZE; l++)
-		{
-			int lightRangeHalf = lightRange[l]>>1;	
-			int maxK = maxCenter,maxLight;
-			float gap = (float)(maxK,1)/(float)lightRangeHalf;	// k값이 0~24까지..
-
-			m_LightFTP[l].Init( lightRange[l], lightRange[l] );
-			BYTE* pLight;
-			for (i=0; i<lightRange[l]; i++)
-			{
-				pLight = m_LightFTP[l].GetFilter( i );
-				for (j=0; j<lightRange[l]; j++)
-				{
-					int k = sqrt( 
-								abs(i-lightRangeHalf)*abs(i-lightRangeHalf) 
-								, abs(j-lightRangeHalf)*abs(j-lightRangeHalf) 
-							);
-
-					k = (float)k * gap;
-				
-					if (k <= maxCenter) k = 0;			// maxCenter까지는 0
-					else if (k >= maxK) k = maxLight;	// 넘으면 maxLight
-					else k = k - maxCenter;				// 나머지는 - maxCenter
-
-					// 밝기의 SET단계를 만든다.
-					//k >>= shiftValue;
-
-					//*pLight = k;
-					*pLight = maxLight - k;
-					pLight ++;
-				}
-			}
-		}		
-		
-		//------------------------------------------------------------	
-		// Save  Light3D FilterPack
-		//------------------------------------------------------------
-		std::ofstream	LightFilter3DFile(FILE_FILTER_LIGHT3D, ios::binary);
-		m_LightFTP.SaveToFile(LightFilter3DFile);
-		LightFilter3DFile.close();	
-
-		*/
-		
-		//------------------------------------------------------------	
-		// Load  Light3D FilterPack
-		//------------------------------------------------------------	
-		//ivfstream	LightFilter3DFile2;//(FILE_FILTER_LIGHT3D, ios::binary);
-		//if (!FileOpenBinary(g_pFileDef->getProperty("FILE_FILTER_LIGHT3D").c_str(), LightFilter3DFile2))
-		//	return false;
-		if(!m_LightFTP.LoadFromFile(g_pFileDef->getProperty("FILE_FILTER_LIGHT3D").c_str()))
-			return false;
-		//LightFilter3DFile2.close();
-
-		//------------------------------------------------------
-		// lightBuffer 초기화
-		//------------------------------------------------------		
-		m_LightBufferFilter.Init( SCREENLIGHT_WIDTH, SCREENLIGHT_HEIGHT );		
-  		
-		m_pLightBufferTexture = new CSpriteSurface;
-		m_pLightBufferTexture->InitTextureSurface(
-			SCREENLIGHT_WIDTH, SCREENLIGHT_HEIGHT,
-			0, CDirect3D::GetPixelFormat4444());	
-	
-	}
-	//------------------------------------------------------------	
-	//
-	//  2D 시야처리를 위한 Light Filter
-	//
-	//------------------------------------------------------------	
-	else
 	{
 		/*
 		//------------------------------------------------------
@@ -6357,7 +5970,7 @@ MTopView::LoadMinimap(const char* filename)//, MZoneInfo* pZoneInfo)
 		// zoneX = spX * zoneHeight / spHeight
 		CSpriteSurface::s_Value1 = 16;
 		CSpriteSurface::s_Value2 = 16;
-		WORD green = CDirectDraw::Color(0, 20, 0);
+		WORD green = CFrameBuffer::Color(0, 20, 0);
 
 		//----------------------------------------------------------------
 		// Sprite자체를 바꿔버린다. - -;
@@ -8325,16 +7938,8 @@ MTopView::SetFadeStart(char start, char end, char step, BYTE r, BYTE g, BYTE b, 
 	m_delayFrame	= delay;
 	m_delayPostion	= delayPostion;
 
-	if (CDirect3D::IsHAL())
 	{
-		// 3D 가속인 경우엔 4:4:4이다.
-		m_FadeColor = (((WORD)r>>1) << 8)
-						| (((WORD)g>>1) << 4)
-						| ((WORD)b>>1);
-	}
-	else
-	{
-		m_FadeColor	= CDirectDraw::Color(r,g,b);
+		m_FadeColor	= CFrameBuffer::Color(r,g,b);
 	}
 }
 
@@ -8377,7 +7982,7 @@ MTopView::DrawFade()
 //			}
 //			else
 //			{
-//				m_FadeColor	= CDirectDraw::Color(r,g,b);
+//				m_FadeColor	= CFrameBuffer::Color(r,g,b);
 //			}
 //		}
 
@@ -8413,7 +8018,7 @@ MTopView::DrawFade()
 			if (m_FadeColor==0)
 			{
 				// 2D 5:6:5
-				if (CDirectDraw::Is565())
+				if (CFrameBuffer::Is565())
 				{
 					m_pSurface->GammaBox565(&rect, m_FadeValue);
 				}
@@ -10619,7 +10224,7 @@ MTopView::DrawItemNameList()
 		if (pItem->IsTuningItem())
 		{
 			WORD temp_color = CIndexSprite::ColorSet[MItem::GetTuningItemColorSet()][8];
-			nameColor = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+			nameColor = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 		}
 		else
 #endif //__TUNING_ITEM
@@ -10632,12 +10237,12 @@ MTopView::DrawItemNameList()
 //				temp_color = CIndexSprite::ColorSet[MItem::GetUniqueItemColorset()][16];				
 			
 			temp_color = CIndexSprite::ColorSet[pItem->GetSpecialColorItemColorset()][16];
-			nameColor = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+			nameColor = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 		}
 		else if(pItem->IsItemNameColorChange())
 		{
 			WORD temp_color = CIndexSprite::ColorSet[pItem->GetItemNameColorSet()][15];
-			nameColor = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+			nameColor = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 		}
 		else if((*g_pItemTable)[pItem->GetItemClass()][pItem->GetItemType()].DropItemNameTag)
 		{
@@ -10981,7 +10586,7 @@ MTopView::DrawTextList()
 							// ..XX..
 
 							// 2D 5:6:5
-							if (CDirectDraw::Is565())
+							if (CFrameBuffer::Is565())
 							{
 								rect2 = rect;
 								m_pSurface->GammaBox565(&rect2, 15);
@@ -11653,7 +11258,7 @@ MTopView::DrawAlphaBox(RECT* pRect, BYTE r, BYTE g, BYTE b, BYTE alpha)
 			m_pSurface->Unlock();
 		}
 		
-		color = CDirectDraw::Color(r,g,b);
+		color = CFrameBuffer::Color(r,g,b);
 
 		m_pSurface->FillRect(pRect, color);
 
@@ -11752,7 +11357,7 @@ MTopView::DrawAlphaBox(RECT* pRect, BYTE r, BYTE g, BYTE b, BYTE alpha)
 				m_pSurface->Lock();
 			}
 
-			color = CDirectDraw::Color(r,g,b);
+			color = CFrameBuffer::Color(r,g,b);
 
 			//-------------------------------------------------
 			// 검정색이면.. 쉽게 된다~
@@ -11760,7 +11365,7 @@ MTopView::DrawAlphaBox(RECT* pRect, BYTE r, BYTE g, BYTE b, BYTE alpha)
 			if (color==0)
 			{
 				// 2D 5:6:5
-				if (CDirectDraw::Is565())
+				if (CFrameBuffer::Is565())
 				{
 					m_pSurface->GammaBox565(pRect, alpha);
 				}
@@ -11849,8 +11454,8 @@ MTopView::DrawInformation()
 							g_pZoneTable->Get( g_nZoneSmall )->Name.GetString(),
 							g_pPlayer->GetX(), g_pPlayer->GetY());
 		}
-		const COLORREF color	= RGB(18<<3, 14<<3, 30<<3);	//CDirectDraw::Color(18,14,30);
-		const COLORREF bkcolor = RGB(0, 0, 0);				//CDirectDraw::Color(0,0,0);
+		const COLORREF color	= RGB(18<<3, 14<<3, 30<<3);	//CFrameBuffer::Color(18,14,30);
+		const COLORREF bkcolor = RGB(0, 0, 0);				//CFrameBuffer::Color(0,0,0);
 
 		pPrintInfo->text_color	= bkcolor;
 		g_Print(6, y+1, str, pPrintInfo);
@@ -11871,9 +11476,9 @@ MTopView::DrawInformation()
 
 	if (g_pUserOption->DrawGameTime)
 	{
-		//static WORD dayColor = CDirectDraw::Color(5,2,24);
-		const COLORREF timeColor	= RGB(12<<3, 8<<3, 25<<3);	//CDirectDraw::Color(12,8,25);
-		const COLORREF timeBkColor = RGB(0, 0, 0);				//CDirectDraw::Color(0,0,0);
+		//static WORD dayColor = CFrameBuffer::Color(5,2,24);
+		const COLORREF timeColor	= RGB(12<<3, 8<<3, 25<<3);	//CFrameBuffer::Color(12,8,25);
+		const COLORREF timeBkColor = RGB(0, 0, 0);				//CFrameBuffer::Color(0,0,0);
 
 		g_pGameTime->SetCurrentTime( g_CurrentTime );
 	
@@ -11939,7 +11544,7 @@ MTopView::DrawInformation()
 	{
 		if ((*g_pSystemMessage)[c][0] != NULL)
 		{
-			const COLORREF color = RGB(29<<3, 8<<3, 12<<3);	//CDirectDraw::Color(29,8,12);
+			const COLORREF color = RGB(29<<3, 8<<3, 12<<3);	//CFrameBuffer::Color(29,8,12);
 
 			pPrintInfo->text_color = 0;
 			g_Print(11, strY+1, (*g_pSystemMessage)[c], pPrintInfo);
@@ -12064,7 +11669,7 @@ MTopView::DrawInformation()
 	{
 		if ((*g_pGameMessage)[c][0] != NULL)
 		{
-			const COLORREF color = RGB(8<<3, 28<<3, 8<<3);	//CDirectDraw::Color(29,8,12);
+			const COLORREF color = RGB(8<<3, 28<<3, 8<<3);	//CFrameBuffer::Color(29,8,12);
 
 			pPrintInfo->text_color = 0;
 			g_Print(strX+1, strY+1, (*g_pGameMessage)[c], pPrintInfo);
@@ -12115,8 +11720,8 @@ MTopView::DrawInformation()
 	// 캐릭터 상태 출력
 	//-----------------------------------------------------------------
 	#ifdef OUTPUT_DEBUG
-		if (g_pDXInput->KeyDown(DIK_P) && 
-			(g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL)))
+		if (g_pInput->KeyDown(DIK_P) &&
+			(g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL)))
 		{
 			const int statusNum = 3;
 			char statusName[statusNum][5] =
@@ -12132,7 +11737,7 @@ MTopView::DrawInformation()
 			statusValue[1] = g_pPlayer->GetDEX();
 			statusValue[2] = g_pPlayer->GetINT();
 
-			const COLORREF color = RGB(8<<3, 28<<3, 8<<3);	//CDirectDraw::Color(29,8,12);
+			const COLORREF color = RGB(8<<3, 28<<3, 8<<3);	//CFrameBuffer::Color(29,8,12);
 
 
 			strY = 50;
@@ -12205,7 +11810,7 @@ MTopView::DrawEventString(int& strX, int& strY)
 			}			
 			if (str[0] != NULL)
 			{
-				const COLORREF color = RGB(29<<3, 29<<3, 12<<3);	//CDirectDraw::Color(29,8,12);
+				const COLORREF color = RGB(29<<3, 29<<3, 12<<3);	//CFrameBuffer::Color(29,8,12);
 				
 				const int strWidth = g_GetStringWidth(str, pPrintInfo->hfont)/2;
 				pPrintInfo->text_color = 0;
@@ -12380,7 +11985,7 @@ MTopView::DrawEventString(int& strX, int& strY)
 // Debug에 필요한 정보를 출력한다.
 //----------------------------------------------------------------------
 void
-MTopView::DrawDebugInfo(CDirectDrawSurface* pSurface)
+MTopView::DrawDebugInfo(CPixelSurface* pSurface)
 { 
 	#ifdef	OUTPUT_DEBUG		
 		//----------------------------------------------------------------
@@ -12521,8 +12126,8 @@ MTopView::DrawDebugInfo(CDirectDrawSurface* pSurface)
 		};
 
 		sprintf(str, "%s, %s, InputFocus=%s, SCShot=%s",
-						infoStr[0][CDirectDraw::Is565()],
-						infoStr[1][g_DXMusic.IsSoftwareSynth()],
+						infoStr[0][CFrameBuffer::Is565()],
+						infoStr[1][false],
 						infoStr[2][g_bUIInput],
 						infoStr[3][g_pOperatorOption->bSlideScreenShot]
 				);
@@ -12530,18 +12135,7 @@ MTopView::DrawDebugInfo(CDirectDrawSurface* pSurface)
 		pSurface->GDI_Text(150,580, str, 0xFFFFFF);		
 
 		// 남은 Texture메모리 test
-		DDSCAPS2 ddsCaps2;
-		DWORD dwTotal;
-		DWORD dwFree;
-		ZeroMemory(&ddsCaps2, sizeof(ddsCaps2)); 
-		ddsCaps2.dwCaps = DDSCAPS_TEXTURE; 
-		HRESULT hr = CDirectDraw::GetDD()->GetAvailableVidMem(&ddsCaps2, &dwTotal, &dwFree);
-
-		sprintf(str, "Texture = %ld/%ld", dwFree, dwTotal);
-		pSurface->GDI_Text(500,580, str, 0xFFFFFF);		
-
-	
-	#endif
+#endif
 }
 
 
@@ -12559,21 +12153,15 @@ MTopView::DrawTestHelp()
 		// F1을 누른 상태 --> 도움말 출력
 		//
 		//--------------------------------------------------------------------	
-		if (g_pDXInput->KeyDown(DIK_F11)
-			&& (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL)))
+		if (g_pInput->KeyDown(DIK_F11)
+			&& (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL)))
 		{
 			RECT rect = { 250, 25, 530, 410 };
 
-			if (CDirect3D::IsHAL())
-			{
-				//DrawBox3D(&rect, 0x7000);
-				DrawAlphaBox(&rect, 0, 0, 0, 20);
-			}
-			else
 			{
 				m_pSurface->Lock();
 					
-				if (CDirectDraw::Is565())
+				if (CFrameBuffer::Is565())
 				{
 					m_pSurface->GammaBox565(&rect, 15);
 				}
@@ -12641,7 +12229,7 @@ MTopView::Draw(int firstPointX,int firstPointY)
 	}
 
 	#ifdef OUTPUT_DEBUG
-/*		if (g_pDXInput->KeyDown(DIK_RCONTROL) && g_pDXInput->KeyDown(DIK_RSHIFT))
+/*		if (g_pInput->KeyDown(DIK_RCONTROL) && g_pInput->KeyDown(DIK_RSHIFT))
 		{
 			if (g_WipeValue==0 || g_WipeValue==64)
 			{
@@ -12664,7 +12252,7 @@ MTopView::Draw(int firstPointX,int firstPointY)
 		}
 */
 		// 타일에 포탈 정보 출력하기
-		if (g_pDXInput->KeyDown(DIK_T) && g_pDXInput->KeyDown(DIK_LCONTROL))
+		if (g_pInput->KeyDown(DIK_T) && g_pInput->KeyDown(DIK_LCONTROL))
 		{
 			SetFirstDraw();
 		}
@@ -12714,8 +12302,6 @@ MTopView::Draw(int firstPointX,int firstPointY)
 	{
 		DEBUG_ADD("Draw m_bFirstTileDraw: Restore");
 		
-		CDirectDraw::RestoreAllSurfaces();
-		CDirect3D::Restore();
 
 		DEBUG_ADD("Draw m_bFirstTileDraw: Clear");
 		
@@ -12770,186 +12356,6 @@ MTopView::Draw(int firstPointX,int firstPointY)
 	//------------------------------------------------------------
 	//else
 	{			
-		if (CDirect3D::IsHAL())// && m_b3DLight)
-		{
-			#ifdef OUTPUT_DEBUG_DRAW_PROCESS
-				DEBUG_ADD( "IsLost?" );
-			#endif
-
-			// 도움이 될까..
-			if (CDirect3D::IsLost())
-			{
-				#ifdef OUTPUT_DEBUG_DRAW_PROCESS
-					DEBUG_ADD( "CDirect3D::Restore" );
-				#endif
-
-				CDirect3D::Restore();
-
-				#ifdef OUTPUT_DEBUG_DRAW_PROCESS
-					DEBUG_ADD( "RestoreSurface" );
-				#endif
-
-				RestoreSurface();
-			}
-
-			//------------------------------------------------
-			// BeginScene
-			//------------------------------------------------
-			/*
-			if (CDirect3D::GetDevice()->BeginScene()!=D3D_OK)
-			{
-				CDirectDraw::RestoreAllSurfaces();
-				CDirect3D::Restore();
-
-				RestoreSurface();
-
-				m_pSurface->SetClipNULL();
-				return;
-			}			
-			*/
-			
-
-			///*
-			///*
-			/*
-			D3DRECT rect3d;
-			rect3d.x1 = 0;
-			rect3d.y1 = 0;
-			rect3d.x2 = CLIPSURFACE_WIDTH;
-			rect3d.y2 = CLIPSURFACE_HEIGHT;
-			CDirect3D::GetDevice()->Clear( 1UL, (D3DRECT *)&rect3d, 
-										D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER,
-										0x00000000, 1.0f, 0L );
-			*/
-			#ifdef OUTPUT_DEBUG_DRAW_PROCESS
-				DEBUG_ADD( "Clear 3D" );
-			#endif
-
-			CDirect3D::GetDevice()->Clear( 0, NULL, D3DCLEAR_ZBUFFER, 0x00000000, 1.0f, 0L );
-			//*/
-			
-
-			//DrawZone(firstPointX, firstPointY);
-
-			//*/
-	
-
-			/*
-			if (g_pDXInput->KeyDown(DIK_Z))
-			{
-				D3DLIGHT7 light;
-				CDirect3D::GetDevice()->GetLight( 0, &light );
-
-				light.dvTheta -=       0.01f; //원뿔의 중앙 크기
-				light.dvPhi -=         0.01f; //원뿔의 외곽 크기
-				
-				CDirect3D::GetDevice()->SetLight( 0, &light );
-			}
-
-			if (g_pDXInput->KeyDown(DIK_A))
-			{
-				D3DLIGHT7 light;
-				CDirect3D::GetDevice()->GetLight( 0, &light );
-
-				light.dvTheta +=       0.01f; //원뿔의 중앙 크기
-				light.dvPhi +=         0.01f; //원뿔의 외곽 크기
-				
-				CDirect3D::GetDevice()->SetLight( 0, &light );
-			}
-			*/
-			
-			///*
-			//test.Rotate( 0.1f, 0.1f, 0 );
-
-			//------------------------------------------------
-			// LightBuffer 초기화
-			//------------------------------------------------
-			#ifdef OUTPUT_DEBUG_DRAW_PROCESS
-				DEBUG_ADD( "Clear LightBufferFilter3D" );
-			#endif
-
-			__BEGIN_PROFILE("ClearLBF3D")
-
-			ClearLightBufferFilter3D();
-
-			__END_PROFILE("ClearLBF3D")
-			
-			//------------------------------------------------
-			// Draw Zone
-			//------------------------------------------------
-			#ifdef OUTPUT_DEBUG_DRAW_PROCESS
-				DEBUG_ADD( "DrawZone" );
-			#endif
-
-			__BEGIN_PROFILE("DrawZone")
-
-			DrawZone(firstPointX, firstPointY);	
-
-			__END_PROFILE("DrawZone")
-
-
-			// mouse좌표의 빛			
-			//AddLightFilter( m_FirstZonePixel.x,g_x, m_FirstZonePixel.y,g_y, 4 );
-			//------------------------------------------------
-			// Fade
-			//------------------------------------------------
-			#ifdef OUTPUT_DEBUG_DRAW_PROCESS
-				DEBUG_ADD( "DrawFade" );
-			#endif
-
-			__BEGIN_PROFILE("DrawFade")
-
-			DrawFade();
-
-			__END_PROFILE("DrawFade")
-
-			//------------------------------------------------
-			// Minimap
-			//------------------------------------------------
-			/* // 2001.7.14 주석처리
-			if (g_pUserOption->DrawMinimap)
-			{
-				DrawMinimap( CLIPSURFACE_WIDTH-m_pMinimapSPR->GetWidth(),
-							0,//440-m_pMinimapSPR->GetHeight(),
-							1);	// scale
-			}
-			*/
-
-			//------------------------------------------------
-			// test용 도움말
-			//------------------------------------------------
-			if (g_pDXInput->KeyDown(DIK_F11))
-			{
-				DrawTestHelp();
-			}
-
-		
-			//------------------------------------------------
-			// EndScene
-			//------------------------------------------------
-			//CDirect3D::GetDevice()->EndScene();
-
-			//------------------------------------------------
-			// 제거된 Surface들을 지워줘야 한다.
-			// 반드시, EndScene()이 끝나고 지워야 한다.
-			//------------------------------------------------
-			#ifdef OUTPUT_DEBUG_DRAW_PROCESS
-				DEBUG_ADD( "Remove RemovedTexture" );
-			#endif
-
-			__BEGIN_PROFILE("ClearTexture")
-
-//			if (m_pAlphaEffectTextureManager)				m_pAlphaEffectTextureManager->DeleteRemoved();
-//			if (m_pScreenEffectTextureManager)	m_pScreenEffectTextureManager->DeleteRemoved();
-//			if (m_pImageObjectShadowManager)	m_pImageObjectShadowManager->DeleteRemoved();
-//			if (m_pAddonShadowManager)			m_pAddonShadowManager->DeleteRemoved();
-//			if (m_pOustersShadowManager)		m_pOustersShadowManager->DeleteRemoved();
-//			if (m_pEffectShadowManager)			m_pEffectShadowManager->DeleteRemoved();
-//			if (m_pCreatureShadowManager)		m_pCreatureShadowManager->DeleteRemoved();
-			
-			__END_PROFILE("ClearTexture")
-		}
-		else
 		{
 			//------------------------------------------------
 			// LightBuffer 초기화
@@ -13006,7 +12412,7 @@ MTopView::Draw(int firstPointX,int firstPointY)
 			//------------------------------------------------
 			// test용 도움말
 			//------------------------------------------------
-//			if (g_pDXInput->KeyDown(DIK_F11))
+//			if (g_pInput->KeyDown(DIK_F11))
 //			{
 //				DrawTestHelp();				
 //			}
@@ -13049,56 +12455,6 @@ MTopView::Draw(int firstPointX,int firstPointY)
 // m_pLightBufferTexture를 texture로 설정해서
 // 화면에 LightBufferFilter를 출력하게 된다.
 //----------------------------------------------------------------------
-void
-MTopView::DrawLightBuffer3D()
-{
-	#ifdef OUTPUT_DEBUG_DRAW_PROCESS
-		DEBUG_ADD( "Start DrawLightBuffer3D" );
-	#endif
-
-	if (//CDirect3D::IsHAL() && 
-		m_DarkBits || g_pPlayer->IsInDarkness())
-	{
-		//------------------------------------------------
-		// LightBufferFilter --> Texture
-		//------------------------------------------------
-		WORD *lpSurface, pitch;
-		m_pLightBufferTexture->Lock();
-		lpSurface = (WORD*)m_pLightBufferTexture->GetSurfacePointer();
-		pitch = m_pLightBufferTexture->GetSurfacePitch();
-
-		m_LightBufferFilter.Blt4444(lpSurface, pitch);
-		//m_LightBufferFilter.Blt4444Color(lpSurface, pitch, 0x0200);
-
-		m_pLightBufferTexture->Unlock();
-		//*/
-		
-		//------------------------------------------------
-		// Texture설정하고 출력
-		//------------------------------------------------
-		RECT rect = { 0, 0, CLIPSURFACE_WIDTH, CLIPSURFACE_HEIGHT };
-			
-		DRAW_TEXTURE_SURFACE( m_pLightBufferTexture, &rect )		
-		else
-		{
-			#ifdef OUTPUT_DEBUG_DRAW_PROCESS
-				DEBUG_ADD( "Failed DrawLightBuffer3D" );
-			#endif
-		}
-
-
-		#ifdef OUTPUT_DEBUG_DRAW_PROCESS
-			DEBUG_ADD( "End DrawLightBuffer3D" );
-		#endif
-	}
-
-
-	#ifdef OUTPUT_DEBUG_DRAW_PROCESS
-		DEBUG_ADD( "End DrawLightBuffer3D" );
-	#endif
-
-	
-}
 
 //----------------------------------------------------------------------
 // Draw LightBuffer
@@ -13142,7 +12498,7 @@ MTopView::DrawLightBuffer2D()
 		//--------------------------------------------
 		// 5:6:5
 		//--------------------------------------------
-		if (CDirectDraw::Is565())
+		if (CFrameBuffer::Is565())
 		{
 			int*	pPH = m_p2DLightPixelHeight;
 			for (int y=0; y<m_LightBufferFilter.GetHeight(); y++)
@@ -15353,7 +14709,7 @@ MTopView::DrawZone(int firstPointX,int firstPointY)
 	/*
 #ifdef OUTPUT_DEBUG
 
-	if (!g_pDXInput->KeyDown(DIK_LSHIFT))
+	if (!g_pInput->KeyDown(DIK_LSHIFT))
 	{
 		m_pSurface->BltNoColorkey(&point, m_pTileSurface, &rectReuse);
 	}
@@ -15442,7 +14798,7 @@ MTopView::DrawZone(int firstPointX,int firstPointY)
 //	event = g_pEventManager->GetEventByFlag(EVENTFLAG_CLOUD_BACKGROUND);
 	if(g_pPlayer->IsShowAdamCloud())
 	{
-		CDirectDrawSurface *pCloudSurface = g_pEventManager->GetEventBackground(EVENTBACKGROUNDID_CLOUD);
+		CPixelSurface *pCloudSurface = g_pEventManager->GetEventBackground(EVENTBACKGROUNDID_CLOUD);
 		if(pCloudSurface != NULL)
 		{
 			int CloudPos = g_CurrentFrame % SURFACE_WIDTH;
@@ -15540,11 +14896,8 @@ MTopView::DrawZone(int firstPointX,int firstPointY)
 
 	__END_PROFILE("AddOutputCreature")
 
-	BOOL bUnlockStatus = CDirect3D::IsHAL() && g_pUserOption->BlendingShadow;
-	if (bUnlockStatus)
-	{	
-		m_pSurface->Unlock();
-	}
+
+
 
 
 	CREATURE_OUTPUT_MAP::const_iterator iCreatureOutput = m_mapCreature.begin();
@@ -15579,9 +14932,9 @@ MTopView::DrawZone(int firstPointX,int firstPointY)
 			static int s_id = 0;
 			static DWORD lastFrame = g_CurrentFrame;
 
-			if (g_pDXInput->KeyDown(DIK_N) && g_CurrentFrame-lastFrame>2)
+			if (g_pInput->KeyDown(DIK_N) && g_CurrentFrame-lastFrame>2)
 			{
-				if (g_pDXInput->KeyDown(DIK_LSHIFT))
+				if (g_pInput->KeyDown(DIK_LSHIFT))
 				{
 					s_id -= 9;
 				}
@@ -15594,9 +14947,9 @@ MTopView::DrawZone(int firstPointX,int firstPointY)
 				lastFrame = g_CurrentFrame;
 			}
 
-			if (g_pDXInput->KeyDown(DIK_M) && g_CurrentFrame-lastFrame>2)
+			if (g_pInput->KeyDown(DIK_M) && g_CurrentFrame-lastFrame>2)
 			{
-				if (g_pDXInput->KeyDown(DIK_LSHIFT))
+				if (g_pInput->KeyDown(DIK_LSHIFT))
 				{
 					s_id += 9;
 				}
@@ -15878,7 +15231,7 @@ if (!m_pSurface->Lock()) return;
 	//----------------------------------------------------
 	// 3D가속할때는 Unlock으로 만든다.
 	//----------------------------------------------------
-	BOOL bUnlockStatus = CDirect3D::IsHAL() && g_pUserOption->BlendingShadow;
+
 	if (bUnlockStatus)
 	{	
 		m_pSurface->Unlock();
@@ -16037,10 +15390,7 @@ if (!m_pSurface->Lock()) return;
 	//----------------------------------------------------
 	// 원래의 Lock된 상태를 유지시켜 준다.
 	//----------------------------------------------------
-	if (bUnlockStatus)
-	{	
-		m_pSurface->Lock();
-	}
+
 
 	// Item 그림자 출력용
 	//------------------------------------------------------
@@ -16304,7 +15654,7 @@ if (!m_pSurface->Lock()) return;
 									tilePointTemp.x + TILE_X,
 									tilePointTemp.y + TILE_Y };
 								m_pSurface->DrawRect(&rect2,
-									CDirectDraw::Color(0, colorValue16, 0));
+									CFrameBuffer::Color(0, colorValue16, 0));
 								
 								char szBuf[8];
 								itoa(range, szBuf, 10);
@@ -16324,7 +15674,7 @@ if (!m_pSurface->Lock()) return;
 				// 서버 block좌표에 사각형
 				//------------------------------------------------------
 				#ifdef OUTPUT_DEBUG
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) && g_pDXInput->KeyDown(DIK_V))
+					if (g_pInput->KeyDown(DIK_LCONTROL) && g_pInput->KeyDown(DIK_V))
 					{		
 						if (sector.IsBlockServerGround())
 						{
@@ -16332,7 +15682,7 @@ if (!m_pSurface->Lock()) return;
 							RECT rect2 = { tilePointTemp.x, tilePointTemp.y,
 								tilePointTemp.x + TILE_X,
 								tilePointTemp.y + TILE_Y };
-							m_pSurface->DrawRect(&rect2, CDirectDraw::Color(31,20,20));
+							m_pSurface->DrawRect(&rect2, CFrameBuffer::Color(31,20,20));
 							m_pSurface->Lock();
 						}
 
@@ -16342,7 +15692,7 @@ if (!m_pSurface->Lock()) return;
 							RECT rect2 = { tilePointTemp.x+2, tilePointTemp.y+2,
 								tilePointTemp.x + TILE_X - 2,
 								tilePointTemp.y + TILE_Y - 2 };
-							m_pSurface->DrawRect(&rect2, CDirectDraw::Color(20,20,31));
+							m_pSurface->DrawRect(&rect2, CFrameBuffer::Color(20,20,31));
 							m_pSurface->Lock();
 						}
 					}
@@ -16352,8 +15702,8 @@ if (!m_pSurface->Lock()) return;
 				// 특정한 ImageObject의 ViewSector?에 "X"표하기
 				//------------------------------------------------------
 				#if defined(OUTPUT_DEBUG) && defined(_DEBUG)
-					if (g_pDXInput->KeyDown(DIK_A) && 
-						(g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL)))
+					if (g_pInput->KeyDown(DIK_A) &&
+						(g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL)))
 					{
 						if (sector.IsExistImageObject())
 						{
@@ -16388,7 +15738,7 @@ if (!m_pSurface->Lock()) return;
 				//{
 				//	char str[80];
 				//	sprintf(str, "%d", sector.GetLight());
-				//	gC_font.PrintStringNoConvert(&m_SurfaceInfo, str, tilePointTemp.x+25,tilePointTemp.y+12, CDirectDraw::Color(28,28,28));				
+				//	gC_font.PrintStringNoConvert(&m_SurfaceInfo, str, tilePointTemp.x+25,tilePointTemp.y+12, CFrameBuffer::Color(28,28,28));
 				//}
 
 				//------------------------------------------------
@@ -16722,7 +16072,7 @@ if (!m_pSurface->Lock()) return;
 										tilePointTemp.x + TILE_X,
 										tilePointTemp.y + TILE_Y };
 									m_pSurface->DrawRect(&rect2,
-										CDirectDraw::Color(0, colorValue16, 0));
+										CFrameBuffer::Color(0, colorValue16, 0));
 
 									char szBuf[8];
 									itoa(range, szBuf, 10);
@@ -16742,7 +16092,7 @@ if (!m_pSurface->Lock()) return;
 					// 서버 block좌표에 사각형
 					//------------------------------------------------------
 					#ifdef OUTPUT_DEBUG
-						if (g_pDXInput->KeyDown(DIK_LCONTROL) && g_pDXInput->KeyDown(DIK_V))
+						if (g_pInput->KeyDown(DIK_LCONTROL) && g_pInput->KeyDown(DIK_V))
 						{		
 							if (sector.IsBlockServerGround())
 							{
@@ -16750,7 +16100,7 @@ if (!m_pSurface->Lock()) return;
 								RECT rect2 = { tilePointTemp.x, tilePointTemp.y,
 									tilePointTemp.x + TILE_X,
 									tilePointTemp.y + TILE_Y };
-								m_pSurface->DrawRect(&rect2, CDirectDraw::Color(31,20,20));
+								m_pSurface->DrawRect(&rect2, CFrameBuffer::Color(31,20,20));
 								m_pSurface->Lock();
 							}
 						}
@@ -16760,8 +16110,8 @@ if (!m_pSurface->Lock()) return;
 					// 특정한 ImageObject의 ViewSector?에 "X"표하기
 					//------------------------------------------------------
 					#if defined(OUTPUT_DEBUG) && defined(_DEBUG)
-						if (g_pDXInput->KeyDown(DIK_A) && 
-							(g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL)))
+						if (g_pInput->KeyDown(DIK_A) &&
+							(g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL)))
 						{
 							if (sector.IsExistImageObject())
 							{
@@ -16796,7 +16146,7 @@ if (!m_pSurface->Lock()) return;
 					//{
 					//	char str[80];
 					//	sprintf(str, "%d", sector.GetLight());
-					//	gC_font.PrintStringNoConvert(&m_SurfaceInfo, str, tilePointTemp.x+25,tilePointTemp.y+12, CDirectDraw::Color(28,28,28));				
+					//	gC_font.PrintStringNoConvert(&m_SurfaceInfo, str, tilePointTemp.x+25,tilePointTemp.y+12, CFrameBuffer::Color(28,28,28));
 					//}
 
 					//------------------------------------------------
@@ -17209,48 +16559,6 @@ if (!m_pSurface->Lock()) return;
 		//		playerLight = 1;
 
 		//	DEBUG_ADD_FORMAT("######## Sight  (%d)", playerLight); 
-			if (CDirect3D::IsHAL())
-			{ 
-				AddLightFilter3D( pX, 
-					pY - (g_pPlayer->IsFlyingCreature()? 72:0 ),	//g_pPlayer->GetZ(), 
-					playerLight, 
-					false,	// screenPixel좌표			
-					true);	// 무조건 출력해야하는 빛		
-				
-				// 오토바이 불빛
-				ADD_MOTORCYCLE_LIGHT_XY_3D( g_pPlayer, pX, pY, true );		
-				
-				//---------------------------------------
-				// UNLOCK
-				//---------------------------------------
-				m_pSurface->Unlock();
-				
-				//---------------------------------------
-				// 3D 시야처리 출력
-				//---------------------------------------
-				point.x = 0;
-				point.y = 0;
-				rect.left = 0;
-				rect.top = 0;
-				rect.right = SURFACE_WIDTH;
-				rect.bottom = SURFACE_HEIGHT;
-				g_pBack->BltNoColorkey( &point, g_pLast, &rect );		
-
-				g_pTopView->DrawLightBuffer3D();
-
-				g_pLast->BltNoColorkey( &point, g_pBack, &rect );		
-
-//				g_pLast->FillSurface(0x001F);
-
-//				DrawLightBuffer3D();
-				
-				// Surface의 정보를 저장해둔다.
-				//SetSurfaceInfo(&m_SurfaceInfo, m_pSurface->GetDDSD());
-			}
-			//----------------------------------------------------------------
-			// 2D
-			//----------------------------------------------------------------
-			else
 			{
 				// 박쥐인 경우 시야 +3		
 				AddLightFilter2D( pX, 
@@ -17381,7 +16689,7 @@ if (!m_pSurface->Lock()) return;
 	//-------------------------------------------------
 //	#ifdef _DEBUG
 //
-//		if (g_pDXInput->KeyDown(DIK_LCONTROL) && g_pDXInput->KeyDown(DIK_G))
+//		if (g_pInput->KeyDown(DIK_LCONTROL) && g_pInput->KeyDown(DIK_G))
 //		{		
 //			int guildID = g_pPlayer->GetX()%10;
 //
@@ -17518,7 +16826,7 @@ if (!m_pSurface->Lock()) return;
 
 	/*
 	// 그림자 Test		
-	if (g_pDXInput->KeyDown(DIK_SPACE))
+	if (g_pInput->KeyDown(DIK_SPACE))
 	{
 		point.x = g_x;
 		point.y = g_y;
@@ -17916,7 +17224,7 @@ MTopView::DrawTileSurface()
 				#if defined(OUTPUT_DEBUG) && defined(_DEBUG)
 					if (m_pZone->GetSector(x,y).IsBlockGround())
 					{
-						if (g_pDXInput->KeyDown(DIK_T) && g_pDXInput->KeyDown(DIK_LCONTROL))
+						if (g_pInput->KeyDown(DIK_T) && g_pInput->KeyDown(DIK_LCONTROL))
 						{	
 							m_pTileSurface->BltSpriteColor(&point, &sprite, 0);
 						}
@@ -18482,9 +17790,9 @@ int
 					r = min(24, b+4);
 					
 					if(pCreature->CurPernalShop()==1)
-						pNode->SetBoxOutline( CDirectDraw::Color(r1, g1, b1) );
+						pNode->SetBoxOutline( CFrameBuffer::Color(r1, g1, b1) );
 					else
-						pNode->SetBoxOutline( CDirectDraw::Color(r, b, b) );
+						pNode->SetBoxOutline( CFrameBuffer::Color(r, b, b) );
 				}
 			}
 
@@ -19276,7 +18584,7 @@ MTopView::DrawImageObject(POINT* pPoint, MImageObject* pImageObject)
 	__BEGIN_PROFILE("DrawImageObject")
 
 	#if defined(OUTPUT_DEBUG) && defined(_DEBUG)
-		if (g_pDXInput->KeyDown(DIK_T) && g_pDXInput->KeyDown(DIK_LCONTROL))
+		if (g_pInput->KeyDown(DIK_T) && g_pInput->KeyDown(DIK_LCONTROL))
 		{
 			return;
 		}
@@ -19372,8 +18680,8 @@ MTopView::DrawImageObject(POINT* pPoint, MImageObject* pImageObject)
 //
 //					/*
 //					#ifdef OUTPUT_DEBUG
-//						if (g_pDXInput->KeyDown(DIK_S) && 
-//							(g_pDXInput->KeyDown(DIK_RCONTROL)))
+//						if (g_pInput->KeyDown(DIK_S) &&
+//							(g_pInput->KeyDown(DIK_RCONTROL)))
 //						{
 //							char str[128];
 //							sprintf(str, "iid=%d, view=%d", (int)pImageObject->GetImageObjectID(), (int)pImageObject->GetViewpoint());
@@ -19387,8 +18695,8 @@ MTopView::DrawImageObject(POINT* pPoint, MImageObject* pImageObject)
 //					m_pSurface->BltShadowSprite( pPoint, &(m_pImageObjectShadowManager->GetSprite(spriteID)) );
 //
 //					#ifdef OUTPUT_DEBUG
-//						if (g_pDXInput->KeyDown(DIK_S) && 
-//							(g_pDXInput->KeyDown(DIK_RCONTROL)))
+//						if (g_pInput->KeyDown(DIK_S) &&
+//							(g_pInput->KeyDown(DIK_RCONTROL)))
 //						{
 //							m_pSurface->Unlock();
 //					
@@ -19413,8 +18721,8 @@ MTopView::DrawImageObject(POINT* pPoint, MImageObject* pImageObject)
 				}
 
 				#ifdef OUTPUT_DEBUG
-					if (g_pDXInput->KeyDown(DIK_S) && 
-						(g_pDXInput->KeyDown(DIK_RCONTROL)))
+					if (g_pInput->KeyDown(DIK_S) &&
+						(g_pInput->KeyDown(DIK_RCONTROL)))
 					{
 						m_pSurface->Unlock();
 				
@@ -19705,53 +19013,11 @@ MTopView::DrawImageObject(POINT* pPoint, MImageObject* pImageObject)
 					//if (DarkBits==0)
 					//{
 #ifdef __3D_IMAGE_OBJECT__
-					if (CDirect3D::IsHAL())
-					{
-						m_pSurface->Unlock();
 
-						// Texture 설정
-						CSpriteSurface* pSurface = m_pImageObjectTextureManager->GetTexture(spriteID);
-
-						if( pSurface != NULL )
-						{
-							CDirect3D::GetDevice()->SetTexture(0, pSurface->GetSurface());
-
-							CDirect3D::GetDevice()->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE);					
-							CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  D3DBLEND_ONE );
-							CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, D3DBLEND_ONE );   
-							
-							// 좌표 설정
-							//						m_SpriteVertices[0].sx = pPoint->x;
-							//						m_SpriteVertices[0].sy = pPoint->y;
-							//						m_SpriteVertices[1].sx = pPoint->x,m_pImageObjectTextureManager->GetWidth(spriteID);
-							//						m_SpriteVertices[1].sy = pPoint->y;
-							//						m_SpriteVertices[2].sx = pPoint->x;
-							//						m_SpriteVertices[2].sy = pPoint->y,m_pImageObjectTextureManager->GetHeight(spriteID);
-							//						m_SpriteVertices[3].sx = m_SpriteVertices[1].sx;
-							//						m_SpriteVertices[3].sy = m_SpriteVertices[2].sy;		
-							
-							CDirect3D::GetDevice()->BeginScene();						
-							
-							RECT rect;
-							
-							rect.left = pPoint->x;
-							rect.top = pPoint->y;
-							rect.right = rect.left + m_pImageObjectTextureManager->GetWidth( spriteID );
-							rect.bottom = rect.top + m_pImageObjectTextureManager->GetHeight( spriteID );
-							
-							m_TextureEffect.DrawEffect2D( &rect );
-							
-							CDirect3D::GetDevice()->EndScene();
-							CDirect3D::GetDevice()->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE);					
-							CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  D3DBLEND_SRCALPHA );
-							CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA );   
-							m_pSurface->Lock();	
-						}
-					}					
 #else
 					#if defined(OUTPUT_DEBUG) && defined(_DEBUG)
-						if (g_pDXInput->KeyDown(DIK_A) && 
-							(g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL)))
+						if (g_pInput->KeyDown(DIK_A) &&
+							(g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL)))
 						{
 							// CTRL+A누르면 암거도 안 찍는다.
 						}
@@ -19810,42 +19076,7 @@ MTopView::DrawImageObject(POINT* pPoint, MImageObject* pImageObject)
 					//if (DarkBits==0)
 					//{
 					#ifdef __3D_IMAGE_OBJECT__
-					if (CDirect3D::IsHAL())
-					{
-						m_pSurface->Unlock();
 
-						// Texture 설정
-						CSpriteSurface* pSurface = m_pImageObjectTextureManager->GetTexture(spriteID);
-
-						if( pSurface != NULL )
-						{
-							CDirect3D::GetDevice()->SetTexture(0, pSurface->GetSurface());
-							
-							// 좌표 설정
-							//						m_SpriteVertices[0].sx = pPoint->x;
-							//						m_SpriteVertices[0].sy = pPoint->y;
-							//						m_SpriteVertices[1].sx = pPoint->x,m_pImageObjectTextureManager->GetWidth(spriteID);
-							//						m_SpriteVertices[1].sy = pPoint->y;
-							//						m_SpriteVertices[2].sx = pPoint->x;
-							//						m_SpriteVertices[2].sy = pPoint->y,m_pImageObjectTextureManager->GetHeight(spriteID);
-							//						m_SpriteVertices[3].sx = m_SpriteVertices[1].sx;
-							//						m_SpriteVertices[3].sy = m_SpriteVertices[2].sy;		
-							
-							CDirect3D::GetDevice()->BeginScene();						
-							
-							RECT rect;
-							
-							rect.left = pPoint->x;
-							rect.top = pPoint->y;
-							rect.right = rect.left + m_pImageObjectTextureManager->GetWidth( spriteID );
-							rect.bottom = rect.top + m_pImageObjectTextureManager->GetHeight( spriteID );
-							
-							m_TextureEffect.DrawEffect2D( &rect );
-							
-							CDirect3D::GetDevice()->EndScene();
-							m_pSurface->Lock();	
-						}
-					}					
 #else
 					if( pImageObject->IsHalf() )
 						m_pSurface->BltSpriteHalf(pPoint, &m_ImageObjectSPK[ spriteID ]);
@@ -19889,8 +19120,8 @@ MTopView::DrawImageObject(POINT* pPoint, MImageObject* pImageObject)
 						
 					//{
 #if defined(OUTPUT_DEBUG) && defined(_DEBUG)
-					if (g_pDXInput->KeyDown(DIK_A) && 
-						(g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL)))
+					if (g_pInput->KeyDown(DIK_A) &&
+						(g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL)))
 					{
 						// CTRL+A누르면 암거도 안 찍는다.
 					}
@@ -19929,7 +19160,7 @@ MTopView::DrawImageObject(POINT* pPoint, MImageObject* pImageObject)
 
 /*
 #ifdef OUTPUT_DEBUG
-	if (g_pDXInput->KeyDown(DIK_RCONTROL))
+	if (g_pInput->KeyDown(DIK_RCONTROL))
 	{
 		static int value = 0;
 		static int step = 0;
@@ -19953,7 +19184,7 @@ MTopView::DrawImageObject(POINT* pPoint, MImageObject* pImageObject)
 			m_pSurface->BltSpriteEffect(pPoint, &m_ImageObjectSPK[ spriteID ]);
 		}
 
-		if (g_pDXInput->KeyDown(DIK_RSHIFT))
+		if (g_pInput->KeyDown(DIK_RSHIFT))
 		{
 			if (value==0 || value==64)
 			{
@@ -20236,38 +19467,6 @@ MTopView::DrawImageObject(POINT* pPoint, MImageObject* pImageObject)
 						//-------------------------------------------------------
 						// H/W 가속이 되는 경우이면...
 						//-------------------------------------------------------
-						if (CDirect3D::IsHAL())
-						{
-//							#if defined(OUTPUT_DEBUG) && defined(_DEBUG)
-//							CDirect3D::GetDevice()->SetTextureStageState( 0, D3DTSS_COLOROP, gtx_op );
-//							CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  gtx_src );
-//							CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, gtx_dest );	
-//							#endif
-//							
-//							DRAW_TEXTURE_SPRITEPAL_LOCKED(pPoint->x, pPoint->y, 
-//								sprite, m_pAlphaEffectTextureManager, fid )//m_EffectAlphaPPK[fid])
-//								
-//							#ifdef OUTPUT_DEBUG
-//								// 원래대로
-//							CDirect3D::GetDevice()->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE);					
-//							CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  D3DBLEND_SRCALPHA );
-//							CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA );   
-//							#endif
-							
-							
-							//------------------------------------------------
-							// LightFilter를 추가한다.
-							//------------------------------------------------
-							AddLightFilter3D( pPoint->x + TILE_X_HALF, 
-								pPoint->y + TILE_Y_HALF, 
-								Frame.GetLight(),			// 빛의 밝기
-								false);		// false = screen좌표
-							
-						}
-						//-------------------------------------------------------
-						// 2D 출력
-						//-------------------------------------------------------
-						else
 						{
 //							DRAW_ALPHASPRITEPAL(pPoint, sprite, m_EffectAlphaSPK, m_EffectAlphaPPK[fid])//, m_EffectAlphaSPKI, m_EffectAlphaSPKFile)					
 								
@@ -20312,37 +19511,6 @@ MTopView::DrawImageObject(POINT* pPoint, MImageObject* pImageObject)
 							//-------------------------------------------------------
 							// H/W 가속이 되는 경우이면...
 							//-------------------------------------------------------
-							if (CDirect3D::IsHAL())
-							{
-								// screen test
-//								CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  D3DBLEND_ONE );
-//								CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, D3DBLEND_ONE );									
-//								
-//								#ifdef OUTPUT_DEBUG
-//								CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  gtx_src );
-//								CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, gtx_dest );									
-//								#endif
-//								
-//								DRAW_TEXTURE_SPRITEPAL_LOCKED(pPoint->x, pPoint->y, 
-//									sprite, m_pScreenEffectTextureManager, fid ) //m_EffectScreenPPK[fid])
-//									
-//									// 원래대로
-//									CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  D3DBLEND_SRCALPHA );
-//								CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA );   
-								
-								//------------------------------------------------
-								// LightFilter를 추가한다.
-								//------------------------------------------------
-								AddLightFilter3D( pPoint->x + TILE_X_HALF, 
-									pPoint->y + TILE_Y_HALF, 
-									Frame.GetLight(),			// 빛의 밝기
-									false);		// false = screen좌표
-								
-							}
-							//-------------------------------------------------------
-							// H/W 가속이 안되는 경우이면...
-							//-------------------------------------------------------
-							else
 							{
 //								DRAW_NORMALSPRITEPAL_EFFECT(pPoint, 
 //									sprite, 
@@ -20977,38 +20145,6 @@ MTopView::DrawAttachEffect(POINT* pPoint, ATTACHEFFECT_LIST::const_iterator iEff
 									//-------------------------------------------------------
 									// H/W 가속이 되는 경우이면...
 									//-------------------------------------------------------
-									if (CDirect3D::IsHAL())
-									{
-//										#if defined(OUTPUT_DEBUG) && defined(_DEBUG)
-//											CDirect3D::GetDevice()->SetTextureStageState( 0, D3DTSS_COLOROP, gtx_op );
-//											CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  gtx_src );
-//											CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, gtx_dest );	
-//										#endif
-//							
-//										DRAW_TEXTURE_SPRITEPAL_LOCKED(pointTemp.x, pointTemp.y, 
-//																	sprite, m_pAlphaEffectTextureManager, pairFrameID ) //m_EffectAlphaPPK[pairFrameID])
-//
-//										#ifdef OUTPUT_DEBUG
-//											// 원래대로
-//											CDirect3D::GetDevice()->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE);					
-//											CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  D3DBLEND_SRCALPHA );
-//											CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA );   
-//										#endif
-							
-
-										//------------------------------------------------
-										// LightFilter를 추가한다.
-										//------------------------------------------------
-										AddLightFilter3D( pPoint->x + TILE_X_HALF, 
-														pPoint->y + TILE_Y_HALF, 
-														Frame.GetLight(),			// 빛의 밝기
-														false);		// false = screen좌표
-									
-									}
-									//-------------------------------------------------------
-									// H/W 가속이 안되는 경우이면...
-									//-------------------------------------------------------
-									else
 									{
 //										DRAW_ALPHASPRITEPAL(&pointTemp, 
 //															sprite, 
@@ -21053,38 +20189,6 @@ MTopView::DrawAttachEffect(POINT* pPoint, ATTACHEFFECT_LIST::const_iterator iEff
 							//-------------------------------------------------------
 							// H/W 가속이 되는 경우이면...
 							//-------------------------------------------------------
-							if (CDirect3D::IsHAL())
-							{
-//								#if defined(OUTPUT_DEBUG) && defined(_DEBUG)
-//									CDirect3D::GetDevice()->SetTextureStageState( 0, D3DTSS_COLOROP, gtx_op );
-//									CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  gtx_src );
-//									CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, gtx_dest );	
-//								#endif
-//					
-//								DRAW_TEXTURE_SPRITEPAL_LOCKED(pointTemp.x, pointTemp.y, 
-//															sprite, m_pAlphaEffectTextureManager, frameID ) //m_EffectAlphaPPK[frameID])
-//
-//								#ifdef OUTPUT_DEBUG
-//									// 원래대로
-//									CDirect3D::GetDevice()->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE);					
-//									CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  D3DBLEND_SRCALPHA );
-//									CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA );   
-//								#endif
-					
-
-								//------------------------------------------------
-								// LightFilter를 추가한다.
-								//------------------------------------------------
-								AddLightFilter3D( pPoint->x + TILE_X_HALF, 
-												pPoint->y + TILE_Y_HALF, 
-												Frame.GetLight(),			// 빛의 밝기
-												false);		// false = screen좌표
-							
-							}
-							//-------------------------------------------------------
-							// H/W 가속이 안되는 경우이면...
-							//-------------------------------------------------------
-							else
 							{
 								DRAW_ALPHASPRITEPAL(&pointTemp, 
 													sprite, 
@@ -21149,38 +20253,6 @@ MTopView::DrawAttachEffect(POINT* pPoint, ATTACHEFFECT_LIST::const_iterator iEff
 									//-------------------------------------------------------
 									// H/W 가속이 되는 경우이면...
 									//-------------------------------------------------------
-									if (CDirect3D::IsHAL())
-									{
-//										#if defined(OUTPUT_DEBUG) && defined(_DEBUG)
-//											CDirect3D::GetDevice()->SetTextureStageState( 0, D3DTSS_COLOROP, gtx_op );
-//											CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  gtx_src );
-//											CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, gtx_dest );	
-//										#endif
-//							
-//										DRAW_TEXTURE_SPRITEPAL_LOCKED(pointTemp.x, pointTemp.y, 
-//																	sprite, m_pAlphaEffectTextureManager, pairFrameID ) //m_EffectAlphaPPK[pairFrameID])
-//
-//										#ifdef OUTPUT_DEBUG
-//											// 원래대로
-//											CDirect3D::GetDevice()->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE);					
-//											CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  D3DBLEND_SRCALPHA );
-//											CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA );   
-//										#endif
-							
-
-										//------------------------------------------------
-										// LightFilter를 추가한다.
-										//------------------------------------------------
-										AddLightFilter3D( pPoint->x + TILE_X_HALF, 
-														pPoint->y + TILE_Y_HALF,
-														Frame.GetLight(),			// 빛의 밝기
-														false);		// false = screen좌표
-									
-									}
-									//-------------------------------------------------------
-									// H/W 가속이 안되는 경우이면...
-									//-------------------------------------------------------
-									else
 									{
 //										DRAW_ALPHASPRITEPAL(&pointTemp, 
 //															sprite, 
@@ -21275,37 +20347,6 @@ MTopView::DrawAttachEffect(POINT* pPoint, ATTACHEFFECT_LIST::const_iterator iEff
 							//-------------------------------------------------------
 							// H/W 가속이 되는 경우이면...
 							//-------------------------------------------------------
-							if (CDirect3D::IsHAL())
-							{
-//								// screen test
-//								CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  D3DBLEND_ONE );
-//								CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, D3DBLEND_ONE );									
-//
-//							#ifdef OUTPUT_DEBUG
-//								CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  gtx_src );
-//								CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, gtx_dest );									
-//							#endif
-//					
-//								DRAW_TEXTURE_SPRITEPAL_LOCKED(pointTemp.x, pointTemp.y, 
-//															sprite, m_pScreenEffectTextureManager, frameID ) // m_EffectScreenPPK[frameID])
-//
-//								// 원래대로
-//								CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  D3DBLEND_SRCALPHA );
-//								CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA );   
-					
-								//------------------------------------------------
-								// LightFilter를 추가한다.
-								//------------------------------------------------
-								AddLightFilter3D( pPoint->x + TILE_X_HALF, 
-												pPoint->y + TILE_Y_HALF, 
-												Frame.GetLight(),			// 빛의 밝기
-												false);		// false = screen좌표
-							
-							}
-							//-------------------------------------------------------
-							// H/W 가속이 안되는 경우이면...
-							//-------------------------------------------------------
-							else
 							{
 								DRAW_NORMALSPRITEPAL_EFFECT(&pointTemp, 
 													sprite, 
@@ -21383,37 +20424,6 @@ MTopView::DrawAttachEffect(POINT* pPoint, ATTACHEFFECT_LIST::const_iterator iEff
 									//-------------------------------------------------------
 									// H/W 가속이 되는 경우이면...
 									//-------------------------------------------------------
-									if (CDirect3D::IsHAL())
-									{
-//										// screen test
-//										CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  D3DBLEND_ONE );
-//										CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, D3DBLEND_ONE );									
-//
-//									#ifdef OUTPUT_DEBUG
-//										CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  gtx_src );
-//										CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, gtx_dest );									
-//									#endif
-//							
-//										DRAW_TEXTURE_SPRITEPAL_LOCKED(pointTemp.x, pointTemp.y, 
-//																	sprite, m_pScreenEffectTextureManager, pairFrameID )//m_EffectScreenPPK[pairFrameID])
-//
-//										// 원래대로
-//										CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  D3DBLEND_SRCALPHA );
-//										CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA );   
-							
-										//------------------------------------------------
-										// LightFilter를 추가한다.
-										//------------------------------------------------
-										AddLightFilter3D( pPoint->x + TILE_X_HALF, 
-														pPoint->y + TILE_Y_HALF, 
-														Frame.GetLight(),			// 빛의 밝기
-														false);		// false = screen좌표
-									
-									}
-									//-------------------------------------------------------
-									// H/W 가속이 안되는 경우이면...
-									//-------------------------------------------------------
-									else
 									{
 										DRAW_NORMALSPRITEPAL_EFFECT(&pointTemp, 
 															sprite, 
@@ -22092,50 +21102,6 @@ MTopView::DrawEffect(POINT* pPoint, MEffect* pEffect, bool bSelectable)
 				//-------------------------------------------------------
 				// H/W 가속이 되는 경우이면...
 				//-------------------------------------------------------
-				if (CDirect3D::IsHAL())
-				{
-//					#if defined(OUTPUT_DEBUG) && defined(_DEBUG)
-//						CDirect3D::GetDevice()->SetTextureStageState( 0, D3DTSS_COLOROP, gtx_op );
-//						CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  gtx_src );
-//						CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, gtx_dest );	
-//					#endif
-//					
-//					DRAW_TEXTURE_SPRITEPAL_LOCKED(point.x, point.y, spriteID, m_pAlphaEffectTextureManager, pEffect->GetFrameID() ) //m_EffectAlphaPPK[pEffect->GetFrameID()])
-//
-//					#ifdef OUTPUT_DEBUG
-//						// 원래대로
-//						CDirect3D::GetDevice()->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE);					
-//						CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  D3DBLEND_SRCALPHA );
-//						CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA );   
-//					#endif
-					
-					//---------------------------------------- 		
-					// 이펙트 선택 사각형 영역 설정
-					//---------------------------------------- 	
-//					if (bSelectable)
-//					{
-//						RECT rect;
-//						rect.left	= point.x;
-//						rect.top	= point.y;
-//						rect.right	= rect.left + m_pAlphaEffectTextureManager->GetSpriteWidth(spriteID);
-//						rect.bottom = rect.top + m_pAlphaEffectTextureManager->GetSpriteHeight(spriteID);
-//
-//						pEffect->SetScreenRect( &rect );							
-//					}
-
-					//------------------------------------------------
-					// LightFilter를 추가한다.
-					//------------------------------------------------
-					AddLightFilter3D( pPoint->x + TILE_X_HALF, 
-									pPoint->y + TILE_Y_HALF, 
-									Frame.GetLight(),			// 빛의 밝기
-									false);	// false = screen좌표					
-				
-				}
-				//-------------------------------------------------------
-				// H/W 가속이 안되는 경우이면...
-				//-------------------------------------------------------
-				else
 				{
 //					DRAW_ALPHASPRITEPAL(&point, spriteID, m_EffectAlphaSPK, m_EffectAlphaPPK[pEffect->GetFrameID()])//, m_EffectAlphaSPKI, m_EffectAlphaSPKFile)
 
@@ -22206,50 +21172,6 @@ MTopView::DrawEffect(POINT* pPoint, MEffect* pEffect, bool bSelectable)
 				//-------------------------------------------------------
 				// H/W 가속이 되는 경우이면...
 				//-------------------------------------------------------
-				if (CDirect3D::IsHAL())
-				{
-					// screen test
-//					CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  D3DBLEND_ONE );
-//					CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, D3DBLEND_ONE );	
-//
-//				#ifdef OUTPUT_DEBUG
-//					CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  gtx_src );
-//					CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, gtx_dest );									
-//				#endif
-//					
-//					DRAW_TEXTURE_SPRITEPAL_LOCKED(point.x, point.y, spriteID, m_pScreenEffectTextureManager, pEffect->GetFrameID() ) //m_EffectScreenPPK[pEffect->GetFrameID()])
-//
-//					// 원래대로
-//					CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_SRCBLEND,  D3DBLEND_SRCALPHA );
-//					CDirect3D::GetDevice()->SetRenderState( D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA );   
-					
-					//---------------------------------------- 		
-					// 이펙트 선택 사각형 영역 설정
-					//---------------------------------------- 	
-//					if (bSelectable)
-//					{
-//						RECT rect;
-//						rect.left	= point.x;
-//						rect.top	= point.y;
-//						rect.right	= rect.left + m_pScreenEffectTextureManager->GetSpriteWidth(spriteID);
-//						rect.bottom = rect.top + m_pScreenEffectTextureManager->GetSpriteHeight(spriteID);
-//
-//						pEffect->SetScreenRect( &rect );							
-//					}
-
-					//------------------------------------------------
-					// LightFilter를 추가한다.
-					//------------------------------------------------
-					AddLightFilter3D( pPoint->x + TILE_X_HALF, 
-									pPoint->y + TILE_Y_HALF, 
-									Frame.GetLight(),			// 빛의 밝기
-									false);	// false = screen좌표					
-				
-				}
-				//-------------------------------------------------------
-				// H/W 가속이 안되는 경우이면...
-				//-------------------------------------------------------
-				else
 				{
 //					DRAW_NORMALSPRITEPAL_EFFECT(&point, 
 //										spriteID, 
@@ -22310,23 +21232,6 @@ MTopView::DrawEffect(POINT* pPoint, MEffect* pEffect, bool bSelectable)
 				//-------------------------------------------------------
 				// H/W 가속이 되는 경우이면...
 				//-------------------------------------------------------
-				if (CDirect3D::IsHAL())
-				{
-//					DRAW_TEXTURE_SPRITE_LOCKED(point.x, point.y, spriteID, m_pEffectShadowManager)		
-
-					//------------------------------------------------
-					// LightFilter를 추가한다.
-					//------------------------------------------------
-					AddLightFilter3D( pPoint->x + TILE_X_HALF, 
-									pPoint->y + TILE_Y_HALF, 
-									Frame.GetLight(),			// 빛의 밝기
-									false);	// false = screen좌표					
-				
-				}
-				//-------------------------------------------------------
-				// H/W 가속이 안되는 경우이면...
-				//-------------------------------------------------------
-				else
 				{
 //					CShadowSprite* pSprite = &m_EffectShadowSPK[spriteID];
 //
@@ -22560,7 +21465,7 @@ MTopView::DrawCreatureName(POINT* pPoint, MCreature* pCreature)
 
 	int yPoint = DrawChatString(&point, 
 								pCreature, 
-								RGB_WHITE,	//CDirectDraw::Color(31,31,31),
+								RGB_WHITE,	//CFrameBuffer::Color(31,31,31),
 								FLAG_DRAWTEXT_OUTLINE);
 
 #if __CONTENTS(__CONTRIBUTE_SYSTEM)
@@ -22752,7 +21657,7 @@ MTopView::DrawCreatureName(POINT* pPoint, MCreature* pCreature)
 	//-----------------------------------------------------
 	else if (pCreature->GetCompetence()==0)
 	{
-		color	= CDirectDraw::Color( 31, 23, 3 );	// 금색?
+		color	= CFrameBuffer::Color( 31, 23, 3 );	// 금색?
 		font	= FONTID_NPC_NAME;
 	}
 	//-----------------------------------------------------
@@ -23095,8 +22000,8 @@ MTopView::DrawCreatureName(POINT* pPoint, MCreature* pCreature)
 			int maxHP			= pCreature->GetMAX_HP();
 			
 #ifdef OUTPUT_DEBUG
-			if (g_pDXInput->KeyDown(DIK_H) && 
-				(g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL)))
+			if (g_pInput->KeyDown(DIK_H) &&
+				(g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL)))
 			{
 				char str[128];
 				sprintf(str, "HP=%d/%d", currentHP, maxHP);
@@ -23213,7 +22118,7 @@ MTopView::DrawCreatureName(POINT* pPoint, MCreature* pCreature)
 				{
 					// 불투명한 HP bar를 출력할때
 					static WORD notTransHPBar 
-						= CDirectDraw::Color(g_pClientConfig->COLOR_HP_BAR_R>>1,
+						= CFrameBuffer::Color(g_pClientConfig->COLOR_HP_BAR_R>>1,
 						g_pClientConfig->COLOR_HP_BAR_G>>1,
 						g_pClientConfig->COLOR_HP_BAR_B>>1);
 					
@@ -23231,7 +22136,7 @@ MTopView::DrawCreatureName(POINT* pPoint, MCreature* pCreature)
 			//		{
 			//			WORD temp_color;
 			//			temp_color = CIndexSprite::ColorSet[MItem::GetQuestItemColorset()][15];
-			//			color  = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+			//			color  = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 			//		}
 			// 2004, 10, 28, sobeit add end
 			//-----------------------------------------------------
@@ -23262,12 +22167,12 @@ MTopView::DrawCreatureName(POINT* pPoint, MCreature* pCreature)
 					{
 					case NicknameInfo::NICK_BUILT_IN:
 						color = RGB_YELLOW;
-						bgColor = CDirectDraw::Color(255,0,0);
+						bgColor = CFrameBuffer::Color(255,0,0);
 						
 						break;
 					case NicknameInfo::NICK_QUEST:
 						color = RGB(150,150,150);
-						bgColor = CDirectDraw::Color(0,0,255);
+						bgColor = CFrameBuffer::Color(0,0,255);
 						break;
 					case NicknameInfo::NICK_FORCED:
 					case NicknameInfo::NICK_CUSTOM_FORCED:
@@ -23275,11 +22180,11 @@ MTopView::DrawCreatureName(POINT* pPoint, MCreature* pCreature)
 						break;
 					case NicknameInfo::NICK_CUSTOM:
 						color = RGB(50,170,230);
-						//	bgColor = CDirectDraw::Color(255,0,0);
+						//	bgColor = CFrameBuffer::Color(255,0,0);
 						break;
 					case NicknameInfo::NICK_QUEST_2:
 						color = RGB(0,255,128);
-						bgColor = CDirectDraw::Color(0,128,255);
+						bgColor = CFrameBuffer::Color(0,128,255);
 						break;
 					default:
 						color = RGB_YELLOW;
@@ -23452,7 +22357,7 @@ MTopView::DrawCreatureNameOverText(POINT* pPoint, MCreature* pCreature)
 	POINT point = *pPoint;
 	int yPoint = DrawChatString(&point, 
 								pCreature, 
-								RGB_WHITE,	//CDirectDraw::Color(31,31,31),
+								RGB_WHITE,	//CFrameBuffer::Color(31,31,31),
 								FLAG_DRAWTEXT_OUTLINE);
 	int yPoint_20 = yPoint - 23;	// g_pClientConfig->FONT_HEIGHT
 
@@ -23722,7 +22627,7 @@ MTopView::DrawCreatureMyName()
 
 		color = m_ColorNameAlignment[alignment];
 		POINT TempPoint = {g_pPlayer->GetPixelX() - m_FirstZonePixel.x , g_pPlayer->GetPixelY() - g_pPlayer->GetHeight() - m_FirstZonePixel.y};
-		const int firstY = DrawChatString(&TempPoint, g_pPlayer, g_pPlayer->GetChatColor());//CDirectDraw::Color(26,26,26));		
+		const int firstY = DrawChatString(&TempPoint, g_pPlayer, g_pPlayer->GetChatColor());//CFrameBuffer::Color(26,26,26));
 
 		int yPoint = firstY/*g_pPlayer->GetPixelY() - g_pPlayer->GetHeight() - m_FirstZonePixel.y*/;
 		int rectLeft, rectRight, rectTop, rectBottom;
@@ -23811,8 +22716,8 @@ MTopView::DrawCreatureMyName()
 		int maxHP			= g_pPlayer->GetMAX_HP();
 
 		#ifdef OUTPUT_DEBUG
-			if (g_pDXInput->KeyDown(DIK_H) && 
-				(g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL)))
+			if (g_pInput->KeyDown(DIK_H) &&
+				(g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL)))
 			{
 				char str[128];
 				sprintf(str, "HP=%d/%d", currentHP, maxHP);
@@ -23920,7 +22825,7 @@ MTopView::DrawCreatureMyName()
 			{
 				// 불투명한 HP bar를 출력할때
 				static WORD notTransHPBar 
-					= CDirectDraw::Color(g_pClientConfig->COLOR_HP_BAR_R>>1,
+					= CFrameBuffer::Color(g_pClientConfig->COLOR_HP_BAR_R>>1,
 											g_pClientConfig->COLOR_HP_BAR_G>>1,
 											g_pClientConfig->COLOR_HP_BAR_B>>1);
 
@@ -23959,12 +22864,12 @@ MTopView::DrawCreatureMyName()
 				{
 				case NicknameInfo::NICK_BUILT_IN:
 					color = RGB_YELLOW;
-					bgColor = CDirectDraw::Color(255,0,0);
+					bgColor = CFrameBuffer::Color(255,0,0);
 
 					break;
 				case NicknameInfo::NICK_QUEST:
 					color = RGB(150,150,150);
-					bgColor = CDirectDraw::Color(0,0,255);
+					bgColor = CFrameBuffer::Color(0,0,255);
 					break;
 				case NicknameInfo::NICK_FORCED:
 				case NicknameInfo::NICK_CUSTOM_FORCED:
@@ -23972,11 +22877,11 @@ MTopView::DrawCreatureMyName()
 					break;
 				case NicknameInfo::NICK_CUSTOM:
 					color = RGB(50,170,230);
-				//	bgColor = CDirectDraw::Color(255,0,0);
+				//	bgColor = CFrameBuffer::Color(255,0,0);
 					break;
 				case NicknameInfo::NICK_QUEST_2:
 					color = RGB(0,255,128);
-					bgColor = CDirectDraw::Color(0,128,255);
+					bgColor = CFrameBuffer::Color(0,128,255);
 					break;
 				default:
 					color = RGB_YELLOW;
@@ -24135,7 +23040,7 @@ MTopView::ExcuteLostChildPrologue(void *pVoid)
 //				g_pMP3->Open( "Data\\Music\\blood.wav" );
 
 
-			if( g_DXSound.IsInit() )
+			if( g_SoundEffects.IsInit() )
 			{
 // 				if( g_pOGG != NULL )
 // 					g_pOGG->streamClose();
@@ -24321,7 +23226,7 @@ MTopView::ExcuteAdvancementQuestEnding(void *pVoid)
 //				g_pMP3->Open( "Data\\Music\\blood.wav" );
 
 
-			if( g_DXSound.IsInit() )
+			if( g_SoundEffects.IsInit() )
 			{
 // 				if( g_pOGG != NULL )
 // 					g_pOGG->streamClose();
@@ -24480,7 +23385,7 @@ MTopView::ExcuteOustersFinEvent()
 */
 //			if(!m_pSurface->Lock()) return;
 
-			CDirectDrawSurface *pSurface = g_pEventManager->GetEventBackground((EVENTBACKGROUND_ID)event->parameter4);
+			CPixelSurface *pSurface = g_pEventManager->GetEventBackground((EVENTBACKGROUND_ID)event->parameter4);
 
 			m_pSurface->BltNoColorkey(&p, pSurface, &r);
 				
@@ -24533,7 +23438,7 @@ MTopView::ExcuteOustersFinEvent()
 //				g_pMP3->Open( "Data\\Music\\blood.wav" );
 
 
-			if( g_DXSound.IsInit() )
+			if( g_SoundEffects.IsInit() )
 			{
 // 				if( g_pOGG != NULL )
 // 					g_pOGG->streamClose();

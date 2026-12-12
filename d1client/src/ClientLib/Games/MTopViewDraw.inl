@@ -80,42 +80,10 @@
 //----------------------------------------------------------------------
 // DRAW_TEXTURE_SPRITE
 //----------------------------------------------------------------------
-#define DRAW_TEXTURE_SPRITE(x, y, spriteID, pTextureManager)					\
-		{																		\
-			CSpriteSurface* pSurface = pTextureManager->GetTexture(spriteID);	\
-																				\
-			if (pSurface!=NULL)													\
-			{																	\
-				if (CDirect3D::GetDevice()->BeginScene()==D3D_OK)				\
-				{																\
-					CDirect3D::GetDevice()->SetTexture(0, pSurface->GetSurface());	\
-																				\
-					RECT rect =													\
-					{															\
-						x,														\
-						y,														\
-						x + pTextureManager->GetWidth(spriteID),				\
-						y + pTextureManager->GetHeight(spriteID)				\
-					};															\
-																				\
-					m_TextureEffect.DrawEffect2D( &rect );						\
-																				\
-					CDirect3D::GetDevice()->EndScene();							\
-																				\
-					CDirect3D::GetDevice()->SetTexture(0, NULL);				\
-				}																\
-			}																	\
-		}
 
 //----------------------------------------------------------------------
 // DRAW_TEXTURE_SPRITE_LOCKED
 //----------------------------------------------------------------------
-#define DRAW_TEXTURE_SPRITE_LOCKED(x, y, spriteID, pTextureManager)				\
-			m_pSurface->Unlock();												\
-																				\
-			DRAW_TEXTURE_SPRITE(x, y, spriteID, pTextureManager)				\
-																				\
-			m_pSurface->Lock();
 
 ////----------------------------------------------------------------------
 //// DRAW_TEXTURE_SPRITE
@@ -160,17 +128,6 @@
 //----------------------------------------------------------------------
 // DRAW_TEXTURE_SURFACE
 //----------------------------------------------------------------------
-#define	DRAW_TEXTURE_SURFACE( pTextureSurface, pRect )							\
-			if (CDirect3D::GetDevice()->BeginScene()==D3D_OK)					\
-			{																	\
-				CDirect3D::GetDevice()->SetTexture(0, pTextureSurface->GetSurface());	\
-																				\
-				m_TextureEffect.DrawEffect2D( pRect );							\
-																				\
-				CDirect3D::GetDevice()->EndScene();								\
-																				\
-				CDirect3D::GetDevice()->SetTexture(0, NULL);					\
-			}
 
 //----------------------------------------------------------------------
 // GET_EFFECTSPRITETYPE_xxxxx
@@ -332,7 +289,7 @@
 #define DRAW_ALPHA_BOX_2D( rect, boxColor )						\
 		if (boxColor==0)										\
 		{														\
-			if (CDirectDraw::Is565())							\
+			if (CFrameBuffer::Is565())							\
 			{													\
 				m_pSurface->GammaBox565(&rect, 15);				\
 			}													\

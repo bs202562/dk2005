@@ -9,7 +9,7 @@
 #include "Client_PCH.h"
 #include "GCMorph1.h"
 #include "ClientDef.h"
-#include "CDirectSound.h"
+#include "SoundEffects.h"
 #include "MQuickSlot.h"
 #include "SkillDef.h"
 
@@ -33,7 +33,7 @@ void GCMorph1Handler::execute ( GCMorph1 * pPacket , Player * pPlayer )
 	//-----------------------------------------------------------
 	// Sound를 출력하지 않는다.
 	//-----------------------------------------------------------
-	g_DXSound.SetMute();
+	g_SoundEffects.SetMute();
 
 	//-----------------------------------------------------------
 	// ID가 다르면.. ID를 바꿔야 한다.
@@ -191,7 +191,7 @@ void GCMorph1Handler::execute ( GCMorph1 * pPacket , Player * pPlayer )
 	//-----------------------------------------------------------
 	// Sound를 출력할 수 있게 한다.
 	//-----------------------------------------------------------
-	g_DXSound.UnSetMute();
+	g_SoundEffects.UnSetMute();
 
 
 #endif

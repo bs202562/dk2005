@@ -414,9 +414,9 @@ void Base::InitSurface(CSpriteSurface *surface)
 	//g_pUserInformation->IsResolution1024
 
 
-	bool ret = m_DDSurface_offscreen.InitOffsurface(g_pUserInformation->iResolution_x, g_pUserInformation->iResolution_y, DDSCAPS_SYSTEMMEMORY);
+	bool ret = m_DDSurface_offscreen.InitOffsurface(g_pUserInformation->iResolution_x, g_pUserInformation->iResolution_y);
 
-	//bool ret = m_DDSurface_offscreen.InitOffsurface(RESOLUTION_X, RESOLUTION_Y, DDSCAPS_SYSTEMMEMORY);
+	//bool ret = m_DDSurface_offscreen.InitOffsurface(RESOLUTION_X, RESOLUTION_Y);
 
 
 	if (!ret)

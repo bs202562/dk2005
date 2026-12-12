@@ -50,7 +50,7 @@ MGuildMarkManager::MGuildMarkManager(const char* pGuildMarkSPKFilename,
 
 	m_GuildMarks.LoadFromFileRunning(pGuildMarkSPKFilename);
 
-//	m_GradeMarks.Init(GRADE_MARK_MAX<<2, CDirectDraw::Is565());
+//	m_GradeMarks.Init(GRADE_MARK_MAX<<2, CFrameBuffer::Is565());
 	m_GradeMarks[RACE_SLAYER].LoadFromFileRunning(pSlayerGradeMarkSPKFilename);
 	m_GradeMarks[RACE_VAMPIRE].LoadFromFileRunning(pVampireGradeMarkSPKFilename);
 	m_GradeMarks[RACE_OUSTERS].LoadFromFileRunning(pOustersGradeMarkSPKFilename);
@@ -119,7 +119,7 @@ MGuildMarkManager::CreateGuildMark(WORD guildID, const char* pFilename)
 	//-----------------------------------------------------
 	// pFilename을 Surface에 load한다.
 	//-----------------------------------------------------
-	CDirectDrawSurface bmpSurface;
+	CPixelSurface bmpSurface;
 	if (!LoadImageToSurface(pFilename, bmpSurface))
 	{
 		return false;
@@ -128,8 +128,8 @@ MGuildMarkManager::CreateGuildMark(WORD guildID, const char* pFilename)
 	const POINT bigSize = { 40, 40 };
 	const POINT smallSize = { 20, 20 };
 	
-	CDirectDrawSurface surface;
-	surface.InitOffsurface( bigSize.x, bigSize.y, DDSCAPS_SYSTEMMEMORY );
+	CPixelSurface surface;
+	surface.InitOffsurface( bigSize.x, bigSize.y );
 		
 	RECT destBigRect = { 0, 0, bigSize.x, bigSize.y };
 	RECT destSmallRect = { 0, 0, smallSize.x, smallSize.y };
@@ -140,7 +140,7 @@ MGuildMarkManager::CreateGuildMark(WORD guildID, const char* pFilename)
 	CSprite* pSprite = NULL;
 	CSprite* pSpriteSmall = NULL;
 
-	if (CDirectDraw::Is565())
+	if (CFrameBuffer::Is565())
 	{
 		pSprite = new CSprite565;
 		pSpriteSmall = new CSprite565;
@@ -358,7 +358,7 @@ MGuildMarkManager::LoadGuildMark(WORD guildID)
 				CSprite* pSprite = NULL;
 				CSprite* pSpriteSmall = NULL;
 
-				if (CDirectDraw::Is565())
+				if (CFrameBuffer::Is565())
 				{
 					pSprite = new CSprite565;
 					pSpriteSmall = new CSprite565;
@@ -873,7 +873,7 @@ MGuildMarkManager::CreateGuildMark(const char* pFilename, CSprite *&pSprite, CSp
 	//-----------------------------------------------------
 	// pFilename을 Surface에 load한다.
 	//-----------------------------------------------------
-	CDirectDrawSurface bmpSurface;
+	CPixelSurface bmpSurface;
 	if (!LoadImageToSurface(pFilename, bmpSurface))
 	{
 		return false;
@@ -882,8 +882,8 @@ MGuildMarkManager::CreateGuildMark(const char* pFilename, CSprite *&pSprite, CSp
 	const POINT bigSize = { 40, 40 };
 	const POINT smallSize = { 20, 20 };
 	
-	CDirectDrawSurface surface;
-	surface.InitOffsurface( bigSize.x, bigSize.y, DDSCAPS_SYSTEMMEMORY );
+	CPixelSurface surface;
+	surface.InitOffsurface( bigSize.x, bigSize.y );
 		
 	RECT destBigRect = { 0, 0, bigSize.x, bigSize.y };
 	RECT destSmallRect = { 0, 0, smallSize.x, smallSize.y };
@@ -891,7 +891,7 @@ MGuildMarkManager::CreateGuildMark(const char* pFilename, CSprite *&pSprite, CSp
 	//-----------------------------------------------------
 	// CSprite생성
 	//-----------------------------------------------------
-	if (CDirectDraw::Is565())
+	if (CFrameBuffer::Is565())
 	{
 		pSprite = new CSprite565;
 		pSpriteSmall = new CSprite565;

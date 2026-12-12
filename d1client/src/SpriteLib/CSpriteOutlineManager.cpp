@@ -807,7 +807,7 @@ CSpriteOutlineManager::BltDarkness(WORD* pSurface, WORD Pitch, WORD color, BYTE 
 			// 색깔인 경우
 			else if (m_ppPixelInfo[i][j] == PIXELTYPE_COLOR)
 			{
-				*pSurfaceTemp = (m_ppColorInfo[i][j] >> DarkBits) & CDirectDraw::s_wMASK_SHIFT[DarkBits];				
+				*pSurfaceTemp = (m_ppColorInfo[i][j] >> DarkBits) & CFrameBuffer::s_wMASK_SHIFT[DarkBits];
 			}
 			// 끝까지 투명색인 경우
 			else if (m_ppPixelInfo[i][j]==PIXELTYPE_TRANSEND)
@@ -880,7 +880,7 @@ CSpriteOutlineManager::BltDarknessClip(WORD* pSurface, WORD Pitch, WORD color, B
 			// 색깔인 경우
 			else if (m_ppPixelInfo[i][j] == PIXELTYPE_COLOR)
 			{
-				*pSurfaceTemp = (m_ppColorInfo[i][j] >> DarkBits) & CDirectDraw::s_wMASK_SHIFT[DarkBits];
+				*pSurfaceTemp = (m_ppColorInfo[i][j] >> DarkBits) & CFrameBuffer::s_wMASK_SHIFT[DarkBits];
 			}
 			// 끝까지 투명색인 경우
 			else if (m_ppPixelInfo[i][j]==PIXELTYPE_TRANSEND)

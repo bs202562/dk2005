@@ -297,7 +297,7 @@ ExecuteLogout()
 #ifdef __USE_MP3__
 				g_pMP3->Stop();
 #else
-				if( g_DXSound.IsInit() )
+				if( g_SoundEffects.IsInit() )
 					BGMManager::Instance()->StopMusic();
 					//g_pOGG->streamClose();
 #endif
@@ -355,10 +355,10 @@ ExecuteLogout()
 				g_pUIDialog->PopupFreeMessageDlg( (*g_pGameStringTable)[STRING_MESSAGE_WAIT_FOR_CHARACTER_SELECT_MODE].GetString(), -1, -1, 0 );			
 				
 				g_pCGameUpdate->UpdateDraw();				
-				CDirectDraw::Flip();
+				CFrameBuffer::Flip();
 
 				g_pCGameUpdate->UpdateDraw();				
-				CDirectDraw::Flip();
+				CFrameBuffer::Flip();
 			}
 			*/
 
@@ -428,7 +428,7 @@ ExecuteLogout()
 #ifdef __USE_MP3__
 				g_pMP3->Stop();
 #else
-				if( g_DXSound.IsInit() )
+				if( g_SoundEffects.IsInit() )
 					BGMManager::Instance()->StopMusic();
 					//g_pOGG->streamClose();
 #endif
@@ -455,7 +455,7 @@ ExecuteLogout()
 // 						
 // 						g_oggfile = NULL;
 // 
-// 						if( g_DXSound.IsInit() )
+// 						if( g_SoundEffects.IsInit() )
 // 						{
 // 							g_oggfile = fopen( (*g_pMusicTable)[ musicID ].FilenameWav ,"rb");
 // 							if( g_oggfile != NULL )
@@ -618,7 +618,7 @@ PlayTitleMusic()
 // 
 // 				g_oggfile = NULL;
 // 
-// 				if( g_DXSound.IsInit() )
+// 				if( g_SoundEffects.IsInit() )
 // 				{
 // 					g_oggfile = fopen( (*g_pMusicTable)[ musicID ].FilenameWav, "rb") ;
 // 					if( g_oggfile != NULL )
@@ -642,7 +642,7 @@ PlayTitleMusic()
 #ifdef __USE_MP3__
 			g_pMP3->Stop();
 #else
-			if( g_DXSound.IsInit() )
+			if( g_SoundEffects.IsInit() )
 				BGMManager::Instance()->StopMusic();
 				//g_pOGG->streamClose();
 #endif
@@ -659,7 +659,7 @@ PlayTitleMusic()
 #ifdef __USE_MP3__
 		g_pMP3->Stop();
 #else
-		if( g_DXSound.IsInit() )
+		if( g_SoundEffects.IsInit() )
 			BGMManager::Instance()->StopMusic();
 //			g_pOGG->streamClose();
 #endif
@@ -731,7 +731,7 @@ PlayGameMusic()
 			g_pMP3->SetVolume( volume );
 			DEBUG_ADD("MP3 SetVolume3 OK");
 #else
-			if( g_DXSound.IsInit() )
+			if( g_SoundEffects.IsInit() )
 			{
 				int volume = (g_pUserOption->VolumeMusic - 15) * 250;
 
@@ -749,7 +749,7 @@ PlayGameMusic()
 #ifdef __USE_MP3__
 			g_pMP3->Stop();
 #else
-			if( g_DXSound.IsInit() )
+			if( g_SoundEffects.IsInit() )
 				BGMManager::Instance()->StopMusic();
 				//g_pOGG->streamClose();
 #endif
@@ -766,7 +766,7 @@ PlayGameMusic()
 #ifdef __USE_MP3__
 		g_pMP3->Stop();
 #else
-		if( g_DXSound.IsInit() )
+		if( g_SoundEffects.IsInit() )
 			BGMManager::Instance()->StopMusic();
 			//g_pOGG->streamClose();
 #endif
@@ -1472,7 +1472,7 @@ UIMessageManager::Execute_UI_RUN_NEWUSER_REGISTRATION(int left, int right, void*
 
 			sprintf(str, "%s\\Explorer.exe", str);
 			
-			CDirectDraw::GetDD()->RestoreDisplayMode();
+			CFrameBuffer::SetFullscreen(false);
 			if(g_pUserInformation->IsNetmarble)
 				_spawnl(_P_NOWAIT, str, "Explorer.exe", g_pClientConfig->URL_HOMEPAGE_NEW_USER_NETMARBLE.GetString(), NULL);
 			else
@@ -2365,7 +2365,7 @@ UIMessageManager::Execute_UI_CONNECT(int left, int right, void* void_ptr)
 // 			if (g_pOGG != NULL)
 // 			{
 				DEBUG_ADD("MP3 STOP13");
-				if( g_DXSound.IsInit() )
+				if( g_SoundEffects.IsInit() )
 					BGMManager::Instance()->StopMusic();
 					//g_pOGG->streamClose();
 				DEBUG_ADD("MP3 STOP13 OK");
@@ -2410,7 +2410,7 @@ UIMessageManager::Execute_UI_CONNECT(int left, int right, void* void_ptr)
 			RECT rect = { 0, 0, SURFACE_WIDTH, SURFACE_HEIGHT };
 			g_pBack->BltNoColorkey( &point, g_pLast, &rect );	
 		}
-		CDirectDraw::Flip();
+		CFrameBuffer::Flip();
 
 		// 화면에 그려주고 지우면 된당.. ㅋㅋ
 		DEBUG_ADD("close msg dlg");
@@ -3195,11 +3195,11 @@ UIMessageManager::Execute_UI_CHAT_RETURN(int left, int right, void* void_ptr)
 
 										if (value==999)
 										{
-											CDirectDraw::RestoreGammaRamp();
+											CFrameBuffer::RestoreGammaRamp();
 										}
 										else
 										{
-											CDirectDraw::SetGammaRamp( value );
+											CFrameBuffer::SetGammaRamp( value );
 										}
 									}
 									
@@ -8144,7 +8144,7 @@ UIMessageManager::Execute_UI_CHANGE_GAME_OPTION(int left, int right, void* void_
 
 			if (g_pUserOption->PlaySound)
 			{
-				g_DXSound.UnSetMute();
+				g_SoundEffects.UnSetMute();
 			}
 			else
 			{
@@ -8153,7 +8153,7 @@ UIMessageManager::Execute_UI_CHANGE_GAME_OPTION(int left, int right, void* void_
 					g_pSoundManager->Stop();
 				}
 				
-				g_DXSound.SetMute();
+				g_SoundEffects.SetMute();
 			}
 		break;
 
@@ -8176,7 +8176,7 @@ UIMessageManager::Execute_UI_CHANGE_GAME_OPTION(int left, int right, void* void_
 
 				LONG volume = value*SOUND_DEGREE + SOUND_MIN;
 
-				g_DXSound.SetVolumeLimit( volume );			
+				g_SoundEffects.SetVolumeLimit( volume );
 			}
 		break;
 
@@ -8195,14 +8195,14 @@ UIMessageManager::Execute_UI_CHANGE_GAME_OPTION(int left, int right, void* void_
 
 					DEBUG_ADD_FORMAT("Change VOLUME_MUSIC = %ld", volume);
 					
-					//LONG maxVolume = g_DXSound.GetVolumeLimit();
+					//LONG maxVolume = g_SoundEffects.GetVolumeLimit();
 
-					//g_DXSound.SetVolumeLimit( volume );
-					//g_DXSound.AddVolume( g_pDXSoundStream->GetBuffer(), 0 );
+					//g_SoundEffects.SetVolumeLimit( volume );
+					//g_SoundEffects.AddVolume( g_pDXSoundStream->GetBuffer(), 0 );
 					g_pDXSoundStream->SetVolumeLimit( volume );
 
 					// 원래의 max volume으로 돌린다.
-					//g_DXSound.SetVolumeLimit( maxVolume );
+					//g_SoundEffects.SetVolumeLimit( maxVolume );
 				}
 				else
 				{
@@ -8344,7 +8344,7 @@ UIMessageManager::Execute_UI_CHANGE_OPTION(int left, int right, void* void_ptr)
 
 			if (g_pUserOption->PlaySound)
 			{
-				g_DXSound.UnSetMute();
+				g_SoundEffects.UnSetMute();
 				g_pSystemMessage->Add((*g_pGameStringTable)[STRING_MESSAGE_EFFECTSOUND_ENABLE].GetString());
 			}
 			else
@@ -8354,7 +8354,7 @@ UIMessageManager::Execute_UI_CHANGE_OPTION(int left, int right, void* void_ptr)
 					g_pSoundManager->Stop();
 				}
 				
-				g_DXSound.SetMute();
+				g_SoundEffects.SetMute();
 				g_pSystemMessage->Add((*g_pGameStringTable)[STRING_MESSAGE_EFFECTSOUND_DISABLE].GetString());
 			}
 		break;
@@ -8396,7 +8396,7 @@ UIMessageManager::Execute_UI_CHANGE_OPTION(int left, int right, void* void_ptr)
 
 				LONG volume = value*SOUND_DEGREE + SOUND_MIN;
 
-				g_DXSound.SetVolumeLimit( volume );	
+				g_SoundEffects.SetVolumeLimit( volume );
 				
 				PlaySound(SOUND_SLAYER_BUTTON);
 			}
@@ -8416,13 +8416,13 @@ UIMessageManager::Execute_UI_CHANGE_OPTION(int left, int right, void* void_ptr)
 					/*
 					LONG volume = value*SOUND_DEGREE + SOUND_MIN;
 
-					LONG maxVolume = g_DXSound.GetVolumeLimit();
+					LONG maxVolume = g_SoundEffects.GetVolumeLimit();
 
-					g_DXSound.SetVolumeLimit( volume );
-					g_DXSound.AddVolume( g_pDXSoundStream->GetBuffer(), 0 );
+					g_SoundEffects.SetVolumeLimit( volume );
+					g_SoundEffects.AddVolume( g_pDXSoundStream->GetBuffer(), 0 );
 
 					// 원래의 max volume으로 돌린다.
-					g_DXSound.SetVolumeLimit( maxVolume );
+					g_SoundEffects.SetVolumeLimit( maxVolume );
 					*/
 //					LONG volume = value*16*257;//*SOUND_DEGREE + SOUND_MIN;
 
@@ -8433,8 +8433,8 @@ UIMessageManager::Execute_UI_CHANGE_OPTION(int left, int right, void* void_ptr)
 #ifdef __USE_MP3__
 					g_pMP3->SetVolume( volume );
 #else
-					//if( g_DXSound.IsInit() && g_pOGG != NULL )
-					if(g_DXSound.IsInit())
+					//if( g_SoundEffects.IsInit() && g_pOGG != NULL )
+					if(g_SoundEffects.IsInit())
 					{
 						//int step = (DSBVOLUME_MIN) / 16;
 						int volume = (value - 15) * 250;
@@ -8501,15 +8501,6 @@ UIMessageManager::Execute_UI_CLOSE_OPTION(int left, int right, void* void_ptr)
 
 	if (g_Mode==MODE_MAINMENU)
 	{
-		if (CDirect3D::IsHAL())
-		{
-			// 3D가속 중인데.. 가속 끄는 경우
-			if (!g_pUserOption->Use3DHAL)
-			{
-				g_Mode = MODE_CHANGE_OPTION;
-			}
-		}
-		else
 		{
 			// 3D가속 아닌데.. 가속 하는 경우
 			if (g_bEnable3DHAL && g_pUserOption->Use3DHAL)
@@ -9992,13 +9983,13 @@ UIMessageManager::Execute_UI_CLOSE_FILE_DIALOG(int left, int right, void* void_p
 			{
 				const POINT bigSize = { 55, 70 };
 				
-				CDirectDrawSurface surface;
+				CPixelSurface surface;
 
-				surface.InitOffsurface( bigSize.x, bigSize.y, DDSCAPS_SYSTEMMEMORY );
+				surface.InitOffsurface( bigSize.x, bigSize.y );
 				
 				RECT destBigRect = { 0, 0, bigSize.x, bigSize.y };
 
-				CDirectDrawSurface bmpSurface;
+				CPixelSurface bmpSurface;
 				
 				if (LoadImageToSurface(p_str, bmpSurface))
 				{
@@ -10417,7 +10408,7 @@ UIMessageManager::Execute_GO_BILING_PAGE(int left, int right, void* void_ptr)
 		
 		sprintf(str, "%s\\Explorer.exe", str);
 		
-		CDirectDraw::GetDD()->RestoreDisplayMode();
+		CFrameBuffer::SetFullscreen(false);
 		
 		_spawnl(_P_NOWAIT, str, "Explorer.exe", g_pClientConfig->URL_HOMEPAGE_BILING.GetString(), NULL);
 	}	

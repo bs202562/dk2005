@@ -66,7 +66,7 @@ void	MEventManager::AddEvent(MEvent &event)
 	{
 		const MEvent *tempEvent = GetEventByFlag(EVENTFLAG_FADE_SCREEN);
 		if(tempEvent != NULL)
-			CDirectDraw::SetAddGammaRamp((tempEvent->parameter2 >> 16) & 0xff, (tempEvent->parameter2 >> 8) & 0xff, tempEvent->parameter2 & 0xff);
+			CFrameBuffer::SetAddGammaRamp((tempEvent->parameter2 >> 16) & 0xff, (tempEvent->parameter2 >> 8) & 0xff, tempEvent->parameter2 & 0xff);
 	}
 }
 
@@ -114,9 +114,9 @@ void	MEventManager::RemoveEvent(EVENT_ID id)
 	{
 		event = GetEventByFlag(EVENTFLAG_FADE_SCREEN);
 		if(event == NULL)
-			CDirectDraw::SetAddGammaRamp();
+			CFrameBuffer::SetAddGammaRamp();
 		else
-			CDirectDraw::SetAddGammaRamp((event->parameter2 >> 16) & 0xff, (event->parameter2 >> 8) & 0xff, event->parameter2 & 0xff);
+			CFrameBuffer::SetAddGammaRamp((event->parameter2 >> 16) & 0xff, (event->parameter2 >> 8) & 0xff, event->parameter2 & 0xff);
 	}
 	DEBUG_ADD("[MEventManager] RemoveEvent OK");
 }
@@ -313,10 +313,10 @@ bool MEventManager::AssertEventBackground(EVENTBACKGROUND_ID id)
 	bool bOpen = jpg.Open(strFilename[id].c_str());
 	if(bOpen == true && jpg.GetWidth() > 0 && jpg.GetHeight() > 0 && jpg.GetHeight() > 0)
 	{
-		CDirectDrawSurface &surface = m_EventBackGround[id];
+		CPixelSurface &surface = m_EventBackGround[id];
 		const int bpp = jpg.GetBpp(), width = jpg.GetWidth(), height = jpg.GetHeight(), pitch = width*bpp;
 
-		if (surface.InitOffsurface(width, height, DDSCAPS_SYSTEMMEMORY))
+		if (surface.InitOffsurface(width, height))
 		{
 			if (surface.Lock())
 			{
@@ -342,7 +342,7 @@ bool MEventManager::AssertEventBackground(EVENTBACKGROUND_ID id)
 								BYTE g = r;
 								BYTE b = r;
 								
-								*pSurfaceTemp++ = CDirectDraw::Color(r, g, b);
+								*pSurfaceTemp++ = CFrameBuffer::Color(r, g, b);
 							}
 							
 							pData = pData + pitch;
@@ -365,7 +365,7 @@ bool MEventManager::AssertEventBackground(EVENTBACKGROUND_ID id)
 								
 								pDataTemp += bpp;
 								
-								*pSurfaceTemp++ = CDirectDraw::Color(r, g, b);
+								*pSurfaceTemp++ = CFrameBuffer::Color(r, g, b);
 							}
 							
 							pData = pData + pitch;

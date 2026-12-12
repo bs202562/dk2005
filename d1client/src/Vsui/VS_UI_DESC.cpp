@@ -205,7 +205,7 @@ void C_VS_UI_DESC::ShowDesc(int x, int y)
 		if (isTuning)
 		{
 			WORD temp_color = CIndexSprite::ColorSet[MItem::GetTuningItemColorSet()][8];
-			m_title_color = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+			m_title_color = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 		}
 #endif //__TUNING_ITEM
 

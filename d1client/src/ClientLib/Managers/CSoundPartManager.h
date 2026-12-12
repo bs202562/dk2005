@@ -7,9 +7,9 @@
 
 
 #include "CPartManager.h"
-#include <DSound.h>
+#include "SoundEffects.h"
 
-class CSoundPartManager : public CPartManager<WORD, BYTE, LPDIRECTSOUNDBUFFER> {
+class CSoundPartManager : public CPartManager<WORD, BYTE, GameSound*> {
 	public :
 		CSoundPartManager()		{}
 		~CSoundPartManager()	{ Release(); }

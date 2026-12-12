@@ -1,3 +1,4 @@
+#include "PixelSurface.h"
 /*-----------------------------------------------------------------------------
 
 	FL2.h
@@ -13,11 +14,10 @@
 
 #include "CI.h"
 #include <string>
-#include <ddraw.h>
 
-void	g_SetFL2Surface(LPDIRECTDRAWSURFACE7 surface);
+void	g_SetFL2Surface(CPixelSurface* surface);
 
-extern LPDIRECTDRAWSURFACE7	gpC_fl2_surface;
+extern CPixelSurface*	gpC_fl2_surface;
 extern HDC gh_FL2_DC;
 
 struct PrintInfo

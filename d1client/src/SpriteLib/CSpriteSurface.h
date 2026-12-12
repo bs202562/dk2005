@@ -1,11 +1,11 @@
 //----------------------------------------------------------------------
-// CDirectDrawSurface.h
+// CPixelSurface.h
 //----------------------------------------------------------------------
 //
 //
 // 5:6:5 와  5:5:5의 차이는 
 // Bit Mask에 의해 처리되는 부분에서 발생하는데
-// CDirectDraw class의 InitMask()에서 Video Card에 맞는
+// CFrameBuffer class의 InitMask()에서 Video Card에 맞는
 // 적절한 Mask를 생성하므로 그냥~ CDirectDraw의 Mask를 사용하면 된다.
 //
 //
@@ -43,8 +43,8 @@
 #define	__CSPRITESURFACE_H__
 
 
-//#include "D:\Darkeden\Designed_Korea\project\Client\DXLib\CDirectDrawSurface.h"
-#include "CDirectDrawSurface.h"
+//#include "D:\Darkeden\Designed_Korea\project\Client\DXLib\CPixelSurface.h"
+#include "PixelSurface.h"
 #include "CSpritePal.h"
 #include "CAlphaSpritePal.h"
 #include "MPalettePack.h"
@@ -58,7 +58,7 @@ class CSpriteOutlineManager;
 typedef void (*FUNCTION_MEMCPYEFFECT)(WORD*, WORD*, WORD);
 typedef void (*FUNCTION_MEMCPYPALEFFECT)(WORD*, BYTE*, WORD, MPalette &);
 
-class CSpriteSurface : public CDirectDrawSurface {
+class CSpriteSurface : public CPixelSurface {
 	public :
 		CSpriteSurface();		
 		~CSpriteSurface();
@@ -66,10 +66,10 @@ class CSpriteSurface : public CDirectDrawSurface {
 		//------------------------------------------------------------
 		// BltFast
 		//------------------------------------------------------------
-		void	BltHalf(POINT* pPoint, CDirectDrawSurface* SourceSurface, RECT*  pRect);
-		void	BltDarkness(POINT* pPoint, CDirectDrawSurface* SourceSurface, RECT*  pRect, BYTE DarkBits);
-		void	BltBrightness(POINT* pPoint, CDirectDrawSurface* SourceSurface, RECT*  pRect, BYTE BrightBits);
-		void	BltDarknessFilter(POINT* pPoint, CDirectDrawSurface* SourceSurface, RECT*  pRect, WORD TransColor=0);
+		void	BltHalf(POINT* pPoint, CPixelSurface* SourceSurface, RECT*  pRect);
+		void	BltDarkness(POINT* pPoint, CPixelSurface* SourceSurface, RECT*  pRect, BYTE DarkBits);
+		void	BltBrightness(POINT* pPoint, CPixelSurface* SourceSurface, RECT*  pRect, BYTE BrightBits);
+		void	BltDarknessFilter(POINT* pPoint, CPixelSurface* SourceSurface, RECT*  pRect, WORD TransColor=0);
 
 		//------------------------------------------------------------
 		// Drawing 함수
@@ -97,13 +97,13 @@ class CSpriteSurface : public CDirectDrawSurface {
 		//------------------------------------------------------------
 		void	BltColorAlpha(RECT* pRect, WORD color, BYTE alpha2);
 
-		//virtual void	BltHalf(POINT* pPoint, CDirectDrawSurface* SourceSurface, RECT*  pRect, DWORD ColorKey=0);
-		//virtual void	BltDarkness(POINT* pPoint, CDirectDrawSurface* SourceSurface, RECT*  pRect, BYTE bits, WORD ColorKey=0);		
+		//virtual void	BltHalf(POINT* pPoint, CPixelSurface* SourceSurface, RECT*  pRect, DWORD ColorKey=0);
+		//virtual void	BltDarkness(POINT* pPoint, CPixelSurface* SourceSurface, RECT*  pRect, BYTE bits, WORD ColorKey=0);
 
 		//------------------------------------------------------------
 		// AlphaDepth는 1~32이다.
 		//------------------------------------------------------------		
-		//virtual void	BltTransAlpha(POINT* pPoint, CDirectDrawSurface* SourceSurface, RECT*  pRect, int alphaDepth, DWORD ColorKey=0);
+		//virtual void	BltTransAlpha(POINT* pPoint, CPixelSurface* SourceSurface, RECT*  pRect, int alphaDepth, DWORD ColorKey=0);
 
 		//------------------------------------------------------------
 		//
@@ -186,17 +186,17 @@ class CSpriteSurface : public CDirectDrawSurface {
 			int sr,sg,sb, dr,dg,db;
 
 			// 한점 찍기
-			sr = CDirectDraw::Red(pSource);
-			sg = CDirectDraw::Green(pSource);
-			sb = CDirectDraw::Blue(pSource);
+			sr = CFrameBuffer::Red(pSource);
+			sg = CFrameBuffer::Green(pSource);
+			sb = CFrameBuffer::Blue(pSource);
 
-			dr = CDirectDraw::Red(pDest);
-			dg = CDirectDraw::Green(pDest);
-			db = CDirectDraw::Blue(pDest);		
+			dr = CFrameBuffer::Red(pDest);
+			dg = CFrameBuffer::Green(pDest);
+			db = CFrameBuffer::Blue(pDest);
 			
 			return ((s_Value1 * (sb - db) >> 5) + db |
-						((s_Value1 * (sg - dg) >> 5) + dg) << CDirectDraw::s_bSHIFT_G |
-						((s_Value1 * (sr - dr) >> 5) + dr) << CDirectDraw::s_bSHIFT_R);
+						((s_Value1 * (sg - dg) >> 5) + dg) << CFrameBuffer::s_bSHIFT_G |
+						((s_Value1 * (sr - dr) >> 5) + dr) << CFrameBuffer::s_bSHIFT_R);
 		}
 
 		// memcpy..()에서 이용하는 값들

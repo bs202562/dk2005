@@ -38,7 +38,7 @@
 #include "COrderedList.h"
 #include "SpriteIDDef.h"
 #include "MMusic.h"
-#include "CDirectSoundStream.h"
+
 #include "MChatManager.h"
 #include "MGameStringTable.h"
 #include "MHelpManager.h"
@@ -165,7 +165,6 @@ CSpriteSurface*			g_pBack		= NULL;
 CSpriteSurface*			g_pLast		= NULL;
 int						g_ScreenShotNumber = 0;
 
-CDirectSoundStream*		g_pDXSoundStream = NULL;
 CMP3*					g_pMP3 = NULL;
 int						g_SoundPerSecond = 0;
 
@@ -429,16 +428,16 @@ SetMode(enum CLIENT_MODE mode)
 	g_Mode = mode;
 
 	// ÀÔ·ÂÀ» ÃÊ±âÈ­ÇÑ´Ù.
-	if (g_pDXInput!=NULL)
+	if (g_pInput!=NULL)
 	{
-		g_pDXInput->UpdateInput();
-		g_pDXInput->Clear();
+		g_pInput->UpdateInput();
+		g_pInput->Clear();
 	
 		// acquire
-		g_pDXInput->SetAcquire(true);			
+		g_pInput->SetAcquire(true);
 		
 		// ÀÔ·ÂÀ» ÃÊ±âÈ­ÇÑ´Ù.
-		g_pDXInput->Clear();
+		g_pInput->Clear();
 	}
 
 	g_bLButtonDown = FALSE;
@@ -469,86 +468,7 @@ SetMode(enum CLIENT_MODE mode)
 		//------------------------------------------------------
 		// ¹º°¡ optionÀ» ¹Ù²Û´Ù. - -;
 		//------------------------------------------------------
-		case MODE_CHANGE_OPTION :			
-			if (// 3D°¡¼Ó ÁßÀÎµ¥.. °¡¼Ó ²ô´Â °æ¿ì
-				CDirect3D::IsHAL() && !g_pUserOption->Use3DHAL
-				// 3D°¡¼Ó ¾Æ´Ñµ¥.. °¡¼Ó ÇÏ´Â °æ¿ì
-				|| !CDirect3D::IsHAL() && g_pUserOption->Use3DHAL)
-			{
-				//if (g_pTopView!=NULL)
-				{
-				//	delete g_pTopView;//->Release();
-				//	g_pTopView = NULL;
-				}			
-				//--------------------------------------------------
-				// À½¾Ç ¸ØÃá´Ù.
-				//--------------------------------------------------
-				if (g_pUserOption->PlayWaveMusic)
-				{
-#ifdef __USE_MP3__
-					DEBUG_ADD("MP3 STOP1");
-					g_pMP3->Stop();
-					DEBUG_ADD("MP3 STOP1 OK");
-//					g_pDXSoundStream->Stop();
-#else
-					if( g_DXSound.IsInit() )
-						BGMManager::Instance()->StopMusic();
-						//g_pOGG->streamClose();
-#endif
-				}
-				else
-				{
-					g_Music.Stop();
-				}
-
-
-				if (CDirect3D::IsHAL())
-				{
-					CDirect3D::Release();
-				}
-
-				CDirectDraw::RestoreGammaRamp();
-				CDirectDraw::ReleaseAll();
-
-				InitDraw();
-				InitSurface();
-				
-				//-----------------------------------------------------------------
-				// Àá½Ã ±â´Ù·Á ´Þ¶ó°í Ãâ·Â..
-				//-----------------------------------------------------------------
-				g_pUIDialog->PopupFreeMessageDlg( (*g_pGameStringTable)[STRING_MESSAGE_WAIT].GetString(), -1, -1, 0 );
-				
-				gC_vs_ui.Process();
-				gC_vs_ui.Show();
-
-//				if (CDirect3D::IsHAL())
-//				{
-//				}
-//				else
-				{
-					//-----------------------------------------------------------------
-					// Last¸¦ BackÀ¸·Î copy - 3D HALÀÌ ¾Æ´Ñ °æ¿ì¸¸..
-					//-----------------------------------------------------------------
-					POINT point = { 0, 0 };
-					RECT rect = { 0, 0, SURFACE_WIDTH, SURFACE_HEIGHT };
-
-					g_pBack->BltNoColorkey( &point, g_pLast, &rect );	
-				}
-
-				CDirectDraw::Flip();
-
-				//-----------------------------------------------------------------
-				// g_pTopView : 2D <--> 3D ¹Ù²ð¶§..
-				//-----------------------------------------------------------------
-				if (g_pTopView!=NULL)
-				{
-					g_pTopView->InitChanges();
-				}
-				
-				g_pUIDialog->CloseMessageDlg();
-			}			
-
-			// ¹Ù·Î ´ÙÀ½¿¡ MAINMENU·Î.. - -;
+		case MODE_CHANGE_OPTION :
 			SetMode( MODE_MAINMENU );
 		break;
 
@@ -560,7 +480,7 @@ SetMode(enum CLIENT_MODE mode)
 			DEBUG_ADD("[ SetMode ]  MAINMENU");
 			
 			// acquire
-			g_pDXInput->SetAcquire(g_bActiveGame==TRUE);
+			g_pInput->SetAcquire(g_bActiveGame==TRUE);
 
 
 			//------------------------------------------------------
@@ -630,7 +550,7 @@ SetMode(enum CLIENT_MODE mode)
 				g_pMP3->Stop();
 #else
 				
-				if( g_DXSound.IsInit() )
+				if( g_SoundEffects.IsInit() )
 				{
 // 					if( g_pSoundBufferForOGG == NULL )
 // 						g_pSoundBufferForOGG = new CDirectSoundBuffer(g_hWnd, SOUND_STEREO, SOUND_44K, SOUND_16BIT);
@@ -671,7 +591,7 @@ SetMode(enum CLIENT_MODE mode)
 // 
 // 						g_oggfile = NULL;
 // 						
-// 						if( g_DXSound.IsInit() )
+// 						if( g_SoundEffects.IsInit() )
 // 						{
 // 							g_oggfile = fopen( (*g_pMusicTable)[ musicID ].FilenameWav ,"rb");
 // 							g_pOGG->streamLoad( g_oggfile, NULL );
@@ -859,14 +779,14 @@ SetMode(enum CLIENT_MODE mode)
 			g_pBack->GDI_Text(101,221, "[ESC]¸¦ ´©¸£¼¼¿ä.", RGB(0,0,0));
 			g_pBack->GDI_Text(100,220, "[ESC]¸¦ ´©¸£¼¼¿ä.", RGB(220,220,220));
 
-			CDirectDraw::Flip();
+			CFrameBuffer::Flip();
 
 			// returnÀ» ´©¸¦ ¶§±îÁö...
 			while (1)
 			{
 				UpdateInput();
 				
-				if (g_pDXInput->KeyDown(DIK_ESCAPE))
+				if (g_pInput->KeyDown(DIK_ESCAPE))
 				{
 					break;
 				}
@@ -1139,7 +1059,7 @@ SetMode(enum CLIENT_MODE mode)
 			g_pPlayer->SetAction( ACTION_STAND );
 
 			// Å° ÀÔ·Â Á¦°Å
-			g_pDXInput->Clear();
+			g_pInput->Clear();
 
 			g_bLButtonDown = FALSE;
 			g_bRButtonDown = FALSE;
@@ -1218,11 +1138,9 @@ SetMode(enum CLIENT_MODE mode)
 		case MODE_GAME :
 			DEBUG_ADD("---------- Start Game ---------- ");
 			
-			DEBUG_ADD("CDirectDraw::RestoreAllSurfaces()");
-			CDirectDraw::RestoreAllSurfaces();
+			DEBUG_ADD("CFrameBuffer::RestoreAllSurfaces()");
 
 			DEBUG_ADD("CDirect3D::Restore()");
-			CDirect3D::Restore();
 
 			DEBUG_ADD("TempInformation");
 
@@ -1360,7 +1278,7 @@ SetMode(enum CLIENT_MODE mode)
 	}
 
 	// ÀÔ·ÂÀ» ÃÊ±âÈ­ÇÑ´Ù.
-	g_pDXInput->Clear();
+	g_pInput->Clear();
 }
 
 //-----------------------------------------------------------------------------
@@ -1402,16 +1320,15 @@ CheckActivate(BOOL bActiveGame)
 		}
 	#endif
 
-	if (g_pDXInput!=NULL)
+	if (g_pInput!=NULL)
 	{
-		g_pDXInput->~CDirectInput();
-		g_pDXInput->Init(g_hWnd, g_hInstance, CDirectInput::NONEXCLUSIVE);
+		g_pInput->Init(g_hWnd, g_hInstance, CWindowInput::NONEXCLUSIVE);
 
 		// acquire
-		g_pDXInput->SetAcquire(bActiveGame==TRUE);			
+		g_pInput->SetAcquire(bActiveGame==TRUE);
 		
 		// ÀÔ·ÂÀ» ÃÊ±âÈ­ÇÑ´Ù.
-		g_pDXInput->Clear();
+		g_pInput->Clear();
 	}
 	
 	//----------------------------------------------------
@@ -1426,13 +1343,12 @@ CheckActivate(BOOL bActiveGame)
 #endif
 		)
 	{
-		//CDirectDraw::RestoreAllSurfaces();
+		//CFrameBuffer::RestoreAllSurfaces();
 		
-		CDirectDraw::RestoreGammaRamp();
+		CFrameBuffer::RestoreGammaRamp();
 
 		if (bActiveGame)
 		{
-			CDirectDraw::RestoreAllSurfaces();
 
 			DEBUG_ADD("WM_ACTIVATEAPP : Restore Surfaces");
 			
@@ -1442,39 +1358,20 @@ CheckActivate(BOOL bActiveGame)
 			//----------------------------------------------------
 			g_bActiveGame = TRUE;
 
-			if (CDirect3D::IsHAL())
-			{
-				//CDirect3D::Restore();
 
-				DEBUG_ADD("IsHAL : Before CDirect3D::Release()");
-				
-				CDirect3D::Release();
-
-				DEBUG_ADD("IsHAL : Before CDirect3D::Init()");
-				
-				CDirect3D::Init();		// ´Ù½Ã... 
-
-				
-				DEBUG_ADD("IsHAL : Before CDirect3D::Restore()");
-				
-				CDirect3D::Restore();
-			}
 
 			if (g_bFullScreen)
 			{				
 				DEBUG_ADD("FullScreen : Before DD::SetDisplayMode()");
 				
-				CDirectDraw::GetDD()->SetDisplayMode(
-					SURFACE_WIDTH, SURFACE_HEIGHT, 16, 0, 0);
+				CFrameBuffer::SetFullscreen(true);
 			}
 
 			DEBUG_ADD("Before Restore All Surfaces");
 			
-			CDirectDraw::RestoreAllSurfaces();
 			
 			DEBUG_ADD("Before Restore");
 			
-			CDirect3D::Restore();
 			
 			DEBUG_ADD("if g_pTopView");
 			
@@ -1498,7 +1395,7 @@ CheckActivate(BOOL bActiveGame)
 				if (g_pUserOption->UseGammaControl
 					&& g_pUserOption->GammaValue!=100)
 				{
-					CDirectDraw::SetGammaRamp( g_pUserOption->GammaValue );
+					CFrameBuffer::SetGammaRamp( g_pUserOption->GammaValue );
 				}
 				
 				//------------------------------------
@@ -1535,7 +1432,7 @@ CheckActivate(BOOL bActiveGame)
 //								g_pDXSoundStream->Load( (*g_pMusicTable)[ musicID ].FilenameWav );
 //								g_pDXSoundStream->Play( FALSE );
 #else
-								if( g_DXSound.IsInit() )
+								if( g_SoundEffects.IsInit() )
 								{
 // 									g_pOGG->streamClose();
 // 									if( g_oggfile != NULL )
@@ -1591,7 +1488,7 @@ CheckActivate(BOOL bActiveGame)
 
 			if (g_Mode!=MODE_WAIT_UPDATEINFO)
 			{
-				g_DXSound.UnSetMute();
+				g_SoundEffects.UnSetMute();
 			}
 
 			//--------------------------------
@@ -1621,9 +1518,9 @@ CheckActivate(BOOL bActiveGame)
 		{
 			if (g_bFullScreen)
 			{
-				//CDirectDraw::RestoreGammaRamp();
-				CDirectDraw::GetDD()->RestoreDisplayMode();
-				//CDirectDraw::RestoreGammaRamp();
+				//CFrameBuffer::RestoreGammaRamp();
+				CFrameBuffer::SetFullscreen(false);
+				//CFrameBuffer::RestoreGammaRamp();
 			}
 
 			#ifdef OUTPUT_DEBUG
@@ -1649,7 +1546,7 @@ CheckActivate(BOOL bActiveGame)
 #else
 //				if( g_pOGG != NULL )
 //				{
-					if( g_DXSound.IsInit() )
+					if( g_SoundEffects.IsInit() )
 						BGMManager::Instance()->StopMusic();
 //						g_pOGG->streamClose();
 //				}
@@ -1662,7 +1559,7 @@ CheckActivate(BOOL bActiveGame)
 			
 			if (g_Mode!=MODE_WAIT_UPDATEINFO)
 			{
-				g_DXSound.SetMute();			
+				g_SoundEffects.SetMute();
 			}
 			
 			// ¹Ýº¹ µ¿ÀÛ ÁßÁö
@@ -2087,7 +1984,7 @@ LoadZone(int n)
 		g_pSoundManager->Stop();		
 		g_bPlayPropeller = FALSE;
 	}
-	g_DXSound.ReleaseDuplicateBuffer();
+	g_SoundEffects.ReleaseDuplicateBuffer();
 
 
 	// Debug Message
@@ -2113,7 +2010,7 @@ LoadZone(int n)
 #else
 //		if( g_pOGG != NULL )
 //		{
-			if( g_DXSound.IsInit() )
+			if( g_SoundEffects.IsInit() )
 				BGMManager::Instance()->StopMusic();
 //				g_pOGG->streamClose();
 //		}
@@ -3721,7 +3618,7 @@ MakeScreenShot()
 					height &= ~0x07;
 
 					CSpriteSurface surface;
-					surface.InitOffsurface( width, height, DDSCAPS_SYSTEMMEMORY );
+					surface.InitOffsurface( width, height );
 
 					POINT point0 = { 0, 0 };
 					RECT rect = g_rectScreenShot;
@@ -3773,7 +3670,7 @@ PlaySound(TYPE_SOUNDID soundID, bool repeat, int x, int y)
 	//-----------------------------------------------------------
 	// Á¤ÀÇµÇÁö ¾Ê´Â sound IDÀÏ °æ¿ì..
 	//-----------------------------------------------------------
-	if (!g_DXSound.IsInit() || soundID >= (*g_pSoundTable).GetSize()
+	if (!g_SoundEffects.IsInit() || soundID >= (*g_pSoundTable).GetSize()
 		|| !g_pUserOption->PlaySound)
 	{
 		__END_PROFILE("PlaySound1")
@@ -3815,8 +3712,8 @@ PlaySound(TYPE_SOUNDID soundID, bool repeat, int x, int y)
 			char strFilename[256];
 			strcpy(strFilename, pFilename);
  			
-			LPDIRECTSOUNDBUFFER pBuffer = g_DXSound.LoadWav( strFilename );
-			//LPDIRECTSOUNDBUFFER	pBuffer = g_pWavePackFileManager->LoadFromFileData(soundID);
+			GameSound* pBuffer = g_SoundEffects.LoadWav( strFilename );
+			//GameSound*	pBuffer = g_pWavePackFileManager->LoadFromFileData(soundID);
 
 			//-----------------------------------------------------------
 			// Loading ½ÇÆÐ
@@ -3832,7 +3729,7 @@ PlaySound(TYPE_SOUNDID soundID, bool repeat, int x, int y)
 			//-----------------------------------------------------------
 			{
 				// ReplaceµÆÀ¸¸é ¿ø·¡°ÍÀ» ¸Þ¸ð¸®¿¡¼­ Áö¿î´Ù.
-				LPDIRECTSOUNDBUFFER pOld;
+				GameSound* pOld;
 				if ((*g_pSoundManager).SetData( soundID, pBuffer, pOld )!=0xFFFF)
 				{
 					pOld->Release();
@@ -3845,15 +3742,15 @@ PlaySound(TYPE_SOUNDID soundID, bool repeat, int x, int y)
 			
 				if (gapX > 3)
 				{
-					g_DXSound.CenterToRightPan( pBuffer, (gapX-3) << 7 );
+					g_SoundEffects.CenterToRightPan( pBuffer, (gapX-3) << 7 );
 				}
 				else if (gapX < -3)
 				{
-					g_DXSound.CenterToLeftPan( pBuffer, (abs(gapX+3)) << 7 );
+					g_SoundEffects.CenterToLeftPan( pBuffer, (abs(gapX+3)) << 7 );
 				}
 				else
 				{
-					g_DXSound.CenterPan( pBuffer );
+					g_SoundEffects.CenterPan( pBuffer );
 				}			
 
 				
@@ -3868,10 +3765,10 @@ PlaySound(TYPE_SOUNDID soundID, bool repeat, int x, int y)
 				int sub = (dist << 2) * g_pUserOption->VolumeSound;
 				//int sub = dist * g_pUserOption->VolumeSound;
 
-				g_DXSound.SubVolumeFromMax(pBuffer, sub);			
+				g_SoundEffects.SubVolumeFromMax(pBuffer, sub);
 
 				// Play
-				g_DXSound.Play( pBuffer, repeat, g_bGoodFPS);
+				g_SoundEffects.Play( pBuffer, repeat, g_bGoodFPS);
 				g_SoundPerSecond++;
 
 				// Force Feel
@@ -3889,21 +3786,21 @@ PlaySound(TYPE_SOUNDID soundID, bool repeat, int x, int y)
 		//-----------------------------------------------------------
 		else
 		{
-			LPDIRECTSOUNDBUFFER pBuffer;
+			GameSound* pBuffer;
 			if ((*g_pSoundManager).GetData(soundID, pBuffer))
 			{			
 				
 				if (gapX > 3)
 				{
-					g_DXSound.CenterToRightPan( pBuffer, (gapX-3) << 7 );
+					g_SoundEffects.CenterToRightPan( pBuffer, (gapX-3) << 7 );
 				}
 				else if (gapX < -3)
 				{
-					g_DXSound.CenterToLeftPan( pBuffer, (abs(gapX+3)) << 7 );
+					g_SoundEffects.CenterToLeftPan( pBuffer, (abs(gapX+3)) << 7 );
 				}
 				else
 				{
-					g_DXSound.CenterPan( pBuffer );
+					g_SoundEffects.CenterPan( pBuffer );
 				}
 
 				// ¿ÀÅä¹ÙÀÌ ¼Ò¸® Á» ÁÙÀÌ±â ÇÏµåÄÚµù. - -;
@@ -3916,9 +3813,9 @@ PlaySound(TYPE_SOUNDID soundID, bool repeat, int x, int y)
 				int sub = (dist << 2) * g_pUserOption->VolumeSound;
 				//int sub = dist * g_pUserOption->VolumeSound;
 				
-				g_DXSound.SubVolumeFromMax(pBuffer, sub);
+				g_SoundEffects.SubVolumeFromMax(pBuffer, sub);
 
-				g_DXSound.Play( pBuffer, repeat, g_bGoodFPS );
+				g_SoundEffects.Play( pBuffer, repeat, g_bGoodFPS );
 				g_SoundPerSecond++;
 
 				// Force Feel
@@ -3967,7 +3864,7 @@ PlaySound(TYPE_SOUNDID soundID)
 	//-----------------------------------------------------------
 	// Á¤ÀÇµÇÁö ¾Ê´Â sound IDÀÏ °æ¿ì..
 	//-----------------------------------------------------------
-	if (!g_DXSound.IsInit() || soundID >= (*g_pSoundTable).GetSize()
+	if (!g_SoundEffects.IsInit() || soundID >= (*g_pSoundTable).GetSize()
 		|| !g_pUserOption->PlaySound)
 	{
 		__END_PROFILE("PlaySound2")
@@ -3999,8 +3896,8 @@ PlaySound(TYPE_SOUNDID soundID)
 
 		char strFilename[256];
 		strcpy(strFilename, pFilename);
- 		LPDIRECTSOUNDBUFFER pBuffer = g_DXSound.LoadWav( strFilename );
-		//LPDIRECTSOUNDBUFFER	pBuffer = g_pWavePackFileManager->LoadFromFileData(soundID);
+		GameSound* pBuffer = g_SoundEffects.LoadWav( strFilename );
+		//GameSound*	pBuffer = g_pWavePackFileManager->LoadFromFileData(soundID);
 
 		//-----------------------------------------------------------
 		// Loading ½ÇÆÐ
@@ -4016,18 +3913,18 @@ PlaySound(TYPE_SOUNDID soundID)
 		else		
 		{
 			// ReplaceµÆÀ¸¸é ¿ø·¡°ÍÀ» ¸Þ¸ð¸®¿¡¼­ Áö¿î´Ù.
-			LPDIRECTSOUNDBUFFER pOld;
+			GameSound* pOld;
 			if ((*g_pSoundManager).SetData( soundID, pBuffer, pOld )!=0xFFFF)
 			{
 				pOld->Release();
 			}
 
-			g_DXSound.CenterPan( pBuffer );						
+			g_SoundEffects.CenterPan( pBuffer );
 		
-			g_DXSound.SetMaxVolume(pBuffer);
+			g_SoundEffects.SetMaxVolume(pBuffer);
 
 			// Play
-			g_DXSound.Play( pBuffer, false, g_bGoodFPS );	
+			g_SoundEffects.Play( pBuffer, false, g_bGoodFPS );
 			
 			g_SoundPerSecond++;
 
@@ -4047,14 +3944,14 @@ PlaySound(TYPE_SOUNDID soundID)
 	//-----------------------------------------------------------
 	else
 	{
-		LPDIRECTSOUNDBUFFER pBuffer;
+		GameSound* pBuffer;
 		if ((*g_pSoundManager).GetData(soundID, pBuffer))
 		{			
-			g_DXSound.CenterPan( pBuffer );
+			g_SoundEffects.CenterPan( pBuffer );
 		
-			g_DXSound.SetMaxVolume(pBuffer);
+			g_SoundEffects.SetMaxVolume(pBuffer);
 
-			g_DXSound.Play( pBuffer, false, g_bGoodFPS );
+			g_SoundEffects.Play( pBuffer, false, g_bGoodFPS );
 			g_SoundPerSecond++;
 		}
 
@@ -4088,7 +3985,7 @@ void PlaySoundForce(TYPE_SOUNDID soundID)
 	//-----------------------------------------------------------
 	// Á¤ÀÇµÇÁö ¾Ê´Â sound IDÀÏ °æ¿ì..
 	//-----------------------------------------------------------
-	if (!g_DXSound.IsInit() || soundID >= (*g_pSoundTable).GetSize()
+	if (!g_SoundEffects.IsInit() || soundID >= (*g_pSoundTable).GetSize()
 		)
 	{
 		__END_PROFILE("PlaySound2")
@@ -4120,8 +4017,8 @@ void PlaySoundForce(TYPE_SOUNDID soundID)
 
 		char strFilename[256];
 		strcpy(strFilename, pFilename);
- 		LPDIRECTSOUNDBUFFER pBuffer = g_DXSound.LoadWav( strFilename );
-		//LPDIRECTSOUNDBUFFER	pBuffer = g_pWavePackFileManager->LoadFromFileData(soundID);
+		GameSound* pBuffer = g_SoundEffects.LoadWav( strFilename );
+		//GameSound*	pBuffer = g_pWavePackFileManager->LoadFromFileData(soundID);
 
 		//-----------------------------------------------------------
 		// Loading ½ÇÆÐ
@@ -4137,18 +4034,18 @@ void PlaySoundForce(TYPE_SOUNDID soundID)
 		else		
 		{
 			// ReplaceµÆÀ¸¸é ¿ø·¡°ÍÀ» ¸Þ¸ð¸®¿¡¼­ Áö¿î´Ù.
-			LPDIRECTSOUNDBUFFER pOld;
+			GameSound* pOld;
 			if ((*g_pSoundManager).SetData( soundID, pBuffer, pOld )!=0xFFFF)
 			{
 				pOld->Release();
 			}
 
-			g_DXSound.CenterPan( pBuffer );						
+			g_SoundEffects.CenterPan( pBuffer );
 		
-			g_DXSound.SetMaxVolume(pBuffer);
+			g_SoundEffects.SetMaxVolume(pBuffer);
 
 			// Play
-			g_DXSound.Play( pBuffer, false, g_bGoodFPS );	
+			g_SoundEffects.Play( pBuffer, false, g_bGoodFPS );
 			
 			g_SoundPerSecond++;
 
@@ -4168,14 +4065,14 @@ void PlaySoundForce(TYPE_SOUNDID soundID)
 	//-----------------------------------------------------------
 	else
 	{
-		LPDIRECTSOUNDBUFFER pBuffer;
+		GameSound* pBuffer;
 		if ((*g_pSoundManager).GetData(soundID, pBuffer))
 		{			
-			g_DXSound.CenterPan( pBuffer );
+			g_SoundEffects.CenterPan( pBuffer );
 		
-			g_DXSound.SetMaxVolume(pBuffer);
+			g_SoundEffects.SetMaxVolume(pBuffer);
 
-			g_DXSound.Play( pBuffer, false, g_bGoodFPS );
+			g_SoundEffects.Play( pBuffer, false, g_bGoodFPS );
 			g_SoundPerSecond++;
 		}
 
@@ -4211,7 +4108,7 @@ StopSound(TYPE_SOUNDID soundID)
 	//-----------------------------------------------------------
 	// Á¤ÀÇµÇÁö ¾Ê´Â sound IDÀÏ °æ¿ì..
 	//-----------------------------------------------------------
-	if (!g_DXSound.IsInit() || soundID == SOUNDID_NULL)
+	if (!g_SoundEffects.IsInit() || soundID == SOUNDID_NULL)
 		return;
 
 	//-----------------------------------------------------------
@@ -4234,10 +4131,10 @@ StopSound(TYPE_SOUNDID soundID)
 		//-----------------------------------------------------------
 		else
 		{
-			LPDIRECTSOUNDBUFFER pBuffer;
+			GameSound* pBuffer;
 			if ((*g_pSoundManager).GetData(soundID, pBuffer))
 			{	
-				g_DXSound.Stop( pBuffer );
+				g_SoundEffects.Stop( pBuffer );
 			}	
 		}
 	}
@@ -4334,7 +4231,7 @@ PlayMusicCurrentZone()
 // 			
 // 			g_oggfile = NULL;
 // 			
-// 			if( g_DXSound.IsInit() )
+// 			if( g_SoundEffects.IsInit() )
 // 			{
 // 				//g_pOGG->streamStop() ; 
 // 				
@@ -4545,7 +4442,7 @@ PlayMusicCurrentZone()
 
 					g_oggfile = NULL;
 
-					if( g_DXSound.IsInit() )
+					if( g_SoundEffects.IsInit() )
 					{
 						//g_pOGG->streamStop() ; 
 
@@ -4771,12 +4668,12 @@ void
 UpdateInput()
 {
 	// Input Event
-	//g_pDXInput->PollJoy();
-	//g_pDXInput->PollKey();
-	//g_pDXInput->PollMouse();    
-	if (g_pDXInput!=NULL)
+	//g_pInput->PollJoy();
+	//g_pInput->PollKey();
+	//g_pInput->PollMouse();
+	if (g_pInput!=NULL)
 	{
-		g_pDXInput->UpdateInput();
+		g_pInput->UpdateInput();
 	}
 
 	//---------------------------------------------------
@@ -4793,14 +4690,14 @@ UpdateInput()
 	int xSignNew = 0;
 	int ySignNew = 0;
 
-	if (g_pDXInput->m_mouse_x)
+	if (g_pInput->m_mouse_x)
 	{
-		xSignNew = (g_pDXInput->m_mouse_xdata > 0)? 1: -1;
+		xSignNew = (g_pInput->m_mouse_xdata > 0)? 1: -1;
 	}
 
-	if (g_pDXInput->m_mouse_y)
+	if (g_pInput->m_mouse_y)
 	{
-		ySignNew = (g_pDXInput->m_mouse_ydata > 0)? 1: -1;
+		ySignNew = (g_pInput->m_mouse_ydata > 0)? 1: -1;
 	}
 
 	//------------------------------------------------------
@@ -4839,19 +4736,19 @@ UpdateInput()
 
 		// Ä¿¼­¸¦ ¿òÁ÷¿© ÁØ´Ù.
 		int step = mouseStep >> 1;
-		if (g_pDXInput->m_mouse_x) g_x += g_pDXInput->m_mouse_xdata * (step? step : 1);
-		if (g_pDXInput->m_mouse_y) g_y += g_pDXInput->m_mouse_ydata * (step? step : 1);
+		if (g_pInput->m_mouse_x) g_x += g_pInput->m_mouse_xdata * (step? step : 1);
+		if (g_pInput->m_mouse_y) g_y += g_pInput->m_mouse_ydata * (step? step : 1);
 	}
 	*/
 
 	
 
-	//sprintf(g_pDebugMessage->GetCurrent(), "(%d, %d)", g_pDXInput->m_mouse_xdata, g_pDXInput->m_mouse_ydata);
+	//sprintf(g_pDebugMessage->GetCurrent(), "(%d, %d)", g_pInput->m_mouse_xdata, g_pInput->m_mouse_ydata);
 	//g_pDebugMessage->Next();
 	
 	
-	//if (g_pDXInput->m_mouse_x) g_x += g_pDXInput->m_mouse_xdata*3;
-	//if (g_pDXInput->m_mouse_y) g_y += g_pDXInput->m_mouse_ydata*3;	
+	//if (g_pInput->m_mouse_x) g_x += g_pInput->m_mouse_xdata*3;
+	//if (g_pInput->m_mouse_y) g_y += g_pInput->m_mouse_ydata*3;
 
 	// CursorÀÇ positionÀ» ¾ò¾î³½´Ù.
 	/*
@@ -4870,7 +4767,7 @@ UpdateInput()
 	else if (g_y>=SURFACE_HEIGHT) g_y=SURFACE_HEIGHT-1;
 	*/
 	// - -;;
-	//g_pDXInput->SetMousePosition( g_x, g_y );
+	//g_pInput->SetMousePosition( g_x, g_y );
 
 	//-----------------------------------------------
 	// »õ·Î ÀÔ·ÂµÈ °ÍÀ» CInputManager¿¡ ÀúÀå
@@ -4878,10 +4775,10 @@ UpdateInput()
 	/*
 	g_InputManager.SetPosition( g_x, g_y );
 
-	if (g_pDXInput->m_lbutton_down)	g_InputManager.SetLButtonDown();
-	if (g_pDXInput->m_lbutton_up)	g_InputManager.SetLButtonUp();
-	if (g_pDXInput->m_rbutton_down)	g_InputManager.SetRButtonDown();
-	if (g_pDXInput->m_rbutton_up)	g_InputManager.SetRButtonUp();
+	if (g_pInput->m_lbutton_down)	g_InputManager.SetLButtonDown();
+	if (g_pInput->m_lbutton_up)	g_InputManager.SetLButtonUp();
+	if (g_pInput->m_rbutton_down)	g_InputManager.SetRButtonDown();
+	if (g_pInput->m_rbutton_up)	g_InputManager.SetRButtonUp();
 	*/}
 
 //---------------------------------------------------------------------------
@@ -5010,7 +4907,7 @@ UpdateDisconnected()
 #ifdef __USE_MP3__
 		g_pMP3->Stop();
 #else
-		if( g_DXSound.IsInit() )
+		if( g_SoundEffects.IsInit() )
 			BGMManager::Instance()->StopMusic();
 //			g_pOGG->streamClose();
 #endif
@@ -5185,7 +5082,7 @@ UpdateDisconnected()
 		g_pBack->BltNoColorkey( &point, g_pLast, &rect );	
 	}	
 
-	CDirectDraw::Flip();	
+	CFrameBuffer::Flip();
 
 	DEBUG_ADD("UpdateDisconnected : Draw Disconnected Dialog Once OK");
 	
@@ -5259,13 +5156,13 @@ UpdateDisconnected()
 			rectClose.right = rectClose.left + closeWidth;
 			rectClose.bottom = rectClose.top + closeHeight;
 
-			if (g_pDXInput->KeyDown(DIK_ESCAPE)
-				|| g_pDXInput->KeyDown(DIK_NUMPADENTER)
-				|| g_pDXInput->KeyDown(DIK_RETURN)
-				|| g_pDXInput->KeyDown(DIK_LMENU)
-				|| g_pDXInput->KeyDown(DIK_RMENU)
-				|| g_pDXInput->KeyDown(DIK_TAB)
-				|| g_pDXInput->KeyDown(DIK_SPACE))
+			if (g_pInput->KeyDown(DIK_ESCAPE)
+				|| g_pInput->KeyDown(DIK_NUMPADENTER)
+				|| g_pInput->KeyDown(DIK_RETURN)
+				|| g_pInput->KeyDown(DIK_LMENU)
+				|| g_pInput->KeyDown(DIK_RMENU)
+				|| g_pInput->KeyDown(DIK_TAB)
+				|| g_pInput->KeyDown(DIK_SPACE))
 			{
 				break;
 			}
@@ -5277,7 +5174,7 @@ UpdateDisconnected()
 			}
 			else bClickFocused = FALSE;
 
-			if (g_pDXInput->m_lb_down)
+			if (g_pInput->m_lb_down)
 			{		
 				if (g_x > rectClose.left && g_x < rectClose.right
 					&& g_y > rectClose.top && g_y < rectClose.bottom)
@@ -5286,7 +5183,7 @@ UpdateDisconnected()
 				}
 			}
 
-			if (g_pDXInput->m_lb_up)
+			if (g_pInput->m_lb_up)
 			{
 				if (bClickClose)
 				{
@@ -5428,7 +5325,7 @@ UpdateDisconnected()
 				g_pBack->BltNoColorkey( &point, g_pLast, &rect );	
 			}	
 			
-			CDirectDraw::Flip();
+			CFrameBuffer::Flip();
 
 		}
 		
@@ -5479,7 +5376,7 @@ UpdateDisconnected()
 			g_pBack->BltNoColorkey( &point, g_pLast, &rect );	
 		}	
 		
-		CDirectDraw::Flip();
+		CFrameBuffer::Flip();
 
 		pSpriteDisconected->Release();
 		pSpriteDisconectedCloseFocused->Release();
@@ -5497,14 +5394,14 @@ UpdateDisconnected()
 	g_pBack->GDI_Text(101,221, "[ESC]¸¦ ´©¸£¼¼¿ä.", RGB(0,0,0));
 	g_pBack->GDI_Text(100,220, "[ESC]¸¦ ´©¸£¼¼¿ä.", RGB(220,220,220));
 
-	CDirectDraw::Flip();
+	CFrameBuffer::Flip();
 
 	// returnÀ» ´©¸¦ ¶§±îÁö...
 	while (1)
 	{
 		UpdateInput();
 		
-		if (g_pDXInput->KeyDown(DIK_ESCAPE))
+		if (g_pInput->KeyDown(DIK_ESCAPE))
 		{
 			break;
 		}
@@ -5515,7 +5412,7 @@ UpdateDisconnected()
 
 	//g_pBack->GDI_Text(101,201, "Àá½Ã ±â´Ù·Á ÁÖ¼¼¿ä.", RGB(0,0,0));
 	//g_pBack->GDI_Text(100,200, "Àá½Ã ±â´Ù·Á ÁÖ¼¼¿ä.", RGB(220,220,220));
-	//CDirectDraw::Flip();
+	//CFrameBuffer::Flip();
 	*/
 }
 

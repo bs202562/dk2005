@@ -1888,13 +1888,13 @@ int MItem::GetItemNameColorSet()
 COLORREF MItem::GetItemNameColor()
 {
 	WORD wColor = CIndexSprite::ColorSet[GetItemNameColorSet][15];
-	return RGB(CDirectDraw::Red(wColor)<<3, CDirectDraw::Green(wColor)<<3, CDirectDraw::Blue(wColor)<<3);
+	return RGB(CFrameBuffer::Red(wColor)<<3, CFrameBuffer::Green(wColor)<<3, CFrameBuffer::Blue(wColor)<<3);
 }
 
 COLORREF MItem::GetItemNameShadowColor()
 {
 	WORD wColor = CIndexSprite::ColorSet[GetItemNameColorSet][29];
-	return RGB(CDirectDraw::Red(wColor)<<3, CDirectDraw::Green(wColor)<<3, CDirectDraw::Blue(wColor)<<3);
+	return RGB(CFrameBuffer::Red(wColor)<<3, CFrameBuffer::Green(wColor)<<3, CFrameBuffer::Blue(wColor)<<3);
 }
 */
 
@@ -5138,7 +5138,7 @@ void MSubInventory::UseInventory(TYPE_OBJECTID SubInventoryItemID)
 #ifdef __GAME_CLIENT__
 	TYPE_OBJECTID itemID = GetID();
 	
-	if(g_pDXInput->KeyDown(DIK_LSHIFT))
+	if(g_pInput->KeyDown(DIK_LSHIFT))
 	{
 		OpenAllSubInventory();
 	}

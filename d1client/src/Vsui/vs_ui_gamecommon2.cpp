@@ -11,7 +11,7 @@
 #include "VS_UI.h"
 #include "MPriceManager.h"
 //#include "MCreatureTable.h"
-#include "CDirectInput.h"
+#include "WindowInput.h"
 #include "MParty.h"
 
 #include "ExperienceTable.h"
@@ -82,7 +82,7 @@ extern DWORD g_CurrentFrame;
 #define LINEWIDTH						20
 
 
-extern CDirectInput*			g_pDXInput;
+extern CWindowInput*			g_pInput;
 extern BOOL g_bActiveGame;
 int			g_CurrentSkillID = 0xFFFFFFFF;
 
@@ -521,7 +521,7 @@ void	C_VS_UI_ITEM_LIST::Show()
 				temp_color = CIndexSprite::ColorSet[MItem::GetQuestItemColorset()][15];
 			else
 				temp_color = CIndexSprite::ColorSet[MItem::GetUniqueItemColorset()][15];				
-			TitleColor = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+			TitleColor = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 			
 #if __CONTENTS(__TUNING_ITEM)
 			if( pItem->IsTuningItem())
@@ -532,7 +532,7 @@ void	C_VS_UI_ITEM_LIST::Show()
 				temp_color = CIndexSprite::ColorSet[MItem::GetQuestItemColorset()][29];			
 			else
 				temp_color = CIndexSprite::ColorSet[MItem::GetUniqueItemColorset()][29];				
-			ShadowColor = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+			ShadowColor = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 		}
 		else
 		if ( pItem->GetItemOptionListCount() > 1)
@@ -595,7 +595,7 @@ void	C_VS_UI_ITEM_LIST::Show()
 				temp_color = CIndexSprite::ColorSet[MItem::GetQuestItemColorset()][15];
 			else
 				temp_color = CIndexSprite::ColorSet[MItem::GetUniqueItemColorset()][15];				
-			TitleColor = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+			TitleColor = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 			
 #if __CONTENTS(__TUNING_ITEM)
 			if( pCurrentFocusItem->IsTuningItem())
@@ -606,7 +606,7 @@ void	C_VS_UI_ITEM_LIST::Show()
 				temp_color = CIndexSprite::ColorSet[MItem::GetQuestItemColorset()][29];			
 			else
 				temp_color = CIndexSprite::ColorSet[MItem::GetUniqueItemColorset()][29];				
-			ShadowColor = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+			ShadowColor = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 		}
 		else
 		if ( pCurrentFocusItem->GetItemOptionListCount() > 1)
@@ -3482,7 +3482,7 @@ void	C_VS_UI_REMOVE_OPTION::Show()
 	if(m_status == STATUS_SELECT_OPTION )
 	{
 		RECT rect = {x+30,y+field_y,x+w-30,y+field_y+23};	
-		WORD	selectColor = CDirectDraw::Color( 3,3,3);
+		WORD	selectColor = CFrameBuffer::Color( 3,3,3);
 		WORD	normalColor = 0;
 		if(m_select_option == 0)
 			gpC_base->m_p_DDSurface_back->FillRect(&rect, selectColor);
@@ -7463,7 +7463,7 @@ void	C_VS_UI_ARROW_TILE::Show()
 	rect.top = y+50;
 	rect.right = rect.left+100;
 	rect.bottom = rect.top + 20;
-	gpC_base->m_p_DDSurface_back->FillRect(&rect, CDirectDraw::Color(3,3,3));	
+	gpC_base->m_p_DDSurface_back->FillRect(&rect, CFrameBuffer::Color(3,3,3));
 	gpC_global_resource->DrawOutBox(Rect(rect.left-2, rect.top-2, rect.right-rect.left+4, rect.bottom-rect.top+4) );
 
 	rect.left = x+400;
@@ -7471,7 +7471,7 @@ void	C_VS_UI_ARROW_TILE::Show()
 	rect.right = rect.left + 85;
 	rect.bottom = rect.top + 20;
 
-//	gpC_base->m_p_DDSurface_back->FillRect(&rect, CDirectDraw::Color(3,3,3));	
+//	gpC_base->m_p_DDSurface_back->FillRect(&rect, CFrameBuffer::Color(3,3,3));
 //	gpC_global_resource->DrawOutBox(Rect(rect.left-2, rect.top-2, rect.right-rect.left+4, rect.bottom-rect.top+4) );
 	
 
@@ -8369,7 +8369,7 @@ void	C_VS_UI_CRAZY_MINE::Show()
 	rect.top = y+60;
 	rect.right = rect.left+100;
 	rect.bottom = rect.top + 130;
-	gpC_base->m_p_DDSurface_back->FillRect(&rect, CDirectDraw::Color(3,3,3));	
+	gpC_base->m_p_DDSurface_back->FillRect(&rect, CFrameBuffer::Color(3,3,3));
 	gpC_global_resource->DrawOutBox(Rect(rect.left-2, rect.top-2, rect.right-rect.left+4, rect.bottom-rect.top+4) );
 
 	rect.left = x+40;
@@ -8377,7 +8377,7 @@ void	C_VS_UI_CRAZY_MINE::Show()
 	rect.right = rect.left + 70;
 	rect.bottom = rect.top + 20;
 	
-	gpC_base->m_p_DDSurface_back->FillRect(&rect, CDirectDraw::Color(3,3,3));	
+	gpC_base->m_p_DDSurface_back->FillRect(&rect, CFrameBuffer::Color(3,3,3));
 	gpC_global_resource->DrawOutBox(Rect(rect.left-2, rect.top-2, rect.right-rect.left+4, rect.bottom-rect.top+4) );
 
 	rect.left = x+200;
@@ -8385,7 +8385,7 @@ void	C_VS_UI_CRAZY_MINE::Show()
 	rect.right = rect.left + 90;
 	rect.bottom = rect.top + 20;
 	
-//	gpC_base->m_p_DDSurface_back->FillRect(&rect, CDirectDraw::Color(3,3,3));	
+//	gpC_base->m_p_DDSurface_back->FillRect(&rect, CFrameBuffer::Color(3,3,3));
 //	gpC_global_resource->DrawOutBox(Rect(rect.left-2, rect.top-2, rect.right-rect.left+4, rect.bottom-rect.top+4) );
 
 
@@ -11624,7 +11624,7 @@ C_VS_UI_HELPDESC::C_VS_UI_HELPDESC(const char *detail,const char *title,DWORD id
 //	AttrPin(true);
 
 //	m_pSurface = new CSpriteSurface;
-//	m_pSurface->InitOffsurface(800, 600, DDSCAPS_SYSTEMMEMORY);
+//	m_pSurface->InitOffsurface(800, 600);
 	
 	AttrTopmost(true);
 	AttrPin(true);
@@ -11744,7 +11744,7 @@ void C_VS_UI_HELPDESC::Show()
 				tempPos = findkey( tagstr.c_str(), "pos" );							 // pos 값을 얻어온다
 				tempspk += ".jpg";
 				
-				CDirectDrawSurface *pSurface = GetJpgFileLoading(tempspk);
+				CPixelSurface *pSurface = GetJpgFileLoading(tempspk);
 				m_width = pSurface->GetWidth();										// 선택한 spk 의m_midth 를 얻어온다
 				m_height = pSurface->GetHeight();		
 				
@@ -11856,7 +11856,7 @@ void C_VS_UI_HELPDESC::Show()
 //				tempPos = findkey( tagstr.c_str(), "pos" );							 // pos 값을 얻어온다
 //				tempspk += ".jpg";
 //				
-//				CDirectDrawSurface *pSurface = GetJpgFileLoading(tempspk);
+//				CPixelSurface *pSurface = GetJpgFileLoading(tempspk);
 //				m_width = pSurface->GetWidth();										// 선택한 spk 의m_midth 를 얻어온다
 //				m_height = pSurface->GetHeight();		
 //				
@@ -11931,7 +11931,7 @@ void C_VS_UI_HELPDESC::Show()
 				tempPos = findkey( tagstr.c_str(), "pos" );							 // pos 값을 얻어온다
 				tempspk += ".jpg";
 				
-				CDirectDrawSurface *pSurface = GetJpgFileLoading(tempspk);
+				CPixelSurface *pSurface = GetJpgFileLoading(tempspk);
 				m_width = pSurface->GetWidth();										// 선택한 spk 의m_midth 를 얻어온다
 				m_height = pSurface->GetHeight();		
 				
@@ -12032,7 +12032,7 @@ void  C_VS_UI_HELPDESC::DrawImg(int m_width, int m_height ,const char * filename
 	RECT r = {0, 0 , m_width, m_height};
 
 
-		CDirectDrawSurface *pSurface = GetJpgFileLoading(filename);
+		CPixelSurface *pSurface = GetJpgFileLoading(filename);
 		RECT re = {x ,  y+30 , x+ 500, y +400};
 		gpC_base->m_p_DDSurface_back->SetClip(&re);
 		
@@ -12062,15 +12062,15 @@ void C_VS_UI_HELPDESC::LoadHelpJpg(std::string filename)
 	file_path += filename;
 	
 	
-	CDirectDrawSurface *pHelpmsgSurface = new CDirectDrawSurface;
+	CPixelSurface *pHelpmsgSurface = new CPixelSurface;
 	
 	bool bOpen = jpg.Open(file_path.c_str());
 	if(bOpen == true && jpg.GetWidth() > 0 && jpg.GetHeight() > 0 && jpg.GetHeight() > 0)
 	{		
-		CDirectDrawSurface *surface = pHelpmsgSurface;
+		CPixelSurface *surface = pHelpmsgSurface;
 		const int bpp = jpg.GetBpp(), width = jpg.GetWidth(), height = jpg.GetHeight(), pitch = width*bpp;
 		
-		if (surface->InitOffsurface(width, height, DDSCAPS_SYSTEMMEMORY))
+		if (surface->InitOffsurface(width, height))
 		{
 			if (surface->Lock())
 			{
@@ -12096,7 +12096,7 @@ void C_VS_UI_HELPDESC::LoadHelpJpg(std::string filename)
 								BYTE g = r;
 								BYTE b = r;
 								
-								*pSurfaceTemp++ = CDirectDraw::Color(r, g, b);
+								*pSurfaceTemp++ = CFrameBuffer::Color(r, g, b);
 							}
 							
 							pData = pData + pitch;
@@ -12119,7 +12119,7 @@ void C_VS_UI_HELPDESC::LoadHelpJpg(std::string filename)
 								
 								pDataTemp += bpp;
 								
-								*pSurfaceTemp++ = CDirectDraw::Color(r, g, b);
+								*pSurfaceTemp++ = CFrameBuffer::Color(r, g, b);
 							}
 							
 							pData = pData + pitch;
@@ -12146,7 +12146,7 @@ bool C_VS_UI_HELPDESC::jpgdraw(const  char * filename)
 	file_path += "\\HelpImg\\";
 	file_path += filename;
 
-	helpmsgSurface = new CDirectDrawSurface;
+	helpmsgSurface = new CPixelSurface;
 	if(helpmsgSurface->GetSurface() != NULL)
 	{
 		return true;
@@ -12155,10 +12155,10 @@ bool C_VS_UI_HELPDESC::jpgdraw(const  char * filename)
 	bool bOpen = jpg.Open(file_path.c_str());
 	if(bOpen == true && jpg.GetWidth() > 0 && jpg.GetHeight() > 0 && jpg.GetHeight() > 0)
 	{		
-		CDirectDrawSurface *surface = helpmsgSurface;
+		CPixelSurface *surface = helpmsgSurface;
 		const int bpp = jpg.GetBpp(), width = jpg.GetWidth(), height = jpg.GetHeight(), pitch = width*bpp;
 		
-		if (surface->InitOffsurface(width, height, DDSCAPS_SYSTEMMEMORY))
+		if (surface->InitOffsurface(width, height))
 		{
 			if (surface->Lock())
 			{
@@ -12184,7 +12184,7 @@ bool C_VS_UI_HELPDESC::jpgdraw(const  char * filename)
 								BYTE g = r;
 								BYTE b = r;
 								
-								*pSurfaceTemp++ = CDirectDraw::Color(r, g, b);
+								*pSurfaceTemp++ = CFrameBuffer::Color(r, g, b);
 							}
 							
 							pData = pData + pitch;
@@ -12207,7 +12207,7 @@ bool C_VS_UI_HELPDESC::jpgdraw(const  char * filename)
 								
 								pDataTemp += bpp;
 								
-								*pSurfaceTemp++ = CDirectDraw::Color(r, g, b);
+								*pSurfaceTemp++ = CFrameBuffer::Color(r, g, b);
 							}
 							
 							pData = pData + pitch;
@@ -12513,7 +12513,7 @@ void C_VS_UI_HELPDESC::HelpDescPasing()
 				LoadHelpJpg(tempspk);
 //				jpg.Open(file_path.c_str());
 				
-				CDirectDrawSurface *pJpgSurface = GetJpgFileLoading( tempspk );
+				CPixelSurface *pJpgSurface = GetJpgFileLoading( tempspk );
 				m_width = pJpgSurface->GetWidth();										// 선택한 spk 의m_midth 를 얻어온다
 				m_height = pJpgSurface->GetHeight();	
 			//	m_width = m_SPK.GetWidth(atoi(tempindex.c_str()));										// 선택한 spk 의m_midth 를 얻어온다
@@ -14567,7 +14567,7 @@ void	C_VS_UI_NAMING::Show()
 
 	if(-1 != m_SelectPos && m_SelectPos>=ScrPos && m_SelectPos<= ScrPos+8)
 	{
-		WORD TempColor = CDirectDraw::Color(192,192,192);
+		WORD TempColor = CFrameBuffer::Color(192,192,192);
 		int TempPos = (m_SelectPos-ScrPos)%9;
 		RECT rect3 = { x+23, y+75+(TempPos*17),x+180,y+72+(TempPos*17) +19} ;
 		C_VS_UI_NicknameInfo* TempInfo = (C_VS_UI_NicknameInfo*)m_NameList[m_SelectPos];
@@ -14576,15 +14576,15 @@ void	C_VS_UI_NAMING::Show()
 			switch(TempInfo->getNicknameType())
 			{
 			case C_VS_UI_NicknameInfo::NICK_BUILT_IN:
-				TempColor = CDirectDraw::Color(255,0,0);
+				TempColor = CFrameBuffer::Color(255,0,0);
 				break;
 			case C_VS_UI_NicknameInfo::NICK_QUEST:
-				TempColor = CDirectDraw::Color(150,150,150);
+				TempColor = CFrameBuffer::Color(150,150,150);
 				break;
 			
 			case C_VS_UI_NicknameInfo::NICK_QUEST_2:
-				TempColor = CDirectDraw::Color(0,128,255);
-				//TempColor = CDirectDraw::Color(0,255,128);
+				TempColor = CFrameBuffer::Color(0,128,255);
+				//TempColor = CFrameBuffer::Color(0,255,128);
 				//CustomColor = RGB(0,255,128);
 				break;
 			}
@@ -14645,7 +14645,7 @@ void	C_VS_UI_NAMING::Show()
 				case C_VS_UI_NicknameInfo::NICK_QUEST_2:
 					CustomColor = RGB(0,255,128);
 					//CustomColor = RGB(0,128,255);
-					//CustomColor = CDirectDraw::Color(0,255,128);
+					//CustomColor = CFrameBuffer::Color(0,255,128);
 					break;
 				default:
 					CustomColor = RGB_YELLOW;
@@ -16858,8 +16858,8 @@ void	C_VS_UI_QUEST_LIST::Show()
 		RECT complete = {x + 72, y + 32, x + 124, y + 45};
 		RECT title = {x + 93, y + 47, x + 125, y + 63};
 		RECT status = {x + 223, y + 47, x + 257, y + 63};
-		const WORD selected = CDirectDraw::Color(9, 7, 6);
-		const WORD inactive = CDirectDraw::Color(6, 5, 4);
+		const WORD selected = CFrameBuffer::Color(9, 7, 6);
+		const WORD inactive = CFrameBuffer::Color(6, 5, 4);
 		gpC_base->m_p_DDSurface_back->FillRect(&progress, m_TabID == 0 ? selected : inactive);
 		gpC_base->m_p_DDSurface_back->FillRect(&complete, m_TabID == 0 ? inactive : selected);
 		gpC_base->m_p_DDSurface_back->FillRect(&title, inactive);
@@ -21486,7 +21486,7 @@ bool C_VS_UI_INVENTORY_SUB::Click(int grid_start_x, int grid_start_y)
 					(MItem *)p_item);
 #endif
 
-				if(g_pDXInput->KeyDown(DIK_LSHIFT))
+				if(g_pInput->KeyDown(DIK_LSHIFT))
 				{
 					POINT point;
 					if(p_item != NULL && g_pInventory->GetFitPosition((MItem *)p_item, point))

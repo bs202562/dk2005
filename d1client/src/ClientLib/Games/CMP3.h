@@ -22,7 +22,7 @@ private:
 //	static DWORD WINAPI PrepareMP3Buf (void* param);
 //	static DWORD WINAPI PlayMP3Buf (LPVOID param);
 //	static MP3 *mp3;
-//	static LPDIRECTSOUNDBUFFER mp3Buf;
+//	static GameSound* mp3Buf;
 //	static int		m_Volume;
 //	static std::string m_szFilename;
 //	static MP3_STATUS m_status;
@@ -31,7 +31,7 @@ public:
 	CMP3(LPCSTR lpszFileName = NULL);
 	~CMP3();
 
-//	static LPDIRECTSOUNDBUFFER GetBuffer();
+//	static GameSound* GetBuffer();
 //	static int	Play(bool bLoop);
 //	static int	Open(LPCSTR filename);
 //

@@ -3,7 +3,7 @@
 //----------------------------------------------------------------------
 
 #include <stdio.h>
-#include "CDirectDraw.h"
+#include "FrameBuffer.h"
 #include "CFilter.h"
 #include "CSprite.h"
 
@@ -1441,8 +1441,8 @@ CSprite::memcpyDarkerFilter(WORD* pDest, WORD* pSource, BYTE* pFilter, WORD pixe
 			//continue;
 		
 		*pDest = 
-			(((((*pSource >> CDirectDraw::s_bSHIFT_R) & 0x1F) * darker) >> 5) << CDirectDraw::s_bSHIFT_R)
-			| (((((*pSource >> CDirectDraw::s_bSHIFT_G) & 0x1F) * darker) >> 5) << CDirectDraw::s_bSHIFT_G)
+			(((((*pSource >> CFrameBuffer::s_bSHIFT_R) & 0x1F) * darker) >> 5) << CFrameBuffer::s_bSHIFT_R)
+			| (((((*pSource >> CFrameBuffer::s_bSHIFT_G) & 0x1F) * darker) >> 5) << CFrameBuffer::s_bSHIFT_G)
 			| (((*pSource & 0x1F) * darker) >> 5);
 			
 		pDest++;
@@ -6980,17 +6980,17 @@ CSprite::memcpyAlphaFilter(WORD* pDest, WORD* pSource, BYTE* pFilter, WORD pixel
 		sTemp = *pSource;
 		dTemp = *pDest;
 
-		sr = CDirectDraw::Red(sTemp);
-		sg = CDirectDraw::Green(sTemp);
-		sb = CDirectDraw::Blue(sTemp);
+		sr = CFrameBuffer::Red(sTemp);
+		sg = CFrameBuffer::Green(sTemp);
+		sb = CFrameBuffer::Blue(sTemp);
 
-		dr = CDirectDraw::Red(dTemp);
-		dg = CDirectDraw::Green(dTemp);
-		db = CDirectDraw::Blue(dTemp);		
+		dr = CFrameBuffer::Red(dTemp);
+		dg = CFrameBuffer::Green(dTemp);
+		db = CFrameBuffer::Blue(dTemp);
 	
 		*pDest = ((alpha * (sb - db) >> 5) + db |
-					((alpha * (sg - dg) >> 5) + dg) << CDirectDraw::s_bSHIFT_G |
-					((alpha * (sr - dr) >> 5) + dr) << CDirectDraw::s_bSHIFT_R);
+					((alpha * (sg - dg) >> 5) + dg) << CFrameBuffer::s_bSHIFT_G |
+					((alpha * (sr - dr) >> 5) + dr) << CFrameBuffer::s_bSHIFT_R);
 		*/
 
 		///*
@@ -7004,8 +7004,8 @@ CSprite::memcpyAlphaFilter(WORD* pDest, WORD* pSource, BYTE* pFilter, WORD pixel
 		else
 		{
 			*pDest = 
-				((*pDest >> 1) & CDirectDraw::s_wMASK_SHIFT[1]) +
-				((*pSource >> 1) & CDirectDraw::s_wMASK_SHIFT[1]);
+				((*pDest >> 1) & CFrameBuffer::s_wMASK_SHIFT[1]) +
+				((*pSource >> 1) & CFrameBuffer::s_wMASK_SHIFT[1]);
 		}
 		//*/
 		
@@ -8705,25 +8705,25 @@ CSprite::memcpyAlphaFilterDarkness(WORD* pDest, WORD* pSource, BYTE* pFilter, WO
 		sTemp = *pSource;
 		dTemp = *pDest;
 
-		sr = CDirectDraw::Red(sTemp);
-		sg = CDirectDraw::Green(sTemp);
-		sb = CDirectDraw::Blue(sTemp);
+		sr = CFrameBuffer::Red(sTemp);
+		sg = CFrameBuffer::Green(sTemp);
+		sb = CFrameBuffer::Blue(sTemp);
 
-		dr = CDirectDraw::Red(dTemp);
-		dg = CDirectDraw::Green(dTemp);
-		db = CDirectDraw::Blue(dTemp);		
+		dr = CFrameBuffer::Red(dTemp);
+		dg = CFrameBuffer::Green(dTemp);
+		db = CFrameBuffer::Blue(dTemp);
 		
 		*pDest = ((alpha * (sb - db) >> 5) + db |
-					((alpha * (sg - dg) >> 5) + dg) << CDirectDraw::s_bSHIFT_G |
-					((alpha * (sr - dr) >> 5) + dr) << CDirectDraw::s_bSHIFT_R);
+					((alpha * (sg - dg) >> 5) + dg) << CFrameBuffer::s_bSHIFT_G |
+					((alpha * (sr - dr) >> 5) + dr) << CFrameBuffer::s_bSHIFT_R);
 
-		*pDest = (*pDest >> s_Value1) & CDirectDraw::s_wMASK_SHIFT[s_Value1];
+		*pDest = (*pDest >> s_Value1) & CFrameBuffer::s_wMASK_SHIFT[s_Value1];
 		//*/
 
 		//if (alpha > 26) 
 		{
 			//*pDest = *pSource; 
-		//	*pDest = (*pSource >> s_Value1) & CDirectDraw::s_wMASK_SHIFT[s_Value1];
+		//	*pDest = (*pSource >> s_Value1) & CFrameBuffer::s_wMASK_SHIFT[s_Value1];
 		}
 
 
@@ -9371,9 +9371,9 @@ CSprite::memcpyAlpha4444(WORD* pDest, WORD* pSource, WORD pixels)
 		// ÇÑÁ¡ Âï±â
 		sTemp = *pSource;
 	
-		sr = (sTemp >> CDirectDraw::s_bSHIFT4_R);// & 0x0F;
-		sg = (sTemp >> CDirectDraw::s_bSHIFT4_G) & 0x0F;
-		sb = (sTemp >> CDirectDraw::s_bSHIFT4_B) & 0x0F;
+		sr = (sTemp >> CFrameBuffer::s_bSHIFT4_R);// & 0x0F;
+		sg = (sTemp >> CFrameBuffer::s_bSHIFT4_G) & 0x0F;
+		sb = (sTemp >> CFrameBuffer::s_bSHIFT4_B) & 0x0F;
 		
 		*pDest =	(WORD)((s_Value1 << 12) |
 					(sr << 8) |
@@ -9494,9 +9494,9 @@ CSprite::memcpyAlpha4444Small(WORD* pDest, WORD* pSource, WORD pixels)
 		// ÇÑÁ¡ Âï±â
 		sTemp = *pSource;
 	
-		sr = (sTemp >> CDirectDraw::s_bSHIFT4_R);// & 0x0F;
-		sg = (sTemp >> CDirectDraw::s_bSHIFT4_G) & 0x0F;
-		sb = (sTemp >> CDirectDraw::s_bSHIFT4_B) & 0x0F;
+		sr = (sTemp >> CFrameBuffer::s_bSHIFT4_R);// & 0x0F;
+		sg = (sTemp >> CFrameBuffer::s_bSHIFT4_G) & 0x0F;
+		sb = (sTemp >> CFrameBuffer::s_bSHIFT4_B) & 0x0F;
 		
 		*pDest =	(WORD)((s_Value1 << 12) |
 					(sr << 8) |
@@ -9598,9 +9598,9 @@ CSprite::memcpy1555(WORD* pDest, WORD* pSource, WORD pixels)
 		// ÇÑÁ¡ Âï±â
 		sTemp = *pSource;
 	
-		sr = (sTemp >> CDirectDraw::s_bSHIFT_R);// & 0x0F;
-		sg = (sTemp >> CDirectDraw::s_bSHIFT_G) & 0x0000001F;
-		sb = (sTemp >> CDirectDraw::s_bSHIFT_B) & 0x0000001F;
+		sr = (sTemp >> CFrameBuffer::s_bSHIFT_R);// & 0x0F;
+		sg = (sTemp >> CFrameBuffer::s_bSHIFT_G) & 0x0000001F;
+		sb = (sTemp >> CFrameBuffer::s_bSHIFT_B) & 0x0000001F;
 		
 		*pDest =	0x8000 |
 					(sr << 10) |
@@ -9719,9 +9719,9 @@ CSprite::memcpy1555Small(WORD* pDest, WORD* pSource, WORD pixels)
 		// ÇÑÁ¡ Âï±â
 		sTemp = *pSource;
 	
-		sr = (sTemp >> CDirectDraw::s_bSHIFT_R);// & 0x0F;
-		sg = (sTemp >> CDirectDraw::s_bSHIFT_G) & 0x0000001F;
-		sb = (sTemp >> CDirectDraw::s_bSHIFT_B) & 0x0000001F;
+		sr = (sTemp >> CFrameBuffer::s_bSHIFT_R);// & 0x0F;
+		sg = (sTemp >> CFrameBuffer::s_bSHIFT_G) & 0x0000001F;
+		sb = (sTemp >> CFrameBuffer::s_bSHIFT_B) & 0x0000001F;
 		
 		*pDest =	0x8000 | //(s_Value1 << 15) |
 					(sr << 10) |

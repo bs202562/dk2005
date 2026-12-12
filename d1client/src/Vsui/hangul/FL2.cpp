@@ -17,7 +17,7 @@
 // Unicorn edit line widget에서 FL2를 사용하므로 그곳에서 이 surface를 참조할
 // 것이다.
 //
-LPDIRECTDRAWSURFACE7	gpC_fl2_surface = NULL;
+CPixelSurface*	gpC_fl2_surface = NULL;
 HDC gh_FL2_DC = NULL;
 
 namespace
@@ -66,7 +66,7 @@ void DrawTextBlock(HDC dc, const std::string& text, RECT* rect, UINT format)
 //
 // 
 //-----------------------------------------------------------------------------
-void g_SetFL2Surface(LPDIRECTDRAWSURFACE7 surface)
+void g_SetFL2Surface(CPixelSurface* surface)
 {
 	gpC_fl2_surface = surface;
 }

@@ -179,17 +179,17 @@ CGameUpdate::Init()
 	g_bPreviousMove = false;
 
 	// mouse event 처리
-	g_pDXInput->SetMouseEventReceiver( DXMouseEvent );
+	g_pInput->SetMouseEventReceiver( DXMouseEvent );
 	
 	// keyboard event 처리
-	g_pDXInput->SetKeyboardEventReceiver( DXKeyboardEvent ); 
+	g_pInput->SetKeyboardEventReceiver( DXKeyboardEvent );
 }
 
 //-----------------------------------------------------------------------------
 // DXMouseEvent
 //-----------------------------------------------------------------------------
 void		
-CGameUpdate::DXMouseEvent(CDirectInput::E_MOUSE_EVENT event, int x, int y, int z)
+CGameUpdate::DXMouseEvent(CWindowInput::E_MOUSE_EVENT event, int x, int y, int z)
 {
 	if(g_pEventManager->GetEventByFlag(EVENTFLAG_DENY_INPUT_MOUSE))
 	{
@@ -202,7 +202,7 @@ CGameUpdate::DXMouseEvent(CDirectInput::E_MOUSE_EVENT event, int x, int y, int z
 	
 	switch (event)
 	{
-			case CDirectInput::LEFTDOWN :
+			case CWindowInput::LEFTDOWN :
 				// 2008. 10. 02 "프리미엄 지급아이템" 더블클릭처리 위하여 아래코드를 봉인 해제함. ij-ch
 				// Start
 #if __CONTENTS(__PREMIUM_GIVE_ITEM_UI) // 아래루틴은 기존에 없던것이 아니라, 주석처리된 코드였음.
@@ -217,8 +217,8 @@ CGameUpdate::DXMouseEvent(CDirectInput::E_MOUSE_EVENT event, int x, int y, int z
 						
 						gC_vs_ui.MouseControl(M_LB_DOUBLECLICK, g_x, g_y);
 						
-						g_pDXInput->m_lb_down = false;
-						g_pDXInput->m_lb_up = false;
+						g_pInput->m_lb_down = false;
+						g_pInput->m_lb_up = false;
 						
 						#ifdef OUTPUT_DEBUG_UPDATE_LOOP
 						DEBUG_ADD("MLD2");
@@ -237,7 +237,7 @@ CGameUpdate::DXMouseEvent(CDirectInput::E_MOUSE_EVENT event, int x, int y, int z
 				double_click_y = g_y;
 				
 //				#ifdef OUTPUT_DEBUG			
-				if (g_pDXInput->KeyDown(DIK_LSHIFT) && g_pOperatorOption->bSlideScreenShot)
+				if (g_pInput->KeyDown(DIK_LSHIFT) && g_pOperatorOption->bSlideScreenShot)
 				{
 					g_rectScreenShot.left = g_x;
 					g_rectScreenShot.right = g_x;
@@ -249,7 +249,7 @@ CGameUpdate::DXMouseEvent(CDirectInput::E_MOUSE_EVENT event, int x, int y, int z
 				// Minimap에 클릭하면 그쪽으로 이동한다.
 				//---------------------------------------------------------
 				/* // 2001.7.14 주석처리
-				if (g_pDXInput->KeyDown(DIK_RCONTROL) && g_pUserOption->DrawMinimap)
+				if (g_pInput->KeyDown(DIK_RCONTROL) && g_pUserOption->DrawMinimap)
 				{
 					int x = g_x - (800 - 256) * g_pZone->GetWidth() / 256;
 					int y = g_y * g_pZone->GetWidth() / 128;
@@ -282,14 +282,14 @@ CGameUpdate::DXMouseEvent(CDirectInput::E_MOUSE_EVENT event, int x, int y, int z
 //				#endif
 			break;
 
-			case CDirectInput::RIGHTUP :
+			case CWindowInput::RIGHTUP :
 				// 지뢰 만드는 거 중지
 				gC_vs_ui.EndInstallMineProgress();
 				//gC_vs_ui.EndCreateMineProgress();
 				//gC_vs_ui.EndCreateBombProgress();
 			break;
 
-			//case CDirectInput::RIGHTDOWN :
+			//case CWindowInput::RIGHTDOWN :
 				//---------------------------------------------------------
 				// Chatting창에 extra input
 				//---------------------------------------------------------
@@ -298,12 +298,12 @@ CGameUpdate::DXMouseEvent(CDirectInput::E_MOUSE_EVENT event, int x, int y, int z
 			//break;
 
 
-		case CDirectInput::WHEELDOWN:
+		case CWindowInput::WHEELDOWN:
 			gC_vs_ui.MouseControl(M_WHEEL_DOWN, g_x, g_y);
 			///gC_vs_ui.ChatMouseControlExtra( M_WHEEL_DOWN, g_x, g_y );
 			break;
 
-		case CDirectInput::WHEELUP:
+		case CWindowInput::WHEELUP:
 			gC_vs_ui.MouseControl(M_WHEEL_UP, g_x, g_y);
 //			gC_vs_ui.ChatMouseControlExtra( M_WHEEL_UP, g_x, g_y );
 			break;
@@ -316,14 +316,14 @@ CGameUpdate::DXMouseEvent(CDirectInput::E_MOUSE_EVENT event, int x, int y, int z
 // DXKeyboardEvent
 //-----------------------------------------------------------------------------
 void	
-CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
+CGameUpdate::DXKeyboardEvent(CWindowInput::E_KEYBOARD_EVENT event, DWORD key)
 {
 	if(g_pEventManager->GetEventByFlag(EVENTFLAG_DENY_INPUT_KEYBOARD))
 	{
 		return;
 	}
 	
-	if (event==CDirectInput::KEYDOWN)
+	if (event==CWindowInput::KEYDOWN)
 	{
 		if(key == 0xcc) return;		// 이건 머지-_-?;;
 				
@@ -345,7 +345,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 //			break;
 
 			case DIK_SPACE :
-				if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL) )
+				if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL) )
 				{
 				//	gC_vs_ui.HotKey_SummonPet(); 
 //					gC_vs_ui.HotKey_WindowToggle();
@@ -353,7 +353,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 			break;
 			case DIK_EQUALS :  
 				{ 	
-					//if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL) )
+					//if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL) )
 					//{
 						//if(UI_IsRunning_WebBrowser())   
 					
@@ -369,21 +369,21 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				break ; 
 
 				case DIK_1 :
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL) )
+					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL) )
 					{
 						UI_BLOODBURST_ATTACKGAGEFULL()	;
 					}
 					break ; 
 						
 				case DIK_2 :
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL) )
+					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL) )
 					{
 						UI_BLOODBURST_DEFENSEGAGEFULL()	;
 					}
 					break ; 
 
 				case DIK_3 :
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL) )
+					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL) )
 					{
 						UI_BLOODBURST_PARTYGAGEFULL()	;
 					}
@@ -392,7 +392,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 			// L-CONTROL + S
 			//------------------------------------
 			//case DIK_S :				
-			//	if (g_pDXInput->KeyDown(DIK_LCONTROL))
+			//	if (g_pInput->KeyDown(DIK_LCONTROL))
 			//	{	
 					/*
 					switch (rand()%3) 
@@ -481,7 +481,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 			// FPS Toggle
 			//------------------------------------
 			case DIK_F : 
-				if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+				if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 				{
 					if(g_pEventManager->IsEvent(EVENTID_OUSTERS_FIN))
 					{
@@ -503,7 +503,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				}
 
 				#if defined(OUTPUT_DEBUG) && defined(_DEBUG)
-					else if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+					else if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 					{
 						if (g_pPlayer->HasEffectStatus( EFFECTSTATUS_FADE_OUT ))
 						{
@@ -523,7 +523,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 			//------------------------------------
 			/*
 			case DIK_M :   
-				if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+				if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 				{
 					(*g_pUserOption).DrawMinimap = !(*g_pUserOption).DrawMinimap;
 				}
@@ -533,7 +533,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 			// DrawZoneName Toggle
 			//------------------------------------
 			case DIK_Z :
-				if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+				if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 				{
 					(*g_pUserOption).DrawZoneName = !(*g_pUserOption).DrawZoneName;
 				}
@@ -543,7 +543,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 			// DrawGameTime Toggle
 			//------------------------------------
 			case DIK_T :
-				if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+				if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 				{
 					(*g_pUserOption).DrawGameTime = !(*g_pUserOption).DrawGameTime;
 				}
@@ -555,7 +555,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 			//------------------------------------
 			/*
 			case DIK_V : 
-				if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+				if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 				{
 					(*g_pUserOption).BlendingShadow = !(*g_pUserOption).BlendingShadow;
 					if (g_pTopView!=NULL)
@@ -571,7 +571,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 			//------------------------------------
 			/*
 			case DIK_E : 
-				if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+				if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 				{
 					//------------------------------------
 					// 연주중이면.. 중단..
@@ -591,7 +591,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				//---------------------------------------------------------
 				// Watch Mode
 				//---------------------------------------------------------
-				else if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+				else if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 				{
 					SetWatchMode( !g_bWatchMode );
 				}
@@ -607,7 +607,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 					//------------------------------------
 					// 박쥐 변신 test
 					//------------------------------------
-					if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+					if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 					{
 						MActionResult* pResult = new MActionResult;
 
@@ -646,7 +646,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 					}
 					
 				#endif
-				if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+				if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 				{
 					//if (g_DXMusic.IsPlay())
 					//{
@@ -718,7 +718,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 			//------------------------------------
 			/*
 			case DIK_H :
-				if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+				if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 				{
 					//(*g_pUserOption).DrawInterface = !(*g_pUserOption).DrawInterface;
 
@@ -746,7 +746,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 
 				/*
 				case DIK_S :
-					if (g_pDXInput->KeyDown(DIK_LMENU))
+					if (g_pInput->KeyDown(DIK_LMENU))
 					{
 						g_bSlideScreenShot = !g_bSlideScreenShot;
 						g_bSlideRectSelect = false;
@@ -755,7 +755,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				*/
 
 				case DIK_P :
-					if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU) )
+					if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU) )
 					{
 						bool en = true;
 						if(g_abHolyLandBonusSkills[0] == true)
@@ -829,7 +829,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 					//------------------------------------------------------------
 					case DIK_L : 
 					{
-						if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+						if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 						{
 							MZone::CREATURE_MAP::const_iterator iCreature = g_pZone->GetCreatureBegin();					
 
@@ -967,7 +967,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 					break;
 
 					//case DIK_1 :
-//						if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+//						if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 //						{
 //							if( g_pSoundBufferForOGG == NULL )
 //								g_pSoundBufferForOGG = new CDirectSoundBuffer(g_hWnd, SOUND_STEREO, SOUND_44K, SOUND_16BIT);
@@ -989,7 +989,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 ////							g_pSystemMessage->Add("Blood.mp3 를 연주합니다");							
 //						}
 //						// ALT + 1  --> 공격 속도 Slow
-					//	if(g_pDXInput->KeyDown(DIK_LCONTROL))
+					//	if(g_pInput->KeyDown(DIK_LCONTROL))
 					//	{ 
 							
 							//g_pPlayer->SetSpecialActionInfo(TEMP_SKILL_INFINITY_THUNDERBLOT);
@@ -1314,7 +1314,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 //						}
 //							g_pPlayer->AddEffectStatus(EFFECTSTATUS_HAS_PET, 0);
 					//	}
-					//	if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+					//	if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 					//	{
 							//g_pPlayer->SetWeaponSpeed( MCreature::WEAPON_SPEED_SLOW );
 
@@ -1332,7 +1332,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				//	break;
 
 					//case DIK_2 :
-					//	if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+					//	if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 					//	{  
 //							extern void SetDragonTorando(int Type, DWORD ObjectID, int TileX, int TileY);
 //							SetDragonTorando(EFFECTSTATUS_DRAGON_TORNADO, 11000, g_pPlayer->GetX()+3, g_pPlayer->GetY());
@@ -1478,7 +1478,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 //							g_pEventManager->AddEvent(event);		
 						//}
 						// ALT + 2  --> 공격 속도 normal
-					//	if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+					//	if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 					//	{
 							//g_pPlayer->SetWeaponSpeed( MCreature::WEAPON_SPEED_NORMAL);
 
@@ -1496,7 +1496,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 					//break;
 
 					//case DIK_3 :
-					//	if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+					//	if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 					//	{
 //							g_pZone->RemoveTileEffect( g_pPlayer->GetX()+3, g_pPlayer->GetY(), EFFECTSTATUS_DRAGON_TORNADO, 11000 );
 
@@ -1579,7 +1579,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 //							g_bTestMusic = false;
 						//}
 						// ALT + 3  --> 공격 속도 Fast
-						//if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+						//if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 						//{
 							//g_pPlayer->SetWeaponSpeed( MCreature::WEAPON_SPEED_FAST );
 
@@ -1597,7 +1597,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 					//break;
 
 					case DIK_4 :
-						if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+						if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 						{
 							int TempCount = ShowCursor(FALSE);
 //							g_pUserInformation->IsNonPK = !g_pUserInformation->IsNonPK;
@@ -1614,17 +1614,17 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 //							g_bTestMusic = false;
 						}
 #ifdef __METROTECH_TEST__
-						if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+						if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 							g_bLight = !g_bLight;
 //							g_bHolyWater = !g_bHolyWater;
 #endif
 						break;
 					case DIK_5 :
 #ifdef __METROTECH_TEST__
-						if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+						if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 						UI_RunHorn(g_pZone->GetID());
 #endif
-//						if (g_pDXInput->KeyDown(DIK_RCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+//						if (g_pInput->KeyDown(DIK_RCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 //						{
 //							g_pMP3->Stop();
 //							g_pMP3->Open("data\\music\\rest.mp3");
@@ -1650,7 +1650,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 
 					case DIK_6 :
 //						{
-//							if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+//							if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 //							{
 //								g_pMP3->Stop();
 //								g_pMP3->Open("data\\music\\ruin.mp3");
@@ -1666,14 +1666,14 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 //							}				
 //						}
 #ifdef __METROTECH_TEST__
-						if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+						if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 						UI_RunMinigame(0);
 #endif
 						break;
 						
 					case DIK_7 :
 //						{
-//							if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+//							if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 //							{
 //								g_pMP3->Stop();
 //								g_pMP3->Open("data\\music\\silence of battlefield.mp3");
@@ -1686,14 +1686,14 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 
 					case DIK_8 :
 #ifdef __METROTECH_TEST__
-						if (g_pDXInput->KeyDown(DIK_RCONTROL) && g_pDXInput->KeyDown(DIK_RSHIFT))// &&
-							//							g_pDXInput->KeyDown(DIK_LCONTROL) && g_pDXInput->KeyDown(DIK_RCONTROL))
+						if (g_pInput->KeyDown(DIK_RCONTROL) && g_pInput->KeyDown(DIK_RSHIFT))// &&
+							//							g_pInput->KeyDown(DIK_LCONTROL) && g_pInput->KeyDown(DIK_RCONTROL))
 						{
 							g_iSpeed *= -1;
 						}
 #endif
-//						if (g_pDXInput->KeyDown(DIK_RCONTROL) || g_pDXInput->KeyDown(DIK_LCONTROL))// &&
-//							//							g_pDXInput->KeyDown(DIK_LCONTROL) && g_pDXInput->KeyDown(DIK_RCONTROL))
+//						if (g_pInput->KeyDown(DIK_RCONTROL) || g_pInput->KeyDown(DIK_LCONTROL))// &&
+//							//							g_pInput->KeyDown(DIK_LCONTROL) && g_pInput->KeyDown(DIK_RCONTROL))
 //						{
 ////							g_iSpeed *= -1;
 //							g_pMP3->Stop();
@@ -1705,7 +1705,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 						break;
 						
 					case DIK_9 :
-//						if( g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+//						if( g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 //						{
 //							g_bTestMusic = !g_bTestMusic;
 //
@@ -1722,8 +1722,8 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 //						}
 
 #ifdef __METROTECH_TEST__
-						if (g_pDXInput->KeyDown(DIK_RCONTROL) && g_pDXInput->KeyDown(DIK_RSHIFT))// &&
-//							g_pDXInput->KeyDown(DIK_LCONTROL) && g_pDXInput->KeyDown(DIK_RCONTROL))
+						if (g_pInput->KeyDown(DIK_RCONTROL) && g_pInput->KeyDown(DIK_RSHIFT))// &&
+//							g_pInput->KeyDown(DIK_LCONTROL) && g_pInput->KeyDown(DIK_RCONTROL))
 						{
 							int mi = 1;
 							if(g_iSpeed < 0)
@@ -1738,7 +1738,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 						break;
 					case DIK_0 :
 						{
-							if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+							if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 							{
 								if( g_bTestMusic )
 								{
@@ -1748,10 +1748,8 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 						}
 
 					case DIK_Z :
-						if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+						if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 						{
-							CDirectDraw::RestoreAllSurfaces();
-							CDirect3D::Restore();					
 								
 							if (g_pTopView!=NULL)
 							{
@@ -1762,7 +1760,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 					
 					case DIK_N :
 						{
-							if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+							if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 							{
 								g_pUserInformation->IsNetmarble = !g_pUserInformation->IsNetmarble;
 								if(g_pUserInformation->IsNetmarble)
@@ -1771,7 +1769,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 									g_pSystemMessage->Add("Netmarble Unset");
 							}
 							else
-								if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+								if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 								{
 									g_pPCTalkBox->Release();
 									
@@ -1810,7 +1808,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 						break;
 						
 					case DIK_M :
-						if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+						if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 						{
 							if(g_pEventManager->IsEvent(EVENTID_METEOR))
 							{
@@ -1830,7 +1828,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 						break;
 
 					case DIK_G:
-						if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+						if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 						{
 //							MFakeCreature* pFakeCreature = NewFakeCreature( g_pPlayer, g_pPlayer->GetX(), g_pPlayer->GetY() );
 //							
@@ -1850,7 +1848,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 
 					case DIK_H :
 					{
-						if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+						if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 						{
 							if (g_pPlayer->HasEffectStatus(EFFECTSTATUS_HALLUCINATION))
 							{
@@ -1871,7 +1869,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 			#if defined(OUTPUT_DEBUG) && defined(_DEBUG)	//!defined(CONNECT_SERVER)
 				/*
 				case DIK_L :
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 					{
 						if (g_pPlayer->IsVampire())
 						{
@@ -1927,7 +1925,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				//------------------------------------------------------------				
 				case DIK_SUBTRACT :
 				{
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 					{
 						int volume = g_Music.GetVolume();
 
@@ -1951,7 +1949,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				
 				case DIK_ADD :
 				{
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 					{
 						int volume = g_Music.GetVolume();
 
@@ -1982,7 +1980,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				//------------------------------------------------------------
 				/*
 				case DIK_E : 
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 					{
 						if (g_HISTORY_LINE > 4)//HISTORY_LINE) ㅋㅋ
 						{
@@ -1996,7 +1994,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 					//---------------------------------------------------------
 					// Wolf 변신 test
 					//---------------------------------------------------------
-					else if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+					else if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 					{
 						MActionResult* pResult = new MActionResult;
 
@@ -2043,7 +2041,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				case DIK_H :
 				{
 					// helicopter 테스트
-					if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+					if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 					{
 						TYPE_OBJECTID creatureID = g_pPlayer->GetID();
 
@@ -2065,7 +2063,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				//------------------------------------------------------------
 				case DIK_W :
 				{
-					if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+					if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 					{
 						int x, y;
 
@@ -2097,7 +2095,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 					//------------------------------------------------------------
 					// 왼쪽 누르면 들어가기
 					//------------------------------------------------------------
-					if (g_pDXInput->KeyDown(DIK_LMENU))
+					if (g_pInput->KeyDown(DIK_LMENU))
 					{
 						MZone::CREATURE_MAP::const_iterator iCreature = g_pZone->GetCreatureBegin();
 
@@ -2138,7 +2136,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 					//------------------------------------------------------------
 					// 오른쪽 누르면 나오기
 					//------------------------------------------------------------
-					else if (g_pDXInput->KeyDown(DIK_RMENU))
+					else if (g_pInput->KeyDown(DIK_RMENU))
 					{
 						MCreature* pCreature = AddClientCreature();
 
@@ -2173,7 +2171,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				//------------------------------------------------------------
 				case DIK_V : 
 				{
-					if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+					if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 					{
 						MZone::CREATURE_MAP::const_iterator iCreature = g_pZone->GetCreatureBegin();
 
@@ -2206,7 +2204,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 
 				case DIK_C : 
 				{
-					if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+					if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 					{
 						if (g_pPlayer->IsInCasket())
 						{
@@ -2265,11 +2263,11 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				//
 				//------------------------------------------------------------
 				case DIK_D : 
-					if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+					if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 					{
 						UI_RunComputer();
 					}
-					else if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+					else if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 					{
 						
 					}
@@ -2283,7 +2281,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				//------------------------------------------------------------
 				case DIK_K : 
 				{
-					if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+					if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 					{
 						int objectID = MFakeCreature::GetFakeID();
 						char name[80];
@@ -2451,7 +2449,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				// HP 회복 test
 				//------------------------------------
 				case DIK_R : 
-					if (g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU))
+					if (g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU))
 					{
 						g_pPlayer->SetStatus( MODIFY_CURRENT_HP, 0 );
 						g_pPlayer->SetStatus( MODIFY_MAX_HP, 100 );
@@ -2467,7 +2465,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				//------------------------------------------------------------
 				case DIK_LBRACKET : case DIK_RBRACKET :
 					/*
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 					{
 						char str[80];
 
@@ -2497,7 +2495,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 
 				/*
 				case DIK_GRAVE :
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 					{
 						(*g_pUIDialog).PopupDirectionSelectDlg(0, 0);
 					}					
@@ -2508,7 +2506,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 
 //				case DIK_5 :
 //				{	
-//					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+//					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 //					{
 //						g_pPlayer->SetMoveDevice( MCreature::MOVE_DEVICE_WALK );
 //						g_pPlayer->SetBasicActionInfo( SKILL_ATTACK_MELEE );
@@ -2537,7 +2535,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 //							}
 //						}
 //						/*
-//						if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+//						if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 //							for (int i=0; i<8; i++)
 //							{
 //								const MItem* pItem = g_Inventory.GetItem(i, 0);
@@ -2559,7 +2557,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 
 //				case DIK_8 :
 //				{
-//					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+//					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 //					{
 //						if (g_pPlayer->HasEffectStatus(EFFECTSTATUS_SNIPPING_MODE))
 //						{
@@ -2576,7 +2574,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 
 //				case DIK_9 :
 //				{
-//					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+//					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 //					{
 //						if (g_pPlayer->HasEffectStatus(EFFECTSTATUS_CAUSE_CRITICAL_WOUNDS))
 //						{
@@ -2602,7 +2600,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 
 				/*
 				case DIK_1 :
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 					{
 						MItem*	pBlade = new MBlade;	pBlade->SetItemType( 0 ); pBlade->SetItemOption( 0 );
 						g_pPlayer->RemoveAddon( ADDON_RIGHTHAND );
@@ -2611,7 +2609,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				break;
 
 				case DIK_2 :
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 					{
 						MItem*	pSword = new MSword;	pSword->SetItemType( 0 );	pSword->SetItemOption( 0 );
 						g_pPlayer->RemoveAddon( ADDON_RIGHTHAND );
@@ -2622,7 +2620,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				case DIK_7 :
 				case DIK_8 :
 				case DIK_9 :
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 					{
 						static int itemType[] = { 0, 1, 5 };
 						MItem*	pShield = new MShield;	pShield->SetItemType( itemType[key-DIK_7] ); pShield->SetItemOption( 0 );
@@ -2636,7 +2634,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				case DIK_5 :			
 				case DIK_6 :
 				{
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 					{
 						MGunItem* pGunItem;
 
@@ -2735,7 +2733,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				*/
 
 				case DIK_A :
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 					{
 						//------------------------------------------------------
 						// 사용자
@@ -2777,7 +2775,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 
 				/*		
 				case DIK_Q :								
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 					{
 						if (g_pPlayer->IsDead())
 						{						
@@ -2796,7 +2794,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				break;
 
 				case DIK_W :								
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 					{
 						for (int i=0; i<g_MaxNPC; i++)
 						{
@@ -2820,7 +2818,7 @@ CGameUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 			#endif			
 		}
 	}
-	else // if (event==CDirectInput::KEYUP)
+	else // if (event==CWindowInput::KEYUP)
 	{
 	}
 }
@@ -2931,7 +2929,7 @@ CGameUpdate::Update(void)
 		DEBUG_ADD("DXRTDB");
 	#endif
 
-	g_DXSound.ReleaseTerminatedDuplicateBuffer();
+	g_SoundEffects.ReleaseTerminatedDuplicateBuffer();
 
 	#ifdef OUTPUT_DEBUG_UPDATE_LOOP
 		DEBUG_ADD("DXRTDBk");
@@ -3530,7 +3528,7 @@ CGameUpdate::Update(void)
 //					// 기억했던 커서 부분을 지워준다. --> (0)
 //					//g_pCursorSurface->Restore(0, g_pBack);
 //					//g_FrameCount++;
-//					CDirectDraw::Flip();
+//					CFrameBuffer::Flip();
 //
 //					g_pBack->BltPrimarySurface(&point, &rect);
 //
@@ -3626,7 +3624,7 @@ CGameUpdate::Update(void)
 
 			// Flip		
 			//g_FrameCount++;
-			CDirectDraw::Flip();
+			CFrameBuffer::Flip();
 		}
 	}
 //#ifdef OUTPUT_DEBUG
@@ -3987,7 +3985,7 @@ CGameUpdate::ProcessInput()
 	//-----------------------------------------------
 	///*
 	#ifdef OUTPUT_DEBUG
-	if (g_pDXInput->KeyDown(DIK_LMENU) && g_pDXInput->KeyDown(DIK_X))
+	if (g_pInput->KeyDown(DIK_LMENU) && g_pInput->KeyDown(DIK_X))
 	{	
 		//TerminateThread(g_hFileThread, 0);
 		SetMode( MODE_QUIT );
@@ -4002,8 +4000,8 @@ CGameUpdate::ProcessInput()
 	// packet 이동 테스트
 	//-----------------------------------------------
 	#ifdef OUTPUT_DEBUG
-	if (g_pDXInput->KeyDown(DIK_M) 
-		&& g_pDXInput->KeyDown(DIK_LMENU))
+	if (g_pInput->KeyDown(DIK_M)
+		&& g_pInput->KeyDown(DIK_LMENU))
 	{			
 		PacketTest();
 	}
@@ -4011,18 +4009,18 @@ CGameUpdate::ProcessInput()
 	
 	/*
 	// [ TEST CODE ] DEBUG MESSAGE
-	if (g_pDXInput->m_lb_down || g_pDXInput->m_lb_up)
+	if (g_pInput->m_lb_down || g_pInput->m_lb_up)
 			DEBUG_ADD("----------");
 
-	if (g_pDXInput->m_lb_down && g_pDXInput->m_lb_up)
+	if (g_pInput->m_lb_down && g_pInput->m_lb_up)
 	{
 			DEBUG_ADD("LButtonDown & Up");
 	}
-	else if (g_pDXInput->m_lb_down)
+	else if (g_pInput->m_lb_down)
 	{
 			DEBUG_ADD("LButtonDown");
 	}
-	else if (g_pDXInput->m_lb_up)
+	else if (g_pInput->m_lb_up)
 	{
 			DEBUG_ADD("LButtonUp");
 	}
@@ -4033,14 +4031,14 @@ CGameUpdate::ProcessInput()
 //자동공격을 할수 있는 대상의 경우는 반복 액션을 풀지 않는다.
 #if __CONTENTS(__JAPAN_UI)
 	if (!g_pUserOption->DoNotOneClickAttackOff &&
-		(g_pDXInput->m_lb_down || g_pDXInput->m_rb_down))
+		(g_pInput->m_lb_down || g_pInput->m_rb_down))
 	{
 		g_bLButtonDown	= TRUE;	
 		g_pPlayer->UnSetRepeatAction();
 	}
 #endif //__JAPAN_UI
 #if __CONTENTS(__AUTO_ATTACT)
-	if ((g_pDXInput->m_lb_down || g_pDXInput->m_rb_down)
+	if ((g_pInput->m_lb_down || g_pInput->m_rb_down)
 		&& IsTargetCanAutoAttcak())
 	{
 		g_bLButtonDown	= TRUE;	
@@ -4053,7 +4051,7 @@ CGameUpdate::ProcessInput()
 	//---------------------------------------------------	
 	if (g_bLButtonDown
 		// L이 Up이거나.. R이 Down인 경우
-		&& (g_pDXInput->m_lb_up	|| g_pDXInput->m_rb_down)
+		&& (g_pInput->m_lb_up	|| g_pInput->m_rb_down)
 #ifdef __METROTECH_TEST__
 		&& !g_bCButtonDown
 #endif
@@ -4120,7 +4118,7 @@ CGameUpdate::ProcessInput()
 	//---------------------------------------------------	
 	if (g_bRButtonDown
 		// R이 Up이거나. L이 Down인 경우
-		&& (g_pDXInput->m_rb_up || g_pDXInput->m_lb_down)
+		&& (g_pInput->m_rb_up || g_pInput->m_lb_down)
 #ifdef __METROTECH_TEST__
 		&& !g_bCButtonDown
 #endif
@@ -4160,7 +4158,7 @@ CGameUpdate::ProcessInput()
 		}
 	}
 
-	if(g_bCButtonDown && g_pDXInput->m_cb_up)
+	if(g_bCButtonDown && g_pInput->m_cb_up)
 	{
 		g_bCButtonDown = FALSE;
 	}
@@ -4193,14 +4191,14 @@ CGameUpdate::ProcessInput()
 	
 	bool bRunningParty = UI_IsRunningParty();
 
-	if (g_pDXInput->m_lb_down)
+	if (g_pInput->m_lb_down)
 	{
 #if __CONTENTS(__FRIEND_ADDITION)
 		UI_ReleasePlayerPopupMenu(g_x,g_y);
 #endif //__FRIEND_ADDITION		
 
 //		#ifdef OUTPUT_DEBUG
-			if (g_pDXInput->KeyDown(DIK_LSHIFT) && g_pOperatorOption->bSlideScreenShot)
+			if (g_pInput->KeyDown(DIK_LSHIFT) && g_pOperatorOption->bSlideScreenShot)
 			{
 				g_bSlideRectSelect = true;
 			}
@@ -4216,7 +4214,7 @@ CGameUpdate::ProcessInput()
 		}
 	}
 
-	if (g_pDXInput->m_lb_up)
+	if (g_pInput->m_lb_up)
 	{
 		#ifdef OUTPUT_DEBUG
 			g_bSlideRectSelect = false;			
@@ -4232,7 +4230,7 @@ CGameUpdate::ProcessInput()
 		}
 	}
 
-	if (g_pDXInput->m_rb_down)				//마우스 오른쪽 버튼 체크
+	if (g_pInput->m_rb_down)				//마우스 오른쪽 버튼 체크
 	{
 #if __CONTENTS(__FRIEND_ADDITION)
 		UI_ReleasePlayerPopupMenu(g_x,g_y);
@@ -4300,7 +4298,7 @@ CGameUpdate::ProcessInput()
 
 				if(g_CurrentFrame%24 == 0)
 				{
-					g_pDXInput->m_rb_down	= TRUE;
+					g_pInput->m_rb_down	= TRUE;
 					g_x	+= iRandom_X;
 					g_y	+= iRandom_Y;
 					gC_vs_ui.MouseControl(M_RIGHTBUTTON_DOWN, g_x, g_y);
@@ -4310,7 +4308,7 @@ CGameUpdate::ProcessInput()
 	}
 #endif // __AUTO_ITEM_ROOTING
 
-	if (g_pDXInput->m_rb_up)
+	if (g_pInput->m_rb_up)
 	{
 		if (gC_vs_ui.MouseControl(M_RIGHTBUTTON_UP, g_x, g_y)
 			&& !bRunningParty)
@@ -4333,14 +4331,14 @@ CGameUpdate::ProcessInput()
 
 			if(strstr(g_pPlayer->arrchRootingTest, "*command autoItemRooting"))
 			{
-//				g_pDXInput->m_rb_up	= TRUE;
+//				g_pInput->m_rb_up	= TRUE;
 //				gC_vs_ui.MouseControl(M_RIGHTBUTTON_UP, g_x, g_y);
 			}
 		}
 	}
 #endif // __AUTO_ITEM_ROOTING
 
-	if( g_pDXInput->m_cb_up)
+	if( g_pInput->m_cb_up)
 	{
 		if( gC_vs_ui.MouseControl(M_CENTERBUTTON_UP, g_x,g_y)
 			&& !bRunningParty)
@@ -4349,7 +4347,7 @@ CGameUpdate::ProcessInput()
 		}
 	}
 
-	if( g_pDXInput->m_cb_down)
+	if( g_pInput->m_cb_down)
 	{
 		if( gC_vs_ui.MouseControl( M_CENTERBUTTON_DOWN, g_x,g_y)
 			&& !bRunningParty)
@@ -4367,17 +4365,17 @@ CGameUpdate::ProcessInput()
 	// 2000.7.8. KJTINC
 	/*
 	static bool bl_ctrl;
-	if (g_pDXInput->KeyDown(DIK_LCONTROL) ||
-		g_pDXInput->KeyDown(DIK_RCONTROL))
+	if (g_pInput->KeyDown(DIK_LCONTROL) ||
+		g_pInput->KeyDown(DIK_RCONTROL))
 	{
 		bl_ctrl = true;
 	}
-	//if (g_pDXInput->KeyUp(DIK_LCONTROL) &&
-	//	 g_pDXInput->KeyUp(DIK_RCONTROL))
+	//if (g_pInput->KeyUp(DIK_LCONTROL) &&
+	//	 g_pInput->KeyUp(DIK_RCONTROL))
 	//{
 	//	bl_ctrl = false;
 	//}
-	if (g_pDXInput->KeyDown(DIK_SPACE) && bl_ctrl == true)
+	if (g_pInput->KeyDown(DIK_SPACE) && bl_ctrl == true)
 	{
 		gC_vs_ui.PressCtrlSpace();
 	}*/
@@ -4390,8 +4388,8 @@ CGameUpdate::ProcessInput()
 	//---------------------------------------------------	
 	// ItemName List 출력?
 	//---------------------------------------------------	
-	if ((g_pDXInput->KeyDown(DIK_LMENU) || g_pDXInput->KeyDown(DIK_RMENU) || g_pDXInput->KeyDown(DIK_RCONTROL))
-		&& !g_pDXInput->KeyDown(DIK_LSHIFT)
+	if ((g_pInput->KeyDown(DIK_LMENU) || g_pInput->KeyDown(DIK_RMENU) || g_pInput->KeyDown(DIK_RCONTROL))
+		&& !g_pInput->KeyDown(DIK_LSHIFT)
 		&& g_pTradeManager==NULL && g_pPlayer->GetWaitVerify()!=MPlayer::WAIT_VERIFY_TRADE)
 	{
 		#ifdef OUTPUT_DEBUG_PROCESS_INPUT
@@ -4420,11 +4418,11 @@ CGameUpdate::ProcessInput()
 
 			if (g_pTempInformation->GetMode() == TempInformation::MODE_NULL)
 			{					
-				if (g_pDXInput->KeyDown(DIK_LMENU))
+				if (g_pInput->KeyDown(DIK_LMENU))
 				{
 					g_pTopView->SetRequestMode( MTopView::REQUEST_TRADE );
 				}
-				else if (g_pDXInput->KeyDown(DIK_RMENU)|| g_pDXInput->KeyDown(DIK_PGUP))
+				else if (g_pInput->KeyDown(DIK_RMENU)|| g_pInput->KeyDown(DIK_PGUP))
 				{
 					if (!gC_vs_ui.IsRunningRequestParty()
 						&& g_pSystemAvailableManager->IsAvailablePartySystem() )
@@ -4432,7 +4430,7 @@ CGameUpdate::ProcessInput()
 						g_pTopView->SetRequestMode( MTopView::REQUEST_PARTY );
 					}
 				}
-				else if (g_pDXInput->KeyDown(DIK_RCONTROL))
+				else if (g_pInput->KeyDown(DIK_RCONTROL))
 				{
 					g_pTopView->SetRequestMode( MTopView::REQUEST_INFO );
 				}
@@ -4566,7 +4564,7 @@ CGameUpdate::ProcessInput()
 		// delay시간이 지나고 나서
 		// 뭔가를 누르면 다시 살아나야 한다.
 		//---------------------------------------------------	
-		//if (g_pPlayer->IsNotDeadDelay() && g_pDXInput->KeyDown( DIK_SPACE ))
+		//if (g_pPlayer->IsNotDeadDelay() && g_pInput->KeyDown( DIK_SPACE ))
 		//{
 		//	g_pPlayer->SetAlive();
 		//	g_pTopView->SetFadeEnd();
@@ -4602,7 +4600,7 @@ CGameUpdate::ProcessInput()
 	// 강제 공격이 설정되는 경우
 	bool bForceAttack = (m_bForceAttack
 						|| g_pPlayer->HasEffectStatus(EFFECTSTATUS_HALLUCINATION)
-						||g_pDXInput->KeyDown(DIK_LSHIFT));
+						||g_pInput->KeyDown(DIK_LSHIFT));
 	
 		if (bForceAttack
 			//|| !g_bZonePlayerInLarge
@@ -4622,7 +4620,7 @@ CGameUpdate::ProcessInput()
 	//---------------------------------------------------	
 	// L-Control누르면 우리편만 선택
 	//---------------------------------------------------	
-	else if (g_pDXInput->KeyDown(DIK_LCONTROL)
+	else if (g_pInput->KeyDown(DIK_LCONTROL)
 		|| g_pTopView->IsRequestMode())
 	{
 		g_pObjectSelector->SelectFriend();		
@@ -4843,20 +4841,20 @@ CGameUpdate::ProcessInput()
 	// Lock Mode 체크
 	//---------------------------------------------------	
 
-	if( g_pDXInput->KeyDown(DIK_CAPITAL)) {
+	if( g_pInput->KeyDown(DIK_CAPITAL)) {
 		
 		if( !g_pPlayer->IsInCasket()			&&
 			!g_pPlayer->IsUndergroundCreature())
 		{
-			if (g_pDXInput->m_lb_down)
+			if (g_pInput->m_lb_down)
 			{		
 				g_bLButtonDown = TRUE;			
 			}
-			else if (g_pDXInput->m_rb_down)
+			else if (g_pInput->m_rb_down)
 			{
 				g_bRButtonDown = TRUE;
 			}
-			else if (g_pDXInput->m_cb_down)
+			else if (g_pInput->m_cb_down)
 			{
 				g_bCButtonDown = TRUE;
 			}
@@ -4921,7 +4919,7 @@ CGameUpdate::ProcessInput()
 			{
 				if (g_pPlayer->OnAttacking() 
 					|| g_pCGameUpdate->GetForceAttack()
-					||g_pDXInput->KeyDown(DIK_LSHIFT))
+					||g_pInput->KeyDown(DIK_LSHIFT))
 				{
 					gpC_mouse_pointer->SetCursorAttack();
 				}
@@ -5061,19 +5059,19 @@ CGameUpdate::ProcessInput()
 						if (pItem->IsTuningItem())
 						{
 							WORD temp_color = CIndexSprite::ColorSet[MItem::GetTuningItemColorSet()][8];
-							color = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+							color = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 						}
 						else
 #endif //__TUNING_ITEM
 						if (pItem->IsSpecialColorItem() )
 						{
 							WORD temp_color = CIndexSprite::ColorSet[pItem->GetSpecialColorItemColorset()][16];
-							color = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+							color = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 						}
 						else if (pItem->IsItemNameColorChange())
 						{
 							WORD temp_color = CIndexSprite::ColorSet[pItem->GetItemNameColorSet()][15];
-							color = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+							color = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 						}
 						else if((*g_pItemTable)[pItem->GetItemClass()][pItem->GetItemType()].DropItemNameTag)
 						{
@@ -5146,7 +5144,7 @@ CGameUpdate::ProcessInput()
 			//-----------------------------------------------
 			// Shift + L/R ButtonDown : 강제 Tile 공격
 			//-----------------------------------------------
-			if (g_pDXInput->KeyDown(DIK_LSHIFT))
+			if (g_pInput->KeyDown(DIK_LSHIFT))
 			{
 				#ifdef OUTPUT_DEBUG_PROCESS_INPUT
 					DEBUG_ADD("shiAt");
@@ -5154,7 +5152,7 @@ CGameUpdate::ProcessInput()
 				//-----------------------------------------------
 				// Shift + LButtonDown : 강제 공격
 				//-----------------------------------------------
-				if (g_pDXInput->m_lb_down
+				if (g_pInput->m_lb_down
 					// 숨어 있는 경우가 아닐때
 					&& !g_pPlayer->IsInCasket()
 					&& !g_pPlayer->IsUndergroundCreature()
@@ -5215,7 +5213,7 @@ CGameUpdate::ProcessInput()
 				//-----------------------------------------------
 				// Shift + RButtonDown : 강제 Tile 기술 공격
 				//-----------------------------------------------
-				else if (g_pDXInput->m_rb_down)
+				else if (g_pInput->m_rb_down)
 				{
 					g_pPlayer->UnSetRequestMode();
 
@@ -5273,7 +5271,7 @@ CGameUpdate::ProcessInput()
 				//				LButtonDown
 				//
 				//---------------------------------------------------------------
-				if (g_pDXInput->m_lb_down 
+				if (g_pInput->m_lb_down
 					// burrow 상태가 아니어야 한다.
 					&& !g_pPlayer->IsInCasket()
 					&& !g_pPlayer->IsUndergroundCreature()
@@ -5348,8 +5346,8 @@ CGameUpdate::ProcessInput()
 					else if (pObject == NULL)
 					{		
 						// l-shift나 l-control이 눌려있지 않은 상태에서만 이동.
-						if (//!g_pDXInput->KeyDown(DIK_LSHIFT) &&
-							!g_pDXInput->KeyDown(DIK_LCONTROL))
+						if (//!g_pInput->KeyDown(DIK_LSHIFT) &&
+							!g_pInput->KeyDown(DIK_LCONTROL))
 						{		
 							if (g_pPlayer->IsNotDelay() && !g_pPlayer->HasEffectStatus(EFFECTSTATUS_ETERNITY_PAUSE ) 
 								// 2004, 9, 14, sobeit add start - 총슬 130 skill 관련
@@ -5399,7 +5397,7 @@ CGameUpdate::ProcessInput()
 							case MObject::TYPE_CREATURE :	
 								{
 									//20090226영자님들이 좌측 ctrl 키를 누르고 클릭하는 캐릭터는 모두 저장된다. 종족 개인 상점 여부 상관 없다.
-									if(g_pDXInput->KeyDown(DIK_RSHIFT) && g_pOperatorOption->bRecordCharName)
+									if(g_pInput->KeyDown(DIK_RSHIFT) && g_pOperatorOption->bRecordCharName)
 									{
 										g_pPlayer->RecordCharName(pObject->GetID());
 									}
@@ -5473,7 +5471,7 @@ CGameUpdate::ProcessInput()
 				//		 RButtonDown
 				//
 				//---------------------------------------------------------------
-				else if (g_pDXInput->m_rb_down)
+				else if (g_pInput->m_rb_down)
 				{
 					#ifdef OUTPUT_DEBUG_PROCESS_INPUT
 						DEBUG_ADD("Ro");
@@ -5489,7 +5487,7 @@ CGameUpdate::ProcessInput()
 						|| (((MCreature*)pObject)->IsVampire() && g_pPlayer->IsVampire())
 						|| (((MCreature*)pObject)->IsOusters() && g_pPlayer->IsOusters()))
 						{
-							if (g_pDXInput->KeyDown(DIK_LCONTROL))
+							if (g_pInput->KeyDown(DIK_LCONTROL))
 							{
 								UI_GeneratePlayerPopupMenu(g_x,g_y,pObject->GetID());
 								b_user_popup_check = true;
@@ -5535,7 +5533,7 @@ CGameUpdate::ProcessInput()
 				// But(!), L-Shift가 눌러지지 않아야 한다.
 				//---------------------------------------------------------------
 				else if (g_bLButtonDown 				
-						&& !g_pDXInput->KeyDown(DIK_LSHIFT)
+						&& !g_pInput->KeyDown(DIK_LSHIFT)
 #ifdef __METROTECH_TEST__
 						&& !g_bCButtonDown
 #endif
@@ -5576,7 +5574,7 @@ CGameUpdate::ProcessInput()
 	//---------------------------------------------------	
 	// LButton Up
 	//---------------------------------------------------	
-	if (g_pDXInput->m_lb_up && g_bLButtonDown
+	if (g_pInput->m_lb_up && g_bLButtonDown
 #ifdef __METROTECH_TEST__
 		&& !g_bCButtonDown
 #endif
@@ -5626,7 +5624,7 @@ CGameUpdate::ProcessInput()
 	//---------------------------------------------------	
 	// RButton Up
 	//---------------------------------------------------	
-	if (g_pDXInput->m_rb_up && g_bRButtonDown
+	if (g_pInput->m_rb_up && g_bRButtonDown
 #ifdef __METROTECH_TEST__
 		&& !g_bCButtonDown
 #endif
@@ -5646,7 +5644,7 @@ CGameUpdate::ProcessInput()
 		}
 	}
 
-	if(g_pDXInput->m_cb_up && g_bCButtonDown)
+	if(g_pInput->m_cb_up && g_bCButtonDown)
 	{
 		g_bCButtonDown = FALSE;
 	}
@@ -5669,19 +5667,19 @@ CGameUpdate::ProcessInput()
 	//---------------------------------------------------
 	/*
 	// Missile 종류 바꾸기
-	if (g_pDXInput->KeyDown(DIK_1))
+	if (g_pInput->KeyDown(DIK_1))
 		g_pPlayer->SetActionInfo( ACTIONINFO_BOMB_TO_CREATURE );
 
-	else if (g_pDXInput->KeyDown(DIK_2))
+	else if (g_pInput->KeyDown(DIK_2))
 			g_pPlayer->SetActionInfo( ACTIONINFO_FIRE_TO_CREATURE );
 
-	else if (g_pDXInput->KeyDown(DIK_3))
+	else if (g_pInput->KeyDown(DIK_3))
 			g_pPlayer->SetActionInfo( ACTIONINFO_LIGHTNING_TO_CREATURE );
 
-	else if (g_pDXInput->KeyDown(DIK_4))
+	else if (g_pInput->KeyDown(DIK_4))
 			g_pPlayer->SetActionInfo( ACTIONINFO_ATTACH_FIRE_TO_CREATURE );
 
-	else if (g_pDXInput->KeyDown(DIK_5))
+	else if (g_pInput->KeyDown(DIK_5))
 			g_pPlayer->SetActionInfo( ACTIONINFO_ATTACH_AURA_TO_SELF );
 	*/
 
@@ -5689,7 +5687,7 @@ CGameUpdate::ProcessInput()
 		//---------------------------------------------------
 		// 비~~
 		//---------------------------------------------------
-		if (g_pDXInput->KeyDown(DIK_8))
+		if (g_pInput->KeyDown(DIK_8))
 		{
 			SetWeather( WEATHER_RAINY, rand()%10+10);
 		}
@@ -5697,7 +5695,7 @@ CGameUpdate::ProcessInput()
 		//---------------------------------------------------
 		// 눈~~
 		//---------------------------------------------------
-		if (g_pDXInput->KeyDown(DIK_9))
+		if (g_pInput->KeyDown(DIK_9))
 		{
 			SetWeather( WEATHER_SNOWY, rand()%10+10);
 		}
@@ -5705,7 +5703,7 @@ CGameUpdate::ProcessInput()
 		//---------------------------------------------------
 		// 날씨 멈춤
 		//---------------------------------------------------
-		if (g_pDXInput->KeyDown(DIK_0))
+		if (g_pInput->KeyDown(DIK_0))
 		{
 			SetWeather( WEATHER_CLEAR, 0 );
 		}
@@ -5716,7 +5714,7 @@ CGameUpdate::ProcessInput()
 		// 시야  + / -
 		//---------------------------------------------------
 
-		if (g_pDXInput->KeyDown(DIK_SUBTRACT) 
+		if (g_pInput->KeyDown(DIK_SUBTRACT)
 			)//&& g_pPlayer->GetLightSight()!=0)
 		{
 //			g_pPlayer->SetLightSight( g_pPlayer->GetLightSight() - 1 );		
@@ -5726,7 +5724,7 @@ CGameUpdate::ProcessInput()
 						g_pClientConfig->QuestItemColorSet = OPTIONEXT_ITEM_COLOR-15;
 		}
 		
-		if (g_pDXInput->KeyDown(DIK_ADD) )// && g_pPlayer->GetLightSight()!=13)
+		if (g_pInput->KeyDown(DIK_ADD) )// && g_pPlayer->GetLightSight()!=13)
 		{
 //			g_pPlayer->SetLightSight( g_pPlayer->GetLightSight() + 1 );		
 			
@@ -5736,7 +5734,7 @@ CGameUpdate::ProcessInput()
 		//-----------------------------------------------
 		// play Sound
 		//-----------------------------------------------
-		if (g_pDXInput->KeyDown(DIK_F4))
+		if (g_pInput->KeyDown(DIK_F4))
 		{
 			//g_sb2 = g_Sound.LoadWav((*g_pSoundTable)[rand()%g_pSoundTable->GetSize()].Filename);
 			//g_sb2 = g_Sound.LoadWav("Data\\Sound\\Sound1.wav");
@@ -5774,7 +5772,7 @@ CGameUpdate::ProcessInput()
 		//---------------------------------------------------
 		// 밝기 감소
 		//---------------------------------------------------
-		if (g_pDXInput->KeyDown(DIK_F9))
+		if (g_pInput->KeyDown(DIK_F9))
 		{
 			BYTE DarkBits = g_pTopView->GetDarkBits()-1;
 			g_pTopView->SetDarkBits(DarkBits);
@@ -5783,7 +5781,7 @@ CGameUpdate::ProcessInput()
 		//---------------------------------------------------
 		// 밝기 증가
 		//---------------------------------------------------
-		if (g_pDXInput->KeyDown(DIK_F10))
+		if (g_pInput->KeyDown(DIK_F10))
 		{
 			BYTE DarkBits = g_pTopView->GetDarkBits()+1;
 			g_pTopView->SetDarkBits(DarkBits);
@@ -5792,17 +5790,17 @@ CGameUpdate::ProcessInput()
 		// Gamma Test
 		/*
 		static BYTE gammaStep = 255;
-		if (CDirectDraw::IsSupportGammaControl())
+		if (CFrameBuffer::IsSupportGammaControl())
 		{
-			if (g_pDXInput->KeyDown(DIK_LBRACKET))
+			if (g_pInput->KeyDown(DIK_LBRACKET))
 			{
 				gammaStep -= 10;
-				CDirectDraw::SetGammaRamp( gammaStep );
+				CFrameBuffer::SetGammaRamp( gammaStep );
 			}
-			if (g_pDXInput->KeyDown(DIK_RBRACKET))
+			if (g_pInput->KeyDown(DIK_RBRACKET))
 			{		
 				gammaStep += 10;		
-				CDirectDraw::SetGammaRamp( gammaStep );
+				CFrameBuffer::SetGammaRamp( gammaStep );
 			}
 		}
 		*/
@@ -5812,7 +5810,7 @@ CGameUpdate::ProcessInput()
 	// File Loading Test with Thread
 	//-----------------------------------------------		
 	/*
-	if (g_pDXInput->KeyDown(DIK_Z))
+	if (g_pInput->KeyDown(DIK_Z))
 	{	
 		// test for state of event nonsignaled?
 		if (WaitForSingleObject(g_hFileEvent, 0) != WAIT_OBJECT_0)
@@ -5822,7 +5820,7 @@ CGameUpdate::ProcessInput()
 		}		
 	} 
 
-	if (g_pDXInput->KeyDown(DIK_X) && WaitForSingleObject(g_hFileEvent, 0) != WAIT_OBJECT_0)
+	if (g_pInput->KeyDown(DIK_X) && WaitForSingleObject(g_hFileEvent, 0) != WAIT_OBJECT_0)
 	{	
 		g_pTopView->ReleaseCreatureSPK( 0 );
 		g_pTopView->ReleaseCreatureSPK( 1 );
@@ -5833,13 +5831,13 @@ CGameUpdate::ProcessInput()
 	// Thread Priority Test
 	//-----------------------------------------------	
 	/*
-	if (g_pDXInput->KeyDown(DIK_9))
+	if (g_pInput->KeyDown(DIK_9))
 	{
 		SetThreadPriority(g_hFileThread, 
 							THREAD_PRIORITY_BELOW_NORMAL);
 	}
 
-	if (g_pDXInput->KeyDown(DIK_0))
+	if (g_pInput->KeyDown(DIK_0))
 	{
 		SetThreadPriority(g_hFileThread, 
 							THREAD_PRIORITY_HIGHEST);
@@ -5849,19 +5847,19 @@ CGameUpdate::ProcessInput()
 	#ifdef OUTPUT_DEBUG
 		// Zone이동 test
 		/*
-		if (g_pDXInput->KeyDown(DIK_1))
+		if (g_pInput->KeyDown(DIK_1))
 		{	
 			MoveZone( 1 );				
 		}
-		else if (g_pDXInput->KeyDown(DIK_2))
+		else if (g_pInput->KeyDown(DIK_2))
 		{				
 			MoveZone( 2 );				
 		}	
-		else if (g_pDXInput->KeyDown(DIK_3))
+		else if (g_pInput->KeyDown(DIK_3))
 		{							
 			MoveZone( 3 );			
 		}
-		else if (g_pDXInput->KeyDown(DIK_4))
+		else if (g_pInput->KeyDown(DIK_4))
 		{			
 			MoveZone( 4 );				
 		}
@@ -5880,7 +5878,7 @@ CGameUpdate::ProcessInput()
 
 			if (current-start > 10)
 			{
-				if (g_pDXInput->KeyDown(DIK_LCONTROL) && g_pDXInput->KeyDown(DIK_RCONTROL))
+				if (g_pInput->KeyDown(DIK_LCONTROL) && g_pInput->KeyDown(DIK_RCONTROL))
 				{					
 					
 					POINT playerPoint = MTopView::MapToPixel(g_pPlayer->GetX(), g_pPlayer->GetY());
@@ -5907,10 +5905,10 @@ CGameUpdate::ProcessInput()
 
 							BYTE effectSpriteType = rand()%(*g_pEffectSpriteTypeTable).GetSize();
 			
-							//if (g_pDXInput->KeyDown(DIK_1))	effectSpriteType = 0;
-							//else if (g_pDXInput->KeyDown(DIK_2))	effectSpriteType = 1;
-							//else if (g_pDXInput->KeyDown(DIK_3))	effectSpriteType = 2;
-							//else if (g_pDXInput->KeyDown(DIK_4))	effectSpriteType = 3;
+							//if (g_pInput->KeyDown(DIK_1))	effectSpriteType = 0;
+							//else if (g_pInput->KeyDown(DIK_2))	effectSpriteType = 1;
+							//else if (g_pInput->KeyDown(DIK_3))	effectSpriteType = 2;
+							//else if (g_pInput->KeyDown(DIK_4))	effectSpriteType = 3;
 
 							
 							TYPE_FRAMEID	frameID	= (*g_pEffectSpriteTypeTable)[effectSpriteType].FrameID;
@@ -6010,7 +6008,7 @@ CGameUpdate::UpdateDraw()
 
 	// buffer : InitSurface에서 SYSTEMMEMORY로 해주고 써야된다.
 	//
-	//g_pLast->FillSurface(CDirectDraw::Color(20,20,20));
+	//g_pLast->FillSurface(CFrameBuffer::Color(20,20,20));
 	
 	// 화면 밑에 Interface부분 지워주기...
 	// [ TEST CODE ]
@@ -6019,7 +6017,7 @@ CGameUpdate::UpdateDraw()
 	rect.right = CLIPSURFACE_WIDTH;
 	rect.top = CLIPSURFACE_HEIGHT;
 	rect.bottom = SURFACE_HEIGHT;
-	g_pBack->FillRect(&rect, CDirectDraw::Color(5,7,7));
+	g_pBack->FillRect(&rect, CFrameBuffer::Color(5,7,7));
 	*/
 
 	//-----------------------------------------------------------------		
@@ -6114,7 +6112,7 @@ CGameUpdate::UpdateDraw()
 		__BEGIN_PROFILE("GameDraw2D")
 
 //		#if defined(OUTPUT_DEBUG) && defined(_DEBUG)
-//			if (g_pDXInput->KeyDown(DIK_SPACE))
+//			if (g_pInput->KeyDown(DIK_SPACE))
 			const MEvent *event = g_pEventManager->GetEventByFlag(EVENTFLAG_SHAKE_SCREEN);
 			if(event != NULL && event->IsShowTime() == true)
 			{		
@@ -6409,7 +6407,7 @@ CGameUpdate::UpdateDraw()
 	// 	
 	if (g_pUserOption->UseSmoothCursor)
 	{
-		if (CDirectDraw::IsFullscreen() && g_FrameRate > LIMIT_FPS_FOR_CURSOR)
+		if (CFrameBuffer::IsFullscreen() && g_FrameRate > LIMIT_FPS_FOR_CURSOR)
 		{
 			GetCursorPos(&point);
 			ScreenToClient(g_hWnd, &point);
@@ -6444,17 +6442,6 @@ CGameUpdate::UpdateDraw()
 		//gC_vs_ui.MouseControl(M_MOVING, point.x, point.y);
 	}
 
-	if (CDirect3D::IsHAL())
-	{
-		//-----------------------------------------------------------------
-		// Mouse 그리기
-		//-----------------------------------------------------------------		
-		if (!g_pTopView->IsDrawRequest())
-		{
-			gC_vs_ui.DrawMousePointer();
-		}		
-	}
-	else
 	{
 		// 창모드에서 3D가속 안한 경우에..
 		// 왜 이거 하니까 빨라지지? - -;
@@ -6480,7 +6467,7 @@ CGameUpdate::UpdateDraw()
 
 			RECT rect = g_rectScreenShot;
 
-			g_pBack->DrawRect( &rect, CDirectDraw::Color(3, 30, 10) );
+			g_pBack->DrawRect( &rect, CFrameBuffer::Color(3, 30, 10) );
 		}
 
 #ifdef	OUTPUT_DEBUG
@@ -6505,11 +6492,11 @@ CGameUpdate::UpdateDraw()
 					};
 
 					if(g_iAutoHealPotion == 1)
-						g_pBack->FillRect(&rect, CDirectDraw::Color(30, 10, 10));
+						g_pBack->FillRect(&rect, CFrameBuffer::Color(30, 10, 10));
 					else if(g_iAutoHealPotion == 2)
-						g_pBack->FillRect(&rect, CDirectDraw::Color(30, 20, 10));
+						g_pBack->FillRect(&rect, CFrameBuffer::Color(30, 20, 10));
 					else if(g_iAutoHealPotion == 3)
-						g_pBack->FillRect(&rect, CDirectDraw::Color(30, 10, 20));
+						g_pBack->FillRect(&rect, CFrameBuffer::Color(30, 10, 20));
 				}
 
 				if (g_bAutoManaPotion && !g_pPlayer->IsVampire())
@@ -6522,7 +6509,7 @@ CGameUpdate::UpdateDraw()
 						455
 					};
 
-					g_pBack->FillRect(&rect, CDirectDraw::Color(10, 10, 30));
+					g_pBack->FillRect(&rect, CFrameBuffer::Color(10, 10, 30));
 				}
 
 				if (g_iAutoReload && g_pPlayer->IsSlayer())
@@ -6539,7 +6526,7 @@ CGameUpdate::UpdateDraw()
 						455
 					};
 
-					g_pBack->FillRect(&rect, CDirectDraw::Color(10, 30, 10));
+					g_pBack->FillRect(&rect, CFrameBuffer::Color(10, 30, 10));
 
 					rect.left++;
 					rect.right--;
@@ -6549,7 +6536,7 @@ CGameUpdate::UpdateDraw()
 					{
 						rect.bottom -= 2;
 						rect.top = rect.bottom -1;
-						g_pBack->FillRect(&rect, CDirectDraw::Color(0, 0, 0));
+						g_pBack->FillRect(&rect, CFrameBuffer::Color(0, 0, 0));
 					}
 				}
 
@@ -6563,7 +6550,7 @@ CGameUpdate::UpdateDraw()
 						455
 					};
 					
-					g_pBack->FillRect(&rect, CDirectDraw::Color(10, 30, 30));
+					g_pBack->FillRect(&rect, CFrameBuffer::Color(10, 30, 30));
 				}
 
 				if (g_iSpeed)
@@ -6577,9 +6564,9 @@ CGameUpdate::UpdateDraw()
 					};
 
 					if(g_iSpeed < 0)
-						g_pBack->FillRect(&rect, CDirectDraw::Color(30, 0, 0));
+						g_pBack->FillRect(&rect, CFrameBuffer::Color(30, 0, 0));
 					else
-						g_pBack->FillRect(&rect, CDirectDraw::Color(30, 30, 30));
+						g_pBack->FillRect(&rect, CFrameBuffer::Color(30, 30, 30));
 					
 					rect.left++;
 					rect.right--;
@@ -6589,7 +6576,7 @@ CGameUpdate::UpdateDraw()
 					{
 						rect.bottom -= 2;
 						rect.top = rect.bottom -1;
-						g_pBack->FillRect(&rect, CDirectDraw::Color(0, 0, 0));
+						g_pBack->FillRect(&rect, CFrameBuffer::Color(0, 0, 0));
 					}
 				}
 			}
@@ -6608,11 +6595,11 @@ CGameUpdate::UpdateDraw()
 
 				WORD color[numValue] =
 				{
-					CDirectDraw::Color(10, 20, 20),
-					CDirectDraw::Color(20, 20, 20),
-					CDirectDraw::Color(30, 20, 20),
-					CDirectDraw::Color(20, 30, 20),
-					CDirectDraw::Color(20, 20, 30)
+					CFrameBuffer::Color(10, 20, 20),
+					CFrameBuffer::Color(20, 20, 20),
+					CFrameBuffer::Color(30, 20, 20),
+					CFrameBuffer::Color(20, 30, 20),
+					CFrameBuffer::Color(20, 20, 30)
 				};
 
 				for (int v=0; v<numValue; v++)
@@ -6655,11 +6642,10 @@ CGameUpdate::UpdateDraw()
 		*/
 
 
-		if (outputInfo)//!g_pDXInput->KeyDown(DIK_RSHIFT))
+		if (outputInfo)//!g_pInput->KeyDown(DIK_RSHIFT))
 		{
 			g_pTopView->DrawDebugInfo( g_pBack );
 
-			if (!CDirect3D::IsHAL())
 			{
 				g_SetFL2Surface( g_pBack->GetSurface() );
 			}
@@ -6683,7 +6669,7 @@ CGameUpdate::UpdateDraw()
 					if ((*g_pDebugMessage)[c][0] != NULL)
 					{
 						//g_pBack->GDI_Text(10,strY, g_DebugMessage[c], RGB(230,230,230));
-						//gC_font.PrintStringNoConvert(&SurfaceInfo, (*g_pDebugMessage)[c], 10,strY, CDirectDraw::Color(28,28,28));
+						//gC_font.PrintStringNoConvert(&SurfaceInfo, (*g_pDebugMessage)[c], 10,strY, CFrameBuffer::Color(28,28,28));
 
 						const COLORREF debugColor = RGB(28<<3, 28<<3, 28<<3);				
 						pPrintInfo->text_color	= debugColor;
@@ -6697,7 +6683,7 @@ CGameUpdate::UpdateDraw()
 				if (g_pDebugMessage->GetFilename()!=NULL)
 				{
 					sprintf(str, "LogFile : %s", g_pDebugMessage->GetFilename());
-					//gC_font.PrintStringNoConvert(&SurfaceInfo, str, 10,580, CDirectDraw::Color(31,11,11));
+					//gC_font.PrintStringNoConvert(&SurfaceInfo, str, 10,580, CFrameBuffer::Color(31,11,11));
 
 					const COLORREF txColor = RGB(31<<3, 11<<3, 11<<3);										
 					pPrintInfo->text_color	= txColor;
@@ -6716,7 +6702,7 @@ CGameUpdate::UpdateDraw()
 			{		
 				sprintf(str, "<<< Loading >>>");
 				//g_pBack->GDI_Text(700,580, str, 0xFFFFFF);
-				//gC_font.PrintStringNoConvert(&SurfaceInfo, str, 300,5, CDirectDraw::Color(31,31,31));
+				//gC_font.PrintStringNoConvert(&SurfaceInfo, str, 300,5, CFrameBuffer::Color(31,31,31));
 				const COLORREF txColor = RGB(31<<3, 31<<3, 31<<3);				
 
 				pPrintInfo->text_color	= txColor;
@@ -6733,8 +6719,8 @@ CGameUpdate::UpdateDraw()
 				
 				//g_pBack->GDI_Text(550,10, str, RGB(20,20,20));
 				//g_pBack->GDI_Text(551,11, str, RGB(120,255,120));
-				//gC_font.PrintStringNoConvert(&SurfaceInfo, str, 500,10, CDirectDraw::Color(2,2,2));
-				//gC_font.PrintStringNoConvert(&SurfaceInfo, str, 501,11, CDirectDraw::Color(16,31,16));
+				//gC_font.PrintStringNoConvert(&SurfaceInfo, str, 500,10, CFrameBuffer::Color(2,2,2));
+				//gC_font.PrintStringNoConvert(&SurfaceInfo, str, 501,11, CFrameBuffer::Color(16,31,16));
 
 
 				const COLORREF bkColor = RGB(0, 0, 0);
@@ -6753,8 +6739,8 @@ CGameUpdate::UpdateDraw()
 			
 			//g_pBack->GDI_Text(550,10, str, RGB(20,20,20));
 			//g_pBack->GDI_Text(551,11, str, RGB(120,255,120));
-			//gC_font.PrintStringNoConvert(&SurfaceInfo, str, 500,10, CDirectDraw::Color(2,2,2));
-			//gC_font.PrintStringNoConvert(&SurfaceInfo, str, 501,11, CDirectDraw::Color(16,31,16));
+			//gC_font.PrintStringNoConvert(&SurfaceInfo, str, 500,10, CFrameBuffer::Color(2,2,2));
+			//gC_font.PrintStringNoConvert(&SurfaceInfo, str, 501,11, CFrameBuffer::Color(16,31,16));
 			
 			const COLORREF bkMoneyColor = RGB(0, 0, 0);
 			const COLORREF txMoneyColor = RGB(16<<3, 31<<3, 16<<3);				
@@ -6785,7 +6771,6 @@ CGameUpdate::UpdateDraw()
 			}
 			*/
 
-			if (!CDirect3D::IsHAL())
 			{
 				g_SetFL2Surface( g_pLast->GetSurface() );
 			}
@@ -6883,7 +6868,7 @@ CGameUpdate::UpdateDraw()
 	//*/
 
 	// 커서 출력 
-	//WORD color = 0xFFFF;//(rand()%2)?CDirectDraw::Color(20,20,20):CDirectDraw::Color(230,230,230);
+	//WORD color = 0xFFFF;//(rand()%2)?CFrameBuffer::Color(20,20,20):CFrameBuffer::Color(230,230,230);
 	//g_pBack->HLine(point.x-7, point.y, 7, color);
 	//g_pBack->HLine(point.x+1, point.y, 7, color);
 	//g_pBack->VLine(point.x, point.y-7, 7, color);
@@ -6894,7 +6879,7 @@ CGameUpdate::UpdateDraw()
 	//-----------------------------------------------------------------
 	// flip
 	//-----------------------------------------------------------------
-	CDirectDraw::Flip();
+	CFrameBuffer::Flip();
 }
 
 //-----------------------------------------------------------------------------
@@ -6912,7 +6897,7 @@ CGameUpdate::UpdateDrawHelp()
 	{
 		if ((*g_pHelpMessage)[c][0] != NULL)
 		{
-			const COLORREF color = RGB(28<<3, 28<<3, 8<<3);	//CDirectDraw::Color(29,8,12);
+			const COLORREF color = RGB(28<<3, 28<<3, 8<<3);	//CFrameBuffer::Color(29,8,12);
 
 			pPrintInfo->text_color = 0;
 			g_Print(strX+1, strY+1, (*g_pHelpMessage)[c], pPrintInfo);

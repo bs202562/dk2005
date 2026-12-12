@@ -1,14 +1,14 @@
 #include "DirectXlib_Pch.h"
 #include "Client_PCH.h"
 #include <windows.h>
-#include "dxlib\CDirectSound.h"
+#include "SoundEffects.h"
 #include "CMP3.h"
 #include "DebugInfo.h"
 
 //#include "mp3lib\mp3.h"
 //
 //MP3 *CMP3::mp3 = NULL ;
-//LPDIRECTSOUNDBUFFER CMP3::mp3Buf = NULL ;
+//GameSound* CMP3::mp3Buf = NULL ;
 //
 ////extern HWND BaseWnd ;
 //
@@ -34,7 +34,7 @@
 //	Release();
 //}
 //
-//LPDIRECTSOUNDBUFFER CMP3::GetBuffer()
+//GameSound* CMP3::GetBuffer()
 //{
 //	return mp3Buf;
 //}
@@ -58,7 +58,7 @@
 //	DEBUG_ADD("[CMP3] Release TerminateThread OK");
 //	if ( mp3 ) { /*MP3_Close(mp3) ;*/ mp3 = NULL ;} ;
 //	DEBUG_ADD("[CMP3] Release MP3Close OK");
-//	if ( mp3Buf ) { g_DXSound.Release(mp3Buf) ; mp3Buf = NULL; } ;
+//	if ( mp3Buf ) { g_SoundEffects.Release(mp3Buf) ; mp3Buf = NULL; } ;
 //	DEBUG_ADD("[CMP3] Release mp3buf Release OK");
 //}
 //
@@ -95,7 +95,7 @@
 //
 ////	if(mp3Buf != NULL)
 ////	{
-////		g_DXSound.Release(mp3Buf) ; mp3Buf = NULL;
+////		g_SoundEffects.Release(mp3Buf) ; mp3Buf = NULL;
 ////	}
 //
 //	DEBUG_ADD("[CMP3] MP3_CreateDSBuffer");
@@ -135,7 +135,7 @@
 ////		Sleep(1000);
 ////	}
 //
-//	g_DXSound.Play ( mp3Buf, false, false ) ;
+//	g_SoundEffects.Play ( mp3Buf, false, false ) ;
 //
 //	BOOL bEnd = FALSE ;
 //	DWORD status ;
@@ -166,7 +166,7 @@
 //
 ////	DEBUG_ADD("[CMP3] Release mp3buf inPlayMP3Buf");
 ////	mp3Buf = NULL;
-////	if ( mp3Buf ) { g_DXSound.Release(mp3Buf) ; mp3Buf = NULL; } ;
+////	if ( mp3Buf ) { g_SoundEffects.Release(mp3Buf) ; mp3Buf = NULL; } ;
 ////	DEBUG_ADD("[CMP3] Release mp3buf inPlayMP3Buf OK");
 //	// DS_Release(mp3Buf) ;
 ////	mp3Buf = NULL ;
@@ -239,7 +239,7 @@
 //
 //void CMP3::Stop()
 //{
-////	g_DXSound.Stop(mp3Buf);
+////	g_SoundEffects.Stop(mp3Buf);
 ////	Release();
 //	m_status = STATUS_STOP;
 //	if(mp3Buf != NULL)mp3Buf->Stop();
@@ -253,17 +253,17 @@
 //	{
 ////		LONG volume = volume*SOUND_DEGREE + SOUND_MIN;
 //		
-//		LONG maxVolume = g_DXSound.GetVolumeLimit();
+//		LONG maxVolume = g_SoundEffects.GetVolumeLimit();
 //		
-//		g_DXSound.SetVolumeLimit( volume );
-//		g_DXSound.AddVolume( mp3Buf, 0 );
+//		g_SoundEffects.SetVolumeLimit( volume );
+//		g_SoundEffects.AddVolume( mp3Buf, 0 );
 //		
 //		// 원래의 max volume으로 돌린다.
-//		g_DXSound.SetVolumeLimit( maxVolume );
+//		g_SoundEffects.SetVolumeLimit( maxVolume );
 //		mp3Buf->SetVolume(volume);
 //	}
 //	DEBUG_ADD("[CMP3] SetVolume OK");
-////	g_DXSound.SetVolumeLimit(volume);
+////	g_SoundEffects.SetVolumeLimit(volume);
 //}
 
 CMP3::CMP3(LPCSTR lpcszFileName) 

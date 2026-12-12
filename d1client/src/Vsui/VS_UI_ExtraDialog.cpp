@@ -1753,7 +1753,7 @@ C_VS_UI_DESC_DIALOG::C_VS_UI_DESC_DIALOG(id_t type, void* void_ptr, void* void_p
 					temp_color = CIndexSprite::ColorSet[g_pClientConfig->QuestItemColorSet+13][31];
 				else
 					temp_color = CIndexSprite::ColorSet[g_pClientConfig->UniqueItemColorSet+13][31];					
-				title_color = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+				title_color = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 			} else
 #if __CONTENTS(__TUNING_ITEM)
 			if((*g_pItemTable)[p_item->GetItemClass()][p_item->GetItemType()].DropItemNameTag)		// ItemNameTag?
@@ -2778,7 +2778,7 @@ C_VS_UI_FILE_DIALOG::C_VS_UI_FILE_DIALOG(MODE Mode)
 
 	m_mode=Mode;
 
-	m_temp_face.InitOffsurface(55,70,DDSCAPS_SYSTEMMEMORY);
+	m_temp_face.InitOffsurface(55,70);
 	m_temp_face.FillSurface(0);
 //	m_scroll_x = 510;
 //	m_scroll_y = 95;
@@ -3131,7 +3131,7 @@ bool C_VS_UI_FILE_DIALOG::MouseControl(UINT message, int _x, int _y)
 		{
 			if(temp_m_select != m_tempselect && !(m_vs_file_list_attr[m_tempselect] & FILE_ATTRIBUTE_DIRECTORY))
 			{
-				CDirectDrawSurface bmpSurface;
+				CPixelSurface bmpSurface;
 				const POINT faceSize={55,70};
 				RECT destRect={0,0,55,70};
 				std::string filename;

@@ -2,7 +2,7 @@
 // UtilityFunction.cpp
 //-----------------------------------------------------------------------------
 #include "Client_PCH.h"
-#include "DXLib.h"
+#include "GamePlatform.h"
 
 #include "UtilityFunction.h"
 
@@ -407,7 +407,7 @@ IsValidPassword(const char* strPWD)
 // *.bmp, *.jpg만 읽는다.
 //-----------------------------------------------------------------------------
 bool	
-LoadImageToSurface(const char* pFilename, CDirectDrawSurface& surface)
+LoadImageToSurface(const char* pFilename, CPixelSurface& surface)
 {
 	if (pFilename==NULL)
 	{
@@ -454,7 +454,7 @@ LoadImageToSurface(const char* pFilename, CDirectDrawSurface& surface)
 
 	if (bBmp)
 	{
-		bOK = surface.InitFromBMP(pFilename, DDSCAPS_SYSTEMMEMORY);
+		bOK = surface.InitFromBMP(pFilename);
 	}
 	else if (bJpg)
 	{
@@ -472,7 +472,7 @@ LoadImageToSurface(const char* pFilename, CDirectDrawSurface& surface)
 
 		if (width > 0 && height > 0 && bpp > 0)
 		{
-			if (surface.InitOffsurface(width, height, DDSCAPS_SYSTEMMEMORY))
+			if (surface.InitOffsurface(width, height))
 			{
 				if (surface.Lock())
 				{
@@ -498,7 +498,7 @@ LoadImageToSurface(const char* pFilename, CDirectDrawSurface& surface)
 									BYTE g = r;
 									BYTE b = r;
 
-									*pSurfaceTemp++ = CDirectDraw::Color(r, g, b);
+									*pSurfaceTemp++ = CFrameBuffer::Color(r, g, b);
 								}
 
 								pData = pData + pitch;
@@ -521,7 +521,7 @@ LoadImageToSurface(const char* pFilename, CDirectDrawSurface& surface)
 
 									pDataTemp += bpp;
 
-									*pSurfaceTemp++ = CDirectDraw::Color(r, g, b);
+									*pSurfaceTemp++ = CFrameBuffer::Color(r, g, b);
 								}
 
 								pData = pData + pitch;
@@ -552,7 +552,7 @@ LoadImageToSurface(const char* pFilename, CDirectDrawSurface& surface)
 // *.bmp, *.jpg만 쓴다.
 //-----------------------------------------------------------------------------
 bool	
-SaveSurfaceToImage(const char* pFilename, CDirectDrawSurface& surface)
+SaveSurfaceToImage(const char* pFilename, CPixelSurface& surface)
 {
 	if (pFilename==NULL)
 	{
@@ -620,9 +620,9 @@ SaveSurfaceToImage(const char* pFilename, CDirectDrawSurface& surface)
 				for (register int x = 0; x < width; x++)
 				{
 					WORD color = *pSurfacePointTemp;
-					p_dataTemp[0] = CDirectDraw::Blue(*pSurfacePointTemp)<<3;
-					p_dataTemp[1] = CDirectDraw::Green(*pSurfacePointTemp)<<3;
-					p_dataTemp[2] = CDirectDraw::Red(*pSurfacePointTemp)<<3;
+					p_dataTemp[0] = CFrameBuffer::Blue(*pSurfacePointTemp)<<3;
+					p_dataTemp[1] = CFrameBuffer::Green(*pSurfacePointTemp)<<3;
+					p_dataTemp[2] = CFrameBuffer::Red(*pSurfacePointTemp)<<3;
 				
 					pSurfacePointTemp++;
 					p_dataTemp += 3;

@@ -4,7 +4,7 @@
 #include "Client_PCH.h"
 #include "WavePackFileManager.h"
 #include <MMSystem.h>
-#include "CDirectSound.h"
+#include "SoundEffects.h"
 #include "Profiler.h"
 
 //--------------------------------------------------------------------------
@@ -84,50 +84,21 @@ WavePackFileInfo::SaveToFileData(std::ofstream& file)
 //--------------------------------------------------------------------------
 // Load From File Data
 //--------------------------------------------------------------------------
-LPDIRECTSOUNDBUFFER		
-WavePackFileInfo::LoadFromFileData(std::ifstream& file)
+GameSound* WavePackFileInfo::LoadFromFileData(std::ifstream& file)
 {
-	DWORD cksize;
-	WAVEFORMATEX wavefmt;
-	const int wavefmtSize = sizeof(WAVEFORMATEX);
+    DWORD size = 0;
+    WAVEFORMATEX format{};
+    if (!file.read(reinterpret_cast<char*>(&size), sizeof(size)) ||
+        !file.read(reinterpret_cast<char*>(&format), sizeof(format)) ||
+        size == 0 || size > 64 * 1024 * 1024 || format.wFormatTag != WAVE_FORMAT_PCM)
+        return nullptr;
 
-	file.read((char*)&cksize, 4);
-	file.read((char*)&wavefmt, wavefmtSize);
-	
-	// create a directsound buffer to hold wave data
-	LPDIRECTSOUNDBUFFER buffer;
-	DSBUFFERDESC bufdesc;
-	memset(&bufdesc, 0, sizeof(DSBUFFERDESC));
-	bufdesc.dwSize			= sizeof(DSBUFFERDESC);
-	bufdesc.dwFlags			= DSBCAPS_CTRLPAN 
-							| DSBCAPS_CTRLVOLUME ;
-							//| DSBCAPS_LOCDEFER;	// 이건 왜 넣어둔거였을까. - -;
-	bufdesc.dwBufferBytes	= cksize;
-	bufdesc.lpwfxFormat		= &wavefmt;
+    std::vector<char> data(size);
+    if (!file.read(data.data(), size))
+        return nullptr;
 
-	if( FAILED(g_DXSound.GetDS()->CreateSoundBuffer(&bufdesc, &buffer, NULL)) )
-	{
-		return NULL;
-	}
-	
-	// write wave data to directsound buffer you just created
-	void *write1 = 0; 
-	void *write2 = 0;
-	unsigned long length1;
-	unsigned long length2;
-
-	buffer->Lock(0, cksize, &write1, &length1, &write2, &length2, 0);
-	if(write1 > 0)
-	{
-		file.read((char*)write1, length1);
-	}
-	if(write2 > 0)
-	{
-		file.read((char*)write2, length2);
-	}
-	buffer->Unlock(write1, length1, write2, length2);
-	
-	return buffer;
+    return g_SoundEffects.LoadPcm(data.data(), data.size(), format.nSamplesPerSec,
+        format.wBitsPerSample, format.nChannels);
 }
 
 //--------------------------------------------------------------------------
@@ -146,7 +117,7 @@ WavePackFileManager::~WavePackFileManager()
 //--------------------------------------------------------------------------
 // Load From File Data
 //--------------------------------------------------------------------------
-LPDIRECTSOUNDBUFFER		
+GameSound*
 WavePackFileManager::LoadFromFileData(TYPE_SOUNDID id)
 {
 	__BEGIN_PROFILE("WavePackFileManager-Load")
@@ -164,7 +135,7 @@ WavePackFileManager::LoadFromFileData(TYPE_SOUNDID id)
 		std::ifstream file(m_DataFilename.c_str(), std::ios::binary);
 		file.seekg( pInfo->GetFilePosition() );
 		
-		LPDIRECTSOUNDBUFFER pBuffer = pInfo->LoadFromFileData(file);
+		GameSound* pBuffer = pInfo->LoadFromFileData(file);
 
 		file.close();
 

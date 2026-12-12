@@ -12,7 +12,7 @@
 #include "BasicS.h"
 #include "DLL.h"
 #include "Timer2.h"
-#include "DXLib.h"
+#include "GamePlatform.h"
 #include "Unicorn.h"
 #include "SP.h"
 //#include "VS_UI_Exception.h"

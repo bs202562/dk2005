@@ -308,7 +308,7 @@ CSpriteSurface::ClippingRectToPoint(RECT*& pRect, POINT*& pPoint)
 //----------------------------------------------------------------------
 void
 CSpriteSurface::BltHalf(POINT* pPoint, 
-							   CDirectDrawSurface* SourceSurface, RECT*  pRect)
+							   CPixelSurface* SourceSurface, RECT*  pRect)
 {
 	//------------------------
 	// Clipping
@@ -382,7 +382,7 @@ CSpriteSurface::BltHalf(POINT* pPoint,
 //----------------------------------------------------------------------
 void
 CSpriteSurface::BltDarkness(POINT* pPoint, 
-							   CDirectDrawSurface* SourceSurface, RECT*  pRect,
+							   CPixelSurface* SourceSurface, RECT*  pRect,
 							   BYTE DarkBits)
 {
 	//------------------------
@@ -456,7 +456,7 @@ CSpriteSurface::BltDarkness(POINT* pPoint,
 //----------------------------------------------------------------------
 void
 CSpriteSurface::BltBrightness(POINT* pPoint, 
-							   CDirectDrawSurface* SourceSurface, RECT*  pRect,
+							   CPixelSurface* SourceSurface, RECT*  pRect,
 							   BYTE BrightBits)
 {
 	//------------------------
@@ -532,7 +532,7 @@ CSpriteSurface::BltBrightness(POINT* pPoint,
 //----------------------------------------------------------------------
 void
 CSpriteSurface::BltDarknessFilter(POINT* pPoint, 
-							   CDirectDrawSurface* SourceSurface, RECT*  pRect,
+							   CPixelSurface* SourceSurface, RECT*  pRect,
 							   WORD TransColor)
 {
 	//------------------------
@@ -1654,27 +1654,27 @@ CSpriteSurface::BltColorAlpha(RECT* pRect, WORD color, BYTE alpha2)
 				{
 					destColor = *lpTargetTemp;
 				
-					first   =   qwColor & CDirectDraw::s_qwMASK_ALPHA0;
+					first   =   qwColor & CFrameBuffer::s_qwMASK_ALPHA0;
 					first   >>= 5;
 					first   *=  alpha;
-					first   &=  CDirectDraw::s_qwMASK_ALPHA0;
+					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
 					
-					second  =   qwColor & CDirectDraw::s_qwMASK_ALPHA1;
+					second  =   qwColor & CFrameBuffer::s_qwMASK_ALPHA1;
 					second  *=  alpha;
 					second  >>= 5;
-					second  &=  CDirectDraw::s_qwMASK_ALPHA1;
+					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
 					
 					srcColor =  first | second;
 
-					first   =   destColor & CDirectDraw::s_qwMASK_ALPHA0;
+					first   =   destColor & CFrameBuffer::s_qwMASK_ALPHA0;
 					first   >>= 5;
 					first   *=  alpha2;
-					first   &=  CDirectDraw::s_qwMASK_ALPHA0;
+					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
 
-					second  =   destColor & CDirectDraw::s_qwMASK_ALPHA1;
+					second  =   destColor & CFrameBuffer::s_qwMASK_ALPHA1;
 					second  *=  alpha2;
 					second  >>= 5;
-					second  &=  CDirectDraw::s_qwMASK_ALPHA1;
+					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
 
 					destColor=  first | second;
 					
@@ -1701,27 +1701,27 @@ CSpriteSurface::BltColorAlpha(RECT* pRect, WORD color, BYTE alpha2)
 				//-----------------------------------
 				destColor2 = *(WORD*)lpTargetTemp;
 
-				first2   =   color & CDirectDraw::s_wMASK_ALPHA1;
+				first2   =   color & CFrameBuffer::s_wMASK_ALPHA1;
 				first2   >>= 5;
 				first2   *=  alpha;
-				first2   &=  CDirectDraw::s_wMASK_ALPHA1;
+				first2   &=  CFrameBuffer::s_wMASK_ALPHA1;
 
-				second2  =   color & CDirectDraw::s_wMASK_ALPHA0;
+				second2  =   color & CFrameBuffer::s_wMASK_ALPHA0;
 				second2  *=  alpha;
 				second2  >>= 5;
-				second2  &=  CDirectDraw::s_wMASK_ALPHA0;
+				second2  &=  CFrameBuffer::s_wMASK_ALPHA0;
 
 				srcColor2 =  first2 | second2;
 
-				first2   =   destColor2 & CDirectDraw::s_wMASK_ALPHA1;
+				first2   =   destColor2 & CFrameBuffer::s_wMASK_ALPHA1;
 				first2   >>= 5;
 				first2   *=  alpha2;
-				first2   &=  CDirectDraw::s_wMASK_ALPHA1;
+				first2   &=  CFrameBuffer::s_wMASK_ALPHA1;
 
-				second2  =   destColor2 & CDirectDraw::s_wMASK_ALPHA0;
+				second2  =   destColor2 & CFrameBuffer::s_wMASK_ALPHA0;
 				second2  *=  alpha2;
 				second2  >>= 5;
-				second2  &=  CDirectDraw::s_wMASK_ALPHA0;
+				second2  &=  CFrameBuffer::s_wMASK_ALPHA0;
 
 				destColor2=  first2 | second2;
 
@@ -1739,27 +1739,27 @@ CSpriteSurface::BltColorAlpha(RECT* pRect, WORD color, BYTE alpha2)
 				{
 					destColor = *lpTargetTemp;
 				
-					first   =   qwColor & CDirectDraw::s_qwMASK_ALPHA0;
+					first   =   qwColor & CFrameBuffer::s_qwMASK_ALPHA0;
 					first   >>= 5;
 					first   *=  alpha;
-					first   &=  CDirectDraw::s_qwMASK_ALPHA0;
+					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
 					
-					second  =   qwColor & CDirectDraw::s_qwMASK_ALPHA1;
+					second  =   qwColor & CFrameBuffer::s_qwMASK_ALPHA1;
 					second  *=  alpha;
 					second  >>= 5;
-					second  &=  CDirectDraw::s_qwMASK_ALPHA1;
+					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
 					
 					srcColor =  first | second;
 
-					first   =   destColor & CDirectDraw::s_qwMASK_ALPHA0;
+					first   =   destColor & CFrameBuffer::s_qwMASK_ALPHA0;
 					first   >>= 5;
 					first   *=  alpha2;
-					first   &=  CDirectDraw::s_qwMASK_ALPHA0;
+					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
 
-					second  =   destColor & CDirectDraw::s_qwMASK_ALPHA1;
+					second  =   destColor & CFrameBuffer::s_qwMASK_ALPHA1;
 					second  *=  alpha2;
 					second  >>= 5;
-					second  &=  CDirectDraw::s_qwMASK_ALPHA1;
+					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
 
 					destColor=  first | second;
 					
@@ -1786,27 +1786,27 @@ CSpriteSurface::BltColorAlpha(RECT* pRect, WORD color, BYTE alpha2)
 				//-----------------------------------
 				destColor2 = *(DWORD*)lpTargetTemp;
 
-				first2   =   dwColor & CDirectDraw::s_dwMASK_ALPHA0;
+				first2   =   dwColor & CFrameBuffer::s_dwMASK_ALPHA0;
 				first2   >>= 5;
 				first2   *=  alpha;
-				first2   &=  CDirectDraw::s_dwMASK_ALPHA0;
+				first2   &=  CFrameBuffer::s_dwMASK_ALPHA0;
 
-				second2  =   dwColor & CDirectDraw::s_dwMASK_ALPHA1;
+				second2  =   dwColor & CFrameBuffer::s_dwMASK_ALPHA1;
 				second2  *=  alpha;
 				second2  >>= 5;
-				second2  &=  CDirectDraw::s_dwMASK_ALPHA1;
+				second2  &=  CFrameBuffer::s_dwMASK_ALPHA1;
 
 				srcColor2 =  first2 | second2;
 
-				first2   =   destColor2 & CDirectDraw::s_dwMASK_ALPHA0;
+				first2   =   destColor2 & CFrameBuffer::s_dwMASK_ALPHA0;
 				first2   >>= 5;
 				first2   *=  alpha2;
-				first2   &=  CDirectDraw::s_dwMASK_ALPHA0;
+				first2   &=  CFrameBuffer::s_dwMASK_ALPHA0;
 
-				second2  =   destColor2 & CDirectDraw::s_dwMASK_ALPHA1;
+				second2  =   destColor2 & CFrameBuffer::s_dwMASK_ALPHA1;
 				second2  *=  alpha2;
 				second2  >>= 5;
-				second2  &=  CDirectDraw::s_dwMASK_ALPHA1;
+				second2  &=  CFrameBuffer::s_dwMASK_ALPHA1;
 
 				destColor2=  first2 | second2;
 
@@ -1824,27 +1824,27 @@ CSpriteSurface::BltColorAlpha(RECT* pRect, WORD color, BYTE alpha2)
 				{
 					destColor = *lpTargetTemp;
 				
-					first   =   qwColor & CDirectDraw::s_qwMASK_ALPHA0;
+					first   =   qwColor & CFrameBuffer::s_qwMASK_ALPHA0;
 					first   >>= 5;
 					first   *=  alpha;
-					first   &=  CDirectDraw::s_qwMASK_ALPHA0;
+					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
 					
-					second  =   qwColor & CDirectDraw::s_qwMASK_ALPHA1;
+					second  =   qwColor & CFrameBuffer::s_qwMASK_ALPHA1;
 					second  *=  alpha;
 					second  >>= 5;
-					second  &=  CDirectDraw::s_qwMASK_ALPHA1;
+					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
 					
 					srcColor =  first | second;
 
-					first   =   destColor & CDirectDraw::s_qwMASK_ALPHA0;
+					first   =   destColor & CFrameBuffer::s_qwMASK_ALPHA0;
 					first   >>= 5;
 					first   *=  alpha2;
-					first   &=  CDirectDraw::s_qwMASK_ALPHA0;
+					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
 
-					second  =   destColor & CDirectDraw::s_qwMASK_ALPHA1;
+					second  =   destColor & CFrameBuffer::s_qwMASK_ALPHA1;
 					second  *=  alpha2;
 					second  >>= 5;
-					second  &=  CDirectDraw::s_qwMASK_ALPHA1;
+					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
 
 					destColor=  first | second;
 					
@@ -1871,27 +1871,27 @@ CSpriteSurface::BltColorAlpha(RECT* pRect, WORD color, BYTE alpha2)
 				//-----------------------------------
 				destColor2 = *(WORD*)lpTargetTemp;
 
-				first2   =   color & CDirectDraw::s_wMASK_ALPHA1;
+				first2   =   color & CFrameBuffer::s_wMASK_ALPHA1;
 				first2   >>= 5;
 				first2   *=  alpha;
-				first2   &=  CDirectDraw::s_wMASK_ALPHA1;
+				first2   &=  CFrameBuffer::s_wMASK_ALPHA1;
 
-				second2  =   color & CDirectDraw::s_wMASK_ALPHA0;
+				second2  =   color & CFrameBuffer::s_wMASK_ALPHA0;
 				second2  *=  alpha;
 				second2  >>= 5;
-				second2  &=  CDirectDraw::s_wMASK_ALPHA0;
+				second2  &=  CFrameBuffer::s_wMASK_ALPHA0;
 
 				srcColor2 =  first2 | second2;
 
-				first2   =   destColor2 & CDirectDraw::s_wMASK_ALPHA1;
+				first2   =   destColor2 & CFrameBuffer::s_wMASK_ALPHA1;
 				first2   >>= 5;
 				first2   *=  alpha2;
-				first2   &=  CDirectDraw::s_wMASK_ALPHA1;
+				first2   &=  CFrameBuffer::s_wMASK_ALPHA1;
 
-				second2  =   destColor2 & CDirectDraw::s_wMASK_ALPHA0;
+				second2  =   destColor2 & CFrameBuffer::s_wMASK_ALPHA0;
 				second2  *=  alpha2;
 				second2  >>= 5;
-				second2  &=  CDirectDraw::s_wMASK_ALPHA0;
+				second2  &=  CFrameBuffer::s_wMASK_ALPHA0;
 
 				destColor2=  first2 | second2;
 
@@ -1904,27 +1904,27 @@ CSpriteSurface::BltColorAlpha(RECT* pRect, WORD color, BYTE alpha2)
 				//-----------------------------------
 				destColor2 = *(DWORD*)lpTargetTemp;
 
-				first2   =   dwColor & CDirectDraw::s_dwMASK_ALPHA0;
+				first2   =   dwColor & CFrameBuffer::s_dwMASK_ALPHA0;
 				first2   >>= 5;
 				first2   *=  alpha;
-				first2   &=  CDirectDraw::s_dwMASK_ALPHA0;
+				first2   &=  CFrameBuffer::s_dwMASK_ALPHA0;
 
-				second2  =   dwColor & CDirectDraw::s_dwMASK_ALPHA1;
+				second2  =   dwColor & CFrameBuffer::s_dwMASK_ALPHA1;
 				second2  *=  alpha;
 				second2  >>= 5;
-				second2  &=  CDirectDraw::s_dwMASK_ALPHA1;
+				second2  &=  CFrameBuffer::s_dwMASK_ALPHA1;
 
 				srcColor2 =  first2 | second2;
 
-				first2   =   destColor2 & CDirectDraw::s_dwMASK_ALPHA0;
+				first2   =   destColor2 & CFrameBuffer::s_dwMASK_ALPHA0;
 				first2   >>= 5;
 				first2   *=  alpha2;
-				first2   &=  CDirectDraw::s_dwMASK_ALPHA0;
+				first2   &=  CFrameBuffer::s_dwMASK_ALPHA0;
 
-				second2  =   destColor2 & CDirectDraw::s_dwMASK_ALPHA1;
+				second2  =   destColor2 & CFrameBuffer::s_dwMASK_ALPHA1;
 				second2  *=  alpha2;
 				second2  >>= 5;
-				second2  &=  CDirectDraw::s_dwMASK_ALPHA1;
+				second2  &=  CFrameBuffer::s_dwMASK_ALPHA1;
 
 				destColor2=  first2 | second2;
 
@@ -1942,27 +1942,27 @@ CSpriteSurface::BltColorAlpha(RECT* pRect, WORD color, BYTE alpha2)
 				{
 					destColor = *lpTargetTemp;
 				
-					first   =   qwColor & CDirectDraw::s_qwMASK_ALPHA0;
+					first   =   qwColor & CFrameBuffer::s_qwMASK_ALPHA0;
 					first   >>= 5;
 					first   *=  alpha;
-					first   &=  CDirectDraw::s_qwMASK_ALPHA0;
+					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
 					
-					second  =   qwColor & CDirectDraw::s_qwMASK_ALPHA1;
+					second  =   qwColor & CFrameBuffer::s_qwMASK_ALPHA1;
 					second  *=  alpha;
 					second  >>= 5;
-					second  &=  CDirectDraw::s_qwMASK_ALPHA1;
+					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
 					
 					srcColor =  first | second;
 
-					first   =   destColor & CDirectDraw::s_qwMASK_ALPHA0;
+					first   =   destColor & CFrameBuffer::s_qwMASK_ALPHA0;
 					first   >>= 5;
 					first   *=  alpha2;
-					first   &=  CDirectDraw::s_qwMASK_ALPHA0;
+					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
 
-					second  =   destColor & CDirectDraw::s_qwMASK_ALPHA1;
+					second  =   destColor & CFrameBuffer::s_qwMASK_ALPHA1;
 					second  *=  alpha2;
 					second  >>= 5;
-					second  &=  CDirectDraw::s_qwMASK_ALPHA1;
+					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
 
 					destColor=  first | second;
 					
@@ -11576,8 +11576,8 @@ CSpriteSurface::memcpyHalf(WORD* pDest, WORD* pSource, WORD pixels)
 			while (qTimes--)
 			{
 				*qpDest = 
-					((*qpDest >> 1) & CDirectDraw::s_qwMASK_SHIFT[1]) +
-					((*qpSource >> 1) & CDirectDraw::s_qwMASK_SHIFT[1]);
+					((*qpDest >> 1) & CFrameBuffer::s_qwMASK_SHIFT[1]) +
+					((*qpSource >> 1) & CFrameBuffer::s_qwMASK_SHIFT[1]);
 				
 
 				*qpDest++;
@@ -11591,8 +11591,8 @@ CSpriteSurface::memcpyHalf(WORD* pDest, WORD* pSource, WORD pixels)
 		case 1 :
 			// ÇÑÁ¡ Âï±â
 			*(WORD*)qpDest = 
-					((*(WORD*)qpDest >> 1) & CDirectDraw::s_wMASK_SHIFT[1]) +
-					((*(WORD*)qpSource >> 1) & CDirectDraw::s_wMASK_SHIFT[1]);
+					((*(WORD*)qpDest >> 1) & CFrameBuffer::s_wMASK_SHIFT[1]) +
+					((*(WORD*)qpSource >> 1) & CFrameBuffer::s_wMASK_SHIFT[1]);
 				
 			qpDest = (QWORD*)((WORD*)qpDest + 1);
 			qpSource = (QWORD*)((WORD*)qpSource + 1);
@@ -11601,8 +11601,8 @@ CSpriteSurface::memcpyHalf(WORD* pDest, WORD* pSource, WORD pixels)
 			while (qTimes--)
 			{
 				*qpDest = 
-					((*qpDest >> 1) & CDirectDraw::s_qwMASK_SHIFT[1]) +
-					((*qpSource >> 1) & CDirectDraw::s_qwMASK_SHIFT[1]);
+					((*qpDest >> 1) & CFrameBuffer::s_qwMASK_SHIFT[1]) +
+					((*qpSource >> 1) & CFrameBuffer::s_qwMASK_SHIFT[1]);
 
 				*qpDest++;
 				*qpSource++;
@@ -11616,8 +11616,8 @@ CSpriteSurface::memcpyHalf(WORD* pDest, WORD* pSource, WORD pixels)
 		case 2 :
 			// µÎÁ¡ Âï±â
 			*(DWORD*)qpDest = 
-					((*(DWORD*)qpDest >> 1) & CDirectDraw::s_dwMASK_SHIFT[1]) +
-					((*(DWORD*)qpSource >> 1) & CDirectDraw::s_dwMASK_SHIFT[1]);
+					((*(DWORD*)qpDest >> 1) & CFrameBuffer::s_dwMASK_SHIFT[1]) +
+					((*(DWORD*)qpSource >> 1) & CFrameBuffer::s_dwMASK_SHIFT[1]);
 				
 			qpDest = (QWORD*)((DWORD*)qpDest + 1);
 			qpSource = (QWORD*)((DWORD*)qpSource + 1);
@@ -11627,8 +11627,8 @@ CSpriteSurface::memcpyHalf(WORD* pDest, WORD* pSource, WORD pixels)
 			while (qTimes--)
 			{
 				*qpDest = 
-					((*qpDest >> 1) & CDirectDraw::s_qwMASK_SHIFT[1]) +
-					((*qpSource >> 1) & CDirectDraw::s_qwMASK_SHIFT[1]);
+					((*qpDest >> 1) & CFrameBuffer::s_qwMASK_SHIFT[1]) +
+					((*qpSource >> 1) & CFrameBuffer::s_qwMASK_SHIFT[1]);
 
 				*qpDest++;
 				*qpSource++;
@@ -11641,8 +11641,8 @@ CSpriteSurface::memcpyHalf(WORD* pDest, WORD* pSource, WORD pixels)
 		case 3 :
 			// ÇÑÁ¡ Âï±â
 			*(WORD*)qpDest = 
-					((*(WORD*)qpDest >> 1) & CDirectDraw::s_wMASK_SHIFT[1]) +
-					((*(WORD*)qpSource >> 1) & CDirectDraw::s_wMASK_SHIFT[1]);
+					((*(WORD*)qpDest >> 1) & CFrameBuffer::s_wMASK_SHIFT[1]) +
+					((*(WORD*)qpSource >> 1) & CFrameBuffer::s_wMASK_SHIFT[1]);
 				
 			qpDest = (QWORD*)((WORD*)qpDest + 1);
 			qpSource = (QWORD*)((WORD*)qpSource + 1);
@@ -11650,8 +11650,8 @@ CSpriteSurface::memcpyHalf(WORD* pDest, WORD* pSource, WORD pixels)
 
 			// µÎÁ¡ Âï±â
 			*(DWORD*)qpDest = 
-					((*(DWORD*)qpDest >> 1) & CDirectDraw::s_dwMASK_SHIFT[1]) +
-					((*(DWORD*)qpSource >> 1) & CDirectDraw::s_dwMASK_SHIFT[1]);
+					((*(DWORD*)qpDest >> 1) & CFrameBuffer::s_dwMASK_SHIFT[1]) +
+					((*(DWORD*)qpSource >> 1) & CFrameBuffer::s_dwMASK_SHIFT[1]);
 				
 			qpDest = (QWORD*)((DWORD*)qpDest + 1);
 			qpSource = (QWORD*)((DWORD*)qpSource + 1);
@@ -11660,8 +11660,8 @@ CSpriteSurface::memcpyHalf(WORD* pDest, WORD* pSource, WORD pixels)
 			while (qTimes--)
 			{
 				*qpDest = 
-					((*qpDest >> 1) & CDirectDraw::s_qwMASK_SHIFT[1]) +
-					((*qpSource >> 1) & CDirectDraw::s_qwMASK_SHIFT[1]);
+					((*qpDest >> 1) & CFrameBuffer::s_qwMASK_SHIFT[1]) +
+					((*qpSource >> 1) & CFrameBuffer::s_qwMASK_SHIFT[1]);
 
 				*qpDest++;
 				*qpSource++;
@@ -11686,17 +11686,17 @@ CSpriteSurface::memcpyAlpha1Pixel(WORD pDest, WORD pSource)
 	WORD sr,sg,sb, dr,dg,db;
 
 	// ÇÑÁ¡ Âï±â
-	sr = CDirectDraw::Red(pSource);
-	sg = CDirectDraw::Green(pSource);
-	sb = CDirectDraw::Blue(pSource);
+	sr = CFrameBuffer::Red(pSource);
+	sg = CFrameBuffer::Green(pSource);
+	sb = CFrameBuffer::Blue(pSource);
 
-	dr = CDirectDraw::Red(pDest);
-	dg = CDirectDraw::Green(pDest);
-	db = CDirectDraw::Blue(pDest);		
+	dr = CFrameBuffer::Red(pDest);
+	dg = CFrameBuffer::Green(pDest);
+	db = CFrameBuffer::Blue(pDest);
 	
 	return ((s_Value1 * (sb - db) >> 5) + db |
-				((s_Value1 * (sg - dg) >> 5) + dg) << CDirectDraw::s_bSHIFT_G |
-				((s_Value1 * (sr - dr) >> 5) + dr) << CDirectDraw::s_bSHIFT_R);
+				((s_Value1 * (sg - dg) >> 5) + dg) << CFrameBuffer::s_bSHIFT_G |
+				((s_Value1 * (sr - dr) >> 5) + dr) << CFrameBuffer::s_bSHIFT_R);
 }
 */
 
@@ -11716,17 +11716,17 @@ CSpriteSurface::memcpyAlpha(WORD* pDest, WORD* pSource, WORD pixels)
 //	while(pixels--)
 //	{
 //	// ÇÑÁ¡ Âï±â
-//	sr = CDirectDraw::Red(*pSource);
-//	sg = CDirectDraw::Green(*pSource);
-//	sb = CDirectDraw::Blue(*pSource);
+//	sr = CFrameBuffer::Red(*pSource);
+//	sg = CFrameBuffer::Green(*pSource);
+//	sb = CFrameBuffer::Blue(*pSource);
 //	
-//	dr = CDirectDraw::Red(*pDest);
-//	dg = CDirectDraw::Green(*pDest);
-//	db = CDirectDraw::Blue(*pDest);		
+//	dr = CFrameBuffer::Red(*pDest);
+//	dg = CFrameBuffer::Green(*pDest);
+//	db = CFrameBuffer::Blue(*pDest);
 //	
 //	*pDest = ((s_Value1 * (sb - db) >> 5) + db |
-//		((s_Value1 * (sg - dg) >> 5) + dg) << CDirectDraw::s_bSHIFT_G |
-//		((s_Value1 * (sr - dr) >> 5) + dr) << CDirectDraw::s_bSHIFT_R);
+//		((s_Value1 * (sg - dg) >> 5) + dg) << CFrameBuffer::s_bSHIFT_G |
+//		((s_Value1 * (sr - dr) >> 5) + dr) << CFrameBuffer::s_bSHIFT_R);
 //	
 //	pDest++;
 //	pSource++;
@@ -11761,13 +11761,13 @@ CSpriteSurface::memcpyAlpha(WORD* pDest, WORD* pSource, WORD pixels)
 				srcColor  = *qpSource;
 				destColor = *qpDest;
 			
-				first   =   (((srcColor & CDirectDraw::s_qwMASK_ALPHA0) >> 5) * s_Value1) &  CDirectDraw::s_qwMASK_ALPHA0;				
-				second  =   (((srcColor & CDirectDraw::s_qwMASK_ALPHA1) * s_Value1) >> 5) & CDirectDraw::s_qwMASK_ALPHA1;
+				first   =   (((srcColor & CFrameBuffer::s_qwMASK_ALPHA0) >> 5) * s_Value1) &  CFrameBuffer::s_qwMASK_ALPHA0;
+				second  =   (((srcColor & CFrameBuffer::s_qwMASK_ALPHA1) * s_Value1) >> 5) & CFrameBuffer::s_qwMASK_ALPHA1;
 				
 				srcColor =  first | second;
 
-				first   =   (((destColor & CDirectDraw::s_qwMASK_ALPHA0) >> 5) * s_Value2) & CDirectDraw::s_qwMASK_ALPHA0;				
-				second  =   (((destColor & CDirectDraw::s_qwMASK_ALPHA1) * s_Value2) >> 5) & CDirectDraw::s_qwMASK_ALPHA1;				
+				first   =   (((destColor & CFrameBuffer::s_qwMASK_ALPHA0) >> 5) * s_Value2) & CFrameBuffer::s_qwMASK_ALPHA0;
+				second  =   (((destColor & CFrameBuffer::s_qwMASK_ALPHA1) * s_Value2) >> 5) & CFrameBuffer::s_qwMASK_ALPHA1;
 
 				destColor=  first | second;
 				
@@ -11785,27 +11785,27 @@ CSpriteSurface::memcpyAlpha(WORD* pDest, WORD* pSource, WORD pixels)
 					srcColor  = *qpSource;
 					destColor = *qpDest;
 				
-					first   =   srcColor & CDirectDraw::s_qwMASK_ALPHA0;
+					first   =   srcColor & CFrameBuffer::s_qwMASK_ALPHA0;
 					first   >>= 5;
 					first   *=  s_Value1;
-					first   &=  CDirectDraw::s_qwMASK_ALPHA0;
+					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
 					
-					second  =   srcColor & CDirectDraw::s_qwMASK_ALPHA1;
+					second  =   srcColor & CFrameBuffer::s_qwMASK_ALPHA1;
 					second  *=  s_Value1;
 					second  >>= 5;
-					second  &=  CDirectDraw::s_qwMASK_ALPHA1;
+					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
 					
 					srcColor =  first | second;
 
-					first   =   destColor & CDirectDraw::s_qwMASK_ALPHA0;
+					first   =   destColor & CFrameBuffer::s_qwMASK_ALPHA0;
 					first   >>= 5;
 					first   *=  s_Value2;
-					first   &=  CDirectDraw::s_qwMASK_ALPHA0;
+					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
 
-					second  =   destColor & CDirectDraw::s_qwMASK_ALPHA1;
+					second  =   destColor & CFrameBuffer::s_qwMASK_ALPHA1;
 					second  *=  s_Value2;
 					second  >>= 5;
-					second  &=  CDirectDraw::s_qwMASK_ALPHA1;
+					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
 
 					destColor=  first | second;
 					
@@ -11828,27 +11828,27 @@ CSpriteSurface::memcpyAlpha(WORD* pDest, WORD* pSource, WORD pixels)
 
 			if(srcColor2 != destColor2)
 			{
-				first2   =   srcColor2 & CDirectDraw::s_wMASK_ALPHA1;
+				first2   =   srcColor2 & CFrameBuffer::s_wMASK_ALPHA1;
 				first2   >>= 5;
 				first2   *=  s_Value1;
-				first2   &=  CDirectDraw::s_wMASK_ALPHA1;
+				first2   &=  CFrameBuffer::s_wMASK_ALPHA1;
 
-				second2  =   srcColor2 & CDirectDraw::s_wMASK_ALPHA0;
+				second2  =   srcColor2 & CFrameBuffer::s_wMASK_ALPHA0;
 				second2  *=  s_Value1;
 				second2  >>= 5;
-				second2  &=  CDirectDraw::s_wMASK_ALPHA0;
+				second2  &=  CFrameBuffer::s_wMASK_ALPHA0;
 
 				srcColor2 =  first2 | second2;
 
-				first2   =   destColor2 & CDirectDraw::s_wMASK_ALPHA1;
+				first2   =   destColor2 & CFrameBuffer::s_wMASK_ALPHA1;
 				first2   >>= 5;
 				first2   *=  s_Value2;
-				first2   &=  CDirectDraw::s_wMASK_ALPHA1;
+				first2   &=  CFrameBuffer::s_wMASK_ALPHA1;
 
-				second2  =   destColor2 & CDirectDraw::s_wMASK_ALPHA0;
+				second2  =   destColor2 & CFrameBuffer::s_wMASK_ALPHA0;
 				second2  *=  s_Value2;
 				second2  >>= 5;
-				second2  &=  CDirectDraw::s_wMASK_ALPHA0;
+				second2  &=  CFrameBuffer::s_wMASK_ALPHA0;
 
 				destColor2=  first2 | second2;
 
@@ -11867,27 +11867,27 @@ CSpriteSurface::memcpyAlpha(WORD* pDest, WORD* pSource, WORD pixels)
 					srcColor  = *qpSource;
 					destColor = *qpDest;
 
-					first   =   srcColor & CDirectDraw::s_qwMASK_ALPHA0;
+					first   =   srcColor & CFrameBuffer::s_qwMASK_ALPHA0;
 					first   >>= 5;
 					first   *=  s_Value1;
-					first   &=  CDirectDraw::s_qwMASK_ALPHA0;
+					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
 
-					second  =   srcColor & CDirectDraw::s_qwMASK_ALPHA1;
+					second  =   srcColor & CFrameBuffer::s_qwMASK_ALPHA1;
 					second  *=  s_Value1;
 					second  >>= 5;
-					second  &=  CDirectDraw::s_qwMASK_ALPHA1;
+					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
 
 					srcColor =  first | second;
 
-					first   =   destColor & CDirectDraw::s_qwMASK_ALPHA0;
+					first   =   destColor & CFrameBuffer::s_qwMASK_ALPHA0;
 					first   >>= 5;
 					first   *=  s_Value2;
-					first   &=  CDirectDraw::s_qwMASK_ALPHA0;
+					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
 
-					second  =   destColor & CDirectDraw::s_qwMASK_ALPHA1;
+					second  =   destColor & CFrameBuffer::s_qwMASK_ALPHA1;
 					second  *=  s_Value2;
 					second  >>= 5;
-					second  &=  CDirectDraw::s_qwMASK_ALPHA1;
+					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
 
 					destColor=  first | second;
 
@@ -11910,27 +11910,27 @@ CSpriteSurface::memcpyAlpha(WORD* pDest, WORD* pSource, WORD pixels)
 
 			if(srcColor2 != destColor2)
 			{
-				first2   =   srcColor2 & CDirectDraw::s_dwMASK_ALPHA0;
+				first2   =   srcColor2 & CFrameBuffer::s_dwMASK_ALPHA0;
 				first2   >>= 5;
 				first2   *=  s_Value1;
-				first2   &=  CDirectDraw::s_dwMASK_ALPHA0;
+				first2   &=  CFrameBuffer::s_dwMASK_ALPHA0;
 
-				second2  =   srcColor2 & CDirectDraw::s_dwMASK_ALPHA1;
+				second2  =   srcColor2 & CFrameBuffer::s_dwMASK_ALPHA1;
 				second2  *=  s_Value1;
 				second2  >>= 5;
-				second2  &=  CDirectDraw::s_dwMASK_ALPHA1;
+				second2  &=  CFrameBuffer::s_dwMASK_ALPHA1;
 
 				srcColor2 =  first2 | second2;
 
-				first2   =   destColor2 & CDirectDraw::s_dwMASK_ALPHA0;
+				first2   =   destColor2 & CFrameBuffer::s_dwMASK_ALPHA0;
 				first2   >>= 5;
 				first2   *=  s_Value2;
-				first2   &=  CDirectDraw::s_dwMASK_ALPHA0;
+				first2   &=  CFrameBuffer::s_dwMASK_ALPHA0;
 
-				second2  =   destColor2 & CDirectDraw::s_dwMASK_ALPHA1;
+				second2  =   destColor2 & CFrameBuffer::s_dwMASK_ALPHA1;
 				second2  *=  s_Value2;
 				second2  >>= 5;
-				second2  &=  CDirectDraw::s_dwMASK_ALPHA1;
+				second2  &=  CFrameBuffer::s_dwMASK_ALPHA1;
 
 				destColor2=  first2 | second2;
 
@@ -11949,27 +11949,27 @@ CSpriteSurface::memcpyAlpha(WORD* pDest, WORD* pSource, WORD pixels)
 					srcColor  = *qpSource;
 					destColor = *qpDest;
 
-					first   =   srcColor & CDirectDraw::s_qwMASK_ALPHA0;
+					first   =   srcColor & CFrameBuffer::s_qwMASK_ALPHA0;
 					first   >>= 5;
 					first   *=  s_Value1;
-					first   &=  CDirectDraw::s_qwMASK_ALPHA0;
+					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
 
-					second  =   srcColor & CDirectDraw::s_qwMASK_ALPHA1;
+					second  =   srcColor & CFrameBuffer::s_qwMASK_ALPHA1;
 					second  *=  s_Value1;
 					second  >>= 5;
-					second  &=  CDirectDraw::s_qwMASK_ALPHA1;
+					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
 
 					srcColor =  first | second;
 
-					first   =   destColor & CDirectDraw::s_qwMASK_ALPHA0;
+					first   =   destColor & CFrameBuffer::s_qwMASK_ALPHA0;
 					first   >>= 5;
 					first   *=  s_Value2;
-					first   &=  CDirectDraw::s_qwMASK_ALPHA0;
+					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
 
-					second  =   destColor & CDirectDraw::s_qwMASK_ALPHA1;
+					second  =   destColor & CFrameBuffer::s_qwMASK_ALPHA1;
 					second  *=  s_Value2;
 					second  >>= 5;
-					second  &=  CDirectDraw::s_qwMASK_ALPHA1;
+					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
 
 					destColor=  first | second;
 
@@ -12011,27 +12011,27 @@ CSpriteSurface::memcpyAlpha(WORD* pDest, WORD* pSource, WORD pixels)
 
 			if(srcColor2 != destColor2)
 			{
-				first2   =   srcColor2 & CDirectDraw::s_wMASK_ALPHA1;
+				first2   =   srcColor2 & CFrameBuffer::s_wMASK_ALPHA1;
 				first2   >>= 5;
 				first2   *=  s_Value1;
-				first2   &=  CDirectDraw::s_wMASK_ALPHA1;
+				first2   &=  CFrameBuffer::s_wMASK_ALPHA1;
 
-				second2  =   srcColor2 & CDirectDraw::s_wMASK_ALPHA0;
+				second2  =   srcColor2 & CFrameBuffer::s_wMASK_ALPHA0;
 				second2  *=  s_Value1;
 				second2  >>= 5;
-				second2  &=  CDirectDraw::s_wMASK_ALPHA0;
+				second2  &=  CFrameBuffer::s_wMASK_ALPHA0;
 
 				srcColor2 =  first2 | second2;
 
-				first2   =   destColor2 & CDirectDraw::s_wMASK_ALPHA1;
+				first2   =   destColor2 & CFrameBuffer::s_wMASK_ALPHA1;
 				first2   >>= 5;
 				first2   *=  s_Value2;
-				first2   &=  CDirectDraw::s_wMASK_ALPHA1;
+				first2   &=  CFrameBuffer::s_wMASK_ALPHA1;
 
-				second2  =   destColor2 & CDirectDraw::s_wMASK_ALPHA0;
+				second2  =   destColor2 & CFrameBuffer::s_wMASK_ALPHA0;
 				second2  *=  s_Value2;
 				second2  >>= 5;
-				second2  &=  CDirectDraw::s_wMASK_ALPHA0;
+				second2  &=  CFrameBuffer::s_wMASK_ALPHA0;
 
 				destColor2=  first2 | second2;
 
@@ -12050,27 +12050,27 @@ CSpriteSurface::memcpyAlpha(WORD* pDest, WORD* pSource, WORD pixels)
 			{
 				// 1111 1000 0001 1111 
 				// 0000 0111 1110 0000
-				first2   =   srcColor2 & CDirectDraw::s_dwMASK_ALPHA0;
+				first2   =   srcColor2 & CFrameBuffer::s_dwMASK_ALPHA0;
 				first2   >>= 5;
 				first2   *=  s_Value1;
-				first2   &=  CDirectDraw::s_dwMASK_ALPHA0;
+				first2   &=  CFrameBuffer::s_dwMASK_ALPHA0;
 
-				second2  =   srcColor2 & CDirectDraw::s_dwMASK_ALPHA1;
+				second2  =   srcColor2 & CFrameBuffer::s_dwMASK_ALPHA1;
 				second2  *=  s_Value1;
 				second2  >>= 5;
-				second2  &=  CDirectDraw::s_dwMASK_ALPHA1;
+				second2  &=  CFrameBuffer::s_dwMASK_ALPHA1;
 
 				srcColor2 =  first2 | second2;
 
-				first2   =   destColor2 & CDirectDraw::s_dwMASK_ALPHA0;
+				first2   =   destColor2 & CFrameBuffer::s_dwMASK_ALPHA0;
 				first2   >>= 5;
 				first2   *=  s_Value2;
-				first2   &=  CDirectDraw::s_dwMASK_ALPHA0;
+				first2   &=  CFrameBuffer::s_dwMASK_ALPHA0;
 
-				second2  =   destColor2 & CDirectDraw::s_dwMASK_ALPHA1;
+				second2  =   destColor2 & CFrameBuffer::s_dwMASK_ALPHA1;
 				second2  *=  s_Value2;
 				second2  >>= 5;
-				second2  &=  CDirectDraw::s_dwMASK_ALPHA1;
+				second2  &=  CFrameBuffer::s_dwMASK_ALPHA1;
 
 				destColor2=  first2 | second2;
 
@@ -12088,27 +12088,27 @@ CSpriteSurface::memcpyAlpha(WORD* pDest, WORD* pSource, WORD pixels)
 					srcColor  = *qpSource;
 					destColor = *qpDest;
 
-					first   =   srcColor & CDirectDraw::s_qwMASK_ALPHA0;
+					first   =   srcColor & CFrameBuffer::s_qwMASK_ALPHA0;
 					first   >>= 5;
 					first   *=  s_Value1;
-					first   &=  CDirectDraw::s_qwMASK_ALPHA0;
+					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
 
-					second  =   srcColor & CDirectDraw::s_qwMASK_ALPHA1;
+					second  =   srcColor & CFrameBuffer::s_qwMASK_ALPHA1;
 					second  *=  s_Value1;
 					second  >>= 5;
-					second  &=  CDirectDraw::s_qwMASK_ALPHA1;
+					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
 
 					srcColor =  first | second;
 
-					first   =   destColor & CDirectDraw::s_qwMASK_ALPHA0;
+					first   =   destColor & CFrameBuffer::s_qwMASK_ALPHA0;
 					first   >>= 5;
 					first   *=  s_Value2;
-					first   &=  CDirectDraw::s_qwMASK_ALPHA0;
+					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
 
-					second  =   destColor & CDirectDraw::s_qwMASK_ALPHA1;
+					second  =   destColor & CFrameBuffer::s_qwMASK_ALPHA1;
 					second  *=  s_Value2;
 					second  >>= 5;
-					second  &=  CDirectDraw::s_qwMASK_ALPHA1;
+					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
 
 					destColor=  first | second;
 
@@ -12147,7 +12147,7 @@ CSpriteSurface::memcpyColor(WORD* pDest, WORD* pSource, WORD pixels)
 			// ³×Á¡¾¿ Âï±â
 			while (qTimes--)
 			{
-				*qpDest = (*qpSource & CDirectDraw::s_qwMASK_RGB[s_Value1]);
+				*qpDest = (*qpSource & CFrameBuffer::s_qwMASK_RGB[s_Value1]);
 
 				*qpDest++;
 				*qpSource++;
@@ -12159,7 +12159,7 @@ CSpriteSurface::memcpyColor(WORD* pDest, WORD* pSource, WORD pixels)
 		//------------------
 		case 1 :
 			// ÇÑÁ¡ Âï±â
-			*(WORD*)qpDest = *(WORD*)qpSource & CDirectDraw::s_wMASK_RGB[s_Value1];
+			*(WORD*)qpDest = *(WORD*)qpSource & CFrameBuffer::s_wMASK_RGB[s_Value1];
 				
 			qpDest = (QWORD*)((WORD*)qpDest + 1);
 			qpSource = (QWORD*)((WORD*)qpSource + 1);
@@ -12167,7 +12167,7 @@ CSpriteSurface::memcpyColor(WORD* pDest, WORD* pSource, WORD pixels)
 			// ³×Á¡¾¿ Âï±â
 			while (qTimes--)
 			{
-				*qpDest = (*qpSource & CDirectDraw::s_qwMASK_RGB[s_Value1]);
+				*qpDest = (*qpSource & CFrameBuffer::s_qwMASK_RGB[s_Value1]);
 
 				*qpDest++;
 				*qpSource++;
@@ -12180,7 +12180,7 @@ CSpriteSurface::memcpyColor(WORD* pDest, WORD* pSource, WORD pixels)
 		//------------------
 		case 2 :
 			// µÎÁ¡ Âï±â
-			*(DWORD*)qpDest = *(DWORD*)qpSource & CDirectDraw::s_dwMASK_RGB[s_Value1];
+			*(DWORD*)qpDest = *(DWORD*)qpSource & CFrameBuffer::s_dwMASK_RGB[s_Value1];
 				
 			qpDest = (QWORD*)((WORD*)qpDest + 1);
 			qpSource = (QWORD*)((WORD*)qpSource + 1);
@@ -12188,7 +12188,7 @@ CSpriteSurface::memcpyColor(WORD* pDest, WORD* pSource, WORD pixels)
 			// ³×Á¡¾¿ Âï±â
 			while (qTimes--)
 			{
-				*qpDest = (*qpSource & CDirectDraw::s_qwMASK_RGB[s_Value1]);
+				*qpDest = (*qpSource & CFrameBuffer::s_qwMASK_RGB[s_Value1]);
 
 				*qpDest++;
 				*qpSource++;
@@ -12200,13 +12200,13 @@ CSpriteSurface::memcpyColor(WORD* pDest, WORD* pSource, WORD pixels)
 		//------------------
 		case 3 :
 			// ÇÑÁ¡ Âï±â
-			*(WORD*)qpDest = *(WORD*)qpSource & CDirectDraw::s_wMASK_RGB[s_Value1];
+			*(WORD*)qpDest = *(WORD*)qpSource & CFrameBuffer::s_wMASK_RGB[s_Value1];
 				
 			qpDest = (QWORD*)((WORD*)qpDest + 1);
 			qpSource = (QWORD*)((WORD*)qpSource + 1);
 
 			// µÎÁ¡ Âï±â
-			*(DWORD*)qpDest = *(DWORD*)qpSource & CDirectDraw::s_dwMASK_RGB[s_Value1];
+			*(DWORD*)qpDest = *(DWORD*)qpSource & CFrameBuffer::s_dwMASK_RGB[s_Value1];
 
 			qpDest = (QWORD*)((WORD*)qpDest + 1);
 			qpSource = (QWORD*)((WORD*)qpSource + 1);
@@ -12214,7 +12214,7 @@ CSpriteSurface::memcpyColor(WORD* pDest, WORD* pSource, WORD pixels)
 			// ³×Á¡¾¿ Âï±â
 			while (qTimes--)
 			{
-				*qpDest = (*qpSource & CDirectDraw::s_qwMASK_RGB[s_Value1]);
+				*qpDest = (*qpSource & CFrameBuffer::s_qwMASK_RGB[s_Value1]);
 
 				*qpDest++;
 				*qpSource++;
@@ -12289,7 +12289,7 @@ CSpriteSurface::memcpyDarkness(WORD* pDest, WORD* pSource, WORD pixels)
 			// ³×Á¡¾¿ Âï±â
 			while (qTimes--)
 			{					
-				*qpDest = (*qpSource >> s_Value1) & CDirectDraw::s_qwMASK_SHIFT[s_Value1];
+				*qpDest = (*qpSource >> s_Value1) & CFrameBuffer::s_qwMASK_SHIFT[s_Value1];
 
 				*qpDest++;
 				*qpSource++;
@@ -12301,7 +12301,7 @@ CSpriteSurface::memcpyDarkness(WORD* pDest, WORD* pSource, WORD pixels)
 		//------------------
 		case 1 :
 			// ÇÑÁ¡ Âï±â
-			*(WORD*)qpDest = (*(WORD*)qpSource >> s_Value1) & CDirectDraw::s_wMASK_SHIFT[s_Value1];
+			*(WORD*)qpDest = (*(WORD*)qpSource >> s_Value1) & CFrameBuffer::s_wMASK_SHIFT[s_Value1];
 				
 			qpDest = (QWORD*)((WORD*)qpDest + 1);
 			qpSource = (QWORD*)((WORD*)qpSource + 1);
@@ -12309,7 +12309,7 @@ CSpriteSurface::memcpyDarkness(WORD* pDest, WORD* pSource, WORD pixels)
 			// ³×Á¡¾¿ Âï±â
 			while (qTimes--)
 			{
-				*qpDest = (*qpSource >> s_Value1) & CDirectDraw::s_qwMASK_SHIFT[s_Value1];
+				*qpDest = (*qpSource >> s_Value1) & CFrameBuffer::s_qwMASK_SHIFT[s_Value1];
 
 				*qpDest++;
 				*qpSource++;
@@ -12322,7 +12322,7 @@ CSpriteSurface::memcpyDarkness(WORD* pDest, WORD* pSource, WORD pixels)
 		//------------------
 		case 2 :
 			// µÎÁ¡ Âï±â
-			*(DWORD*)qpDest = (*(DWORD*)qpSource >> s_Value1) & CDirectDraw::s_dwMASK_SHIFT[s_Value1];
+			*(DWORD*)qpDest = (*(DWORD*)qpSource >> s_Value1) & CFrameBuffer::s_dwMASK_SHIFT[s_Value1];
 				
 			qpDest = (QWORD*)((DWORD*)qpDest + 1);
 			qpSource = (QWORD*)((DWORD*)qpSource + 1);
@@ -12330,7 +12330,7 @@ CSpriteSurface::memcpyDarkness(WORD* pDest, WORD* pSource, WORD pixels)
 			// ³×Á¡¾¿ Âï±â
 			while (qTimes--)
 			{
-				*qpDest = (*qpSource >> s_Value1) & CDirectDraw::s_qwMASK_SHIFT[s_Value1];
+				*qpDest = (*qpSource >> s_Value1) & CFrameBuffer::s_qwMASK_SHIFT[s_Value1];
 
 				*qpDest++;
 				*qpSource++;
@@ -12342,13 +12342,13 @@ CSpriteSurface::memcpyDarkness(WORD* pDest, WORD* pSource, WORD pixels)
 		//------------------
 		case 3 :
 			// ÇÑÁ¡ Âï±â
-			*(WORD*)qpDest = (*(WORD*)qpSource >> s_Value1) & CDirectDraw::s_wMASK_SHIFT[s_Value1];
+			*(WORD*)qpDest = (*(WORD*)qpSource >> s_Value1) & CFrameBuffer::s_wMASK_SHIFT[s_Value1];
 				
 			qpDest = (QWORD*)((WORD*)qpDest + 1);
 			qpSource = (QWORD*)((WORD*)qpSource + 1);
 
 			// µÎÁ¡ Âï±â
-			*(DWORD*)qpDest = (*(DWORD*)qpSource >> s_Value1) & CDirectDraw::s_dwMASK_SHIFT[s_Value1];
+			*(DWORD*)qpDest = (*(DWORD*)qpSource >> s_Value1) & CFrameBuffer::s_dwMASK_SHIFT[s_Value1];
 
 			qpDest = (QWORD*)((DWORD*)qpDest + 1);
 			qpSource = (QWORD*)((DWORD*)qpSource + 1);
@@ -12356,7 +12356,7 @@ CSpriteSurface::memcpyDarkness(WORD* pDest, WORD* pSource, WORD pixels)
 			// ³×Á¡¾¿ Âï±â
 			while (qTimes--)
 			{
-				*qpDest = (*qpSource >> s_Value1) & CDirectDraw::s_qwMASK_SHIFT[s_Value1];
+				*qpDest = (*qpSource >> s_Value1) & CFrameBuffer::s_qwMASK_SHIFT[s_Value1];
 
 				*qpDest++;
 				*qpSource++;
@@ -12380,9 +12380,9 @@ CSpriteSurface::memcpyBrightness(WORD* pDest, WORD* pSource, WORD pixels)
 
 	while (i--)
 	{
-		R = ((CDirectDraw::Red(*pSource) + s_Value1) & 0x001F) << CDirectDraw::s_bSHIFT_R;
-		G = ((CDirectDraw::Green(*pSource) + s_Value1) & 0x001F) << CDirectDraw::s_bSHIFT_G;
-		B = (CDirectDraw::Blue(*pSource) + s_Value1) & 0x001F;
+		R = ((CFrameBuffer::Red(*pSource) + s_Value1) & 0x001F) << CFrameBuffer::s_bSHIFT_R;
+		G = ((CFrameBuffer::Green(*pSource) + s_Value1) & 0x001F) << CFrameBuffer::s_bSHIFT_G;
+		B = (CFrameBuffer::Blue(*pSource) + s_Value1) & 0x001F;
 		
 		*pDest = R | G | B;			
 			
@@ -12390,8 +12390,8 @@ CSpriteSurface::memcpyBrightness(WORD* pDest, WORD* pSource, WORD pixels)
 		pSource++;
 	}
 
-	//*pDest = (R << CDirectDraw::s_bSHIFT_R) 
-				//| (G << CDirectDraw::s_bSHIFT_G) 
+	//*pDest = (R << CFrameBuffer::s_bSHIFT_R)
+				//| (G << CFrameBuffer::s_bSHIFT_G)
 				//| B;
 	
 }
@@ -12637,17 +12637,17 @@ CSpriteSurface::memcpyEffectScreenAlpha(WORD* pDest, WORD* pSource, WORD pixels)
 		
 		// 
 		// ÇÑÁ¡ Âï±â
-		sr = CDirectDraw::Red(temp);
-		sg = CDirectDraw::Green(temp);
-		sb = CDirectDraw::Blue(temp);
+		sr = CFrameBuffer::Red(temp);
+		sg = CFrameBuffer::Green(temp);
+		sb = CFrameBuffer::Blue(temp);
 		
-		dr = CDirectDraw::Red(*pDest);
-		dg = CDirectDraw::Green(*pDest);
-		db = CDirectDraw::Blue(*pDest);		
+		dr = CFrameBuffer::Red(*pDest);
+		dg = CFrameBuffer::Green(*pDest);
+		db = CFrameBuffer::Blue(*pDest);
 		
 		*pDest = ((s_Value1 * (sb - db) >> 5) + db |
-			((s_Value1 * (sg - dg) >> 5) + dg) << CDirectDraw::s_bSHIFT_G |
-			((s_Value1 * (sr - dr) >> 5) + dr) << CDirectDraw::s_bSHIFT_R);
+			((s_Value1 * (sg - dg) >> 5) + dg) << CFrameBuffer::s_bSHIFT_G |
+			((s_Value1 * (sr - dr) >> 5) + dr) << CFrameBuffer::s_bSHIFT_R);
 		
 		pDest++;
 		pSource++;

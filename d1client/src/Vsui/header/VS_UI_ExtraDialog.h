@@ -136,7 +136,7 @@ private:
 	int  mi_open_drive_count;
 	int  mi_open_drive_index;
 	int m_mode;
-	CDirectDrawSurface m_temp_face;
+	CPixelSurface m_temp_face;
 
 
 public:

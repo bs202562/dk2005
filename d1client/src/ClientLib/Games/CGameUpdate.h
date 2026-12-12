@@ -8,7 +8,7 @@
 #define	__CGAMEUPDATE_H__
 
 #include "CWinUpdate.h"
-#include "CDirectInput.h"
+#include "WindowInput.h"
 #include "TickTimer.h"
 
 class CGameUpdate : public CWinUpdate {
@@ -28,8 +28,8 @@ class CGameUpdate : public CWinUpdate {
 		void		ProcessInput();		
 		void		UpdateDrawHelp();
 		
-		static void	DXMouseEvent(CDirectInput::E_MOUSE_EVENT event, int x, int y, int z);
-		static void	DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT, DWORD);
+		static void	DXMouseEvent(CWindowInput::E_MOUSE_EVENT event, int x, int y, int z);
+		static void	DXKeyboardEvent(CWindowInput::E_KEYBOARD_EVENT, DWORD);
 
 	private:
 		bool		m_bForceAttack;

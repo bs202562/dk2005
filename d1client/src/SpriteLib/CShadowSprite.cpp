@@ -1586,7 +1586,7 @@ CShadowSprite::memcpyShadowDarkness(WORD* pDest, WORD pixels)
 			// ³×Á¡¾¿ Âï±â
 			for (j=0; j<qTimes; j++)
 			{
-				*qpDest = ((*qpDest >> s_Value1) & CDirectDraw::s_qwMASK_SHIFT[s_Value1]);				
+				*qpDest = ((*qpDest >> s_Value1) & CFrameBuffer::s_qwMASK_SHIFT[s_Value1]);
 
 				*qpDest++;				
 			}
@@ -1597,7 +1597,7 @@ CShadowSprite::memcpyShadowDarkness(WORD* pDest, WORD pixels)
 		//------------------
 		case 1 :
 			// ÇÑÁ¡ Âï±â
-			*(WORD*)qpDest = ((*(WORD*)qpDest >> s_Value1) & CDirectDraw::s_wMASK_SHIFT[s_Value1]);
+			*(WORD*)qpDest = ((*(WORD*)qpDest >> s_Value1) & CFrameBuffer::s_wMASK_SHIFT[s_Value1]);
 			
 				
 			qpDest = (QWORD*)((WORD*)qpDest + 1);			
@@ -1605,7 +1605,7 @@ CShadowSprite::memcpyShadowDarkness(WORD* pDest, WORD pixels)
 			// ³×Á¡¾¿ Âï±â
 			for (j=0; j<qTimes; j++)
 			{
-				*qpDest = ((*qpDest >> s_Value1) & CDirectDraw::s_qwMASK_SHIFT[s_Value1]);
+				*qpDest = ((*qpDest >> s_Value1) & CFrameBuffer::s_qwMASK_SHIFT[s_Value1]);
 
 				*qpDest++;				
 			}
@@ -1617,14 +1617,14 @@ CShadowSprite::memcpyShadowDarkness(WORD* pDest, WORD pixels)
 		//------------------
 		case 2 :
 			// µÎÁ¡ Âï±â
-			*(DWORD*)qpDest = ((*(DWORD*)qpDest >> s_Value1) & CDirectDraw::s_dwMASK_SHIFT[s_Value1]);			
+			*(DWORD*)qpDest = ((*(DWORD*)qpDest >> s_Value1) & CFrameBuffer::s_dwMASK_SHIFT[s_Value1]);
 				
 			qpDest = (QWORD*)((DWORD*)qpDest + 1);			
 
 			// ³×Á¡¾¿ Âï±â
 			for (j=0; j<qTimes; j++)
 			{
-				*qpDest = ((*qpDest >> s_Value1) & CDirectDraw::s_qwMASK_SHIFT[s_Value1]);
+				*qpDest = ((*qpDest >> s_Value1) & CFrameBuffer::s_qwMASK_SHIFT[s_Value1]);
 
 				*qpDest++;				
 			}
@@ -1635,17 +1635,17 @@ CShadowSprite::memcpyShadowDarkness(WORD* pDest, WORD pixels)
 		//------------------
 		case 3 :
 			// ÇÑÁ¡ Âï±â
-			*(WORD*)qpDest = ((*(WORD*)qpDest >> s_Value1) & CDirectDraw::s_wMASK_SHIFT[s_Value1]);	
+			*(WORD*)qpDest = ((*(WORD*)qpDest >> s_Value1) & CFrameBuffer::s_wMASK_SHIFT[s_Value1]);
 
 			// µÎÁ¡ Âï±â
-			*(DWORD*)qpDest = ((*(DWORD*)qpDest >> s_Value1) & CDirectDraw::s_dwMASK_SHIFT[s_Value1]);
+			*(DWORD*)qpDest = ((*(DWORD*)qpDest >> s_Value1) & CFrameBuffer::s_dwMASK_SHIFT[s_Value1]);
 				
 			qpDest = (QWORD*)((DWORD*)qpDest + 1);			
 
 			// ³×Á¡¾¿ Âï±â
 			for (j=0; j<qTimes; j++)
 			{
-				*qpDest = ((*qpDest >> s_Value1) & CDirectDraw::s_qwMASK_SHIFT[s_Value1]);
+				*qpDest = ((*qpDest >> s_Value1) & CFrameBuffer::s_qwMASK_SHIFT[s_Value1]);
 
 				*qpDest++;				
 			}

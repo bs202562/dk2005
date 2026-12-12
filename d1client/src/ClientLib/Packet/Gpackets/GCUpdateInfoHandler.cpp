@@ -17,7 +17,7 @@
 #include "MEffectStatusDef.h"
 #include "MSkillManager.h"
 #include "MMoneyManager.h"
-#include "CDirectSound.h"
+#include "SoundEffects.h"
 #include "COrderedList.h"
 #include "MZoneTable.h"
 #include "UIDialog.h"
@@ -127,7 +127,7 @@ void GCUpdateInfoHandler::execute ( GCUpdateInfo * pPacket , Player * pPlayer )
 	//-----------------------------------------------------------
 	// Sound를 출력하지 않는다.
 	//-----------------------------------------------------------
-	g_DXSound.SetMute();
+	g_SoundEffects.SetMute();
 
 	//-----------------------------------------------------------
 	// updateInfo를 처리하기 시작할때의 시간을 저장한다.
@@ -988,7 +988,7 @@ void GCUpdateInfoHandler::execute ( GCUpdateInfo * pPacket , Player * pPlayer )
 	//-----------------------------------------------------------
 	// Sound를 출력할 수 있게 한다.
 	//-----------------------------------------------------------
-	g_DXSound.UnSetMute();
+	g_SoundEffects.UnSetMute();
 
 	// blood drain체크때메 함 더 출력 ㅡ.ㅡ
 	UI_SetHP( g_pPlayer->GetHP(), g_pPlayer->GetMAX_HP() );

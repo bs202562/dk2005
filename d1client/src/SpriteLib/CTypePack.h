@@ -5,7 +5,7 @@
 #include "vfstream.h"
 #include "CSpriteSetManager.h"
 #include "COrderedList.h"
-#include "CDirectDraw.h"
+#include "FrameBuffer.h"
 #include <map>
 #include <vector>
 #include <io.h>
@@ -910,7 +910,7 @@ void CTypePack2<TypeBase, Type1, Type2>::Init(WORD size)
 	Release();
 	
 	m_Size = size;
-	m_bSecond = CDirectDraw::Is565();
+	m_bSecond = CFrameBuffer::Is565();
 
 	if( m_bSecond == true )
 		m_pData = new Type2[size];

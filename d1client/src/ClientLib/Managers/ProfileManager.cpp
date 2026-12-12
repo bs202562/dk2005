@@ -4,7 +4,7 @@
 #include "Client_PCH.h"
 #include <direct.h>
 #include <io.h>
-#include "CDirectDraw.h"
+#include "FrameBuffer.h"
 #include "CSpritePack.h"
 #include "UserInformation.h"
 //#include "MFileDef.h"
@@ -441,12 +441,12 @@ ProfileManager::InitProfiles()
 		// [1]은 큰거 (110, 139)		
 		SPK.Init( 2);
 
-		CDirectDrawSurface surface;
+		CPixelSurface surface;
 		
 		const POINT bigSize = { 55, 70 };
 		const POINT smallSize = { 30, 38 };
 
-		surface.InitOffsurface( bigSize.x, bigSize.y, DDSCAPS_SYSTEMMEMORY );
+		surface.InitOffsurface( bigSize.x, bigSize.y );
 		
 		RECT destBigRect = { 0, 0, bigSize.x, bigSize.y };
 		RECT destSmallRect = { 0, 0, smallSize.x, smallSize.y };
@@ -470,7 +470,7 @@ ProfileManager::InitProfiles()
 			strncpy( charName, FileData.name, lenFilename-4 );	// .bmp를 짜른다.
 			charName[lenFilename-4] = '\0';
 
-			CDirectDrawSurface bmpSurface;
+			CPixelSurface bmpSurface;
 
 			if (LoadImageToSurface(bmpFilename, bmpSurface))
 			{

@@ -15,7 +15,7 @@
 
 #include "MZoneSound.h"
 #include "CTypeMap.h"
-#include <DSound.h>
+#include "SoundEffects.h"
 #include <map>
 
 
@@ -35,7 +35,7 @@ class ZONESOUND_NODE
 		// Get
 		//---------------------------------------------------------------
 		TYPE_SOUNDID			GetSoundID() const		{ return m_SoundID; }
-		LPDIRECTSOUNDBUFFER		GetBuffer() const		{ return m_pBuffer; }
+		GameSound*		GetBuffer() const		{ return m_pBuffer; }
 		int						GetX() const			{ return m_X; }
 		int						GetY() const			{ return m_Y; }
 		bool					IsLoop() const			{ return m_bLoop; }
@@ -62,7 +62,7 @@ class ZONESOUND_NODE
 
 	protected :
 		TYPE_SOUNDID				m_SoundID;				// Sound ID
-		LPDIRECTSOUNDBUFFER			m_pBuffer;				// buffer
+		GameSound*			m_pBuffer;				// buffer
 		int							m_X, m_Y;				// 소리가 출력되는 좌표
 		bool						m_bLoop;				// 반복 여부
 		bool						m_bContinueLoop;		// 계속 반복해서 소리낼까?

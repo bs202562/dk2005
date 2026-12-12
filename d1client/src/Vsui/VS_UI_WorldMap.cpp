@@ -319,7 +319,7 @@ void C_VS_UI_WORLD_MAP::DrawPortal(CSpriteSurface *pDescSurface,
 								   const CRect& rcWorldMap, const CPoint& ptPotalPos)
 {
 	BYTE r = 31, g = 63, b = 31;
-	WORD portal_color = CDirectDraw::Color(r, g, b);
+	WORD portal_color = CFrameBuffer::Color(r, g, b);
 	
 	WORD _color, _color2;
 	
@@ -327,12 +327,12 @@ void C_VS_UI_WORLD_MAP::DrawPortal(CSpriteSurface *pDescSurface,
 	r = m_DrawColor;
 	g = m_DrawColor - 10;
 	b = m_DrawColor;
-	_color = CDirectDraw::Color(r, g, b);
+	_color = CFrameBuffer::Color(r, g, b);
 
 	r = m_DrawColor * 2 / 3;
 	g = (m_DrawColor - 10) * 2 / 3;
 	b = m_DrawColor * 2 / 3;
-	_color2 = CDirectDraw::Color(r, g, b);
+	_color2 = CFrameBuffer::Color(r, g, b);
 
 	CSize	sizeWorldMap = rcWorldMap.Size();
 

@@ -14,7 +14,7 @@
 
 #include "MPriceManager.h"
 #include "MCreatureTable.h"
-#include "CDirectInput.h"
+#include "WindowInput.h"
 #include "MNPCTable.h"
 #include "MParty.h"
 
@@ -1904,7 +1904,7 @@ C_VS_UI_GPS::C_VS_UI_GPS()
 
 	m_p_gps_surface = new CSpriteSurface;
 	
-	m_p_gps_surface->InitOffsurface(200, 100, DDSCAPS_SYSTEMMEMORY);
+	m_p_gps_surface->InitOffsurface(200, 100);
 	m_p_gps_surface->SetTransparency(0xffff);
 
 	switch( g_eRaceInterface )

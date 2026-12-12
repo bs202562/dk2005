@@ -5,7 +5,7 @@
 #ifndef __UTILITYFUNCTION_H__
 #define __UTILITYFUNCTION_H__
 
-class CDirectDrawSurface;
+class CPixelSurface;
 
 //-----------------------------------------------------------------------------
 // 문자열 앞 뒤의 공백 제거하기
@@ -30,12 +30,12 @@ int		IsValidPassword(const char* str);
 //-----------------------------------------------------------------------------
 // LoadImageToSurface
 //-----------------------------------------------------------------------------
-bool	LoadImageToSurface(const char* pFilename, CDirectDrawSurface& surface);
+bool	LoadImageToSurface(const char* pFilename, CPixelSurface& surface);
 
 //-----------------------------------------------------------------------------
 // SaveSurfaceToImage
 //-----------------------------------------------------------------------------
-bool	SaveSurfaceToImage(const char* pFilename, CDirectDrawSurface& surface);
+bool	SaveSurfaceToImage(const char* pFilename, CPixelSurface& surface);
 
 //-----------------------------------------------------------------------------
 // Get DiskFreeSpace

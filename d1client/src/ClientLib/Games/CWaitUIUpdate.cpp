@@ -50,19 +50,19 @@ void
 CWaitUIUpdate::Init()
 {
 	// mouse event 贸府
-	g_pDXInput->SetMouseEventReceiver( DXMouseEvent );
+	g_pInput->SetMouseEventReceiver( DXMouseEvent );
 
 	// keyboard event 贸府
-	g_pDXInput->SetKeyboardEventReceiver( DXKeyboardEvent );
+	g_pInput->SetKeyboardEventReceiver( DXKeyboardEvent );
 }
 
 //-----------------------------------------------------------------------------
 // DXKeyboardEvent
 //-----------------------------------------------------------------------------
 void	
-CWaitUIUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
+CWaitUIUpdate::DXKeyboardEvent(CWindowInput::E_KEYBOARD_EVENT event, DWORD key)
 {
-		if (event==CDirectInput::KEYDOWN)
+		if (event==CWindowInput::KEYDOWN)
 		{			
 			gC_vs_ui.DIKeyboardControl(event, key);
 	
@@ -74,7 +74,7 @@ CWaitUIUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 				// FPS Toggle
 				//------------------------------------
 				case DIK_F : 
-					if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+					if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 					{
 						(*g_pUserOption).DrawFPS = !(*g_pUserOption).DrawFPS;
 					}
@@ -115,14 +115,14 @@ CWaitUIUpdate::DXKeyboardEvent(CDirectInput::E_KEYBOARD_EVENT event, DWORD key)
 // DXMouseEvent
 //-----------------------------------------------------------------------------
 void		
-CWaitUIUpdate::DXMouseEvent(CDirectInput::E_MOUSE_EVENT event, int x, int y, int z)
+CWaitUIUpdate::DXMouseEvent(CWindowInput::E_MOUSE_EVENT event, int x, int y, int z)
 {
 	static DWORD	last_click_time;
 	static int		double_click_x, double_click_y;
 	
 	switch (event)
 	{
-		case CDirectInput::LEFTDOWN:
+		case CWindowInput::LEFTDOWN:
 			//  double-click interval?
 			if ((DWORD)abs(int(GetTickCount() - last_click_time)) <= g_double_click_time)
 			{
@@ -150,11 +150,11 @@ CWaitUIUpdate::DXMouseEvent(CDirectInput::E_MOUSE_EVENT event, int x, int y, int
 			double_click_y = g_y;
 		break;
 
-		case CDirectInput::WHEELDOWN:
+		case CWindowInput::WHEELDOWN:
 			gC_vs_ui.MouseControl(M_WHEEL_DOWN, x, y);
 			break;
 
-		case CDirectInput::WHEELUP:
+		case CWindowInput::WHEELUP:
 			gC_vs_ui.MouseControl(M_WHEEL_UP, x, y);
 			break;
 	}
@@ -364,7 +364,7 @@ CWaitUIUpdate::ProcessInput()
 	// Quit
 	//-----------------------------------------------
 	/*
-	if (g_pDXInput->KeyDown(DIK_ESCAPE))
+	if (g_pInput->KeyDown(DIK_ESCAPE))
 	{	
 		SetMode( MODE_QUIT );
 
@@ -376,7 +376,7 @@ CWaitUIUpdate::ProcessInput()
 	// UI Input
 	//---------------------------------------------------	
 	gC_vs_ui.MouseControl(M_MOVING, g_x, g_y);
-	if (g_pDXInput->m_lb_down)
+	if (g_pInput->m_lb_down)
 	{
 		#ifdef OUTPUT_DEBUG_UPDATE_LOOP
 			DEBUG_ADD("LD");
@@ -389,7 +389,7 @@ CWaitUIUpdate::ProcessInput()
 		#endif
 	}
 
-	if (g_pDXInput->m_lb_up)
+	if (g_pInput->m_lb_up)
 	{
 		#ifdef OUTPUT_DEBUG_UPDATE_LOOP
 			DEBUG_ADD("LU");
@@ -401,7 +401,7 @@ CWaitUIUpdate::ProcessInput()
 			DEBUG_ADD("LU1");
 		#endif
 	}
-	if (g_pDXInput->m_rb_down)
+	if (g_pInput->m_rb_down)
 	{
 		#ifdef OUTPUT_DEBUG_UPDATE_LOOP
 			DEBUG_ADD("RD");
@@ -420,7 +420,7 @@ CWaitUIUpdate::ProcessInput()
 			DEBUG_ADD("RD2");
 		#endif
 	}
-	if (g_pDXInput->m_rb_up)
+	if (g_pInput->m_rb_up)
 	{
 		#ifdef OUTPUT_DEBUG_UPDATE_LOOP
 			DEBUG_ADD("RU");
@@ -439,12 +439,12 @@ CWaitUIUpdate::ProcessInput()
 			DEBUG_ADD("RU2");
 		#endif
 	}
-	if (g_pDXInput->m_cb_down)
+	if (g_pInput->m_cb_down)
 	{
 		if (gC_vs_ui.MouseControl(M_CENTERBUTTON_DOWN, g_x, g_y))
 			return;
 	}
-	if (g_pDXInput->m_rb_up)
+	if (g_pInput->m_rb_up)
 	{
 		if (gC_vs_ui.MouseControl(M_CENTERBUTTON_UP, g_x, g_y))
 			return;
@@ -561,7 +561,7 @@ CWaitUIUpdate::UpdateDraw()
 //				case DDERR_OUTOFMEMORY  : a = 345; break;
 //			}
 //			*/
-//			//CDirectDraw::RestoreAllSurfaces();
+//			//CFrameBuffer::RestoreAllSurfaces();
 //			//CDirect3D::Restore();
 //			//return;
 //		}
@@ -766,9 +766,9 @@ CWaitUIUpdate::UpdateDraw()
 		if (first)
 		{
 			pWaveSurface = new CSpriteSurface;
-			pWaveSurface ->InitOffsurface(SURFACE_WIDTH, SURFACE_HEIGHT, DDSCAPS_SYSTEMMEMORY);
+			pWaveSurface ->InitOffsurface(SURFACE_WIDTH, SURFACE_HEIGHT);
 			pWaveSurface->SetTransparency( 0 );
-			pWaveSurface->FillSurface( CDirectDraw::Color(0,0,0) );
+			pWaveSurface->FillSurface( CFrameBuffer::Color(0,0,0) );
 			first = false;
 		}
 
@@ -889,7 +889,7 @@ CWaitUIUpdate::UpdateDraw()
 		//RECT rect = { 0, 0, 50, 50 };
 		//g_pBack->DrawRect(&rect, 0xFFFF);
 
-		//DDSURFACEDESC2    ddsd;
+		//SurfacePixels    ddsd;
 		//ZeroMemory(&ddsd, sizeof(ddsd));
 		//ddsd.dwSize = sizeof(ddsd);
 		//g_pBack->GetSurface()->GetSurfaceDesc(&ddsd);		
@@ -903,7 +903,7 @@ CWaitUIUpdate::UpdateDraw()
 
 	// Mouse Cursor
 	/*
-	WORD color = 0xFFFF;//(rand()%2)?CDirectDraw::Color(20,20,20):CDirectDraw::Color(230,230,230);
+	WORD color = 0xFFFF;//(rand()%2)?CFrameBuffer::Color(20,20,20):CFrameBuffer::Color(230,230,230);
 	g_pBack->HLine(g_x-7, g_y, 7, color);
 	g_pBack->HLine(g_x+1, g_y, 7, color);
 	g_pBack->VLine(g_x, g_y-7, 7, color);
@@ -911,6 +911,6 @@ CWaitUIUpdate::UpdateDraw()
 	*/
 
 	// flip
-	CDirectDraw::Flip();
+	CFrameBuffer::Flip();
 }
 

@@ -8,7 +8,6 @@
 //----------------------------------------------------------------------
 #pragma warning(disable:4786)
 #include "Client_PCH.h"
-#include "DX3D.h"
 #include <math.h>
 #include <list>
 #include <stdio.h>
@@ -30,7 +29,7 @@
 #include "MCreatureTable.h"
 #include "MWeather.h"
 #include "CMessageArray.h"
-#include "DXLib.h"
+#include "GamePlatform.h"
 #include "SP.h"
 #include "FL2.h"
 //#include "2D.h"
@@ -1088,7 +1087,7 @@ MTopView::DrawCreature(POINT* pPoint, MCreature* pCreature)
 					}
 				}
 				m_pSurface->Unlock();
-				const int firstY = DrawChatString(&pointTemp, pCreature, pCreature->GetChatColor());//CDirectDraw::Color(26,26,26));		
+				const int firstY = DrawChatString(&pointTemp, pCreature, pCreature->GetChatColor());//CFrameBuffer::Color(26,26,26));
 				pointTemp.y = firstY;
 				DrawCreatureHPModify(&pointTemp, pCreature);
 				m_pSurface->Lock();	
@@ -1385,7 +1384,7 @@ MTopView::DrawCreature(POINT* pPoint, MCreature* pCreature)
 			
 				if (pCreature->IsInvisible() || pCreature->IsFakeDie()
 	//				#ifdef OUTPUT_DEBUG
-	//					||	g_pDXInput->KeyDown(DIK_RCONTROL)
+	//					||	g_pInput->KeyDown(DIK_RCONTROL)
 	//				#endif
 					)
 				{
@@ -1598,7 +1597,7 @@ MTopView::DrawCreature(POINT* pPoint, MCreature* pCreature)
 			#endif
 
 			m_pSurface->Unlock();
-			const int firstY = DrawChatString(&pointTemp, pCreature, pCreature->GetChatColor());//CDirectDraw::Color(26,26,26));		
+			const int firstY = DrawChatString(&pointTemp, pCreature, pCreature->GetChatColor());//CFrameBuffer::Color(26,26,26));
 			pointTemp.y = firstY;
 			DrawCreatureHPModify(&pointTemp, pCreature);
 			m_pSurface->Lock();	
@@ -1625,18 +1624,6 @@ MTopView::DrawCreature(POINT* pPoint, MCreature* pCreature)
 			// player만큼의 시야라고 생각한다. - -;
 			int creatureLight = g_pPlayer->GetLightSight();// + addLight);
 			
-			if (CDirect3D::IsHAL())
-			{
-				AddLightFilter3D( pX, 
-									pY - (pCreature->IsFlyingCreature()? 72:0 ),	//g_pPlayer->GetZ(), 
-									creatureLight, 
-									false,	// screenPixel좌표			
-									true);	// 무조건 출력해야하는 빛	
-
-				// 오토바이 불빛
-				ADD_MOTORCYCLE_LIGHT_XY_3D( pCreature, pX, pY, true );
-			}
-			else
 			{
 				AddLightFilter2D( pX, 
 									pY - pCreature->GetZ(), 
@@ -1658,11 +1645,6 @@ MTopView::DrawCreature(POINT* pPoint, MCreature* pCreature)
 			#endif
 
 			// 오토바이 불빛
-			if (CDirect3D::IsHAL())
-			{		
-				ADD_MOTORCYCLE_LIGHT_3D( pCreature, false );
-			}
-			else
 			{
 				ADD_MOTORCYCLE_LIGHT_2D( pCreature, false );
 			}

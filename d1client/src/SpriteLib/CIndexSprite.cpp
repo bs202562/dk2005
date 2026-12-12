@@ -279,9 +279,9 @@ CIndexSprite::SetColorSet()
 			else
 			{
 				WORD color = ColorSet[i*MAX_COLORSET_SEED_MODIFY][MAX_COLORGRADATION_HALF-j];
-				int r0 = CDirectDraw::Red( color );
-				int g0 = CDirectDraw::Green( color );
-				int b0 = CDirectDraw::Blue( color );
+				int r0 = CFrameBuffer::Red( color );
+				int g0 = CFrameBuffer::Green( color );
+				int b0 = CFrameBuffer::Blue( color );
 
 				GetIndexColor(ColorSet[set], j, 
 							r0, g0, b0, 
@@ -335,7 +335,7 @@ CIndexSprite::SetColorSet()
 	for (j=0; j<MAX_COLORGRADATION; j++)
 	{
 		color = ColorSet[0][j];
-		GradationValue[j] = CDirectDraw::Red(color) + CDirectDraw::Green(color) + CDirectDraw::Blue(color);
+		GradationValue[j] = CFrameBuffer::Red(color) + CFrameBuffer::Green(color) + CFrameBuffer::Blue(color);
 	}
 
 	//----------------------------------------------------------------------
@@ -346,13 +346,13 @@ CIndexSprite::SetColorSet()
 		for (j=0; j<MAX_COLORGRADATION; j++)
 		{
 			color = ColorSet[i][j];
-			//GradationValue[j] = CDirectDraw::Red(color) + CDirectDraw::Green(color) + CDirectDraw::Blue(color);
+			//GradationValue[j] = CFrameBuffer::Red(color) + CFrameBuffer::Green(color) + CFrameBuffer::Blue(color);
 
 			// Darkness를 위한 색값
 			for (k=0; k<MAX_DARKBIT; k++)
 			{	
-				r = ((color >> CDirectDraw::s_bSHIFT_R) >> k) << CDirectDraw::s_bSHIFT_R;
-				g = (((color >> CDirectDraw::s_bSHIFT_G) & 0x1F) >> k) << CDirectDraw::s_bSHIFT_G;
+				r = ((color >> CFrameBuffer::s_bSHIFT_R) >> k) << CFrameBuffer::s_bSHIFT_R;
+				g = (((color >> CFrameBuffer::s_bSHIFT_G) & 0x1F) >> k) << CFrameBuffer::s_bSHIFT_G;
 				b = (color & 0x1F) >> k;
 				ColorSetDarkness[k][i][j] = r | g | b;
 			}
@@ -555,7 +555,7 @@ CIndexSprite::GetIndexColor(WORD* pColor, int step,
 		green	= (BYTE)g;
 		blue	= (BYTE)b;
 		
-		*pColor++ = CDirectDraw::Color(red, green, blue);		
+		*pColor++ = CFrameBuffer::Color(red, green, blue);
 		
 		r += sr;
 		g += sg;
@@ -687,9 +687,9 @@ CIndexSprite::GetIndexColor(WORD color)
 	//-------------------------------------------------------
 	// Gradition값
 	//-------------------------------------------------------
-	WORD spriteGradation = CDirectDraw::Red(color) 
-						+ CDirectDraw::Green(color) 
-						+ CDirectDraw::Blue(color);
+	WORD spriteGradation = CFrameBuffer::Red(color)
+						+ CFrameBuffer::Green(color)
+						+ CFrameBuffer::Blue(color);
 			
 	return GetColorToGradation( spriteGradation );
 }
@@ -4340,9 +4340,9 @@ CIndexSprite::BltWave(WORD *pDest, WORD pitch)
 					for (int l=0; l<colorCount; l++)
 					{
 						WORD color = *pPixels;
-						BYTE r = CDirectDraw::Red( color );
-						BYTE g = CDirectDraw::Green( color );
-						BYTE b = CDirectDraw::Blue( color );
+						BYTE r = CFrameBuffer::Red( color );
+						BYTE g = CFrameBuffer::Green( color );
+						BYTE b = CFrameBuffer::Blue( color );
 						int change = (r+g+b) >> 4;	// 0~96 --> 0~6
 
 						*pDestTemp = *(pDestTemp + change);
@@ -4421,7 +4421,7 @@ CIndexSprite::BltColor(WORD *pDest, WORD pitch, BYTE rgb)
 
 							// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 							*pDestTemp		= ColorSet[defaultGradationColor][colorGradation]
-												& CDirectDraw::s_wMASK_RGB[rgb];
+												& CFrameBuffer::s_wMASK_RGB[rgb];
 							pDestTemp ++;
 						} while (--k);
 					}
@@ -4526,7 +4526,7 @@ CIndexSprite::BltColorClipLeft(WORD *pDest, WORD pitch, RECT* pRect, BYTE rgb)
 
 								// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 								*pDestTemp		= ColorSet[defaultGradationColor][colorGradation]
-												& CDirectDraw::s_wMASK_RGB[rgb];
+												& CFrameBuffer::s_wMASK_RGB[rgb];
 								pDestTemp ++;
 							} while (--k);
 						}
@@ -4565,7 +4565,7 @@ CIndexSprite::BltColorClipLeft(WORD *pDest, WORD pitch, RECT* pRect, BYTE rgb)
 
 								// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 								*pDestTemp		= ColorSet[defaultGradationColor][colorGradation]
-												& CDirectDraw::s_wMASK_RGB[rgb];
+												& CFrameBuffer::s_wMASK_RGB[rgb];
 								pDestTemp ++;
 							} while (--k);
 						}
@@ -4637,7 +4637,7 @@ CIndexSprite::BltColorClipLeft(WORD *pDest, WORD pitch, RECT* pRect, BYTE rgb)
 
 							// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 							*pDestTemp		= ColorSet[defaultGradationColor][colorGradation]
-												& CDirectDraw::s_wMASK_RGB[rgb];
+												& CFrameBuffer::s_wMASK_RGB[rgb];
 							pDestTemp ++;
 						} while (--k);
 					}
@@ -4747,7 +4747,7 @@ CIndexSprite::BltColorClipRight(WORD *pDest, WORD pitch, RECT* pRect, BYTE rgb)
 
 								// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 								*pDestTemp		= ColorSet[defaultGradationColor][colorGradation]
-												& CDirectDraw::s_wMASK_RGB[rgb];
+												& CFrameBuffer::s_wMASK_RGB[rgb];
 								pDestTemp ++;
 							} while (--k);
 						}						
@@ -4773,7 +4773,7 @@ CIndexSprite::BltColorClipRight(WORD *pDest, WORD pitch, RECT* pRect, BYTE rgb)
 
 						// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 						*pDestTemp		= ColorSet[defaultGradationColor][colorGradation]
-												& CDirectDraw::s_wMASK_RGB[rgb];
+												& CFrameBuffer::s_wMASK_RGB[rgb];
 						pDestTemp ++;
 					} while (--k);
 				}		
@@ -4896,7 +4896,7 @@ CIndexSprite::BltColorClipWidth(WORD *pDest, WORD pitch, RECT* pRect, BYTE rgb)
 
 								// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 								*pDestTemp		= ColorSet[defaultGradationColor][colorGradation]
-												& CDirectDraw::s_wMASK_RGB[rgb];
+												& CFrameBuffer::s_wMASK_RGB[rgb];
 								pDestTemp ++;
 							} while (--k);
 						}
@@ -4935,7 +4935,7 @@ CIndexSprite::BltColorClipWidth(WORD *pDest, WORD pitch, RECT* pRect, BYTE rgb)
 
 								// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 								*pDestTemp		= ColorSet[defaultGradationColor][colorGradation]
-												& CDirectDraw::s_wMASK_RGB[rgb];
+												& CFrameBuffer::s_wMASK_RGB[rgb];
 								pDestTemp ++;
 							} while (--k);
 						}
@@ -5038,7 +5038,7 @@ CIndexSprite::BltColorClipWidth(WORD *pDest, WORD pitch, RECT* pRect, BYTE rgb)
 
 									// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 									*pDestTemp		= ColorSet[defaultGradationColor][colorGradation]
-												& CDirectDraw::s_wMASK_RGB[rgb];
+												& CFrameBuffer::s_wMASK_RGB[rgb];
 									pDestTemp ++;
 								} while (--k);
 							}						
@@ -5064,7 +5064,7 @@ CIndexSprite::BltColorClipWidth(WORD *pDest, WORD pitch, RECT* pRect, BYTE rgb)
 
 							// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 							*pDestTemp		= ColorSet[defaultGradationColor][colorGradation]
-												& CDirectDraw::s_wMASK_RGB[rgb];
+												& CFrameBuffer::s_wMASK_RGB[rgb];
 							pDestTemp ++;
 						} while (--k);
 					}
@@ -5151,7 +5151,7 @@ CIndexSprite::BltColorClipHeight(WORD *pDest, WORD pitch, RECT* pRect, BYTE rgb)
 
 						// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 						*pDestTemp		= ColorSet[defaultGradationColor][colorGradation]
-												& CDirectDraw::s_wMASK_RGB[rgb];
+												& CFrameBuffer::s_wMASK_RGB[rgb];
 						pDestTemp ++;
 					} while (--k);
 				}
@@ -5227,7 +5227,7 @@ CIndexSprite::BltColorSet(WORD *pDest, WORD pitch, WORD colorSet)
 
 							// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 							*pDestTemp		= ColorSet[colorSet][colorGradation];
-												//& CDirectDraw::s_wMASK_RGB[colorSet];
+												//& CFrameBuffer::s_wMASK_RGB[colorSet];
 							pDestTemp ++;
 						} while (--k);
 					}
@@ -5333,7 +5333,7 @@ CIndexSprite::BltColorSetClipLeft(WORD *pDest, WORD pitch, RECT* pRect, WORD col
 
 								// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 								*pDestTemp		= ColorSet[colorSet][colorGradation];
-												//& CDirectDraw::s_wMASK_RGB[colorSet];
+												//& CFrameBuffer::s_wMASK_RGB[colorSet];
 								pDestTemp ++;
 							} while (--k);
 						}
@@ -5372,7 +5372,7 @@ CIndexSprite::BltColorSetClipLeft(WORD *pDest, WORD pitch, RECT* pRect, WORD col
 
 								// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 								*pDestTemp		= ColorSet[colorSet][colorGradation];
-												//& CDirectDraw::s_wMASK_RGB[colorSet];
+												//& CFrameBuffer::s_wMASK_RGB[colorSet];
 								pDestTemp ++;
 							} while (--k);
 						}
@@ -5444,7 +5444,7 @@ CIndexSprite::BltColorSetClipLeft(WORD *pDest, WORD pitch, RECT* pRect, WORD col
 
 							// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 							*pDestTemp		= ColorSet[colorSet][colorGradation];
-												//& CDirectDraw::s_wMASK_RGB[colorSet];
+												//& CFrameBuffer::s_wMASK_RGB[colorSet];
 							pDestTemp ++;
 						} while (--k);
 					}
@@ -5555,7 +5555,7 @@ CIndexSprite::BltColorSetClipRight(WORD *pDest, WORD pitch, RECT* pRect, WORD co
 
 								// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 								*pDestTemp		= ColorSet[colorSet][colorGradation];
-												//& CDirectDraw::s_wMASK_RGB[colorSet];
+												//& CFrameBuffer::s_wMASK_RGB[colorSet];
 								pDestTemp ++;
 							} while (--k);
 						}						
@@ -5581,7 +5581,7 @@ CIndexSprite::BltColorSetClipRight(WORD *pDest, WORD pitch, RECT* pRect, WORD co
 
 						// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 						*pDestTemp		= ColorSet[colorSet][colorGradation];
-												//& CDirectDraw::s_wMASK_RGB[colorSet];
+												//& CFrameBuffer::s_wMASK_RGB[colorSet];
 						pDestTemp ++;
 					} while (--k);
 				}		
@@ -5705,7 +5705,7 @@ CIndexSprite::BltColorSetClipWidth(WORD *pDest, WORD pitch, RECT* pRect, WORD co
 
 								// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 								*pDestTemp		= ColorSet[colorSet][colorGradation];
-												//& CDirectDraw::s_wMASK_RGB[colorSet];
+												//& CFrameBuffer::s_wMASK_RGB[colorSet];
 								pDestTemp ++;
 							} while (--k);
 						}
@@ -5744,7 +5744,7 @@ CIndexSprite::BltColorSetClipWidth(WORD *pDest, WORD pitch, RECT* pRect, WORD co
 
 								// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 								*pDestTemp		= ColorSet[colorSet][colorGradation];
-												//& CDirectDraw::s_wMASK_RGB[colorSet];
+												//& CFrameBuffer::s_wMASK_RGB[colorSet];
 								pDestTemp ++;
 							} while (--k);
 						}
@@ -5847,7 +5847,7 @@ CIndexSprite::BltColorSetClipWidth(WORD *pDest, WORD pitch, RECT* pRect, WORD co
 
 									// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 									*pDestTemp		= ColorSet[colorSet][colorGradation];
-												//& CDirectDraw::s_wMASK_RGB[colorSet];
+												//& CFrameBuffer::s_wMASK_RGB[colorSet];
 									pDestTemp ++;
 								} while (--k);
 							}						
@@ -5873,7 +5873,7 @@ CIndexSprite::BltColorSetClipWidth(WORD *pDest, WORD pitch, RECT* pRect, WORD co
 
 							// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 							*pDestTemp		= ColorSet[colorSet][colorGradation];
-												//& CDirectDraw::s_wMASK_RGB[colorSet];
+												//& CFrameBuffer::s_wMASK_RGB[colorSet];
 							pDestTemp ++;
 						} while (--k);
 					}
@@ -5962,7 +5962,7 @@ CIndexSprite::BltColorSetClipHeight(WORD *pDest, WORD pitch, RECT* pRect, WORD c
 
 						// s_IndexValue와 관련된 색을 선택해서 출력한다.				
 						*pDestTemp		= ColorSet[colorSet][colorGradation];
-												//& CDirectDraw::s_wMASK_RGB[colorSet];
+												//& CFrameBuffer::s_wMASK_RGB[colorSet];
 						pDestTemp ++;
 					} while (--k);
 				}
@@ -6997,9 +6997,9 @@ CIndexSprite::memcpyEffectGrayScaleVarious(WORD* pDest, WORD* pSource, WORD pixe
 		
 		color = ColorSet[s_IndexValue[colorSet]][colorGradation];
 
-		r = CDirectDraw::Red(color);
-		g = CDirectDraw::Green(color);
-		b = CDirectDraw::Blue(color);
+		r = CFrameBuffer::Red(color);
+		g = CFrameBuffer::Green(color);
+		b = CFrameBuffer::Blue(color);
 
 		average = ( r + g + b ) / 3;		// 0 ~ 31
 
@@ -7007,8 +7007,8 @@ CIndexSprite::memcpyEffectGrayScaleVarious(WORD* pDest, WORD* pSource, WORD pixe
 		g = average + ((g-average)*CSpriteSurface::s_Value1 >> 5);
 		b = average + ((b-average)*CSpriteSurface::s_Value1 >> 5);
 	
-		*pDest = (r << CDirectDraw::s_bSHIFT_R) 
-				| (g << CDirectDraw::s_bSHIFT_G)
+		*pDest = (r << CFrameBuffer::s_bSHIFT_R)
+				| (g << CFrameBuffer::s_bSHIFT_G)
 				| b;				
 		
 		pDest++;

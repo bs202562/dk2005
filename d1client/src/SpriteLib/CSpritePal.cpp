@@ -886,9 +886,9 @@ CSpritePal::memcpy1555(WORD* pDest, BYTE* pSource, WORD pixels, MPalette &pal)
 		// ÇÑÁ¡ Âï±â
 		sTemp = pal[*pSource];
 		
-		sr = (sTemp >> CDirectDraw::s_bSHIFT_R);// & 0x0F;
-		sg = (sTemp >> CDirectDraw::s_bSHIFT_G) & 0x0000001F;
-		sb = (sTemp >> CDirectDraw::s_bSHIFT_B) & 0x0000001F;
+		sr = (sTemp >> CFrameBuffer::s_bSHIFT_R);// & 0x0F;
+		sg = (sTemp >> CFrameBuffer::s_bSHIFT_G) & 0x0000001F;
+		sb = (sTemp >> CFrameBuffer::s_bSHIFT_B) & 0x0000001F;
 		
 		*pDest =	0x8000 |
 			(sr << 10) |
@@ -928,9 +928,9 @@ CSpritePal::memcpy1555Small(WORD* pDest, BYTE* pSource, WORD pixels, MPalette &p
 		// ÇÑÁ¡ Âï±â
 		sTemp = pal[*pSource];
 		
-		sr = (sTemp >> CDirectDraw::s_bSHIFT_R);// & 0x0F;
-		sg = (sTemp >> CDirectDraw::s_bSHIFT_G) & 0x0000001F;
-		sb = (sTemp >> CDirectDraw::s_bSHIFT_B) & 0x0000001F;
+		sr = (sTemp >> CFrameBuffer::s_bSHIFT_R);// & 0x0F;
+		sg = (sTemp >> CFrameBuffer::s_bSHIFT_G) & 0x0000001F;
+		sb = (sTemp >> CFrameBuffer::s_bSHIFT_B) & 0x0000001F;
 		
 		*pDest =	0x8000 | //(s_Value1 << 15) |
 			(sr << 10) |

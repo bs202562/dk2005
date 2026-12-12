@@ -407,7 +407,7 @@ LRESULT __stdcall WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPar
                 case SC_MAXIMIZE:
                 case SC_MONITORPOWER:
 				case SC_SCREENSAVE :
-                    if( CDirectDraw::IsFullscreen() )
+                    if( CFrameBuffer::IsFullscreen() )
                         return 1;
                     break;
             }
@@ -445,13 +445,13 @@ LRESULT __stdcall WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPar
 		
 			BOOL bActive = (wParam == WA_ACTIVE) || (wParam == WA_CLICKACTIVE);        
 			
-			if (g_pDXInput!=NULL)
+			if (g_pInput!=NULL)
 			{
 				// acquire
-				g_pDXInput->SetAcquire(bActive);
+				g_pInput->SetAcquire(bActive);
 				
 				// ÀÔ·ÂÀ» ÃÊ±âÈ­ÇÑ´Ù.
-				g_pDXInput->Clear();
+				g_pInput->Clear();
 			}
 		}
 		break;//return 0L;
@@ -562,7 +562,7 @@ LRESULT __stdcall WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPar
 		/*
 		case WM_PAINT:
 			if (g_bActiveApp)
-				CDirectDraw::OnPaint();
+				CFrameBuffer::OnPaint();
 			return 0L;
 		*/
 	
@@ -571,10 +571,7 @@ LRESULT __stdcall WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPar
 		//							WM_MOVE
 		//
 		//---------------------------------------------------------------
-		case WM_MOVE :			
-			if (g_bActiveApp && !CDirectDraw::IsFullscreen())
-				CDirectDraw::OnMove();
-		break;
+
 
 		/*
 		case WM_MOUSEMOVE :		
@@ -853,7 +850,7 @@ color
 					//-----------------------------------------------
 					case VK_F11 : 
 						#if defined(_DEBUG)
-							if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+							if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 							{
 								g_UpdateDelay = (g_UpdateDelay==1)? DELAY_UPDATE_GAME : 1;
 							}
@@ -887,7 +884,7 @@ color
 // 			//for (loop = 0; loop < STREAM_MAX; ++loop)
 // //					if (g_pOGG[loop] ) 
 // #ifndef __USE_MP3__
-// 			if( g_DXSound.IsInit() && g_pOGG != NULL )
+// 			if( g_SoundEffects.IsInit() && g_pOGG != NULL )
 // 				g_pOGG->streamUpdate (g_pOGG);
 // #endif
 // 			break;
@@ -949,7 +946,7 @@ color
 							}
 						}
 						*/
-						if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL) )
+						if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL) )
 						{
 							if (g_pPlayer->IsDead())
 							{						
@@ -1096,7 +1093,7 @@ color
 		/*
         case WM_SETCURSOR:
             // Turn off the cursor since this is a full-screen app
-            //if (CDirectDraw::IsActive() )//&& CDirectDraw::IsFullscreen())
+            //if (CFrameBuffer::IsActive() )//&& CFrameBuffer::IsFullscreen())
 			{
 				//SetCursor(LoadCursor(NULL, IDC_ARROW));
 				//SetCursor(LoadCursorFromFile("Cursor2.cur"));
@@ -1187,28 +1184,35 @@ color
 // Desc: Do work required for every instance of the application:
 //          Create the window, initialize data
 //-----------------------------------------------------------------------------
+#include "ClientPlatform/RaylibWindow.h"
+
+namespace {
+WNDPROC raylibWindowProc = nullptr;
+
+LRESULT CALLBACK GameWindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    if (message == WM_CLOSE)
+    {
+        PostQuitMessage(0);
+        return 0;
+    }
+    if (g_pInput)
+        g_pInput->QueueWindowMessage(message, wParam, lParam);
+
+    if (message == WM_GETMINMAXINFO || message == WM_SIZE || message == WM_SETCURSOR ||
+        message == WM_LBUTTONDOWN || message == WM_LBUTTONUP ||
+        message == WM_RBUTTONDOWN || message == WM_RBUTTONUP ||
+        message == WM_MBUTTONDOWN || message == WM_MBUTTONUP)
+        return CallWindowProc(raylibWindowProc, window, message, wParam, lParam);
+
+    return WindowProc(window, message, wParam, lParam);
+}
+}
+
+
 BOOL
 InitApp(int nCmdShow)
 {
-	WNDCLASS                    wc;
-
-    // Set up and register window class
-    wc.style = CS_HREDRAW | CS_VREDRAW | CS_DBLCLKS;
-    wc.lpfnWndProc = WindowProc;
-    wc.cbClsExtra = 0;
-    wc.cbWndExtra = 0;
-    wc.hInstance = g_hInstance;
-    wc.hIcon = LoadIcon(g_hInstance, MAKEINTRESOURCE(IDI_DARKEDEN));
-    wc.hCursor = LoadCursor(NULL, IDC_ARROW);
-    wc.hbrBackground = (HBRUSH )GetStockObject(BLACK_BRUSH);
-    wc.lpszMenuName = NULL;//NAME;
-    wc.lpszClassName = PROGRAM_NAME;
-    RegisterClass(&wc);
-	
-	// Calculate the proper size for the window given a client of 640x480
-    int cx,cy;	
-	DWORD style = 0;
-	DWORD exStyle = 0;
 
 #ifdef __WEB_BROWSER__
 	CoInitialize(NULL);
@@ -1239,71 +1243,18 @@ InitApp(int nCmdShow)
 
 	g_bFullScreen = false;
 
-// 2004, 8, 27, sobeit add end - mac address Ã¼Å© ¹×, mac screen mode Ã¼Å©
-	if (g_bFullScreen)
-	{
-		exStyle = WS_EX_TOPMOST;// | WS_EX_APPWINDOW;
-		//style = WS_POPUP;
-		style = WS_POPUP|WS_CLIPCHILDREN;
-	//	style = WS_POPUP|WS_CLIPCHILDREN| WS_CLIPSIBLINGS;
-		cx = GetSystemMetrics(SM_CXSCREEN);
-		cy = GetSystemMetrics(SM_CYSCREEN);				  
-	}
-	else
-	{
-		// 16ºñÆ® ¸ðµå·Î È­¸é ÀüÈ¯
-		//*
-		DEVMODE devModeScreen;
-		memset( &devModeScreen, 0, sizeof(devModeScreen));
-		devModeScreen.dmSize		= sizeof(DEVMODE);
-		devModeScreen.dmFields		= DM_BITSPERPEL;
-		devModeScreen.dmPelsWidth = SURFACE_WIDTH;
-		devModeScreen.dmPanningHeight = SURFACE_HEIGHT;
-		devModeScreen.dmBitsPerPel	= 16;
-		
-		LONG retCode = ChangeDisplaySettings(&devModeScreen, CDS_TEST);
-		if (retCode == DISP_CHANGE_SUCCESSFUL) {
-			ChangeDisplaySettings(&devModeScreen, 0);
-		}
-		else {
-			
-		}
-		//*/
-		
-		exStyle = WS_EX_APPWINDOW;
-		style = (WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN) & ~WS_MAXIMIZEBOX;
-		RECT windowRect = {0, 0, SURFACE_WIDTH, SURFACE_HEIGHT};
-		if (!AdjustWindowRectEx(&windowRect, style, FALSE, exStyle))
-			return FALSE;
-		cx = windowRect.right - windowRect.left;
-		cy = windowRect.bottom - windowRect.top;
-	}
-
-	// Create a window
-    g_hWnd = CreateWindowEx(exStyle,//0,
-                          PROGRAM_NAME,
-                          PROGRAM_TITLE,
-						  style,
-                          CW_USEDEFAULT,
-                          CW_USEDEFAULT,
-						  cx,
-						  cy,
-                          NULL,
-                          NULL,
-                          g_hInstance,
-                          NULL);
-
+    g_hWnd = static_cast<HWND>(ClientPlatform::OpenWindow(SURFACE_WIDTH, SURFACE_HEIGHT, PROGRAM_TITLE));
     if (!g_hWnd)
-	{
         return FALSE;
-	}
+    SetLastError(0);
+    raylibWindowProc = reinterpret_cast<WNDPROC>(
+        SetWindowLongPtr(g_hWnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(GameWindowProc)));
+    if (!raylibWindowProc)
+        return FALSE;
 
-	SetCursor(NULL);
-	ShowCursor( FALSE );
-
-	// window¸¦ º¸¿©ÁØ´Ù.
-	ShowWindow(g_hWnd, nCmdShow);
-    UpdateWindow(g_hWnd);
+    const HICON icon = LoadIcon(g_hInstance, MAKEINTRESOURCE(IDI_DARKEDEN));
+    SendMessage(g_hWnd, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(icon));
+    ShowWindow(g_hWnd, nCmdShow);
     SetFocus(g_hWnd);
 
 	//---------------------------------------------------
@@ -2042,20 +1993,6 @@ WinMain(HINSTANCE hInstance,
 	
 	if (InitApp(nCmdShow))
 	{
-		DDSCAPS2 ddsCaps2;
-		DWORD dwTotal;
-		DWORD dwFree;
-		ZeroMemory(&ddsCaps2, sizeof(ddsCaps2)); 
-		ddsCaps2.dwCaps = DDSCAPS_VIDEOMEMORY;//DDSCAPS_TEXTURE; 
-		HRESULT hr = CDirectDraw::GetDD()->GetAvailableVidMem(&ddsCaps2, &dwTotal, &dwFree);
-
-		DDCAPS	driverCaps;
-		ZeroMemory( &driverCaps, sizeof(driverCaps) );
-		driverCaps.dwSize = sizeof(driverCaps);
-
-		hr = CDirectDraw::GetDD()->GetCaps( &driverCaps, NULL );
-		
-		g_dwVideoMemory = driverCaps.dwVidMemTotal;
 //		g_dwVideoMemory = driverCaps.dwVidMemFree; 
 		
 		// ³Ý¸¶ºí¿ë
@@ -2168,7 +2105,7 @@ WinMain(HINSTANCE hInstance,
 					//if (g_CurrentTime - lastTime > g_UpdateDelay)
 					{
 						// CDirectDraw°¡ ÀÛµ¿ÁßÀÌÁö ¾ÊÀ» °æ¿ì¿¡´Â return
-						//if (g_bActiveApp)// && CDirectDraw::IsActive())
+						//if (g_bActiveApp)// && CFrameBuffer::IsActive())
 						if (g_pUpdate!=NULL)
 						{
 							// ³ëÆÄ½É.. À¸Èì.. --;;
@@ -2249,12 +2186,12 @@ WinMain(HINSTANCE hInstance,
 					
 					g_pBack->BltNoColorkey( &point, g_pLast, &rect );	
 				}
-				CDirectDraw::Flip();
+				CFrameBuffer::Flip();
 
-				if (g_pDXInput->KeyDown(DIK_ESCAPE)
-					|| g_pDXInput->KeyDown(DIK_NUMPADENTER)
-					|| g_pDXInput->KeyDown(DIK_RETURN)
-					|| g_pDXInput->KeyDown(DIK_SPACE))
+				if (g_pInput->KeyDown(DIK_ESCAPE)
+					|| g_pInput->KeyDown(DIK_NUMPADENTER)
+					|| g_pInput->KeyDown(DIK_RETURN)
+					|| g_pInput->KeyDown(DIK_SPACE))
 				{
 					break;
 				}
@@ -2287,7 +2224,9 @@ WinMain(HINSTANCE hInstance,
 #endif
 
 	// ÇØ»óµµ º¹±¸
-	ChangeDisplaySettings(NULL, 0);
+    if (raylibWindowProc && IsWindow(g_hWnd))
+        SetWindowLongPtr(g_hWnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(raylibWindowProc));
+    ClientPlatform::CloseWindow();
 
 	#ifdef OUTPUT_DEBUG	
 		if (g_bNeedUpdate)	

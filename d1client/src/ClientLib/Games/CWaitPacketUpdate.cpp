@@ -17,10 +17,10 @@ void
 CWaitPacketUpdate::Init()
 {
 	// mouse event 贸府
-	g_pDXInput->SetMouseEventReceiver( NULL );
+	g_pInput->SetMouseEventReceiver( NULL );
 
 	// keyboard event 贸府
-	g_pDXInput->SetKeyboardEventReceiver( NULL );
+	g_pInput->SetKeyboardEventReceiver( NULL );
 }
 
 

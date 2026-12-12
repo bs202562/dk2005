@@ -97,7 +97,7 @@ extern BOOL GetMacAddressFromSock();
 
 extern int					g_Dimension ;
 
-BOOL g_bEnable3DHAL = TRUE;
+BOOL g_bEnable3DHAL = FALSE;
 
 //----------------------------------------------------------------------
 // Title Loading - 2001.8.20 우헤헤 자꾸 늘어나는 global - -;;
@@ -112,7 +112,7 @@ bool			g_bTitleLoading = false;
 CSpritePack*	g_pTitleLoadingSPK = NULL;
 
 int				g_TitleSpriteAlpha = 32;
-//CDirectDrawSurface	g_TitleSurface;
+//CPixelSurface	g_TitleSurface;
 
 
 // [Futec수정]
@@ -177,10 +177,10 @@ StartTitleLoading()
 //	if(bOpen == true && jpg.GetWidth() > 0 && jpg.GetHeight() > 0 && jpg.GetHeight() > 0)
 //	{
 //		g_bTitleLoading = true;
-//		CDirectDrawSurface &surface = g_TitleSurface;
+//		CPixelSurface &surface = g_TitleSurface;
 //		const int bpp = jpg.GetBpp(), width = jpg.GetWidth(), height = jpg.GetHeight(), pitch = width*bpp;
 //
-//		if (surface.InitOffsurface(width, height, DDSCAPS_SYSTEMMEMORY))
+//		if (surface.InitOffsurface(width, height))
 //		{
 //			if (surface.Lock())
 //			{
@@ -206,7 +206,7 @@ StartTitleLoading()
 //								BYTE g = r;
 //								BYTE b = r;
 //								
-//								*pSurfaceTemp++ = CDirectDraw::Color(r, g, b);
+//								*pSurfaceTemp++ = CFrameBuffer::Color(r, g, b);
 //							}
 //							
 //							pData = pData + pitch;
@@ -229,7 +229,7 @@ StartTitleLoading()
 //								
 //								pDataTemp += bpp;
 //								
-//								*pSurfaceTemp++ = CDirectDraw::Color(r, g, b);
+//								*pSurfaceTemp++ = CFrameBuffer::Color(r, g, b);
 //							}
 //							
 //							pData = pData + pitch;
@@ -247,7 +247,7 @@ StartTitleLoading()
 	/*
 	if (g_pTitleLoadingSprite==NULL)
 	{
-		if (CDirectDraw::Is565())
+		if (CFrameBuffer::Is565())
 		{
 			g_pTitleLoadingSprite = new CSprite565;
 		}
@@ -297,7 +297,7 @@ DrawTitleLoading()
 
 		//POINT point = { 263, 93 };
 
-//		g_pBack->FillSurface( CDirectDraw::Color(0,0,0) );
+//		g_pBack->FillSurface( CFrameBuffer::Color(0,0,0) );
 		
 //		g_pBack->Lock();
 
@@ -382,7 +382,7 @@ DrawTitleLoading()
 		}
 
 		if(g_TitleSpriteAlpha == 32)
-			CDirectDraw::Flip();
+			CFrameBuffer::Flip();
 
 		
 		// frame 바꿈
@@ -662,28 +662,28 @@ InitInput()
 	// Debug Message
 	DEBUG_ADD("[ InitGame ]  Input");
 
-	if (g_pDXInput==NULL)
+	if (g_pInput==NULL)
 	{
-		g_pDXInput = new CDirectInput;
+		g_pInput = new CWindowInput;
 	}
 
 	//----------------------------
 	// DirectInput
 	//----------------------------
-	//g_pDXInput->Init(g_hInstance);
-	//g_pDXInput->InitKeyDevice(g_hWnd);
-//	g_pDXInput->InitJoyDevice(g_hWnd);
-	//g_pDXInput->InitMouseDevice(g_hWnd);
+	//g_pInput->Init(g_hInstance);
+	//g_pInput->InitKeyDevice(g_hWnd);
+//	g_pInput->InitJoyDevice(g_hWnd);
+	//g_pInput->InitMouseDevice(g_hWnd);
 
-	if (!g_pDXInput->Init( g_hWnd, g_hInstance, CDirectInput::NONEXCLUSIVE ))
+	if (!g_pInput->Init( g_hWnd, g_hInstance, CWindowInput::NONEXCLUSIVE ))
 	{
 		InitFail("DirectInput Error!");
 		return false;
 	}
 
-	//g_pDXInput->SetMouseMoveLimit(SURFACE_WIDTH, SURFACE_HEIGHT);
+	//g_pInput->SetMouseMoveLimit(SURFACE_WIDTH, SURFACE_HEIGHT);
 
-	g_pDXInput->SetAcquire(true);
+	g_pInput->SetAcquire(true);
 
 	return TRUE;
 }
@@ -705,7 +705,8 @@ InitSurface()
 		delete g_pBack;
 	}
 	g_pBack = new CSpriteSurface;
-	g_pBack->InitBacksurface();	
+	if (!g_pBack->InitBacksurface())
+		return FALSE;
 
 	//--------------------------------------------------------
 	// 임시로 로딩화면 구성..
@@ -717,7 +718,7 @@ InitSurface()
 
 
 	g_pBack->SetTransparency( 0 );
-	g_pBack->FillSurface( CDirectDraw::Color(31,31,31) );
+	g_pBack->FillSurface( CFrameBuffer::Color(31,31,31) );
 
 	//--------------------------------------------------------
 	// Buffer로 사용할 Surface
@@ -751,9 +752,9 @@ InitSurface()
 		}
 		g_pLast = new CSpriteSurface;	
 		g_pLast->InitOffsurface(
-			SURFACE_WIDTH, SURFACE_HEIGHT, DDSCAPS_SYSTEMMEMORY);
+			SURFACE_WIDTH, SURFACE_HEIGHT);
 		g_pLast->SetTransparency( 0 );
-		g_pLast->FillSurface( CDirectDraw::Color(31,31,31) );
+		g_pLast->FillSurface( CFrameBuffer::Color(31,31,31) );
 
 		g_pTopView->SetSurface( g_pLast );
 	}
@@ -764,7 +765,7 @@ InitSurface()
 	if (g_pUserOption->UseGammaControl
 		&& g_pUserOption->GammaValue!=100)
 	{
-		CDirectDraw::SetGammaRamp( g_pUserOption->GammaValue );
+		CFrameBuffer::SetGammaRamp( g_pUserOption->GammaValue );
 	}
 
 	//--------------------------------------------------------
@@ -840,9 +841,9 @@ InitSurface()
 	WORD *lpIndex1, indexPitch1;
 	//WORD *lpIndex2, indexPitch2;
 
-	imageSurface.InitFromBMP("test\\0.bmp", DDSCAPS_SYSTEMMEMORY);	
-	indexSurface1.InitFromBMP("test\\0i.bmp", DDSCAPS_SYSTEMMEMORY);	
-	//indexSurface2.InitFromBMP("Gauntlet2.bmp", DDSCAPS_SYSTEMMEMORY);	
+	imageSurface.InitFromBMP("test\\0.bmp");
+	indexSurface1.InitFromBMP("test\\0i.bmp");
+	//indexSurface2.InitFromBMP("Gauntlet2.bmp");
 
 	imageSurface.LockW(lpImage, imagePitch);
 	indexSurface1.LockW(lpIndex1, indexPitch1);
@@ -885,10 +886,10 @@ InitSurface()
 	{
 		UpdateInput();
 
-		if (g_pDXInput->KeyDown(DIK_ESCAPE))
+		if (g_pInput->KeyDown(DIK_ESCAPE))
 			break;
 
-		if (g_pDXInput->KeyDown(DIK_SPACE))
+		if (g_pInput->KeyDown(DIK_SPACE))
 		{
 			a = rand()%MAX_COLORSET;
 			b = rand()%MAX_COLORSET;
@@ -901,7 +902,7 @@ InitSurface()
 		g_pBack->BltIndexSprite( &point, &is );
 		g_pBack->Unlock();
 
-		CDirectDraw::Flip();
+		CFrameBuffer::Flip();
 	}
 
 	return FALSE;
@@ -930,7 +931,7 @@ InitSurface()
 	// Cursor Surface 초기화
 	//--------------------------------------------------------
 	// 2개의 Flip Surface, (32*32)
-	if (CDirectDraw::IsFullscreen())
+	if (CFrameBuffer::IsFullscreen())
 	{
 		if (g_pCursorSurface!=NULL)
 		{
@@ -970,7 +971,7 @@ InitSound()
 	}
 	*/
 
-	if (g_DXSound.IsInit())
+	if (g_SoundEffects.IsInit())
 	{
 		DEBUG_ADD("[ InitGame ]  Already Init");
 
@@ -978,7 +979,7 @@ InitSound()
 	}
 	else
 	{
-		if (g_DXSound.Init(g_hWnd))
+		if (g_SoundEffects.Init())
 		{	
 			// filename에 따라서.. Wav file을 Load한다.
 			//for (int i=0; i<(*g_pSoundTable).GetSize(); i++)
@@ -989,9 +990,9 @@ InitSound()
 
 			LONG volume = value*SOUND_DEGREE + SOUND_MIN;
 
-			g_DXSound.SetVolumeLimit( volume );	
+			g_SoundEffects.SetVolumeLimit( volume );
 
-			BGMManager::Instance()->Init(g_DXSound.GetDS());
+			BGMManager::Instance()->Init();
 		}
 		else
 		{
@@ -1031,13 +1032,13 @@ InitSound()
 			if (g_pSoundManager.IsDataNULL(soundID))
 			{
 				// 다시 load						
- 				LPDIRECTSOUNDBUFFER pBuffer = g_DXSound.LoadWav( (*g_pSoundTable)[soundID].Filename );
+				GameSound* pBuffer = g_SoundEffects.LoadWav( (*g_pSoundTable)[soundID].Filename );
 
 				// Load에 성공 했으면...
 				if (pBuffer!=NULL)
 				{
 					// Replace됐으면 원래것을 메모리에서 지운다.
-					LPDIRECTSOUNDBUFFER pOld;
+					GameSound* pOld;
 					if (g_pSoundManager.SetData( soundID, pBuffer, pOld ))
 					{
 						pOld->Release();
@@ -1049,7 +1050,7 @@ InitSound()
 			//-----------------------------------------------------------
 			else
 			{
-				LPDIRECTSOUNDBUFFER pBuffer;
+				GameSound* pBuffer;
 				if (g_pSoundManager.GetData(soundID, pBuffer))
 				{
 				
@@ -1129,7 +1130,7 @@ InitMusic()
 	DEBUG_ADD("MP3 SetVolume1 OK");
 	}
 #else
-	if( g_DXSound.IsInit() )
+	if( g_SoundEffects.IsInit() )
 	{
 // 		if( g_pSoundBufferForOGG == NULL )
 // 		{
@@ -1160,174 +1161,13 @@ InitMusic()
 BOOL
 InitDraw()
 {
-	// Debug Message
-	DEBUG_ADD("[ InitGame ]  Draw");
+    if (!CFrameBuffer::Init(g_hWnd, SURFACE_WIDTH, SURFACE_HEIGHT,
+        g_bFullScreen ? CFrameBuffer::FULLSCREEN : CFrameBuffer::WINDOWMODE))
+        return FALSE;
 
-	//--------------------------------------------------------
-	// 3D가속 여부를 ClientConfig에서 읽어온다.
-	//--------------------------------------------------------
-	g_bHAL = (g_pUserOption->Use3DHAL)? true : false;
-
-//	bool g_bUseIMEWindow = (g_pUserOption->Chinese) ? true : false;
-
-	//bool g_bUseIMEWindow = gC_ci->IsChinese() == true;
-	bool g_bUseIMEWindow = true;
-
-	//--------------------------------------------------------
-	//
-	//                 DirectDraw
-	//
-	//--------------------------------------------------------
-	//if (g_bHAL)
-	if( g_bHAL )
-	{
-		if (g_bFullScreen)
-		{
-			CDirectDraw::Init(g_hWnd, SURFACE_WIDTH, SURFACE_HEIGHT, CDirectDraw::FULLSCREEN, true, g_bUseIMEWindow);
-		}
-		else
-		{
-			CDirectDraw::Init(g_hWnd, SURFACE_WIDTH, SURFACE_HEIGHT, CDirectDraw::WINDOWMODE, true, g_bUseIMEWindow);
-		}	
-		
-		//--------------------------------------------------------
-		// Video Memory 얼마인가?
-		//--------------------------------------------------------
-		DDSCAPS2 ddsCaps2;
-		DWORD dwTotal;
-		DWORD dwFree;
-		ZeroMemory(&ddsCaps2, sizeof(ddsCaps2)); 
-		ddsCaps2.dwCaps = DDSCAPS_VIDEOMEMORY;//DDSCAPS_TEXTURE; 
-		HRESULT hr = CDirectDraw::GetDD()->GetAvailableVidMem(&ddsCaps2, &dwTotal, &dwFree);
-
-		DEBUG_ADD_FORMAT("[VidemoMemory from GetAvailableVidMem()] Before Init Draw = %d/%d", dwFree, dwTotal);
-
-
-		//--------------------------------------------------------
-		// 이게 진짜다.. - -;
-		//--------------------------------------------------------
-		// 근데 .. 과연 이거라고 될려나..
-		// i740에서 memory 60M쯤 나오는건 뭘까.. - -;;
-		DDCAPS	driverCaps;
-		ZeroMemory( &driverCaps, sizeof(driverCaps) );
-		driverCaps.dwSize = sizeof(driverCaps);
-		
-		hr = CDirectDraw::GetDD()->GetCaps( &driverCaps, NULL );
-		if (hr!=DD_OK)
-		{	
-			InitFail("[Error] GetCaps to Get VidMem");
-			return FALSE;
-		}
-		
-		#ifdef	OUTPUT_DEBUG
-			if (driverCaps.dwCaps2 & DDCAPS2_NONLOCALVIDMEMCAPS)
-			{			
-				DEBUG_ADD_FORMAT("DDCAPS2_NONLOCALVIDMEMCAPS Enable");		
-			}
-			else
-			{
-				DEBUG_ADD_FORMAT("DDCAPS2_NONLOCALVIDMEMCAPS Disable");
-			}
-		#endif	
-
-		dwTotal = driverCaps.dwVidMemTotal;
-		dwFree = driverCaps.dwVidMemFree;
-
-		DEBUG_ADD_FORMAT("[VidemoMemory from GetDDCaps()] Before Init Draw = %d/%d", dwFree, dwTotal);
-
-		DEBUG_ADD("[ InitGame ]  Init Draw OK");
-
-		BOOL enoughMemory = TRUE;
-
-		//--------------------------------------------------------
-		// 8M 이상 남아있는 경우만 3D 가속한다.. 흠.. - -;;
-		//--------------------------------------------------------
-		if (dwFree < 8388608)
-		{
-			enoughMemory = FALSE;
-		}
-
-		//--------------------------------------------------------
-		// 하드웨어 가속 사용 가능
-		//--------------------------------------------------------
-		bool bUse3D = ( enoughMemory && g_bHAL && ( CDirect3D::CheckHAL() ));
-		
-		if (bUse3D)
-		{		
-			DEBUG_ADD("[ InitGame ]  Init 3D");
-
-			if (CDirect3D::Init())
-			{			
-				g_bEnable3DHAL = TRUE;
-
-
-				D3DDEVICEDESC7 devDesc;
-				
-				CDirect3D::GetDevice()->GetCaps( &devDesc );
-
-				#ifdef	OUTPUT_DEBUG
-					if (devDesc.dwDevCaps & D3DDEVCAPS_TEXTURENONLOCALVIDMEM)
-					{				
-						DEBUG_ADD_FORMAT("D3DDEVCAPS_TEXTURENONLOCALVIDMEM Enable");
-					}
-					else
-					{
-						DEBUG_ADD_FORMAT("D3DDEVCAPS_TEXTURENONLOCALVIDMEM Disable");
-					}
-				#endif
-			}
-			else
-			{
-				bUse3D = false;
-			}
-			g_bHALAvailable = true;
-		}
-		
-		//--------------------------------------------------------
-		// 하드웨어 가속 사용 불가능
-		//--------------------------------------------------------
-		if (!bUse3D)
-		{
-			DEBUG_ADD("[ InitGame ]  3D Failed. Release Draw and Re-Init 2D");
-
-			CDirectDraw::ReleaseAll();
-
-			if (g_bFullScreen)
-			{
-				CDirectDraw::Init(g_hWnd, SURFACE_WIDTH, SURFACE_HEIGHT, CDirectDraw::FULLSCREEN, false, g_bUseIMEWindow);
-			}
-			else
-			{
-				CDirectDraw::Init(g_hWnd, SURFACE_WIDTH, SURFACE_HEIGHT, CDirectDraw::WINDOWMODE, false, g_bUseIMEWindow);
-			}
-
-			g_bEnable3DHAL = FALSE;
-		}	
-	}
-	//--------------------------------------------------------
-	//
-	// 무조건 3D가속 안 할때
-	//
-	//--------------------------------------------------------
-	else
-	{
-		DEBUG_ADD("[ InitGame ]  Init 2D");
-		
-		if (g_bFullScreen)
-		{
-			CDirectDraw::Init(g_hWnd, SURFACE_WIDTH, SURFACE_HEIGHT, CDirectDraw::FULLSCREEN, false, g_bUseIMEWindow);
-		}
-		else
-		{
-			CDirectDraw::Init(g_hWnd, SURFACE_WIDTH, SURFACE_HEIGHT, CDirectDraw::WINDOWMODE, false, g_bUseIMEWindow);
-		}		
-	}
-
-	CSpriteSurface::InitEffectTable();
-
-	CDirectDrawSurface::SetGammaFunction();
-
-	return TRUE;
+    CSpriteSurface::InitEffectTable();
+    CPixelSurface::SetGammaFunction();
+    return TRUE;
 }
 
 // -----------------------------------------------------------------------------
@@ -1760,7 +1600,7 @@ InitGame()
 		// Debug Message
 		#ifdef	OUTPUT_DEBUG			
 			// Fullscreen?
-			if (CDirectDraw::IsFullscreen())	
+			if (CFrameBuffer::IsFullscreen())
 			{
 				DEBUG_ADD("# Fullscreen.");
 			}
@@ -1770,7 +1610,7 @@ InitGame()
 			}
 
 			// 565?
-			if (CDirectDraw::Is565())	
+			if (CFrameBuffer::Is565())
 			{
 				DEBUG_ADD("# 5:6:5 mode");
 			}
@@ -1780,10 +1620,7 @@ InitGame()
 			}
 
 			// 3D HAL?
-			if (CDirect3D::IsHAL())	
-			{
-				DEBUG_ADD("# 3D Hardware Accel.");
-			}
+
 			
 			DEBUG_ADD("---------------[  InitGame OK  ]---------------");
 		#endif
@@ -2307,7 +2144,7 @@ void ReleaseAllObjects()
 	//----------------------------------------------------------------
 	// Input
 	//----------------------------------------------------------------
-	SAFE_DELETE( g_pDXInput );
+	SAFE_DELETE( g_pInput );
 	//----------------------------------------------------------------
 	// Music
 	//----------------------------------------------------------------
@@ -2357,9 +2194,9 @@ void ReleaseAllObjects()
 	// UnInit DirectInput
 	//----------------------------------------------------------------
 	//	this->g_di.UnInitJoyDevice();
-	//g_pDXInput->UnInitMouseDevice();
-	//g_pDXInput->UnInitKeyDevice();
-	//g_pDXInput->UnInit();
+	//g_pInput->UnInitMouseDevice();
+	//g_pInput->UnInitKeyDevice();
+	//g_pInput->UnInit();
 
 	//----------------------------------------------------------------
 	// View
@@ -2586,11 +2423,10 @@ void ReleaseAllObjects()
 	//----------------------------------------------------------------
 	DEBUG_ADD("[Release] CDirect3D");
 
-	CDirect3D::Release();
 
-	DEBUG_ADD("[Release] CDirectDraw");
+	DEBUG_ADD("[Release] CFrameBuffer");
 	
-	CDirectDraw::ReleaseAll();
+	CFrameBuffer::ReleaseAll();
 
 	//---------------------------------------------------------------------
 	// Profiler
@@ -2713,7 +2549,7 @@ UnInitSound()
 		g_pSoundManager->Release();	
 	}
 
-	g_DXSound.Release();
+	g_SoundEffects.Release();
 }
 
 //-----------------------------------------------------------------------------

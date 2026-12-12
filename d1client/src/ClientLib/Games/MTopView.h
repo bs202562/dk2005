@@ -57,7 +57,6 @@
 
 #pragma warning(disable:4786)
 
-#include "DX3D.h"
 #include "MViewDef.h"
 #include <map>
 #include <queue>
@@ -74,9 +73,6 @@
 #include "SP.h"
 #include "FR.h"
 //#include "2D.h"
-#include "CSpriteTexturePartManager.h"
-#include "CTexturePartManager.h"
-#include "CShadowPartManager.h"
 #include "DrawTextNode.h"
 #include "DrawItemNameNode.h"
 #include "COrderedList.h"
@@ -249,7 +245,7 @@ class MTopView : public MRequestMode {
 		void		Draw(int firstPointX, int firstPointY);
 
 		// Test용 도움말
-		void		DrawDebugInfo(CDirectDrawSurface* pSurface);			
+		void		DrawDebugInfo(CPixelSurface* pSurface);
 		void		DrawTestHelp();
 		
 		void		DrawMinimap(int x, int y, BYTE scale);
@@ -380,7 +376,6 @@ class MTopView : public MRequestMode {
 		// 3D 시야관련
 		void			ClearLightBufferFilter3D();
 		void			AddLightFilter3D(int x, int y, BYTE range, bool bMapPixel=true, bool bForceLight=false);
-		void			DrawLightBuffer3D();
 
 		// 2D 시야관련
 		void			ClearLightBufferFilter2D();
@@ -809,7 +804,6 @@ class MTopView : public MRequestMode {
 		// 시야처리 관련 - 빛이 있는 시야부분
 		CFilterPack				m_LightFTP;
 		CFilter					m_LightBufferFilter;
-		CSpriteSurface*			m_pLightBufferTexture;
 		int						m_nLight;
 
 
@@ -861,8 +855,7 @@ class MTopView : public MRequestMode {
 		//CTexturePack				m_CreatureTPK;
 		//CTexturePack				m_ShadowTPK;	// for test
 	
-		CD3DTextureEffect			m_TextureEffect;
-		
+
 		//------------------------------------------------------
 		// 출력할 String을 기억..
 		//------------------------------------------------------

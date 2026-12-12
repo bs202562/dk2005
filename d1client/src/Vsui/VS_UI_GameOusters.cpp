@@ -1768,7 +1768,7 @@ bool C_VS_UI_OUSTERS_QUICKITEM::Click()
 																  MAKEDWORD(item_x, item_y), 
 																  (MItem *)p_item);
 			// SHIFT누르고 클릭했을때 아이템 자동 이동 처리 -> 인벤토리
-			if(g_pDXInput->KeyDown(DIK_LSHIFT))
+			if(g_pInput->KeyDown(DIK_LSHIFT))
 			{
 				POINT point;
 				if(p_item != NULL && g_pInventory->GetFitPosition((MItem *)p_item, point))

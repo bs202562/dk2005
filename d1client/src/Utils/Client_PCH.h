@@ -37,7 +37,6 @@
 #include <windows.h>
 #include <MMSystem.h>
 #include <Digitalv.h>
-#include <DDraw.h>
 #include <cstdio>
 #include <cstdarg>
 #include <io.h>

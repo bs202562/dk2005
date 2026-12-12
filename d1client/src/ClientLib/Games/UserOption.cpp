@@ -4,7 +4,6 @@
 #include "Client_PCH.h"
 #include "UserOption.h"
 #include "KeyAccelerator.h"
-#include <DInput.h>
 #include "ClientConfig.h"
 #include "Packet/Properties.h"
 #include "ClientConfig.h"
@@ -230,6 +229,7 @@ UserOption::LoadFromFile(const char* filename)
 	READ_CHECK_EOF( OpenQuickSlot, temp, 4 );		
 	READ_CHECK_EOF( UseHalfFrame, temp, 4 );	
 	READ_CHECK_EOF( Use3DHAL, temp, 4);
+	Use3DHAL = FALSE;
 	READ_CHECK_EOF( DrawTransHPBar, temp, 4);	
 	READ_CHECK_EOF( UseForceFeel, temp, 4);	
 	READ_CHECK_EOF( UseGammaControl, temp, 4);		

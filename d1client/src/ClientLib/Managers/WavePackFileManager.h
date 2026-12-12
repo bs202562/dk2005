@@ -18,7 +18,7 @@
 
 #include "PackFileManager.h"
 #include "MTypeDef.h"
-#include <DSound.h>
+#include "SoundEffects.h"
 
 //--------------------------------------------------------------------------
 // WavePackFileInfo
@@ -29,7 +29,7 @@ class WavePackFileInfo : public PackFileInfo {
 		virtual ~WavePackFileInfo() {}
 
 		virtual bool			SaveToFileData(std::ofstream& file);
-		LPDIRECTSOUNDBUFFER		LoadFromFileData(std::ifstream& file);
+		GameSound*		LoadFromFileData(std::ifstream& file);
 };
 
 //--------------------------------------------------------------------------
@@ -40,7 +40,7 @@ class WavePackFileManager : public PackFileManager<WavePackFileInfo> {
 		WavePackFileManager();
 		virtual ~WavePackFileManager();
 
-		LPDIRECTSOUNDBUFFER		LoadFromFileData(TYPE_SOUNDID id);
+		GameSound*		LoadFromFileData(TYPE_SOUNDID id);
 };
 
 extern WavePackFileManager*	g_pWavePackFileManager;

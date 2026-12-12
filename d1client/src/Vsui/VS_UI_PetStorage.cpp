@@ -674,7 +674,7 @@ bool C_VS_UI_PETSTORAGE::MouseControl(UINT message, int _x, int _y)
 					}
 //					gpC_base->SendMessage(UI_SELECT_STORAGE_SLOT, m_pPetStorage->GetCurrent(), m_pet_focused_slot);
 //					// SHIFT누르고 클릭했을때 아이템 자동 이동 처리 -> 인벤토리
-//					if(g_pDXInput->KeyDown(DIK_LSHIFT))
+//					if(g_pInput->KeyDown(DIK_LSHIFT))
 //					{
 //						MItem* p_item = (MItem *)m_pPetStorage->GetItem( m_pet_focused_slot );
 //						POINT point;

@@ -800,7 +800,7 @@ void C_VS_UI_PREMIUM_GIVE_ITEM::Show()
 		if(m_Give_Item_List[i]->GetItem()->IsTimeLimitStatic())
 		{
 			COLORREF temp_color = CIndexSprite::ColorSet[m_Give_Item_List[i]->GetItem()->GetSpecialColorItemColorset()][16];
-			COLORREF name_color = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+			COLORREF name_color = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 			m_pItemListBox->SetListStringColor(i,name_color);
 		}
 

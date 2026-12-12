@@ -1,11 +1,9 @@
 #ifndef __BGMMANAGER_H__
 #define	__BGMMANAGER_H__
 
-#include <dsound.h>
+#include <windows.h>
 #include "TSingleton.h"
 
-class ACriticalSection;
-class VorbisSound;
 
 //----------------------------------------------------------------------
 // BGMManager
@@ -16,7 +14,7 @@ public:
 	BGMManager();
 	~BGMManager();
 
-	bool	Init(LPDIRECTSOUND directSound);
+	bool	Init();
 	bool	Destory();
 
 	bool	IsInit()	{ return m_bInit;	}
@@ -27,17 +25,9 @@ public:
 	void	SetVolume(int volume);
 	int		GetVolume();
 
-	// Thread Proc
-	friend unsigned int WINAPI MusicUpdateThreadProc(void *arg);
 
 private:
-	ACriticalSection	*m_pMusicUpdateCS;
-	VorbisSound			*m_pVorbisSound;
-
-	HANDLE				m_hUpdateThread;
-	int					m_nStreamUpdateCount;
-
-	bool				m_bInit;
+	bool m_bInit = false;
 };
 
 

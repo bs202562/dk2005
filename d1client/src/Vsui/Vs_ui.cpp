@@ -890,7 +890,7 @@ bool C_VS_UI::MouseControl(UINT message, int x, int y)
 	return ret;
 }
 
-void C_VS_UI::DIKeyboardControl(CDirectInput::E_KEYBOARD_EVENT event, DWORD scan_code)
+void C_VS_UI::DIKeyboardControl(CWindowInput::E_KEYBOARD_EVENT event, DWORD scan_code)
 {
 #ifdef OUTPUT_DEBUG
 //	DEBUG_ADD("[C_VS_UI] DIKeyboardControl");
@@ -901,7 +901,7 @@ void C_VS_UI::DIKeyboardControl(CDirectInput::E_KEYBOARD_EVENT event, DWORD scan
 #endif
 	
 
-	if( g_pKeyAccelerator == NULL || g_pDXInput == NULL || g_pUserOption == NULL )
+	if( g_pKeyAccelerator == NULL || g_pInput == NULL || g_pUserOption == NULL )
 		return;
 	
 	if(scan_code == DIK_ESCAPE)
@@ -910,7 +910,7 @@ void C_VS_UI::DIKeyboardControl(CDirectInput::E_KEYBOARD_EVENT event, DWORD scan
 		{
 			CloseWebBrowser(); 
 			ShowCursor(FALSE);
-			g_pDXInput->Clear() ; 
+			g_pInput->Clear() ;
 			return ;
 		}
 		
@@ -974,7 +974,7 @@ void C_VS_UI::DIKeyboardControl(CDirectInput::E_KEYBOARD_EVENT event, DWORD scan
 	// 운영자 메뉴 띄우기
 	if(g_pUserInformation->attrOperator.GetValue())
 	{
-		if (g_pDXInput->KeyDown(DIK_LSHIFT) && g_pDXInput->KeyDown(DIK_RSHIFT))
+		if (g_pInput->KeyDown(DIK_LSHIFT) && g_pInput->KeyDown(DIK_RSHIFT))
 		{
 			//*091112 fakaus
 			bool bMacAddressCheck = CheckMacScreenMode();
@@ -1010,7 +1010,7 @@ void C_VS_UI::DIKeyboardControl(CDirectInput::E_KEYBOARD_EVENT event, DWORD scan
 
 	WORD pressed_key = scan_code;
 
-	if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+	if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 	{
 		pressed_key = ACCEL_ADD_CONTROL( pressed_key );
 
@@ -1024,7 +1024,7 @@ void C_VS_UI::DIKeyboardControl(CDirectInput::E_KEYBOARD_EVENT event, DWORD scan
 		}
 	}
 
-	if (g_pDXInput->KeyDown(DIK_LALT) || g_pDXInput->KeyDown(DIK_RALT))
+	if (g_pInput->KeyDown(DIK_LALT) || g_pInput->KeyDown(DIK_RALT))
 	{
 //		pressed_key = ACCEL_ADD_ALT( pressed_key );
 		
@@ -1055,13 +1055,13 @@ void C_VS_UI::DIKeyboardControl(CDirectInput::E_KEYBOARD_EVENT event, DWORD scan
 		m_bl_hotkey = true;
 	}
 
-	if (g_pDXInput->KeyDown(DIK_LCONTROL) || g_pDXInput->KeyDown(DIK_RCONTROL))
+	if (g_pInput->KeyDown(DIK_LCONTROL) || g_pInput->KeyDown(DIK_RCONTROL))
 		pressed_key = ACCEL_ADD_CONTROL( pressed_key );
 
-	if (g_pDXInput->KeyDown(DIK_LALT) || g_pDXInput->KeyDown(DIK_RALT))
+	if (g_pInput->KeyDown(DIK_LALT) || g_pInput->KeyDown(DIK_RALT))
 		pressed_key = ACCEL_ADD_ALT( pressed_key );
 
-	if (g_pDXInput->KeyDown(DIK_LSHIFT) || g_pDXInput->KeyDown(DIK_RSHIFT))
+	if (g_pInput->KeyDown(DIK_LSHIFT) || g_pInput->KeyDown(DIK_RSHIFT))
 		pressed_key = ACCEL_ADD_SHIFT( pressed_key );	
 
 	if(!IsAccelMode() && 

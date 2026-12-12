@@ -168,7 +168,7 @@ void	_Item_Description_Show(Rect rect, void * void_ptr, long left, long right)
 			)
 			{	
 				temp_color  =(unsigned short) RGB(0,69,255) ; // RGB_ORANGE ;
-				name_color  = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3); 
+				name_color  = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 				ename_color = name_color ; 
 				shadow_color = 
 				
@@ -176,7 +176,7 @@ void	_Item_Description_Show(Rect rect, void * void_ptr, long left, long right)
 				//	temp_color = CIndexSprite::ColorSet[MItem::GetQuestItemColorset()][29];			
 				//else
 				//	temp_color = CIndexSprite::ColorSet[MItem::GetUniqueItemColorset()][29];				
-				//shadow_color = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+				//shadow_color = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 			}
 			else
 			{*/
@@ -201,7 +201,7 @@ void	_Item_Description_Show(Rect rect, void * void_ptr, long left, long right)
 			else
 				temp_color = CIndexSprite::ColorSet[p_item->GetItemOptionExtColorSet()][15];
 	
-			name_color = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+			name_color = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 
 			//ename_color = name_color;
 			
@@ -227,7 +227,7 @@ void	_Item_Description_Show(Rect rect, void * void_ptr, long left, long right)
 				temp_color = CIndexSprite::ColorSet[p_item->GetItemOptionExtColorSet()][25];
 			
 
-			shadow_color = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+			shadow_color = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 
 
 			//}
@@ -289,13 +289,13 @@ void	_Item_Description_Show(Rect rect, void * void_ptr, long left, long right)
 			WORD temp_color;
 
 			temp_color = CIndexSprite::ColorSet[p_item->GetItemNameColorSet()][15];
-			name_color = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+			name_color = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 
 			temp_color = CIndexSprite::ColorSet[p_item->GetItemNameColorSet()][25];
-			shadow_color = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+			shadow_color = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 
 			temp_color = CIndexSprite::ColorSet[p_item->GetItemNameColorSet()][18];
-			ename_color = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+			ename_color = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 		}
 
 	}
@@ -348,7 +348,7 @@ void	_Item_Description_Show(Rect rect, void * void_ptr, long left, long right)
 			//temp_color =   100  ;
 			//temp_color +=  (100 << 5) ;
 			//temp_color +=  (255 << 11) ; //   RGB(100,100,255) ;
-			//name_color  = RGB(CDirectDraw::Red(temp_color), CDirectDraw::Green(temp_color), CDirectDraw::Blue(temp_color)); 
+			//name_color  = RGB(CFrameBuffer::Red(temp_color), CFrameBuffer::Green(temp_color), CFrameBuffer::Blue(temp_color));
 			ename_color = name_color ; 
 			shadow_color = 0 ; 
 			
@@ -356,7 +356,7 @@ void	_Item_Description_Show(Rect rect, void * void_ptr, long left, long right)
 			//	temp_color = CIndexSprite::ColorSet[MItem::GetQuestItemColorset()][29];			
 			//else
 			//	temp_color = CIndexSprite::ColorSet[MItem::GetUniqueItemColorset()][29];				
-			//shadow_color = RGB(CDirectDraw::Red(temp_color)<<3, CDirectDraw::Green(temp_color)<<3, CDirectDraw::Blue(temp_color)<<3);
+			//shadow_color = RGB(CFrameBuffer::Red(temp_color)<<3, CFrameBuffer::Green(temp_color)<<3, CFrameBuffer::Blue(temp_color)<<3);
 		}
 
 	}

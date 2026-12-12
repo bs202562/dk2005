@@ -177,9 +177,9 @@ UI_AffectUserOption()
 {
 	if (g_pUserOption!=NULL)
 	{
-//		bool bOldMute = g_DXSound.IsMute();
+//		bool bOldMute = g_SoundEffects.IsMute();
 //
-//		g_DXSound.SetMute();
+//		g_SoundEffects.SetMute();
 
 		//--------------------------------------------------------------
 		// QuickSlot
@@ -207,7 +207,7 @@ UI_AffectUserOption()
 //
 //		if (!bOldMute)		
 //		{
-//			g_DXSound.UnSetMute();
+//			g_SoundEffects.UnSetMute();
 //		}
 //		if(g_pUserOption->UseEnterChat)
 //			g_pKeyAccelerator->SetEnterChat();
@@ -2648,7 +2648,7 @@ UI_StartProgress(int zoneID)
 #else
 //			if(g_pOGG != NULL )
 //			{
-				if( g_DXSound.IsInit() )
+				if( g_SoundEffects.IsInit() )
 					BGMManager::Instance()->StopMusic();
 //					g_pOGG->streamClose();
 //			}
@@ -2772,7 +2772,7 @@ UI_DrawProgress(int percent)
 	if (g_bDrawProgress)
 	{
 		gC_vs_ui.SetProgress(percent, 100);
-		g_pBack->FillSurface(CDirectDraw::Color(0,0,0));		
+		g_pBack->FillSurface(CFrameBuffer::Color(0,0,0));
 
 		//if (CDirect3D::GetDevice()->BeginScene()!=D3D_OK)
 		//{
@@ -2808,7 +2808,7 @@ UI_DrawProgress(int percent)
 
 		//CDirect3D::GetDevice()->EndScene();
 
-		CDirectDraw::Flip();
+		CFrameBuffer::Flip();
 	}
 }
 
@@ -4779,7 +4779,7 @@ UI_Run_WebBrowser(char* szURL)
 	//gC_vs_ui.RunWebBrowser(g_hWnd, szURL, (void*)g_x);
 	if(gC_vs_ui.IsRunningWebBrowser())
 	{
-//		CDirectDraw::CreateClipper();
+//		CFrameBuffer::CreateClipper();
 	//	SetCursor(LoadCursor(NULL, IDC_ARROW));
 
 //	
