@@ -37,6 +37,33 @@ void dungeonPanel(const Placement& p,unsigned id,bool near) {
         }
     }
 }
+void votiveLamp(const Placement& p,bool detail) {
+    Color iron=rgb(0x423241),brass=rgb(0xc78537);
+    for(float sign:{-1.f,1.f}) {
+        float z=sign*(p.w*.37f+.386f);
+        float y=1.58f;
+        box({0,y-.21f,z-sign*.459f},{.248f,.56f,.117f},iron);
+        for(float d:{-.46f,.044f})
+            box({0,y+d,z-sign*.453f},{.297f,.063f,.151f},brass);
+        shaft({0,y-.45f,z-sign*.54f},{0,y-.168f,z},.082f,.051f,iron,6);
+        shaft({0,y-.156f,z-sign*.54f},{0,y-.156f,z},.051f,.043f,brass,6);
+        shaft({0,y-.21f,z},{0,y+.016f,z},.085f,.217f,iron,8);
+        shaft({0,y-.038f,z},{0,y+.022f,z},.236f,.236f,brass,8);
+        if(detail) for(int k=0;k<6;k++) {
+            float dx=.193f*cosf(k*tau/6),dz=.193f*sinf(k*tau/6);
+            shaft({dx,y,z+dz},{dx*1.13f,y+.19f,z+dz*1.13f},.036f,0,brass,4);
+        }
+        float flame=clockTime*6.3f+p.x+sign*z;
+        float sway=.068f*sinf(flame);
+        V crown{sway,y+.54f+.071f*cosf(flame),z};
+        shaft({0,y+.02f,z},crown,.172f,.002f,rgb(0xff701d),7,Lit);
+        for(int k=-1;k<=1;k++) {
+            float x=k*.103f;
+            shaft({x,y+.027f,z+sign*.052f},{x+sway*.41f,y+.317f+.074f*sinf(flame+2*k),z+sign*.073f},
+                  .084f,.002f,rgb(k==0?0xfff7cb:0xffcf44),6,Lit);
+        }
+    }
+}
 void pillar(float w,float h,bool near,bool shrine) {
     float r=w*.37f;
     Color stone=rgb(shrine?0x726375:0xafa196),highlight=rgb(0xbfad87),foot=rgb(0x675d53);

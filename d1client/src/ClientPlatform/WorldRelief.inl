@@ -9,7 +9,7 @@ void buildRelief() {
     sampleGround();
     int w=scene.width,h=scene.height;
     elevation.assign((w+1)*(h+1),0);
-    if(climate.x>.5f) return;
+    if(climate.x>.5f || region==Region::Glacier || region==Region::Roof) return;
     std::vector<unsigned char> fixed(elevation.size(),0);
     auto pin=[&](float x,float z,float rx,float rz) {
         int l=std::max(0,int(floorf(x+.5f-rx))),r=std::min(w,int(ceilf(x+.5f+rx)));

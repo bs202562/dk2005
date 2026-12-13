@@ -20,6 +20,23 @@ float fieldNoise(float x,float z,unsigned seed) {
     auto val=[&](int u,int v){return rand01(seed+unsigned(u)*3119+unsigned(v)*14591);};
     return (val(i,j)*(1-a)+val(i+1,j)*a)*(1-b)+(val(i,j+1)*(1-a)+val(i+1,j+1)*a)*b;
 }
+// Numeric values shared with the fragment shader in WorldSurfaces.inl.
+enum class Region { Ordinary, Mine, Grotto, Glacier, Tundra, Crypt, Hall, Drill, Cinder, Catacomb, Roof, Dais };
+Region region=Region::Ordinary;
+Region terrainRegion(int id) {
+    if(id>=1100 && id<=1103) return Region::Catacomb;
+    if(id==2004 || id==2014 || id==2024) return Region::Roof;
+    if(id==5001) return Region::Dais;
+    if(id==1008 || id==1009 || (id>=1211 && id<=1262)) return Region::Mine;
+    if(id>=1321 && id<=1324) return Region::Grotto;
+    if(id==1410 || id==1411) return Region::Glacier;
+    if(id>=51 && id<=54) return Region::Tundra;
+    if(id==1412 || id==1413) return Region::Crypt;
+    if(id>=2000 && id<=2024 && id%10!=4) return Region::Hall;
+    if(id==1001) return Region::Drill;
+    if(id>=5000 && id<=5030 && id!=5001) return Region::Cinder;
+    return Region::Ordinary;
+}
 struct GroundSample {
     float grass=0,earth=0,water=0;
 };
@@ -32,6 +49,10 @@ GroundSample analyzeTile(unsigned id) {
         unsigned c=pixels[i];
         r+=2*(c>>11);g+=(c>>5)&63;b+=2*(c&31);++n;
     }
+    // Ice retains its grain even on tiles with a cyan channel.
+    if(region==Region::Tundra || region==Region::Glacier)
+        return {unit((r/float(n)-26.f)*.042f),0,0};
+    if(region!=Region::Ordinary) return {};
     float rg=(r-g)/float(n),gb=(g-b)/float(n);
     return {unit((-rg-.45f)*.32f)*unit((gb-.55f)*.35f),
         unit((rg+gb-.85f)*.18f),unit((-rg-2.f)*.34f)*unit((-gb+1.5f)*.4f)};

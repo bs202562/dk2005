@@ -77,6 +77,14 @@ struct Garment {
             const auto& v=vertices[i];
             V p=Vector3Transform(v.point,bones[v.a]);
             if(v.blend>0) p=mix(p,Vector3Transform(v.point,bones[v.b]),v.blend);
+            if(v.a==MantleFold || v.b==Hem || v.a==Hem || v.b==MantleFold) {
+                // A travelling wave lags the shoulder motion. The same
+                // rest coordinates animate the trim and the cloth beneath.
+                float free=unit((.44f-v.point.y)*1.02f);
+                float ripple=sinf(clockTime*4.f-4.8f*free+v.point.x*6.4f);
+                p.z+=free*free*(.027f+stride*.054f)*ripple;
+                p.x+=free*free*.026f*sinf(cycle*1.36f+v.point.y*4.f);
+            }
             p.y+=hips;
             posed[i]=space(p);
         }

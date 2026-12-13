@@ -161,6 +161,37 @@ void PlaceWorldDetails()
     }
 }
 
+// The original information layer draws over the final image. Keep its live
+// rows clear, without acquiring another GDI context on the locked surface.
+void ReserveWorldNotices(World3D::Scene& scene,int width,int height)
+{
+    scene.notices.clear();
+    if (g_pEventManager->GetEventByFlag(EVENTFLAG_NOT_DRAW_INFORMATION)) return;
+    int y=(g_pPlayer->IsSlayer()?45:48)+10+70+20; // MTopView::DrawInformation
+    auto rows=[&](CMessageArray* list,int step){
+        if (!list) return;
+        for (int i=0;i<list->GetSize();++i)
+        {
+            const char* line=(*list)[i];
+            if (!line || !*line) continue;
+            // GBK takes two bytes per ideograph. Allow a little extra space
+            // for wide Latin letters, antialiasing and the offset shadow.
+            int extent=int(strlen(line))*10+8;
+            scene.notices.push_back({8,y-2,extent,step+4});
+            y+=step;
+        }
+    };
+    rows(g_pSystemMessage,20);
+    rows(g_pGMMessage,16);
+    rows(g_pNoticeMessage,16);
+    if (g_pEventMessage) for (int i=0;i<g_pEventMessage->GetSize();++i)
+        if ((*g_pEventMessage)[i][0])
+        {
+            scene.notices.push_back({width/4-2,height/4-2,width/2+4,24});
+            break;
+        }
+}
+
 void DrawWorldView(CSpriteSurface& surface, CSpritePack& tiles, CSpritePack& images)
 {
     if (!World3D::Enabled() || !g_pZone || !g_pPlayer) return;
@@ -182,6 +213,7 @@ void DrawWorldView(CSpriteSurface& surface, CSpritePack& tiles, CSpritePack& ima
         scene.tilePixels=ReadWorldTile;
         PlaceWorldDetails();
     }
+    ReserveWorldNotices(scene,surface.GetWidth(),surface.GetHeight());
     scene.dark=g_pPlayer->IsInDarkness() && !g_pPlayer->IsVampire() &&
         !g_pPlayer->HasEffectStatus(EFFECTSTATUS_LIGHTNESS) && !g_pPlayer->HasEffectStatus(EFFECTSTATUS_GHOST);
     scene.actors.clear();

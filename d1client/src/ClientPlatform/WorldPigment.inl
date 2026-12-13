@@ -24,6 +24,7 @@ vec3 paintedGround(vec2 p,vec3 texel) {
     vec2 street=vec2(p.x+p.y,p.x-p.y)*.707107;
     float l=dot(texel,vec3(.27,.59,.14));
     float broad=brush(p*.39+4.),mid=brush(p*1.53+broad);
+    if(region!=0 && painted!=0) return realmGround(p,street,texel,broad,mid);
     vec2 flow=p+vec2(mid,broad)*.23;
     float chip=brush(flow*vec2(6.8,10.5));
     float stroke=brush(flow*vec2(13.,26.)+chip*1.2);

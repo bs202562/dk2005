@@ -2,6 +2,10 @@
 // opposing edges in narrow bands to keep the brush direction. Supply
 // gradients before wrapping so the mip level does not jump at the seams.
 R"(
+uniform sampler2D winter;
+uniform sampler2D lodge;
+uniform int region;
+const int MINE=1, GROTTO=2, GLACIER=3, TUNDRA=4, CRYPT=5, HALL=6, DRILL=7, CINDER=8, CATACOMB=9, ROOF=10, DAIS=11;
 uniform sampler2D escarpment;
 uniform sampler2D heath;
 uniform sampler2D canopy;
@@ -56,6 +60,19 @@ vec3 finishPaint(float id,vec3 n,vec3 dye) {
     // Blended planar projections stay continuous over faceted silhouettes.
     vec3 w=n*n; w*=w;
     w/=max(.001,w.x+w.y+w.z);
+    if(id>9.5 || (id>8.5 && region==GROTTO)) {
+        vec3 p=pos*vec3(.234,.281,.234);
+        if(region==GLACIER) {
+            vec3 ice=panel(winter,vec2(0.,1.),vec2(p.z,-p.y))*w.x+
+                     panel(winter,vec2(0.,1.),vec2(p.x,-p.y))*w.z+
+                     panel(winter,vec2(0.),p.xz)*w.y;
+            return mix(ice,vec3(.81,.93,1.),smoothstep(-.23,.04,pos.y)*.61);
+        }
+        vec3 rock=panel(escarpment,vec2(0.),vec2(p.z,-p.y))*w.x+
+                  panel(escarpment,vec2(0.),vec2(p.x,-p.y))*w.z+
+                  panel(lodge,vec2(0.,1.),p.xz)*w.y;
+        return rock*vec3(1.11,.96,.87)*(.84+.25*brush(pos.xz*1.3));
+    }
     if(id>8.5) {
         // Fracture planes run through the mesh. Lichen grows on flat lips.
         vec3 p=pos*vec3(.357,.435,.357);

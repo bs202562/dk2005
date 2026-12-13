@@ -62,6 +62,9 @@ struct Scene {
     std::vector<Actor> actors;  // local player first
     std::vector<Marker> markers;
     std::vector<Spell> spells;
+    // Transient messages from the legacy information pass, in UI coordinates.
+    struct NoticeArea { int x,y,w,h; };
+    std::vector<NoticeArea> notices;
     unsigned cooldownMs=0, durationMs=0;
     Element selectedElement=Neutral;
     std::string selectedName;

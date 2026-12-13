@@ -69,6 +69,42 @@ void shroud(float hips,float neck,float lean,float cycle,Color cloth,Color trim)
 void boneMantle(const Actor& a,Form form,float hips,float neck,float lean,float cycle,Color hide) {
     Color bone=rgb(0xc9b492),stain=rgb(0x755b47);
     if(form==Form::Veil && !a.flying) return;
+    if(form==Form::Bones || form==Form::Shambler) {
+        // Threadbare vestments below the ribs. Stable cuts and dyes keep
+        // different members of the same encounter readable while running.
+        unsigned seed=hash(a.id);
+        bool skeleton=form==Form::Bones;
+        Color thread=rgb(skeleton?0xc99149:0x81694e);
+        const unsigned worn[]={0x664350,0x6c2f2a,0x423854,0x29434c};
+        Color cloth=skeleton?rgb(worn[seed%4]):shade(hide,.83f);
+        shaft({0,hips-.04f,0},{0,hips+.039f,0},.163f,.157f,rgb(0x4c352c),9);
+        if(!depthPass && distance2(a.x,a.z)<sq(12))
+            box({0,hips,.155f},{.103f,.078f,.043f},thread);
+        for(int j=0;j<8;j++) {
+            float phi=j*tau/8;
+            float tail=.12f+.206f*rand01(seed+j);
+            auto edge=[&](float u,bool bottom) {
+                float angle=phi+u;
+                float r=bottom?.237f+.039f*sinf(cycle*1.3f+phi):.166f;
+                return V{r*sinf(angle),hips-(bottom?tail+u*.123f:.024f),r*cosf(angle)};
+            };
+            V l=edge(-.39f,false),r=edge(.39f,false);
+            V q=edge(-.297f,true),p=edge(.341f,true);
+            face(l,r,p,q,shade(cloth,.8f+rand01(seed+j+9)*.31f));
+            if(j%2==0 && !depthPass) face(q,p,mix(p,r,.09f),mix(q,l,.09f),thread);
+        }
+        float dir=seed%2?1.f:-1.f;
+        V cap{dir*.241f,neck-.093f,lean};
+        Color rust=rgb(skeleton?0x4a464b:0x58513e);
+        shaft({cap.x,cap.y-.114f,cap.z},cap,.151f,.138f,rust,7);
+        shaft(cap,{cap.x,cap.y+.047f,cap.z},.149f,.093f,thread,7);
+        if(!depthPass && distance2(a.x,a.z)<sq(13)) {
+            for(int k=-1;k<=1;k++) {
+                V end{cap.x+.149f*dir,cap.y+.15f-.026f*k*k,cap.z+.112f*k};
+                shaft({cap.x+.05f*dir,cap.y,cap.z+k*.069f},end,.041f,0,bone,5);
+            }
+        }
+    }
     bool decayed=form==Form::Shambler || form==Form::Demon;
     bool iron=form==Form::Sentinel || a.sprite==4;
     for(int i:{-1,1}) {

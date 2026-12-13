@@ -51,14 +51,40 @@ void buildBluffs() {
             if(inside(x,z)) mask[z*w+x]=1;
         }
     }
+    bool grotto=region==Region::Grotto;
+    if(grotto || region==Region::Mine) {
+        // Cave faces are multi-piece vertical strips. Restrict reconstruction
+        // to the blocked sectors around each strip's baseline. A mine lip
+        // already has a downward face where it borders the void.
+        mask.resize(w*h);
+        for(const auto& p:layout) if(p.shape==Shape::Joined && swatches[p.swatch].id<=3235) {
+            int x=int(roundf(p.x)),z=int(roundf(p.z));
+            for(int j=z-2;j<=z+1;j++) for(int i=x-1;i<=x+1;i++)
+                if(inside(i,j)) mask[j*w+i]=1;
+        }
+    }
     if(mask.empty()) return;
     bluffIndex.assign(w*h,-1);
     auto marked=[&](int x,int z) {return inside(x,z) && (mask[z*w+x]&1);};
     for(int z=0;z<h;z++) for(int x=0;x<w;x++) {
-        if(!(cell(x,z).block&2) || cell(x,z).portal) continue;
+        if(!(cell(x,z).block&2) || cell(x,z).portal || ((grotto || region==Region::Mine) && abyss(x,z))) continue;
+        if(region==Region::Mine) {
+            bool lip=false;
+            for(int j=z-2;j<=z+2;j++) for(int i=x-2;i<=x+2;i++) lip|=abyss(i,j);
+            if(lip) continue;
+        }
         // Cover joins in the artwork but do not bridge gaps in the path.
         if(marked(x,z)||marked(x-1,z)||marked(x+1,z)||marked(x,z-1)||marked(x,z+1))
             mask[z*w+x]|=2;
+    }
+    if(grotto) {
+        for(const auto& p:layout) {
+            if(p.shape!=Shape::Furniture && p.shape!=Shape::Barrel) continue;
+            // Leave a flat socket for furniture attached to the cave wall.
+            int x=int(roundf(p.x)),z=int(roundf(p.z));
+            for(int j=z-1;j<=z+1;j++) for(int i=x-1;i<=x+1;i++)
+                if(inside(i,j) && sq(i-p.x)+sq(j-p.z)<1.21f) mask[j*w+i]=0;
+        }
     }
     auto rock=[&](int x,int z) {return inside(x,z) && (mask[z*w+x]&2);};
     constexpr int steps=3;
@@ -82,6 +108,7 @@ void buildBluffs() {
             float crinkle=fieldNoise(u*1.66f,v*1.66f,977);
             float strata=fieldNoise(u*.43f,v*.43f,121);
             float bulk=.72f+1.12f*fieldNoise(u*.19f,v*.19f,779)+.46f*strata;
+            if(grotto) bulk*=1.56f;
             float f=unit((coverage-3.51f)*.623f+.093f*(crinkle-.5f));
             f=f*f*(3-2*f);
             float lift=bulk*(1-(1-f)*(1-f))+.21f*(crinkle-.5f);
@@ -110,6 +137,10 @@ void drawBluffs() {
         float x=b.x-.16667f,z=b.z-.16667f;
         place({x,b.crown,z},tau*rand01(b.seed));
         float span=.18f+.24f*rand01(b.seed+9);
+        if(region==Region::Grotto || region==Region::Mine) {
+            if(b.seed%4==0) outcrop(b.seed,span*2.46f,.42f+span*2.2f,false,false);
+            continue;
+        }
         if(b.crown<.86f && b.seed%3!=0) {
             clump({0,-.074f,0},.357f+span*.21f,.42f+span,.369f,rgb(0x937858),b.seed,true);
         } else if(b.seed%7==0) {

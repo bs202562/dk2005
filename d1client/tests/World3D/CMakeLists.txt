@@ -12,6 +12,7 @@ endforeach()
 target_link_libraries(world-test PRIVATE "${root}/build/raylib/lib/$<CONFIG>/raylib.lib"
     winmm gdi32 shell32 user32 opengl32 ole32)
 enable_testing()
+add_test(NAME world-realms COMMAND world-test --realms WORKING_DIRECTORY "${root}/bin")
 add_test(NAME world-occlusion COMMAND world-test --occlusion WORKING_DIRECTORY "${root}/bin")
 add_test(NAME world-display COMMAND world-test --display WORKING_DIRECTORY "${root}/bin")
 add_test(NAME world-regression COMMAND world-test WORKING_DIRECTORY "${root}/bin")

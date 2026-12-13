@@ -12,7 +12,33 @@ try {
 } finally { Pop-Location }
 
 $groups = [ordered]@{
-    '本轮实景与建筑' = [ordered]@{
+    '地貌与室内' = [ordered]@{
+        'flight'='公会屋顶 · 停机区'
+        'landing'='公会屋顶 · 停机坪'
+        'roof'='公会屋顶 · 侧面'
+        'dais'='地狱花园 · 塔内'
+        'rasen'='吸血鬼训练场'
+        'kali'='卡利洞穴'
+        'ledge'='六号矿洞 · 崖顶'
+        'chasm'='六号矿洞 · 崖壁'
+        'mines'='一号矿洞 · 石笋'
+        'grotto'='魔灵地牢 · 岩室'
+        'floe'='冰原 · 湖岸'
+        'winter'='冰原 · 西北'
+        'glacier'='冰境 · 裂隙'
+        'ice-pillars'='冰境 · 冰柱'
+        'nocturne'='巢穴 · 黑曜石'
+        'supply'='军队公会 · 仓库'
+        'order'='骑士公会 · 三层'
+        'lodge'='教士公会 · 二层'
+        'drill'='人类训练场'
+        'cinder'='地狱花园 · 火山岩'
+        'perona'='佩罗娜 · 树冠'
+    }
+    '城镇与建筑' = [ordered]@{
+        'vigil'='巴托里地牢 · 吸血鬼实测位置'
+        'torch'='巴托里地牢 · 柱灯'
+        'nave'='巴托里地牢 · 二层'
         'cellar'='巴托里地牢 · 前景遮挡'
         'ridge'='魔灵石窟 · 断崖'
         'ridge-back'='魔灵石窟 · 回望岩壁'
@@ -49,6 +75,14 @@ $groups = [ordered]@{
         'slayer-crypt'='巴托里地牢 · 石廊'
         'ousters-cavern'='魔灵石窟 · 入口'
     }
+    '披风与施法动作' = [ordered]@{
+        'slayer-mantle'='人类 · 日轮披风'
+        'slayer-chant'='人类 · 火焰施法'
+        'vampire-mantle'='吸血鬼 · 翼膜与披风'
+        'vampire-chant'='吸血鬼 · 鲜血施法'
+        'ousters-mantle'='魔灵 · 叶翼'
+        'ousters-chant'='魔灵 · 冰霜施法'
+    }
     '角色与生物' = [ordered]@{
         'slayer-armor'='人类 · 板甲'
         'vampire-armor'='吸血鬼 · 翼甲'
@@ -60,6 +94,10 @@ $groups = [ordered]@{
         'slayer-guard'='队长、暗影之翼、食人兽、亡灵巫师'
         'slayer-fall'='倒地动作'
     }
+    '战斗与姓名显示' = [ordered]@{
+        'combat'='宽屏边缘 · 目标和冷却'
+        'crowd'='密集队列 · 锁定与血条'
+    }
     '技能表现' = [ordered]@{
         'flame'='火焰'
         'frost'='冰霜'
@@ -69,15 +107,18 @@ $groups = [ordered]@{
         'arc'='近战挥击'
     }
 }
+$seen = @{}
 $out = foreach ($group in $groups.GetEnumerator()) {
-    "<h2>$($group.Key)</h2>"
+    "<h2 id='section-$($group.Value.Keys | Select-Object -First 1)'>$($group.Key)</h2>"
     foreach ($entry in $group.Value.GetEnumerator()) {
         $id = $entry.Key
+        if ($seen.ContainsKey($id)) { throw "Duplicate frame $id" }
+        $seen[$id] = $true
         $image = "painted-$id.png"
         if (!(Test-Path -LiteralPath (Join-Path $dir $image))) { throw "Missing $image" }
         $old = if (Test-Path -LiteralPath (Join-Path $dir "baseline-$id.png")) { "baseline-$id.png" } elseif ($id.EndsWith('-armor')) { "current-$id.png" } else { "afterArt-$id.png" }
         $previous = Test-Path -LiteralPath (Join-Path $dir $old)
-        "<article><h3>$($entry.Value)</h3><div>"
+        "<article id='$id'><h3>$($entry.Value)</h3><div>"
         if ($previous) { "<a href='$old'><img loading='lazy' alt='$($entry.Value)' src='$old'><b>上一轮</b></a>" }
         "<a href='$image'><img loading='lazy' alt='$($entry.Value)' src='$image'><b>当前版本</b></a></div></article>"
     }
@@ -91,12 +132,19 @@ header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}h1{font-size:cl
 h2{border-top:1px solid #334548;margin-top:40px;padding-top:24px;color:#e8c497;font-weight:500}h3{font-size:18px;font-weight:400}p{color:#afc4c4}
 div{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}a{position:relative;color:#92d6c6}div a{flex:1 1 380px;max-width:1280px}
 img{display:block;width:100%;border-radius:6px}b{position:absolute;top:12px;left:12px;background:#0c1219de;padding:4px 10px;color:#f1e9da;font-size:13px;border-radius:4px}
+nav{display:flex;gap:8px;position:sticky;top:0;z-index:1;padding:12px 0;background:#10191bf5;overflow:auto}
+nav a{color:#dae6da;text-decoration:none;border:1px solid #3c5555;border-radius:22px;padding:5px 15px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{color:#ffe1ab;border-color:#e1b472}article,h2{scroll-margin-top:80px}article:target h3{color:#ffcf89}
 </style><header><h1>场景与角色</h1>
 '@
 if (Test-Path -LiteralPath (Join-Path $dir 'atlas/index.html')) {
     $header += '<a href="atlas/index.html">全部地图对照 →</a>'
 }
 $header += '</header><p>场景使用本地地图。遮挡专项在测试场景中单独放置一面墙。相同地点使用对应版本的镜头设置。角色姿态、怪物和技能事件由测试程序设置。点击图片可查看原尺寸。</p>'
+$nav = foreach ($group in $groups.GetEnumerator()) {
+    "<a href='#section-$($group.Value.Keys | Select-Object -First 1)'>$($group.Key) · $($group.Value.Count)</a>"
+}
+$header += '<nav>' + ($nav -join '') + '</nav>'
 $path = Join-Path $dir 'painted.html'
 [IO.File]::WriteAllText($path,$header+($out -join [Environment]::NewLine)+'</html>',[Text.UTF8Encoding]::new($false))
 Write-Output $path

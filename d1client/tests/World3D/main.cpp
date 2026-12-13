@@ -1,5 +1,6 @@
 #include "World3D.h"
 #include "DisplayViewport.h"
+#include "WorldPlates.h"
 #include "ClientLib/Managers/SkillTimer.h"
 #include "WalkMotion.h"
 #include "RaylibSpriteSource.h"
@@ -278,9 +279,85 @@ bool occlusionCheck(const std::string& prefix) {
     }
     return true;
 }
+// Coarse coverage checks catch accidental substitution by a different
+// material. Skip the moving player and sky and allow lighting variation.
+bool realmCheck() {
+    bool ok=true;
+    for(auto map:{"timore_se","Gdr_illusion_01","guild_army_1F","hexserius_Dungeon1F",
+                  "Ousters_dungeon01","Gdr_lair_01","hell_garden_1f","slayers_training","bathory_dungeon_b1f",
+                  "guild_army_4f","rasen_training","kali_cave","hell_garden_tower01"}) {
+        if(!zone(std::string("Data/Map/")+map+".map",0)) return false;
+        auto& s=Current();
+        s.hour=14;
+        if(s.zone==1100) {
+            s.actors.front().x=99;
+            s.actors.front().z=49;
+        }
+        if(!Draw(frame.data(),stride*2,width,height)) return false;
+        int clipped=0,chalk=0,neutral=0,violet=0;
+        int snow=0,red=0,teal=0,rock=0,hot=0,dark=0,total=0;
+        for(int y=height/3;y<height*9/10;y++) for(int x=width/10;x<width*9/10;x++) {
+            if(std::abs(x-width/2)<width/8 && std::abs(y-height/2)<height/5) continue;
+            unsigned color=frame[y*stride+x];
+            int r=color>>11,g=(color>>6)&31,b=color&31;
+            clipped+=r==31 && g>=16;
+            chalk+=r>=20 && g>16 && r>b+3;
+            neutral+=r>=9 && std::abs(r-g)<3 && std::abs(g-b)<3;
+            violet+=r>g+2 && b>g+1;
+            snow+=r>=10 && b>=19 && b>r+2;
+            red+=r>8 && r>2*g && r>2*b;
+            teal+=g>r+2 && b>r;
+            rock+=r>g && g>b && r>5;
+            hot+=r>b+4 && r>9;
+            dark+=b>g && b>r+2 && b<19;
+            ++total;
+        }
+        bool match=false;
+        switch(s.zone) {
+        case 53:case 1410:match=snow>total/5;break;
+        case 2001:match=red>total/8 && teal>total/40;break;
+        case 1261:case 1321:match=rock>total/10;break;
+        case 1412:match=dark>total/4 && snow<total/20;break;
+        case 5000:match=hot>total/80;break;
+        case 2004:match=chalk>total/150 && neutral>total/3;break;
+        case 1008:case 1009:match=rock>total/25 && snow<total/10;break;
+        case 5001:match=violet>total/10;break;
+        case 1100:match=dark>total/5 && hot>total/80 && clipped<total/20;break;
+        case 1001:match=snow<total/30 && red<total/40 && teal<total/10;break;
+        }
+        std::printf("material %s snow=%d red=%d teal=%d rock=%d hot=%d dark=%d clipped=%d chalk=%d neutral=%d violet=%d area=%d %s\n",
+                    map,snow,red,teal,rock,hot,dark,clipped,chalk,neutral,violet,total,match?"ok":"failed");
+        ok&=match;
+    }
+    return ok;
+}
 bool districts(const std::string& prefix) {
     struct View {const char* map;const char* label;int race,x,z;float yaw,pitch;};
     const View views[]={
+        {"guild_cleric_4f","flight",0,12,9,58,-38},
+        {"guild_army_4f","landing",0,8,12,0,0},
+        {"guild_knight_4f","roof",2,12,9,-176,-8},
+        {"hell_garden_tower01","dais",1,21,28,50,-9},
+        {"rasen_training","rasen",1,64,64,0,0},
+        {"kali_cave","kali",0,0,0,0,0},
+        {"bathory_dungeon_b1f","vigil",1,97,47,0,0},
+        {"bathory_dungeon_b1f","torch",0,99,49,-100,-30},
+        {"bathory_dungeon_B2F","nave",1,0,0,72,-9},
+        {"hexserius_Dungeon1F","ledge",0,56,55,0,0},
+        {"hexserius_Dungeon2F","chasm",1,0,0,460,-12},
+        {"octavus_Dungeon1F","mines",2,0,0,0,0},
+        {"Ousters_dungeon01","grotto",2,65,65,0,0},
+        {"timore_se","floe",1,128,128,0,0},
+        {"timore_nw","winter",0,0,0,-130,-18},
+        {"Gdr_illusion_01","glacier",1,69,78,0,0},
+        {"Gdr_illusion_02","ice-pillars",0,0,0,330,-18},
+        {"Gdr_lair_01","nocturne",2,81,99,0,0},
+        {"guild_army_1F","supply",0,29,35,0,0},
+        {"guild_knight_3F","order",1,29,35,95,-12},
+        {"guild_cleric_2f","lodge",2,0,0,-110,-6},
+        {"slayers_training","drill",0,0,0,0,-15},
+        {"hell_garden_1f","cinder",1,90,99,0,-12},
+        {"perona_nw","perona",0,0,0,0,0},
         {"Ousters_village","ridge",2,89,67,0,0},
         {"Ousters_village","pass",2,78,70,0,0},
         {"Ousters_village","ridge-back",2,89,67,310,-27},
@@ -350,6 +427,11 @@ bool artCheck(const std::string& prefix) {
             ConsumeFrame(width,height);
         }
         if(!image("-armor")) return false;
+        // A new ID starts at the requested direction without a turn blend.
+        hero.direction=7;hero.id=101;
+        if(!image("-mantle")) return false;
+        hero.pose=Cast;hero.progress=.48f;hero.element=i==0?Flame:i==1?Blood:Frost;
+        if(!image("-chant")) return false;
         Zoom(-6);Orbit(0,58);
         if(!zone(std::string("Data/Map/")+maps[i]+".map",i)) return false;
         Actor& anchor=s.actors.front();
@@ -428,6 +510,23 @@ bool display(const std::string& prefix) {
         for(int y=0;y<height;y++)
             if(std::memcmp(frame.data()+y*stride,native.background+y*width,width*2)!=0) return false;
         auto v=DisplayViewport::fit(m.w,m.h,width,height,m.hud);
+        // Packing in native render coordinates also applies below 100% scale.
+        PlateLayout layout(DisplayViewport::fit(native.width,native.height,width,height,m.hud),
+                           native.width,native.height,width,height);
+        PlateRect a1{},a2{},a3{},reserved{};
+        layout.reserve({330,220,120,26});
+        if(!layout.place(390,246,88,26,a1) || !layout.place(390,246,88,26,a2) ||
+           a1.overlaps(a2) || a1.overlaps({330,220,120,26}) || a2.overlaps({330,220,120,26}) ||
+           (layout.place(width/2,27,84,21,reserved) &&
+            reserved.overlaps({width/2-140,0,280,32})) ||
+           layout.place(120,55,88,26,reserved) || layout.place(width-80,75,88,26,reserved) ||
+           layout.place(width-80,height-15,88,26,reserved)) return false;
+        int minX=int(std::ceil(v.logicalX(0))),maxX=int(std::floor(v.logicalX(float(m.w))));
+        if(!layout.place(minX,301,94,29,a3) || a3.x<minX ||
+           !layout.place(maxX,301,94,29,a3) || a3.x+a3.w>maxX) return false;
+        PlateRect notice{8,146,220,24},under{};
+        layout.reserve(notice);
+        if(!layout.place(120,178,72,26,under) || under.overlaps(notice)) return false;
         if(s.markers.size()!=1) return false;
         auto a=s.markers.front();
         int px=int(v.pixelX(float(a.x))),py=int(v.pixelY(float(a.bottom)));
@@ -460,6 +559,32 @@ bool display(const std::string& prefix) {
         Image shot=LoadImageFromTexture({combat.texture,combat.width,combat.height,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8});
         ImageFlipVertical(&shot);
         bool ok=ExportImage(shot,(prefix+"-combat.png").c_str());
+        UnloadImage(shot);
+        if(!ok) return false;
+    }
+    // Names of different lengths in a tight formation, including a locked
+    // target. They must leave the actual actor hitboxes untouched.
+    s.actors.resize(1);
+    const char* captions[]={"\xb0\xb5\xd3\xb0\xd6\xae\xd2\xed","\xcd\xf6\xc1\xe9\xce\xd7\xca\xa6",
+        "\xca\xd8\xce\xc0","\xb5\xd8\xc0\xce\xca\xd8\xce\xc0","\xc0\xc7\xc8\xcb","\xf7\xbc\xf7\xc3"};
+    for(int i=0;i<6;++i) {
+        Actor a=other;
+        a.name=captions[i]; a.id+=10+i; a.x=97.4f+.83f*i; a.z=164.44f-.67f*i;
+        const unsigned sprites[]={57,106,9,6,8,5};
+        a.sprite=a.style=sprites[i]; a.direction=3;
+        a.hp=100-8*i; a.health=a.hp*.01f;
+        s.actors.push_back(a);
+    }
+    SetTarget(other.id+12);
+    if(!Draw(frame.data(),stride*2,width,height) || s.markers.size()!=6 ||
+       LockedTarget()!=other.id+12) return false;
+    auto crowd=ConsumeFrame(width,height);
+    if(!crowd.texture) return false;
+    for(auto& m:s.markers) if(!Pick(m.x,(m.top+m.bottom)/2)) return false;
+    if(!prefix.empty()) {
+        Image shot=LoadImageFromTexture({crowd.texture,crowd.width,crowd.height,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8});
+        ImageFlipVertical(&shot);
+        bool ok=ExportImage(shot,(prefix+"-crowd.png").c_str());
         UnloadImage(shot);
         if(!ok) return false;
     }
@@ -664,6 +789,10 @@ int main(int argc,char** argv) {
     InitWindow(width,height,"3D regression");
     if(!IsWindowReady() || !pack.Open("Data/Image/tile.spk")) return 1;
     if(!images.Open("Data/Image/ImageObject.spk")) return 1;
+    if(argc==2 && std::strcmp(argv[1],"--realms")==0) {
+        bool ok=realmCheck();Shutdown();CloseWindow();
+        return ok?0:9;
+    }
     if(argc>=2 && std::strcmp(argv[1],"--occlusion")==0) {
         bool ok=occlusionCheck(argc==3?argv[2]:"");Shutdown();CloseWindow();
         return ok?0:8;

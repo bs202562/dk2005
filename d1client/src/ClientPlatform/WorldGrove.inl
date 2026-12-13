@@ -40,7 +40,7 @@ void clump(V p,float w,float h,float depth,Color c,unsigned seed,bool rock=false
     }
 }
 void groveTree(unsigned seed,bool autumn,bool near) {
-    Color bark=rgb(0x734634),leaf=rgb(autumn?0xd57129:0x55883e);
+    Color bark=rgb(0x734634),leaf=rgb(autumn?(seed%2?0xad4e20:0xb46525):(seed%2?0x4d793e:0x4c813a));
     float bend=rand01(seed+11)*.46f-.23f;
     V base{0,-.15f,0},joint{bend,1.26f,.04f},fork{-.06f,2.55f,-.1f};
     shaft(base,joint,.235f,.146f,bark,6,Wood);

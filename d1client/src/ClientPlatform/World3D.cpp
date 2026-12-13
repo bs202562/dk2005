@@ -1,6 +1,7 @@
 #include "World3D.h"
 #include "WorldLabel.h"
 #include "DisplayViewport.h"
+#include "WorldPlates.h"
 #include "WalkMotion.h"
 #include <raylib.h>
 #include <raymath.h>
@@ -35,7 +36,7 @@ U project(V point) {
 }
 bool depthPass=false, actorBatch=false, outlinePass=false;
 Shader lighting{};
-Texture2D materials{}, pavement{},heath{},canopy{},reliquary{},glimmer{},highlands{},escarpment{};
+Texture2D materials{}, pavement{},heath{},canopy{},reliquary{},glimmer{},highlands{},escarpment{},winter{},lodge{};
 Texture2D paintSheet(const char* name) {
     const char* path=TextFormat("Data/World3D/%s.png",name);
     if(!FileExists(path)) path=TextFormat("../assets/World3D/%s.png",name);
@@ -153,6 +154,7 @@ float brush(vec2 p) {
 }
 )"
 #include "WorldSurfaces.inl"
+#include "WorldRealms.inl"
 #include "WorldPigment.inl"
 R"(
 void main() {
@@ -212,11 +214,25 @@ void main() {
     }
     vec3 light=vec3(.55,.61,.72)+vec3(.75,.57,.34)*key*(1.-.81*shade)+.12*n.y;
     light*=mix(vec3(.48,.62,.93),vec3(1.),daylight);
+    if(region==MINE || region==GROTTO || region==HALL || region==CRYPT)
+        light*=region==HALL?vec3(.89,.85,.86):vec3(.68,.78,.94);
+    if(region==CATACOMB) light*=vec3(.575,.689,.858);
+    vec3 fireGlow=vec3(0.);
     for(int i=0;i<8;i++) {
         vec2 delta=lamps[i]-pos.xz;
-        float att=max(0.,1.-dot(delta,delta)*.072);
-        light+=vec3(1.38,.78,.28)*att*att*(1.-.74*daylight)*max(.1,1.-.2*abs(pos.y-1.));
+        float att=max(0.,1.-dot(delta,delta)*(region==CATACOMB?.059:.072));
+        if(region==CATACOMB && att>0.) {
+            float flicker=sin(timeOfWave*6.3+lamps[i].x)+.47*sin(timeOfWave*9.72+lamps[i].y);
+            vec3 toFlame=vec3(-delta.x,1.85-pos.y,-delta.y);
+            float direct=clamp(dot(n,toFlame)*inversesqrt(.09+dot(toFlame,toFlame)),0.,1.);
+            float falloff=1.-smoothstep(.5,3.47,abs(toFlame.y));
+            float wrap=(.24+.76*direct)*falloff;
+            fireGlow+=vec3(1.12,.506,.151)*(.97+.079*flicker)*att*att*wrap;
+            continue;
+        }
+        light+=vec3(1.38,.78,.28)*att*att*(1.-(.74-.39*climate.x)*daylight)*max(.1,1.-.2*abs(pos.y-1.));
     }
+    light+=fireGlow/(1.+.61*fireGlow.r);
     for(int i=0;i<sparkCount;i++) {
         vec3 delta=pos-sparks[i];
         float att=max(0.,1.-dot(delta,delta)*.27);
@@ -224,9 +240,15 @@ void main() {
     }
     vec3 texel=art.rgb;
     if(!source && uv.x> -1.5) texel=texture(texture0,terrain?uv-vec2(2.,0.):uv).rgb;
-    bool heraldry=uv.x< -10.;
+    bool heraldry=uv.x< -10.5;
     bool surface=uv.x< -3.5 && !heraldry;
-    if(surface && painted!=0) texel=finishPaint(-uv.x,n,tint.rgb);
+    if(surface && painted!=0) {
+        texel=finishPaint(-uv.x,n,tint.rgb);
+        if(uv.x< -9.5 && pos.y>-.42 && (region==GLACIER || region==MINE)) {
+            vec3 top=paintedGround(pos.xz,vec3(.89,.94,.95));
+            texel=mix(texel,.86*top,smoothstep(-.42,-.015,pos.y));
+        }
+    }
     if(source) {
         // Retain painted motifs in the stonework and signs. Lift dark
         // RGB565 values, tint highlights ochre and recesses blue slate.
@@ -251,7 +273,9 @@ void main() {
             texel=mix(texel,block,tint.r<.8?.86:.48);
         }
         texel*=.96+.08*brush(pos.xz*3.+pos.y);
-        if(!facade && tint.b<.95) {
+        if(!facade && tint.r<.75 && region!=0) {
+            texel=realmInlay(pos.xz,art.rgb,tint.r);
+        } else if(!facade && tint.b<.95) {
             vec2 street=vec2(pos.x+pos.z,pos.x-pos.z)*.707107;
             vec3 paver=masonry(street*vec2(2.,3.85),vec3(.31,.252,.231),vec3(.698,.587,.448),.92);
             if(tint.b<.3) paver=masonry(street*vec2(1.,3.85),vec3(.38,.37,.355),vec3(.72,.687,.62),.28);
@@ -265,6 +289,16 @@ void main() {
     vec3 base=texel*(source || (surface && painted!=0)?vec3(1.):terrain?tint.rrr:tint.rgb);
     vec3 lit=base*light+rim*vec3(.095,.12,.16);
     if(terrain) lit=base*light*(1.01-.13*shade)+vec3(.024,.029,.035)*rim;
+    if(uv.x>-.145 && uv.x<-.055) {
+        // Crystal facets retain their world orientation as the camera turns.
+        vec3 v=normalize(view);
+        vec3 h=normalize(v+vec3(-.56,.79,.34));
+        float glint=pow(abs(dot(n,h)),23.);
+        float reflectance=pow(1.-clamp(abs(dot(n,v)),0.,1.),2.);
+        float frost=brush(pos.xz*14.+pos.y*7.);
+        lit=tint.rgb*(.58+.57*key+.34*uv.y+.17*frost);
+        lit+=vec3(.31,.64,.78)*(reflectance*.68+.81*glint+.13*uv.y);
+    }
     if(uv.x<-.46 && uv.x>-.5) {
         // A wash below each ridge, small strokes along each local panel,
         // warm direct light and a cool rim on dark hides and layered cloth.
@@ -318,15 +352,36 @@ void main() {
         lit=art*shine*tint.rgb;
     }
     if (surface && abs(uv.x+7.)<.1) lit=base*(light*.76+vec3(.18,.25,.22)*daylight);
-    if (mapGeometry>.5 && (facade || surface)) {
+    if(surface && uv.x< -9.5) {
+        vec3 deep=region==GLACIER?vec3(.056,.16,.26):vec3(.066,.072,.12);
+        lit=mix(deep,lit,smoothstep(-3.9,.08,pos.y));
+    } else if (mapGeometry>.5 && (facade || surface)) {
         lit*=mix(vec3(.55,.63,.76),vec3(1.),smoothstep(-.1,.53,pos.y));
     }
+    if(region==CATACOMB && (terrain || (source && !facade))) {
+        float lightPool=1.-smoothstep(.15,4.35,length(player.xz-pos.xz));
+        float damp=smoothstep(.29,.78,brush(pos.xz*.63)+.21*brush(pos.xz*5.));
+        lit+=vec3(.04,.065,.085)*lightPool;
+        lit+=light*vec3(.041,.062,.084)*damp*(.44+.84*rim);
+    }
+    if(region==MINE || region==GROTTO || region==CRYPT)
+        lit+=vec3(.14,.092,.037)*max(0.,1.-length(pos-player)*.31);
     float fog=smoothstep(8.,25.,d);
     vec3 mist=mix(vec3(.47,.625,.64),vec3(.95,.75,.52),smoothstep(1.,13.,pos.y));
     vec3 haze=mix(vec3(.102,.16,.29),vec3(.42,.53,.61),daylight);
     mist=mix(vec3(.102,.16,.29),mist,daylight);
     haze=mix(haze,vec3(.106,.143,.204),climate.x);
     mist=mix(mist,vec3(.21,.235,.31),climate.x);
+    if(region==CATACOMB) {
+        mist=vec3(.09,.155,.236);
+        haze=vec3(.106,.143,.204);
+    } else if(region==CINDER) {
+        mist=vec3(.45,.215,.17);
+        haze=vec3(.19,.096,.125);
+    } else if(region==MINE || region==GROTTO) {
+        mist=vec3(.12,.215,.29);
+        haze=vec3(.055,.083,.156);
+    }
     float vignette=smoothstep(9.,24.,d);
     float localLight=1.-smoothstep(0.,3.5,length(player.xz-pos.xz));
     lit+=vec3(.13,.115,.11)*(1.-daylight)*localLight;
@@ -341,7 +396,18 @@ void main() {
             haze=mix(mountains,haze,smoothstep(.915,1.,p.y));
         }
     }
-    scene=mix(scene,haze,smoothstep(16.,24.,d));
+    float fade=(region==GLACIER || region==MINE)?smoothstep(13.,21.,d):smoothstep(16.,24.,d);
+    scene=mix(scene,haze,fade);
+    if((region==GLACIER || region==MINE) && pos.y<-.25) {
+        // Mist drifts below the rim. Keep the far plane continuous with
+        // the sky between the rocky spires at shallow camera angles.
+        vec2 p=pos.xz*.22+vec2(timeOfWave*.034,.0);
+        float folds=brush(p)+.42*brush(p*2.1-.043*timeOfWave);
+        vec3 deep=region==GLACIER?vec3(.042,.143,.243):vec3(.053,.057,.107);
+        vec3 dust=region==GLACIER?vec3(.19,.37,.48):vec3(.177,.113,.127);
+        vec3 below=mix(deep,dust,.63*folds);
+        scene=mix(scene,mix(below,haze,smoothstep(11.,21.,d)),1.-smoothstep(-4.18,-1.,pos.y));
+    }
     float shadow=1.-smoothstep(2.,7.,length(pos.xz-player.xz))*night;
     color=vec4(scene*shadow,terrain?1.:tint.a);
 })";
@@ -471,6 +537,7 @@ void relief(V a,V b,V c,V d,Ornament kind,Color light=WHITE) {
 #include "WorldSpells.inl"
 
 void drawGround() {
+    if(region==Region::Roof) {roofDeck();return;}
     // Toroidal cache: walking by one sector only uploads the leading strip.
     const int x0=std::max(0,ox-radius),z0=std::max(0,oz-radius);
     const int x1=std::min(scene.width,ox+radius+1),z1=std::min(scene.height,oz+radius+1);
@@ -478,7 +545,7 @@ void drawGround() {
         int index=(z%side)*side+x%side,id=cell(x,z).image;
         if(atlas[index]==id) continue;
         std::array<unsigned short,tileW*tileH> pixels{};
-        if(!scene.tilePixels || !scene.tilePixels(id,pixels.data()))
+        if(id==65535 || !scene.tilePixels || !scene.tilePixels(id,pixels.data()))
             pixels.fill(0x5328);
         // Average small patches before upload. One pass per new cell.
         for(int j=0;j<tileH;j+=2) for(int i=0;i<tileW;i+=3) {
@@ -500,7 +567,8 @@ void drawGround() {
     rlSetTexture(pavement.id);
     rlBegin(RL_QUADS);
     for(int z=z0;z<z1;z++) for(int x=x0;x<x1;x++) {
-        if(!visible(x,z,2.f)) continue;
+        if(!visible(x,z,rimIndex.empty()?2.f:8.f)) continue;
+        if(drawRift(x,z)) continue;
         bool voidTile=cell(x,z).image==65535 && (cell(x,z).block&2) && !scene.objects.empty();
         float l=x-.5f,t=z-.5f;
         float u=2.f+float(x%side)/side,v=float(z%side)/side;
@@ -510,11 +578,18 @@ void drawGround() {
             float ao=1,grass=0,dirt=0,water=0;
             for(int m=i-1;m<=i;m++) for(int n=j-1;n<=j;n++) {
                 if(!inside(m,n)) continue;
-                if(cell(m,n).block&2) ao-=.12f;
+                if(cell(m,n).block&2) ao-=rimIndex.empty()?.12f:.041f;
                 const auto& material=samples[n*scene.width+m];
                 grass+=material.grass; dirt+=material.earth; water+=material.water;
             }
             if(voidTile) {vert({a,0,b},{-2.f,0},rgb(0x141c2b));return;}
+            if(region==Region::Hall) {
+                // Keep the exact diagonal borders of the two carpet patterns.
+                int id=cell(x,z).image;
+                vert({a,0,b},{s,q},{(unsigned char)(255*ao),
+                    (unsigned char)(id>=8541 && id<=8600?id-8540:0),0,255});
+                return;
+            }
             vert({a,heightAt(a,b),b},{s,q},{(unsigned char)(255*ao),
                 (unsigned char)(63*grass),(unsigned char)(63*dirt),(unsigned char)(63*water)});
         };
@@ -702,8 +777,8 @@ void clearLabels() {
     for(const auto& pair:labels) if(pair.second.id) UnloadTexture(pair.second);
     labels.clear();
 }
-void nameplate(const std::string& text,float x,float y,float height,float limit,Color ink) {
-    if(text.empty()) return;
+Texture2D nameTexture(const std::string& text) {
+    if(text.empty()) return {};
     auto it=labels.try_emplace(text,Texture2D{});
     auto& tex=it.first->second;
     if(it.second) {
@@ -714,93 +789,10 @@ void nameplate(const std::string& text,float x,float y,float height,float limit,
             SetTextureFilter(tex,TEXTURE_FILTER_BILINEAR);
         }
     }
-    if(!tex.id) return;
-    float width=std::min(limit,height*tex.width/tex.height);
-    Rectangle src{0,0,float(tex.width),float(tex.height)};
-    DrawTexturePro(tex,src,{x-width*.5f+1,y+1,width,height},{},0,BLACK);
-    DrawTexturePro(tex,src,{x-width*.5f,y,width,height},{},0,ink);
+    return tex;
 }
-void bars() {
-    if(labels.size()>512) clearLabels();
-    const int width=canvasWidth;
-    std::unordered_map<unsigned,int> hp;
-    for(const auto& a:scene.actors) {
-        if(a.kind>=Loot || a.hp<0) continue;
-        hp.emplace(a.id,a.hp);
-        auto old=previousHP.find(a.id);
-        if(old!=previousHP.end() && old->second!=a.hp && hits.size()<64)
-            hits.push_back({{a.x,heightAt(a.x,a.z)+1.83f,a.z},clockTime,a.hp-old->second});
-        if(!target || target!=a.id) continue;
-        const int left=width/2-102;
-        DrawRectangle(left,32,204,51,rgb(0x110e12,222));
-        DrawRectangleLines(left,32,204,51,rgb(0xc79c63));
-        nameplate(a.name,width*.5f,34,18,184,rgb(0xffdf9e));
-        DrawRectangle(left+7,54,190,8,rgb(0x512728));
-        DrawRectangleGradientV(left+7,54,int(190*unit(a.health)),8,rgb(0xde7246),rgb(0x9e2435));
-        const char* label=TextFormat("%d HP    |    R   /   SPACE",a.hp);
-        DrawText(label,width/2-MeasureText(label,10)/2,67,10,rgb(0xffdea1));
-    }
-    if(scene.autoRun) {
-        const int x=width/2,y=canvasHeight-216;
-        DrawRectangle(x-65,y,130,23,rgb(0x101620,212));
-        // GBK, matching the original client string table.
-        nameplate("\xd7\xd4\xb6\xaf\xc5\xdc\xb2\xbd  Esc",float(x),y+1.f,20,116,rgb(0xffdd94));
-    }
-    const Actor& hero=scene.actors.front();
-    bool casting=hero.pose==Cast || hero.pose==Drain;
-    if(casting || scene.cooldownMs || !scene.selectedName.empty()) {
-        const int x=width/2-97,y=canvasHeight-167;
-        Color hue=elementColor(casting?hero.element:scene.selectedElement);
-        DrawRectangle(x,y,194,29,rgb(0x101620,219));
-        DrawRectangleLines(x,y,194,29,rgb(0xa88554));
-        float fill=casting?unit(hero.progress):scene.durationMs?
-            1.f-unit(float(scene.cooldownMs)/scene.durationMs):1.f;
-        if(!casting && !scene.cooldownMs && !scene.skillReady) {
-            fill=0;
-            nameplate("\xb2\xbb\xbf\xc9\xd3\xc3",x+167.f,y+3.f,15,40,rgb(0xff886f));
-        }
-        DrawRectangle(x+3,y+21,188,5,rgb(0x31262c));
-        DrawRectangle(x+3,y+21,int(fill*188),5,hue);
-        DrawText("SPACE",x+7,y+6,10,rgb(0xffdc9a));
-        nameplate(scene.selectedName,width*.5f,y+1.f,19,94,rgb(0xffebc4));
-        if(scene.cooldownMs) {
-            const char* time=scene.cooldownMs>=600000?TextFormat("%um",(scene.cooldownMs+59999)/60000):
-                TextFormat("%.1fs",std::ceil(scene.cooldownMs*.01f)*.1f);
-            DrawText(time,x+188-MeasureText(time,10),y+6,10,WHITE);
-        }
-    }
-    previousHP.swap(hp);
-    hits.erase(std::remove_if(hits.begin(),hits.end(),[](const HitNumber& hit){
-        return clockTime-hit.start>1.1f;
-    }),hits.end());
-    for(const auto& hit:hits) {
-        auto p=project(hit.at);
-        float t=clockTime-hit.start;
-        const char* text=TextFormat("%+d",hit.change);
-        int x=int(p.x)-MeasureText(text,20)/2,y=int(p.y-16-t*57);
-        DrawText(text,x+1,y+1,20,BLACK);
-        DrawText(text,x,y,20,hit.change>0?rgb(0x78efab):rgb(0xffcd61));
-    }
-    for(auto& mark:scene.markers) {
-        auto it=std::find_if(scene.actors.begin(),scene.actors.end(),[&](const Actor& a){ return a.id==mark.id; });
-        if(it==scene.actors.end() || it->pose==Fall) continue;
-        if(mark.kind>=Loot) {
-            nameplate(it->name,float(mark.x),mark.top-19.f,18,156,rgb(0xffda8c));
-            continue;
-        }
-        bool locked=mark.id==target && target;
-        nameplate(it->name,float(mark.x),mark.top-27.f,18,144,
-            rgb(locked || mark.kind==Citizen?0xffdc86:0xfaf3df));
-        if(locked) {
-            float x=float(mark.x),y=float(mark.top)-29;
-            DrawTriangle({x-6,y-8},{x,y},{x+6,y-8},rgb(0xffbd4a));
-            DrawRectangleLines(mark.x-24,mark.top-9,48,9,rgb(0xffca72));
-        }
-        Color col=rgb(mark.kind==Beast?0xda5340:mark.kind==Citizen?0xf7cc72:0x42cca6);
-        DrawRectangle(mark.x-22,mark.top-7,44,5,rgb(0x211a24));
-        DrawRectangle(mark.x-21,mark.top-6,int(unit(it->health)*42),3,col);
-    }
-}
+#include "WorldPlates.inl"
+
 } // namespace
 
 void ConfigureDisplay(int resolutionPercent,int hudPercent) {
@@ -818,11 +810,11 @@ unsigned HeroMaskTexture() { return heroMask.texture.id; }
 bool SurfacesLoaded() {
     // A texture that loaded successfully can still be unused if a sampler
     // was optimized out of a broken shader. Check both in visual regression.
-    for(auto name:{"escarpment","silhouettes","heath","canopy","reliquary","contactMap","mountain","sparks[0]"})
+    for(auto name:{"winter","lodge","region","escarpment","silhouettes","heath","canopy","reliquary","contactMap","mountain","sparks[0]"})
         if(GetShaderLocation(lighting,name)<0) return false;
     return heroMask.id && rawScene.depth.id && silhouetteShader.id!=rlGetShaderIdDefault() &&
            GetShaderLocation(edgeFilter,"heroMask")>=0 && GetShaderLocation(silhouetteShader,"sceneDepth")>=0 &&
-           escarpment.id && heath.id && canopy.id && reliquary.id && glimmer.id && highlands.id && contact.id && lighting.id!=rlGetShaderIdDefault() &&
+           winter.id && lodge.id && escarpment.id && heath.id && canopy.id && reliquary.id && glimmer.id && highlands.id && contact.id && lighting.id!=rlGetShaderIdDefault() &&
            edgeFilter.id!=rlGetShaderIdDefault();
 }
 bool GarmentLoaded(Kind race) {
@@ -870,6 +862,9 @@ void Shutdown() {
     if(materials.id) UnloadTexture(materials);
     if(escarpment.id) UnloadTexture(escarpment);
     escarpment={};
+    if(winter.id) UnloadTexture(winter);
+    if(lodge.id) UnloadTexture(lodge);
+    winter={}; lodge={};
     if(heath.id) UnloadTexture(heath);
     if(canopy.id) UnloadTexture(canopy);
     if(reliquary.id) UnloadTexture(reliquary);
@@ -962,6 +957,8 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
         silhouetteShader=LoadShaderFromMemory(nullptr,silhouetteSource);
         materials=makeMaterials();
         escarpment=paintSheet("escarpment");
+        winter=paintSheet("winter");
+        lodge=paintSheet("lodge");
         heath=paintSheet("heath");
         canopy=paintSheet("canopy");
         reliquary=paintSheet("reliquary");
@@ -1027,7 +1024,8 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     ClearBackground(scene.dark?BLACK:rgb(0x6b879c));
     skyline={};
     if(!scene.dark) {
-        if(climate.x>.5f) ClearBackground(rgb(0x1b2434));
+        if(region==Region::Mine || region==Region::Grotto) ClearBackground(rgb(0x0e1528));
+        else if(climate.x>.5f) ClearBackground(rgb(0x1b2434));
         else sky(width,height);
     }
     BeginMode3D(camera);
@@ -1049,6 +1047,10 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
         rlActiveTextureSlot(0);
         SetShaderValue(lighting,GetShaderLocation(lighting,name),&unit,SHADER_UNIFORM_INT);
     };
+    bind(14,"winter",winter.id?winter:heath);
+    bind(15,"lodge",lodge.id?lodge:heath);
+    int activeRegion=int(region);
+    SetShaderValue(lighting,GetShaderLocation(lighting,"region"),&activeRegion,SHADER_UNIFORM_INT);
     bind(13,"escarpment",escarpment.id?escarpment:canopy);
     bind(7,"heath",heath);
     bind(8,"canopy",canopy);
@@ -1109,7 +1111,7 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     drawGround();
     drawSolids(dt);
     EndShaderMode();
-    for(int u:{slot,7,8,9,10,11,12,13}) {
+    for(int u:{slot,7,8,9,10,11,12,13,14,15}) {
         rlActiveTextureSlot(u);
         rlDisableTexture();
     }
