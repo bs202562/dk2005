@@ -1196,6 +1196,28 @@ LRESULT CALLBACK GameWindowProc(HWND window, UINT message, WPARAM wParam, LPARAM
         PostQuitMessage(0);
         return 0;
     }
+    bool keyDown=message==WM_KEYDOWN || message==WM_SYSKEYDOWN;
+    bool repeated=(lParam & (1L<<30))!=0;
+    if(keyDown && wParam==VK_RETURN && (lParam & (1L<<29))) {
+        if(!repeated) ClientPlatform::ToggleDisplayMode();
+        return 0;
+    }
+    if(message==WM_SYSCHAR && wParam==VK_RETURN) return 0;
+    if(keyDown && ((wParam==VK_F10 && (GetKeyState(VK_CONTROL)&0x8000)) ||
+                  (wParam==VK_ESCAPE && ClientPlatform::DisplayPanelOpen()))) {
+        if(!repeated) {
+            ClientPlatform::ToggleDisplayPanel();
+            if(g_pInput) g_pInput->Clear();
+        }
+        return 0;
+    }
+    if(message==WM_MOUSEMOVE || message==WM_LBUTTONDOWN || message==WM_LBUTTONUP)
+        ClientPlatform::DisplayMouse(short(LOWORD(lParam)),short(HIWORD(lParam)),
+            message==WM_LBUTTONDOWN?1:message==WM_LBUTTONUP?2:0);
+    if(ClientPlatform::DisplayPanelOpen() &&
+       ((message>=WM_MOUSEFIRST && message<=WM_MOUSELAST) ||
+        (message>=WM_KEYFIRST && message<=WM_KEYLAST && wParam!=VK_F4)))
+        return 0;
     if (g_pInput)
         g_pInput->QueueWindowMessage(message, wParam, lParam);
 

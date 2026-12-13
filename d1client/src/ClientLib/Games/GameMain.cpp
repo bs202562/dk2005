@@ -6,6 +6,7 @@
 // Include files
 //-----------------------------------------------------------------------------
 #include "Client_PCH.h"
+#include "ClientPlatform/RaylibWindow.h"
 #include <memory>
 #include <MMSystem.h>
 #include <process.h>
@@ -3596,6 +3597,7 @@ MakeScreenShot()
 	#endif
 
 	_mkdir("ScreenShot");
+	if(ClientPlatform::RequestCapture()) return;
 	// MAX_SCREENSHOT°³ÀÇ ScreenCapture¸¸ °¡´ÉÇÏ´Ù.
 	for (; g_ScreenShotNumber<maxScreenShot; g_ScreenShotNumber++)
 	{		
@@ -4794,6 +4796,8 @@ UpdateMouse()
 	POINT point;
 	GetCursorPos(&point);
 	ScreenToClient(g_hWnd, &point);
+	ClientPlatform::DisplayMouse(point.x,point.y,0);
+	ClientPlatform::MapPointer(point.x,point.y);
 	g_x = point.x;
 	g_y = point.y;
 	

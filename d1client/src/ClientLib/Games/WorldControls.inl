@@ -8,7 +8,7 @@ struct WorldControls {
     int tapX=0,tapZ=0;
     DWORD tapTime=0;
     bool available() const {
-        return World3D::Enabled() && !gC_vs_ui.IsRunningArrowTile() && !gC_vs_ui.IsRunningCrazyMine() &&
+        return World3D::Enabled() && !ClientPlatform::DisplayPanelOpen() && !gC_vs_ui.IsRunningArrowTile() && !gC_vs_ui.IsRunningCrazyMine() &&
             !gC_vs_ui.IsInputMode() && !g_pUIDialog->IsLockInput() &&
             !g_pUIDialog->IsRunningPCTalkDlg() && !gC_vs_ui.IsRunningInputNameWindow() &&
             !g_pInput->KeyDown(DIK_LCONTROL) && !g_pInput->KeyDown(DIK_RCONTROL) &&
@@ -17,6 +17,7 @@ struct WorldControls {
     // A keyboard attack has no matching mouse release. Cancel its repeat
     // before ProcessInput's repeat gate when the player issues a new order.
     void interrupt() {
+        World3D::Current().autoRun=false;
         basic=cast=interact=false;
         if (g_pPlayer && !g_pPlayer->IsDead() && g_pPlayer->IsRepeatAction()) {
             g_pPlayer->UnSetRepeatAction();
@@ -36,8 +37,15 @@ struct WorldControls {
             return true;
         }
         if (!available()) return false;
+        if(code==DIK_W && down && (g_pInput->KeyDown(DIK_LSHIFT) || g_pInput->KeyDown(DIK_RSHIFT))) {
+            bool previous=World3D::Current().autoRun;
+            interrupt();
+            World3D::Current().autoRun=!previous;
+            return true;
+        }
+        if(down && (code==DIK_R || code==DIK_SPACE)) World3D::Current().autoRun=false;
         if (code==DIK_TAB) {
-            if (down) { interrupt(); World3D::CycleTarget(); }
+            if (down) { interrupt(); World3D::CycleTarget(g_pInput->KeyDown(DIK_LSHIFT) || g_pInput->KeyDown(DIK_RSHIFT)); }
             return true;
         }
         if (code==DIK_Q || code==DIK_E) {
@@ -56,7 +64,7 @@ struct WorldControls {
             if (down) { interrupt(); cast=true; castTime=g_CurrentTime; }
             return true;
         }
-        if (code==DIK_ESCAPE && (World3D::LockedTarget() || g_pPlayer->IsRepeatAction())) {
+        if (code==DIK_ESCAPE && (World3D::Current().autoRun || World3D::LockedTarget() || g_pPlayer->IsRepeatAction())) {
             if (down) { interrupt(); World3D::SetTarget(0); }
             return true;
         }
@@ -112,20 +120,22 @@ struct WorldControls {
         if (turn) World3D::Orbit(turn*g_UpdateDelay*.21f,0);
         int dx,dz;
         int right=!!g_pInput->KeyDown(DIK_D)-!!g_pInput->KeyDown(DIK_A);
-        int forward=!!g_pInput->KeyDown(DIK_W)-!!g_pInput->KeyDown(DIK_S);
+        bool& automatic=World3D::Current().autoRun;
+        int forward=(automatic || g_pInput->KeyDown(DIK_W))-!!g_pInput->KeyDown(DIK_S);
         if (!right && !forward && g_CurrentTime-tapTime<160) { right=tapX; forward=tapZ; }
         tapX=tapZ=0;
         World3D::Direction(right,forward,dx,dz);
         if (!dx && !dz) return;
         int x=g_pPlayer->GetX()+dx,y=g_pPlayer->GetY()+dz;
-        if (x<0 || y<0 || x>=g_pZone->GetWidth() || y>=g_pZone->GetHeight()) return;
+        if (x<0 || y<0 || x>=g_pZone->GetWidth() || y>=g_pZone->GetHeight()) { automatic=false;return; }
         const auto& tile=g_pZone->GetSector(x,y);
-        if (!tile.IsPortal() && (g_pPlayer->IsFlyingCreature()?tile.IsBlockFlying():tile.IsBlockGround())) return;
+        if (!tile.IsPortal() && (g_pPlayer->IsFlyingCreature()?tile.IsBlockFlying():tile.IsBlockGround())) { automatic=false;return; }
+        if(automatic && tile.IsPortal()) { automatic=false;return; }
         if (g_pPlayer->SetMovePosition(x,y)) {
             g_pPlayer->TraceNULL();
             g_pPlayer->SetNextActionToMove();
             nextMove=g_CurrentTime+85;
-        }
+        } else automatic=false;
     }
 } worldControls;
 }

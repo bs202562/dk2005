@@ -58,28 +58,6 @@ void sky(int w,int h) {
 }
 
 void particles() {
-    for(auto& e:scene.spells) {
-        if(distance2(e.x,e.z)>sq(19)) continue;
-        place({e.x,heightAt(e.x,e.z)+std::max(0.f,e.lift),e.z});
-        Color light=elementColor(e.element);
-        if(e.moving) {
-            float h=e.lift>0?.03f:.9f;
-            shaft({0,h-.12f,0},{0,h+.12f,0},.084f,.046f,light,6,Lit);
-            for(int i=0;i<6;i++) {
-                float a=clockTime*12+i*1.047f;
-                box({.11f*cosf(a),h+.11f*sinf(a),.05f*cosf(a*2)},{.045f,.05f,.045f},WHITE,Lit);
-            }
-        } else {
-            for(int i=0;i<12;i++) {
-                float a=clockTime+i*tau/12;
-                float lift=fmodf(clockTime*1.7f+rand01(i),1.f);
-                float r=.42f-.14f*lift;
-                V p{r*sinf(a),lift*.68f,r*cosf(a)};
-                shaft(p,{p.x,p.y+.16f,p.z},.056f*(1-lift),0,light,4,Lit);
-            }
-            band(0,0,.078f,.47f,light,.032f);
-        }
-    }
     if(!scene.rain && !scene.snow) return;
     place();
     for(int i=0;i<740;i++) {

@@ -205,6 +205,7 @@ public:
 	void		SetMouseMoveLimit(int x, int y);
 	void		SetMousePosition(int x, int y);
 	void		UpdateInput();
+    bool Active() const { return m_active; }
     void QueueWindowMessage(UINT message, WPARAM wParam, LPARAM lParam);
 
 	// dik key가 눌려졌는가?

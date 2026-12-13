@@ -7,19 +7,17 @@ V knee(V hip,V ankle) {
 }
 void magic(const Actor& a,V palm,Color light,float power) {
     float t=clockTime*4;
-    for(int j : {-1,1}) {
-        band(0,0,.09f,.5f+power*.25f,light,.025f,2.9f,t+j*PI*.5f);
-        for(int i=0;i<6;i++) {
-            float ang=t*j+i*1.04f, r=.12f+.06f*sinf(ang*2);
-            V p{palm.x+cosf(ang)*r,palm.y+sinf(ang)*r,palm.z+.07f*j};
-            shaft(p,{p.x,p.y+.07f,p.z},.032f,0,light,4,Lit);
-        }
+    for(int i=0;i<6;i++) {
+        float ang=t+i*tau/6, r=.06f+.094f*power;
+        V p{palm.x+cosf(ang)*r,palm.y+sinf(ang)*r,palm.z+.07f};
+        shaft(p,{p.x,p.y+.054f,p.z},.021f,0,light,4,Lit);
     }
-    if(a.pose==Drain) {
-        for(int i=0;i<16;i++) {
-            float f=i/16.f;
-            V p{.14f*sinf(t+i),1+f*.3f,1.7f*f};
-            box(p,{.05f,.06f,.095f},light,Lit);
+    if(a.pose==Drain && palm.x>0) {
+        for(int i=0;i<20;i++) {
+            float f=fmodf(i/20.f+clockTime*1.5f,1.f);
+            float z=1.54f*(1-f);
+            V p{.13f*sinf(t+z*8),1+.32f*f+.12f*cosf(t+z*8),z};
+            shaft(p,{p.x,p.y,p.z+.11f},.032f,0,light,4,Lit);
         }
     }
 }
@@ -234,5 +232,5 @@ void figure(const Actor& a,float turn,float dt,bool local) {
             shaft(guard,tip,.071f,0,rgb(0xd3efff),4);
         }
     }
-    if(strike>.13f) band(0,0,1.28f-.42f*t,1.08f,light,.07f,1.55f,1.1f-t*3.55f);
+
 }

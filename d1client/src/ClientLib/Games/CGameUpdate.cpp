@@ -4,6 +4,7 @@
 // 실제 게임을 진행하는 부분
 //-----------------------------------------------------------------------------
 #include "Client_PCH.h"
+#include "ClientPlatform/RaylibWindow.h"
 #include "World3D.h"
 #pragma warning(disable:4786)
 
@@ -3514,6 +3515,7 @@ CGameUpdate::Update(void)
 			POINT cursorPoint;
 			GetCursorPos(&cursorPoint);
 			ScreenToClient(g_hWnd, &cursorPoint);
+			ClientPlatform::MapPointer(cursorPoint.x,cursorPoint.y);
 
 
 			// UI에 마우스 좌표 설정
@@ -4001,6 +4003,14 @@ ProcessInputRButtonDown(MObject* pObject, bool bForceAttack = false)
 void
 CGameUpdate::ProcessInput()
 {
+    if (!g_pInput->Active() || ClientPlatform::DisplayPanelOpen()) {
+        World3D::Current().autoRun=false;
+        worldControls=WorldControls{};
+        return;
+    }
+    if (World3D::Current().autoRun && (!worldControls.available() || g_pPlayer->IsDead() ||
+        g_pPlayer->IsRepeatAction() || g_pEventManager->GetEventByFlag(EVENTFLAG_DENY_INPUT)))
+        World3D::Current().autoRun=false;
     if (g_CurrentTime-worldControls.castTime>175) worldControls.cast=worldControls.basic=worldControls.interact=false;
     if (worldControls.release && !g_pInput->m_rb_down) {
         g_pInput->m_rb_up=TRUE;
@@ -4198,6 +4208,7 @@ CGameUpdate::ProcessInput()
 	POINT cursorPoint;
 	GetCursorPos(&cursorPoint);
 	ScreenToClient(g_hWnd, &cursorPoint);
+	ClientPlatform::MapPointer(cursorPoint.x,cursorPoint.y);
 
 	#ifdef OUTPUT_DEBUG_PROCESS_INPUT
 		DEBUG_ADD("UIMM");
@@ -6107,6 +6118,7 @@ CGameUpdate::UpdateDraw()
 	//-----------------------------------------------------------------
 	GetCursorPos(&point);
 	ScreenToClient(g_hWnd, &point);
+	ClientPlatform::MapPointer(point.x,point.y);
 		
 	// ui에 mouse좌표 설정
 	gC_vs_ui.MouseControl(M_MOVING, point.x, point.y);
@@ -6493,6 +6505,7 @@ CGameUpdate::UpdateDraw()
 		{
 			GetCursorPos(&point);
 			ScreenToClient(g_hWnd, &point);
+			ClientPlatform::MapPointer(point.x,point.y);
 			
 			// ui에 mouse좌표 설정
 			gC_vs_ui.MouseControl(M_MOVING, point.x, point.y);

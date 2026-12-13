@@ -3,6 +3,7 @@
 //----------------------------------------------------------------------
 #include "Client_PCH.h"
 #include "MSkillManager.h"
+#include "SkillTimer.h"
 #include "MTypeDef.h"
 
 #ifdef __GAME_CLIENT__
@@ -77,6 +78,7 @@ SKILLINFO_NODE::SKILLINFO_NODE()
 	m_eSkillRace = RACE_SLAYER;
 
 	m_DelayTime = 0;		// 기술 사용후 다시 사용가능한 delay
+	m_CurrentDelayTime = 0;
 	m_AvailableTime = 0;	// 다시 사용 가능한 시간
 		
 	m_bEnable = false;	
@@ -340,7 +342,7 @@ bool
 SKILLINFO_NODE::IsAvailableTime() const		
 {
 	#if defined(__GAME_CLIENT__)
-		return g_CurrentTime >= m_AvailableTime;
+		return GetAvailableTimeLeft()==0;
 	#else
 		return true;
 	#endif
@@ -355,12 +357,7 @@ DWORD
 SKILLINFO_NODE::GetAvailableTimeLeft() const
 {
 	#if defined(__GAME_CLIENT__)
-		int timeGap = (int)m_AvailableTime - (int)g_CurrentTime;
-
-		if (timeGap > 0)
-		{
-			return timeGap;
-		}
+		return RemainingSkillMs(g_CurrentTime,m_AvailableTime,m_CurrentDelayTime);
 	#endif
 
 	return 0;
@@ -376,7 +373,7 @@ SKILLINFO_NODE::SetAvailableTime(int delay)
 {
 	// 깔끔하게 0으로.. - -;
 	#ifdef __GAME_CLIENT__
-	if(delay == 0)
+	if(delay <= 0)
 	{
 		m_CurrentDelayTime = 0;
 		m_AvailableTime = 0;	//g_CurrentTime;

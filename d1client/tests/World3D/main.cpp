@@ -1,4 +1,6 @@
 #include "World3D.h"
+#include "DisplayViewport.h"
+#include "ClientLib/Managers/SkillTimer.h"
 #include "WalkMotion.h"
 #include "RaylibSpriteSource.h"
 #include <raylib.h>
@@ -201,8 +203,95 @@ bool zone(const std::filesystem::path& file,int race) {
     for(int y=0;y<height;y++) if(frame[y*stride+width]!=0xbeef) return false;
     return std::any_of(frame.begin()+1,frame.begin()+width*height,[](unsigned short c){return c!=frame[0] && c!=0xbeef;});
 }
-// Repeat the same moving view on the real terrain, independent of login,
-// desktop refresh rate and network load. Run from bin with --route <prefix>.
+// Exercise actual framebuffer sizes, calibrated picking and skill effects.
+bool display(const std::string& prefix) {
+    if(!zone("Data/Map/eslania_NW.map",0)) return false;
+    auto& s=Current();
+    s.actors[0].x=101;s.actors[0].z=164;
+    s.actors[0].pose=Cast;s.actors[0].progress=.52f;
+    s.actors[0].direction=6;
+    s.hour=17;
+    Actor other;
+    other.name="\xb2\xe2\xca\xd4";
+    other.id=823; other.kind=Beast;other.x=99;other.z=162;other.hp=100;
+    s.actors.push_back(other);
+    struct Mode { int w,h,render,hud; };
+    for(Mode m: {Mode{960,540,80,90},Mode{900,900,70,80},Mode{1365,763,90,70},
+                 Mode{1600,900,100,90},Mode{1920,1080,100,100},Mode{1280,720,100,100}}) {
+        SetWindowSize(m.w,m.h);
+        ConfigureDisplay(m.render,m.hud);
+        if(!Draw(frame.data(),stride*2,width,height)) return false;
+        auto native=ConsumeFrame(width,height);
+        if(!native.texture || native.width!=m.w*m.render/100 || native.height!=m.h*m.render/100 ||
+            !native.background || ConsumeFrame(width,height).texture) return false;
+        for(int y=0;y<height;y++)
+            if(std::memcmp(frame.data()+y*stride,native.background+y*width,width*2)!=0) return false;
+        auto v=DisplayViewport::fit(m.w,m.h,width,height,m.hud);
+        if(s.markers.size()!=1) return false;
+        auto a=s.markers.front();
+        int px=int(v.pixelX(float(a.x))),py=int(v.pixelY(float(a.bottom)));
+        int x,z;
+        int ux=int(v.logicalX(px+.5f)),uy=int(v.logicalY(py+.5f));
+        if(!Ground(ux,uy,x,z) || x!=99 || z!=162 || !Pick(ux,(a.top+uy)/2)) return false;
+        std::printf("window=%dx%d world=%dx%d hud=%d projection=pass\n",
+                    m.w,m.h,native.width,native.height,m.hud);
+    }
+    // The left edge is outside the centered 4:3 HUD. Raycast there,
+    // put an actor on the returned cell and pick it back by its marker.
+    int wingX=0,wingZ=0;
+    if(!Ground(-98,332,wingX,wingZ)) return false;
+    s.actors[1].x=float(wingX);s.actors[1].z=float(wingZ);
+    s.actors[0].pose=Rest;
+    s.autoRun=true;
+    if(!Draw(frame.data(),stride*2,width,height) || s.markers.size()!=1) return false;
+    auto wing=s.markers.front();
+    if(wing.x>=0 || !Pick(wing.x,(wing.top+wing.bottom)/2) || CycleTarget()!=823) return false;
+    s.autoRun=false;
+    s.actors[1].hp=82;s.actors[1].health=.82f;
+    s.selectedName="\xb1\xf9\xcb\xaa";
+    s.cooldownMs=2700;s.durationMs=4000;s.selectedElement=Frost;
+    if(!Draw(frame.data(),stride*2,width,height) || LockedTarget()!=823) return false;
+    auto combat=ConsumeFrame(width,height);
+    if(!combat.texture) return false;
+    if(!prefix.empty()) {
+        Image shot=LoadImageFromTexture({combat.texture,combat.width,combat.height,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8});
+        ImageFlipVertical(&shot);
+        bool ok=ExportImage(shot,(prefix+"-combat.png").c_str());
+        UnloadImage(shot);
+        if(!ok) return false;
+    }
+    s.cooldownMs=s.durationMs=0;
+    s.actors.resize(1);
+    // Reset transient damage indicators for the element previews.
+    if(!zone("Data/Map/eslania_NW.map",0)) return false;
+    s.actors[0].x=101;s.actors[0].z=164;s.actors[0].direction=6;
+    s.actors[0].progress=.52f;s.hour=17;
+    const char* labels[]={"\xbb\xd3\xbf\xb3","\xb1\xf9\xcb\xaa","\xbb\xf0\xd1\xe6","\xb6\xbe\xcb\xd8","\xcf\xca\xd1\xaa","\xca\xa5\xb9\xe2"};
+    const char* names[]={"arc","frost","flame","venom","blood","radiance"};
+    for(int i=0;i<=5;i++) {
+        auto& hero=s.actors[0];
+        s.selectedName=labels[i];
+        s.skillReady=true;
+        hero.element=Element(i);
+        hero.pose=i==0?Slash:i==Blood?Drain:Cast;
+        s.spells.clear();
+        if(i) s.spells={{99.0f,164.3f,0,Element(i),false,4},
+                        {102.7f,162.3f,0,Element(i),false,5},
+                        {101.45f,163.4f,1.44f,Element(i),true,6}};
+        if(!Draw(frame.data(),stride*2,width,height)) return false;
+        auto f=ConsumeFrame(width,height);
+        if(!f.texture) return false;
+        if(prefix.empty()) continue;
+        Image capture=LoadImageFromTexture({f.texture,f.width,f.height,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8});
+        ImageFlipVertical(&capture);
+        bool ok=ExportImage(capture,(prefix+"-"+names[i]+".png").c_str());
+        UnloadImage(capture);
+        if(!ok) return false;
+    }
+    Invalidate();
+    return !ConsumeFrame(width,height).texture;
+}
+// Repeat a fixed route over real terrain for the render benchmark.
 bool route(const char* prefix) {
     if(!zone("Data/Map/eslania_NW.map",0)) return false;
     auto& s=Current();
@@ -307,7 +396,7 @@ bool interactions() {
     beast.id=3;beast.x=111;beast.z=137;
     s.actors.push_back(beast);
     SetTarget(0);
-    if(!Draw(frame.data(),stride*2,width,height) || CycleTarget()!=3 || CycleTarget()!=2 || CycleTarget()!=3) return false;
+    if(!Draw(frame.data(),stride*2,width,height) || CycleTarget()!=3 || CycleTarget()!=2 || CycleTarget(true)!=3) return false;
     s.actors.back().pose=Fall;
     if(!Draw(frame.data(),stride*2,width,height) || LockedTarget()!=0 || CycleTarget()!=2) return false;
     s.actors.resize(1);
@@ -340,11 +429,16 @@ bool interactions() {
 }
 }
 int main(int argc,char** argv) {
-    SetConfigFlags(FLAG_WINDOW_HIDDEN);
+    SetConfigFlags(FLAG_WINDOW_HIDDEN|FLAG_WINDOW_RESIZABLE);
     SetTraceLogLevel(LOG_WARNING);
     InitWindow(width,height,"3D regression");
     if(!IsWindowReady() || !pack.Open("Data/Image/tile.spk")) return 1;
     if(!images.Open("Data/Image/ImageObject.spk")) return 1;
+    if(argc>=2 && std::strcmp(argv[1],"--display")==0) {
+        bool ok=display(argc==3?argv[2]:"");
+        Shutdown();CloseWindow();
+        return ok?0:6;
+    }
     if(argc==3 && std::strcmp(argv[1],"--tiles")==0) {
         std::ifstream ids(argv[2]);
         Image sheet=GenImageColor(1200,960,Color{51,67,73,255});

@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <vector>
+#include <string>
 
 // No raylib or Windows headers cross this boundary. Positions are in sectors,
 // with integer coordinates at the centres of the original map cells.
@@ -9,6 +10,7 @@ enum Kind { Slayer, Vampire, Ousters, Citizen, Beast, Loot, Remains };
 enum Pose { Rest, Run, Slash, Shoot, Cast, Drain, Stagger, Fall };
 enum Element { Neutral, Frost, Flame, Venom, Blood, Radiance };
 struct Actor {
+    std::string name;
     Element element = Neutral;
     unsigned id = 0, style = 0, skill = 0, sprite = 0;
     bool wolf = false, bat = false, emptyCorpse = false;
@@ -35,6 +37,7 @@ struct Spell {
     float x,z,lift;
     Element element;
     bool moving;
+    unsigned id=0;
 };
 enum Kit { Lamp, Hydrant, Pine, Ember, Ash, Barricade, Belfry, Cloister, Warden, Ranger, Nocturne, Verdant, Ghoul, Mantle, Rebecca, KitCount };
 // Pixel positions are the MAP's upper-left corners. A zero viewpoint is
@@ -59,11 +62,23 @@ struct Scene {
     std::vector<Actor> actors;  // local player first
     std::vector<Marker> markers;
     std::vector<Spell> spells;
+    unsigned cooldownMs=0, durationMs=0;
+    Element selectedElement=Neutral;
+    std::string selectedName;
+    bool skillReady=false;
     float hour = 12;
-    bool dark = false, rain = false, snow = false;
+    bool dark = false, rain = false, snow = false, autoRun=false;
     // Copies one original 48x24 RGB565 tile, if resident.
     bool (*tilePixels)(unsigned id, unsigned short* dest) = nullptr;
 };
+// Opt into native rendering. The frame is borrowed until the next draw.
+struct Frame {
+    unsigned texture=0;
+    int width=0, height=0;
+    const unsigned short* background=nullptr;
+};
+void ConfigureDisplay(int resolutionPercent, int hudPercent);
+Frame ConsumeFrame(int canvasWidth,int canvasHeight);
 Scene& Current();
 void SetTick(unsigned tick, float fraction);
 bool Enabled();
@@ -76,7 +91,7 @@ void Direction(int right, int forward, int& dx, int& dz);
 bool Ground(int screenX, int screenY, int& x, int& z);
 const Marker* Pick(int screenX, int screenY);
 const Actor* NearestInteraction();
-unsigned CycleTarget();
+unsigned CycleTarget(bool reverse=false);
 unsigned LockedTarget();
 void SetTarget(unsigned id);
 bool Draw(unsigned short* dest, int pitchBytes, int width, int height);

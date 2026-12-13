@@ -60,14 +60,20 @@ World3D::Element SpellElement(int skill)
     using namespace World3D;
     switch (skill)
     {
+    case SKILL_ICE_OF_SOUL_STONE: case SKILL_ICE_HORIZON:
     case SKILL_ICE_FIELD: case SKILL_ICE_LANCE: case SKILL_ICE_HAIL:
     case SKILL_ICE_AUGER: case SKILL_ICE_WAVE: case SKILL_WATER_SHIELD: return Frost;
+    case SKILL_FIRE_WAVE: case SKILL_METEOR_STORM:
     case SKILL_FIRE_PIERCING: case SKILL_HELLFIRE: case SKILL_FIRE_FORCE:
     case SKILL_FIRE_OF_SOUL_STONE: return Flame;
+    case SKILL_POISON_STORM_WIDE: case SKILL_ACID_STORM_WIDE:
     case SKILL_ACID_STRIKE: case SKILL_ACID_STORM: case SKILL_POISON_STRIKE:
     case SKILL_POISON_STORM: case SKILL_POISON_MESH: case SKILL_ACID_ERUPTION: return Venom;
+    case SKILL_BLOODY_BURST: case SKILL_BLOOD_CURSE: case SKILL_BLOOD_DRAIN2:
     case SKILL_BLOOD_DRAIN: case SKILL_BLOODY_STRIKE: case SKILL_BLOODY_STORM:
     case SKILL_BLOODY_WAVE: return Blood;
+    case SKILL_SUMMON_SYLPH:
+    case SKILL_HOLY_ARROW: case SKILL_HOLY_BLAST: case SKILL_HOLY_CROSS:
     case SKILL_LIGHT_BALL: case SKILL_SWORD_RAY: case SKILL_LIGHTNING_HAND:
     case SKILL_LIGHTNESS: case SKILL_SWORD_OF_THOR: return Radiance;
     default: return Neutral;
@@ -81,13 +87,14 @@ void AddSpell(MEffect* e)
     bool moving=e->GetEffectType()>=MEffect::EFFECT_MOVING && e->GetEffectType()<=MEffect::EFFECT_PARABOLA;
     if (!moving && element==World3D::Neutral) return;
     World3D::Current().spells.push_back({e->GetPixelX()/float(TILE_X),e->GetPixelY()/float(TILE_Y),
-        e->GetPixelZ()/float(TILE_X),element,moving});
+        e->GetPixelZ()/float(TILE_X),element,moving,e->GetID()});
 }
 
 void AddWorldActor(MCreature& c)
 {
     World3D::Actor a;
     a.id=c.GetID();
+    if(c.GetName()) a.name=c.GetName();
     a.style=c.GetCreatureType();
     a.kind=c.IsNPC()?World3D::Citizen:(&c!=g_pPlayer && !c.IsPlayerOnly())?World3D::Beast:
         c.IsSlayer()?World3D::Slayer:
@@ -192,9 +199,24 @@ void DrawWorldView(CSpriteSurface& surface, CSpritePack& tiles, CSpritePack& ima
         a.id=p->GetID(); a.x=p->GetX(); a.z=p->GetY();
         a.kind=p->GetItemClass()==ITEM_CLASS_CORPSE?World3D::Remains:World3D::Loot;
         a.emptyCorpse=a.kind==World3D::Remains && !p->GetNumber();
+        if ((g_pTopView->IsDrawItemNameList() || a.id==g_pTopView->GetSelectedItemID()) && p->GetName())
+            a.name=p->GetName();
         scene.actors.push_back(a);
     }
     scene.spells.clear();
+    const int activeSkill=g_pPlayer->GetSpecialActionInfo();
+    scene.cooldownMs=scene.durationMs=0;
+    scene.selectedElement=SpellElement(activeSkill);
+    scene.selectedName.clear();
+    scene.skillReady=false;
+    if(g_pSkillInfoTable && activeSkill>0 && activeSkill<g_pSkillInfoTable->GetSize()) {
+        const auto& skill=(*g_pSkillInfoTable)[activeSkill];
+        scene.cooldownMs=skill.GetAvailableTimeLeft();
+        scene.durationMs=skill.GetCurrentDelayTime();
+        scene.skillReady=skill.IsEnable() && !skill.IsPassive() &&
+            g_pSkillAvailable && g_pSkillAvailable->IsEnableSkill((ACTIONINFO)activeSkill);
+        if(skill.GetHName()) scene.selectedName=skill.GetHName();
+    }
     auto flying=g_pZone->GetEffects();
     for (int i=0,n=g_pZone->GetEffectCount();i<n;++i,++flying) AddSpell(flying->second);
     for (auto it=g_pZone->GetGroundEffects();it!=g_pZone->GetGroundEffectsEnd();++it) AddSpell(it->second);
@@ -211,17 +233,6 @@ void DrawWorldView(CSpriteSurface& surface, CSpritePack& tiles, CSpritePack& ima
     worldTiles=nullptr;
     worldImages=nullptr;
     if (!drawn) { World3D::Toggle(); return; }
-    if (unsigned id=World3D::LockedTarget())
-    {
-        if (auto* locked=g_pZone->GetCreature(id)) {
-            const char* name=locked->GetName();
-            if (name && *name) {
-                int left=surface.GetWidth()/2-int(strlen(name))*3;
-                surface.GDI_Text(left+1,38,name,0);
-                surface.GDI_Text(left,37,name,RGB(255,226,158));
-            }
-        }
-    }
     if (auto* action=World3D::NearestInteraction()) {
         const char* hint=action->kind==World3D::Citizen?"[F] \xbd\xbb\xcc\xb8":
             action->kind==World3D::Loot?"[F] \xca\xb0\xc8\xa1":"[F] \xbc\xec\xb2\xe9\xca\xac\xcc\xe5";
@@ -230,22 +241,6 @@ void DrawWorldView(CSpriteSurface& surface, CSpritePack& tiles, CSpritePack& ima
         surface.GDI_Text(x+1,y+1,hint,0);
         surface.GDI_Text(x,y,hint,RGB(255,227,159));
     }
-    for (const auto& m:scene.markers)
-    {
-        if (m.kind>=World3D::Loot)
-        {
-            if (auto* p=g_pZone->GetItem(m.id))
-                if (g_pTopView->IsDrawItemNameList() || m.id==g_pTopView->GetSelectedItemID())
-                    surface.GDI_Text(m.x-20,m.top-17,p->GetName(),RGB(255,216,138));
-            continue;
-        }
-        MCreature* p=g_pZone->GetCreature(m.id);
-        if (!p || m.top<20 || m.top>=surface.GetHeight()) continue;
-        const char* name=p->GetName();
-        if (!name || !*name) continue;
-        int x=m.x-int(strlen(name))*3;
-        surface.GDI_Text(x+1,m.top-21,name,0);
-        surface.GDI_Text(x,m.top-22,name,m.kind==World3D::Citizen?RGB(255,223,150):RGB(246,241,221));
-    }
+
 }
 }

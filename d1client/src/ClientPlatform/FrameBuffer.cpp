@@ -20,7 +20,8 @@ bool CFrameBuffer::Init(HWND window, WORD width, WORD height, SCREENMODE mode)
     m_height = height;
     m_b565 = true;
     InitMask(true);
-    SetFullscreen(mode == FULLSCREEN);
+    // Window settings may already have restored a borderless desktop.
+    if(mode==FULLSCREEN) SetFullscreen(true);
     return true;
 }
 

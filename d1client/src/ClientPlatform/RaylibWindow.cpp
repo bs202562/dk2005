@@ -2,6 +2,10 @@
 #include "World3D.h"
 
 #include <raylib.h>
+#include <rlgl.h>
+#include "DisplayViewport.h"
+#include <fstream>
+#include <ctime>
 
 #include <algorithm>
 #include <array>
@@ -12,18 +16,47 @@ namespace ClientPlatform {
 namespace {
 
 Texture2D frameTexture{};
-std::vector<std::uint16_t> packedFrame;
+
 std::array<std::uint16_t, 65536> gammaTable;
 bool applyGamma = false;
+#include "DisplayOptions.inl"
 
+}
+
+bool MapPointer(long& x,long& y)
+{
+    if(!IsWindowReady() || !canvasW || !canvasH) return true;
+    auto view=currentView();
+    x=long(std::floor(view.logicalX(float(x)+.5f)));
+    y=long(std::floor(view.logicalY(float(y)+.5f)));
+    return worldVisible || (x>=0 && y>=0 && x<canvasW && y<canvasH);
+}
+bool DisplayPanelOpen() { return panel; }
+void ToggleDisplayPanel() { panel=!panel; pressed=-1; }
+void ToggleDisplayMode() { action=1; }
+void DisplayMouse(int x,int y,int button) {
+    pointer={float(x),float(y)};
+    if(!panel) return;
+    if(button==1) pressed=hovered();
+    if(button==2) {
+        if(pressed==hovered()) action=pressed;
+        pressed=-1;
+    }
+}
+bool RequestCapture() {
+    return capture=worldVisible;
 }
 
 void* OpenWindow(int width, int height, const char* title)
 {
+    canvasW=width;canvasH=height;
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(width, height, title);
     if (!IsWindowReady())
         return nullptr;
 
+    SetWindowMinSize(640,480);
+    readSettings();
     SetExitKey(KEY_NULL);
     HideCursor();
     return GetWindowHandle();
@@ -34,11 +67,15 @@ void CloseWindow()
     if (!IsWindowReady())
         return;
 
+    saveSettings();
+    if(uiFont.texture.id) UnloadFont(uiFont);
+    if(grade.id) UnloadShader(grade);
+    uiFont={};grade={};
     if (IsTextureValid(frameTexture))
         UnloadTexture(frameTexture);
     World3D::Shutdown();
     frameTexture = {};
-    packedFrame.clear();
+    overlay.clear();
     ::CloseWindow();
 }
 
@@ -56,6 +93,7 @@ void SetFrameGamma(int level, int red, int green, int blue)
         return base + (amount >= 0 ? 200 - base : base) * amount / 100;
     };
     const int r = channelLevel(red), g = channelLevel(green), b = channelLevel(blue);
+    levels[0]=r*.01f; levels[1]=g*.01f; levels[2]=b*.01f;
     applyGamma = r != 100 || g != 100 || b != 100;
     if (!applyGamma)
         return;
@@ -75,47 +113,74 @@ bool PresentRgb565(const std::uint16_t* pixels, int width, int height, int pitch
         pitch < width * static_cast<int>(sizeof(*pixels)) || pitch % sizeof(*pixels) != 0)
         return false;
 
-    const auto stride = pitch / sizeof(*pixels);
-    if (applyGamma || stride != static_cast<std::size_t>(width))
-    {
-        packedFrame.resize(static_cast<std::size_t>(width) * height);
-        for (int y = 0; y < height; ++y)
-        {
-            const auto row = pixels + y * stride;
-            auto* dest = packedFrame.data() + y * static_cast<std::size_t>(width);
-            if (applyGamma)
-                std::transform(row, row + width, dest, [](std::uint16_t pixel) { return gammaTable[pixel]; });
-            else
-                std::copy_n(row, width, dest);
+    canvasW=width; canvasH=height;
+    const auto world=World3D::ConsumeFrame(width,height);
+    worldVisible=world.texture!=0;
+    const auto stride=pitch/sizeof(*pixels);
+    overlay.resize(size_t(width)*height);
+    for(int y=0;y<height;++y) {
+        auto row=pixels+y*stride;
+        auto dst=overlay.data()+width*y;
+        auto base=worldVisible?world.background+width*y:nullptr;
+        for(int x=0;x<width;++x) {
+            auto p=row[x];
+            if(base && base[x]==p) { dst[x]={};continue; }
+            if(applyGamma) p=gammaTable[p];
+            dst[x]={static_cast<unsigned char>((p>>11)*255/31),
+                    static_cast<unsigned char>(((p>>5)&63)*255/63),
+                    static_cast<unsigned char>((p&31)*255/31),255};
         }
-        pixels = packedFrame.data();
     }
-
-    if (IsTextureValid(frameTexture) && (frameTexture.width != width || frameTexture.height != height))
-    {
+    if(frameTexture.id && (frameTexture.width!=width || frameTexture.height!=height)) {
         UnloadTexture(frameTexture);
-        frameTexture = {};
+        frameTexture={};
     }
-
-    if (!IsTextureValid(frameTexture))
-    {
-        const Image frame{const_cast<std::uint16_t*>(pixels), width, height, 1, PIXELFORMAT_UNCOMPRESSED_R5G6B5};
-        frameTexture = LoadTextureFromImage(frame);
-        if (!IsTextureValid(frameTexture))
-            return false;
-        SetTextureFilter(frameTexture, TEXTURE_FILTER_POINT);
-    }
-    else
-    {
-        UpdateTexture(frameTexture, pixels);
-    }
+    if(!frameTexture.id) {
+        frameTexture=LoadTextureFromImage({overlay.data(),width,height,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8});
+        if(!frameTexture.id) return false;
+        SetTextureFilter(frameTexture,TEXTURE_FILTER_POINT);
+    } else UpdateTexture(frameTexture,overlay.data());
 
     BeginDrawing();
-    const Rectangle source{0, 0, static_cast<float>(width), static_cast<float>(height)};
-    const Rectangle destination{0, 0, static_cast<float>(GetScreenWidth()), static_cast<float>(GetScreenHeight())};
-    DrawTexturePro(frameTexture, source, destination, {}, 0, WHITE);
+    ClearBackground(BLACK);
+    if(worldVisible) {
+        if(applyGamma) {
+            if(!grade.id) grade=LoadShaderFromMemory(nullptr,R"(#version 330
+                in vec2 fragTexCoord;
+                uniform sampler2D texture0;
+                uniform vec3 levels;
+                out vec4 result;
+                void main(){
+                    vec3 c=texture(texture0,fragTexCoord).rgb;
+                    result=vec4(c*min(levels,vec3(1))+(1-c)*max(levels-1,vec3(0)),1);
+                })");
+            SetShaderValue(grade,GetShaderLocation(grade,"levels"),levels,SHADER_UNIFORM_VEC3);
+            BeginShaderMode(grade);
+        }
+        Texture2D scene{world.texture,world.width,world.height,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+        DrawTexturePro(scene,{0,0,float(world.width),-float(world.height)},
+            {0,0,float(GetScreenWidth()),float(GetScreenHeight())},{},0,WHITE);
+        if(applyGamma) EndShaderMode();
+    }
+    auto view=currentView();
+    Rectangle hud{view.x,view.y,width*view.scale,height*view.scale};
+    DrawTexturePro(frameTexture,{0,0,float(width),float(height)},hud,{},0,WHITE);
+    if(panel) drawOptions();
+    if(panel || !CheckCollisionPointRec(pointer,hud)) drawPointer();
+    if(capture) {
+        capture=false;
+        rlDrawRenderBatchActive();
+        int w=GetRenderWidth(),h=GetRenderHeight();
+        Image screen{rlReadScreenPixels(w,h),w,h,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+        if(screen.data) {
+            ExportImage(screen,TextFormat("ScreenShot/DarkEden3D_%lld_%d.png",
+                static_cast<long long>(std::time(nullptr)),int(GetTime()*1000)%1000));
+            UnloadImage(screen);
+        }
+    }
     EndDrawing();
     SwapScreenBuffer();
+    updateSettings();
     return true;
 }
 

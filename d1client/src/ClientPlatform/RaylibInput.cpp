@@ -1,4 +1,5 @@
 #include "WindowInput.h"
+#include "RaylibWindow.h"
 #include "ClientPlatform/FrameBuffer.h"
 
 #include <windowsx.h>
@@ -143,8 +144,11 @@ void CWindowInput::DispatchMouseMessage(const WindowMessage& input)
     if (!GetClientRect(m_window, &bounds) || bounds.right <= 0 || bounds.bottom <= 0)
         return;
 
-    SetMousePosition(MulDiv(point.x, m_limit_x, bounds.right),
-                     MulDiv(point.y, m_limit_y, bounds.bottom));
+    const bool inside=ClientPlatform::MapPointer(point.x,point.y);
+    if(!inside && (input.message==WM_LBUTTONDOWN || input.message==WM_RBUTTONDOWN ||
+                   input.message==WM_MBUTTONDOWN || input.message==WM_MOUSEWHEEL)) return;
+    m_mouse_x=point.x;
+    m_mouse_y=point.y;
 
     E_MOUSE_EVENT event = MOVE;
     switch (input.message)

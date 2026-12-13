@@ -1,4 +1,6 @@
 #include "World3D.h"
+#include "WorldLabel.h"
+#include "DisplayViewport.h"
 #include "WalkMotion.h"
 #include <raylib.h>
 #include <raymath.h>
@@ -19,7 +21,15 @@ constexpr int radius = 29, tileW = 48, tileH = 24, side = 64;
 constexpr float tau = PI*2;
 Scene scene;
 Camera3D camera{};
-RenderTexture2D output{}, sunMap{};
+RenderTexture2D output{}, sunMap{}, preview{};
+DisplayViewport viewport;
+int renderScale=0, hudScale=100, canvasWidth=0, canvasHeight=0;
+std::vector<unsigned short> background;
+bool pendingFrame=false;
+U project(V point) {
+    U pixel=GetWorldToScreenEx(point,camera,output.texture.width,output.texture.height);
+    return {viewport.logicalX(pixel.x),viewport.logicalY(pixel.y)};
+}
 bool depthPass=false;
 Shader lighting{};
 Texture2D materials{}, pavement{};
@@ -346,6 +356,7 @@ bool obscures(float x,float z,float w,float d);
 #include "WorldLayout.inl"
 #include "WorldAtmosphere.inl"
 #include "WorldActors.inl"
+#include "WorldSpells.inl"
 
 void drawGround() {
     // Toroidal cache: walking by one sector only uploads the leading strip.
@@ -449,7 +460,7 @@ void drawActors(float dt) {
         float depth=Vector3DotProduct(Vector3Subtract(root,camera.position),
             Vector3Normalize(Vector3Subtract(camera.target,camera.position)));
         if(depth<.2f) continue;
-        auto foot=GetWorldToScreenEx(root,camera,output.texture.width,output.texture.height);
+        auto foot=project(root);
         if(prop) {
             // Project the footprint too. At steep angles the vertical span
             // alone shrinks to a few pixels while the body remains wide.
@@ -457,7 +468,7 @@ void drawActors(float dt) {
             float left=foot.x,right=left,top=foot.y,bottom=top;
             for(int i:{-1,1}) for(int j:{-1,1}) for(int k:{0,1}) {
                 V p={root.x+i*x,root.y+k*(a.kind==Loot?.64f:.32f),root.z+j*z};
-                auto s=GetWorldToScreenEx(p,camera,output.texture.width,output.texture.height);
+                auto s=project(p);
                 left=std::min(left,s.x); right=std::max(right,s.x);
                 top=std::min(top,s.y); bottom=std::max(bottom,s.y);
             }
@@ -466,9 +477,10 @@ void drawActors(float dt) {
             continue;
         }
         root.y+=a.wolf?1.18f:a.bat?1.64f:1.83f+(a.flying?.5f:0);
-        auto head=GetWorldToScreenEx(root,camera,output.texture.width,output.texture.height);
+        auto head=project(root);
         int w=std::max(7,int(foot.y-head.y)/4);
-        if(head.x<-w || head.x>output.texture.width+w || foot.y<0 || head.y>=output.texture.height) continue;
+        if(head.x<viewport.logicalX(0)-w || head.x>viewport.logicalX(output.texture.width)+w ||
+           foot.y<viewport.logicalY(0) || head.y>=viewport.logicalY(output.texture.height)) continue;
         scene.markers.push_back({a.id,a.kind,int(head.x),int(head.y),int(foot.y),w,depth});
     }
     if(!depthPass && !found) target=0;
@@ -530,8 +542,32 @@ void renderLightMap() {
     EndTextureMode();
     depthPass=false;
 }
+std::unordered_map<std::string,Texture2D> labels;
+void clearLabels() {
+    for(const auto& pair:labels) if(pair.second.id) UnloadTexture(pair.second);
+    labels.clear();
+}
+void nameplate(const std::string& text,float x,float y,float height,float limit,Color ink) {
+    if(text.empty()) return;
+    auto it=labels.try_emplace(text,Texture2D{});
+    auto& tex=it.first->second;
+    if(it.second) {
+        int w,h;
+        std::vector<unsigned char> mask;
+        if(RasterizeName(text,w,h,mask)) {
+            tex=LoadTextureFromImage({mask.data(),w,h,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8});
+            SetTextureFilter(tex,TEXTURE_FILTER_BILINEAR);
+        }
+    }
+    if(!tex.id) return;
+    float width=std::min(limit,height*tex.width/tex.height);
+    Rectangle src{0,0,float(tex.width),float(tex.height)};
+    DrawTexturePro(tex,src,{x-width*.5f+1,y+1,width,height},{},0,BLACK);
+    DrawTexturePro(tex,src,{x-width*.5f,y,width,height},{},0,ink);
+}
 void bars() {
-    const int width=output.texture.width,height=output.texture.height;
+    if(labels.size()>512) clearLabels();
+    const int width=canvasWidth;
     std::unordered_map<unsigned,int> hp;
     for(const auto& a:scene.actors) {
         if(a.kind>=Loot || a.hp<0) continue;
@@ -543,17 +579,47 @@ void bars() {
         const int left=width/2-102;
         DrawRectangle(left,32,204,51,rgb(0x110e12,222));
         DrawRectangleLines(left,32,204,51,rgb(0xc79c63));
+        nameplate(a.name,width*.5f,34,18,184,rgb(0xffdf9e));
         DrawRectangle(left+7,54,190,8,rgb(0x512728));
         DrawRectangleGradientV(left+7,54,int(190*unit(a.health)),8,rgb(0xde7246),rgb(0x9e2435));
         const char* label=TextFormat("%d HP    |    R   /   SPACE",a.hp);
         DrawText(label,width/2-MeasureText(label,10)/2,67,10,rgb(0xffdea1));
+    }
+    if(scene.autoRun) {
+        const int x=width/2,y=canvasHeight-216;
+        DrawRectangle(x-65,y,130,23,rgb(0x101620,212));
+        // GBK, matching the original client string table.
+        nameplate("\xd7\xd4\xb6\xaf\xc5\xdc\xb2\xbd  Esc",float(x),y+1.f,20,116,rgb(0xffdd94));
+    }
+    const Actor& hero=scene.actors.front();
+    bool casting=hero.pose==Cast || hero.pose==Drain;
+    if(casting || scene.cooldownMs || !scene.selectedName.empty()) {
+        const int x=width/2-97,y=canvasHeight-167;
+        Color hue=elementColor(casting?hero.element:scene.selectedElement);
+        DrawRectangle(x,y,194,29,rgb(0x101620,219));
+        DrawRectangleLines(x,y,194,29,rgb(0xa88554));
+        float fill=casting?unit(hero.progress):scene.durationMs?
+            1.f-unit(float(scene.cooldownMs)/scene.durationMs):1.f;
+        if(!casting && !scene.cooldownMs && !scene.skillReady) {
+            fill=0;
+            nameplate("\xb2\xbb\xbf\xc9\xd3\xc3",x+167.f,y+3.f,15,40,rgb(0xff886f));
+        }
+        DrawRectangle(x+3,y+21,188,5,rgb(0x31262c));
+        DrawRectangle(x+3,y+21,int(fill*188),5,hue);
+        DrawText("SPACE",x+7,y+6,10,rgb(0xffdc9a));
+        nameplate(scene.selectedName,width*.5f,y+1.f,19,94,rgb(0xffebc4));
+        if(scene.cooldownMs) {
+            const char* time=scene.cooldownMs>=600000?TextFormat("%um",(scene.cooldownMs+59999)/60000):
+                TextFormat("%.1fs",std::ceil(scene.cooldownMs*.01f)*.1f);
+            DrawText(time,x+188-MeasureText(time,10),y+6,10,WHITE);
+        }
     }
     previousHP.swap(hp);
     hits.erase(std::remove_if(hits.begin(),hits.end(),[](const HitNumber& hit){
         return clockTime-hit.start>1.1f;
     }),hits.end());
     for(const auto& hit:hits) {
-        auto p=GetWorldToScreenEx(hit.at,camera,width,height);
+        auto p=project(hit.at);
         float t=clockTime-hit.start;
         const char* text=TextFormat("%+d",hit.change);
         int x=int(p.x)-MeasureText(text,20)/2,y=int(p.y-16-t*57);
@@ -561,9 +627,20 @@ void bars() {
         DrawText(text,x,y,20,hit.change>0?rgb(0x78efab):rgb(0xffcd61));
     }
     for(auto& mark:scene.markers) {
-        if(mark.kind>=Loot) continue;
         auto it=std::find_if(scene.actors.begin(),scene.actors.end(),[&](const Actor& a){ return a.id==mark.id; });
         if(it==scene.actors.end() || it->pose==Fall) continue;
+        if(mark.kind>=Loot) {
+            nameplate(it->name,float(mark.x),mark.top-19.f,18,156,rgb(0xffda8c));
+            continue;
+        }
+        bool locked=mark.id==target && target;
+        nameplate(it->name,float(mark.x),mark.top-27.f,18,144,
+            rgb(locked || mark.kind==Citizen?0xffdc86:0xfaf3df));
+        if(locked) {
+            float x=float(mark.x),y=float(mark.top)-29;
+            DrawTriangle({x-6,y-8},{x,y},{x+6,y-8},rgb(0xffbd4a));
+            DrawRectangleLines(mark.x-24,mark.top-9,48,9,rgb(0xffca72));
+        }
         Color col=rgb(mark.kind==Beast?0xda5340:mark.kind==Citizen?0xf7cc72:0x42cca6);
         DrawRectangle(mark.x-22,mark.top-7,44,5,rgb(0x211a24));
         DrawRectangle(mark.x-21,mark.top-6,int(unit(it->health)*42),3,col);
@@ -571,6 +648,16 @@ void bars() {
 }
 } // namespace
 
+void ConfigureDisplay(int resolutionPercent,int hudPercent) {
+    renderScale=resolutionPercent;
+    hudScale=hudPercent;
+}
+Frame ConsumeFrame(int width,int height) {
+    if(!pendingFrame) return {};
+    pendingFrame=false;
+    if(width!=canvasWidth || height!=canvasHeight) return {};
+    return {output.texture.id,output.texture.width,output.texture.height,background.data()};
+}
 Scene& Current() { return scene; }
 void SetTick(unsigned tick,float fraction) {
     tickId=tick;
@@ -579,6 +666,7 @@ void SetTick(unsigned tick,float fraction) {
 bool Enabled() { return enabled; }
 void Toggle() { enabled=!enabled; Invalidate(); }
 void Invalidate() {
+    pendingFrame=false;
     ready=false;
     scene=Scene{};
     target=0;
@@ -587,6 +675,8 @@ void Invalidate() {
     releaseLayout();
     boundary.clear();
     facing.clear();
+    missiles.clear();
+    clearLabels();
     motion={};
     previousHP.clear(); hits.clear();
 }
@@ -595,6 +685,8 @@ void Shutdown() {
     if(output.id) UnloadRenderTexture(output);
     if(sunMap.id) UnloadRenderTexture(sunMap);
     sunMap={};
+    if(preview.id) UnloadRenderTexture(preview);
+    preview={}; background.clear();
     if(pavement.id) UnloadTexture(pavement);
     if(materials.id) UnloadTexture(materials);
     if(lighting.id) UnloadShader(lighting);
@@ -617,7 +709,7 @@ void Direction(int right,int forward,int& dx,int& dz) {
 }
 bool Ground(int screenX,int screenY,int& x,int& z) {
     if(!ready) return false;
-    auto ray=GetScreenToWorldRayEx({float(screenX),float(screenY)},camera,output.texture.width,output.texture.height);
+    auto ray=GetScreenToWorldRayEx({viewport.pixelX(screenX),viewport.pixelY(screenY)},camera,output.texture.width,output.texture.height);
     auto pos=[&](float t){return Vector3Add(ray.position,Vector3Scale(ray.direction,t));};
     for(float t=.1f;t<40;t+=.1f) {
         V p=pos(t);
@@ -655,20 +747,27 @@ const Actor* NearestInteraction() {
 }
 unsigned LockedTarget() { return target; }
 void SetTarget(unsigned id) { target=id; }
-unsigned CycleTarget() {
+unsigned CycleTarget(bool reverse) {
     std::vector<std::pair<float,unsigned>> list;
     for(auto& m:scene.markers) if(m.kind==Beast) {
         for(auto& a:scene.actors) if(a.id==m.id && a.pose!=Fall && a.health>0)
             list.emplace_back(distance2(a.x,a.z),a.id);
     }
     std::sort(list.begin(),list.end());
+    if(reverse) std::reverse(list.begin(),list.end());
     auto it=std::find_if(list.begin(),list.end(),[](const std::pair<float,unsigned>& v){return v.second==target;});
     if(it==list.end() || ++it==list.end()) it=list.begin();
     return target=it==list.end()?0:it->second;
 }
-bool Draw(unsigned short* dest,int pitchBytes,int width,int height) {
-    if(!enabled || !dest || width<=0 || height<=0 || pitchBytes<width*2 ||
+bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
+    pendingFrame=false;
+    if(!enabled || !dest || uiW<=0 || uiH<=0 || pitchBytes<uiW*2 ||
         scene.actors.empty() || scene.cells.size()!=size_t(scene.width)*scene.height || scene.cells.empty()) return false;
+    canvasWidth=uiW; canvasHeight=uiH;
+    int width=renderScale?GetScreenWidth()*renderScale/100:uiW;
+    int height=renderScale?GetScreenHeight()*renderScale/100:uiH;
+    if(width<1 || height<1) return false;
+    viewport=DisplayViewport::fit(width,height,uiW,uiH,hudScale);
     if(!materials.id) {
         lighting=LoadShaderFromMemory(vs,fs);
         materials=makeMaterials();
@@ -680,6 +779,7 @@ bool Draw(unsigned short* dest,int pitchBytes,int width,int height) {
     if(output.texture.width!=width || output.texture.height!=height) {
         if(output.id) UnloadRenderTexture(output);
         output=LoadRenderTexture(width,height);
+        if(output.id) SetTextureFilter(output.texture,TEXTURE_FILTER_BILINEAR);
     }
     if(!output.id || !pavement.id || !lighting.id) return false;
     loadKit();
@@ -759,22 +859,42 @@ bool Draw(unsigned short* dest,int pitchBytes,int width,int height) {
     rlActiveTextureSlot(slot);
     rlDisableTexture();
     rlActiveTextureSlot(0);
+    drawSpellFX();
     rlEnableBackfaceCulling();
     EndMode3D();
+    BeginMode2D({{viewport.x,viewport.y},{},0,viewport.scale});
     bars();
+    EndMode2D();
     EndTextureMode();
-    // Existing HUD, Chinese text, screen fades and cursor share one RGB565 DIB.
-    auto pixels=static_cast<Color*>(rlReadTexturePixels(output.texture.id,width,height,output.texture.format));
+    // Legacy panels blend directly into the 565 scene. Read just the central
+    // canvas and keep its untouched pixels for the final GPU composite.
+    Texture2D srcTexture=output.texture;
+    if(renderScale) {
+        if(preview.texture.width!=uiW || preview.texture.height!=uiH) {
+            if(preview.id) UnloadRenderTexture(preview);
+            preview=LoadRenderTexture(uiW,uiH);
+        }
+        if(!preview.id) return false;
+        BeginTextureMode(preview);
+        DrawTexturePro(output.texture,{viewport.x,viewport.y,uiW*viewport.scale,-uiH*viewport.scale},
+                       {0,0,float(uiW),float(uiH)},{},0,WHITE);
+        EndTextureMode();
+        srcTexture=preview.texture;
+        background.resize(size_t(uiW)*uiH);
+    }
+    auto pixels=static_cast<Color*>(rlReadTexturePixels(srcTexture.id,uiW,uiH,srcTexture.format));
     if(!pixels) return false;
-    for(int y=0;y<height;y++) {
+    for(int y=0;y<uiH;y++) {
         auto row=dest+y*(pitchBytes/2);
-        auto src=pixels+(height-1-y)*width;
-        for(int x=0;x<width;x++) {
+        auto src=pixels+(uiH-1-y)*uiW;
+        for(int x=0;x<uiW;x++) {
             Color c=src[x];
             row[x]=(c.r>>3)<<11 | (c.g>>2)<<5 | (c.b>>3);
         }
+        if(renderScale) std::copy_n(row,uiW,background.data()+uiW*y);
     }
     MemFree(pixels);
+    pendingFrame=renderScale!=0;
     // Optional local frame trace for movement tests. No names or account data.
     static FILE* trace=std::getenv("DK_WORLD_PROFILE")?
         std::fopen("../build/world-regression/walk.csv","w"):nullptr;
