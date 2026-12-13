@@ -6,6 +6,7 @@ uniform sampler2D winter;
 uniform sampler2D lodge;
 uniform sampler2D tracery;
 uniform sampler2D bower;
+uniform sampler2D detailSheet;
 uniform int region;
 const int MINE=1, GROTTO=2, GLACIER=3, TUNDRA=4, CRYPT=5, HALL=6, DRILL=7, CINDER=8, CATACOMB=9, ROOF=10, DAIS=11;
 uniform sampler2D escarpment;

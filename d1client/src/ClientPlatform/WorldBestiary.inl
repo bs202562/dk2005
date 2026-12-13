@@ -1,6 +1,6 @@
 // These are silhouettes, selected from Creature.inf's actual sprite field.
 // Keep sprite identity intact for animation, combat and selection.
-enum class Form { Other, Bones, Demon, Veil, Shambler, Sentinel, Ogre, Harpy };
+enum class Form { Other, Bones, Demon, Veil, Shambler, Sentinel, Ogre, Harpy, Idol, Stonekin, Gargoyle, Gorgon, Stalker, Oracle };
 Form creatureForm(const Actor& a) {
     if((a.kind!=Beast && a.kind!=Remains) || a.wolf || a.bat) return Form::Other;
     switch(a.sprite) {
@@ -11,6 +11,12 @@ Form creatureForm(const Actor& a) {
         case 9: case 47: case 71: case 88: case 89: return Form::Sentinel;
         case 41: case 42: case 62: case 64: case 68: case 69: return Form::Ogre;
         case 57: return Form::Harpy;
+        case 40: return Form::Idol;
+        case 60: return Form::Stalker;
+        case 103: return Form::Oracle;
+        case 107: return Form::Stonekin;
+        case 132: return Form::Gargoyle;
+        case 133: return Form::Gorgon;
         default: return Form::Other;
     }
 }
@@ -21,6 +27,12 @@ float actorScale(const Actor& a, Form form) {
         case Form::Demon: return 1.13f;
         case Form::Shambler: return 1.02f;
         case Form::Veil: return 1.03f;
+        case Form::Idol: return 1.06f;
+        case Form::Stonekin: return 1.25f;
+        case Form::Gargoyle: return 1.07f;
+        case Form::Gorgon: return 1.14f;
+        case Form::Stalker: return 1.11f;
+        case Form::Oracle: return 1.10f;
         case Form::Sentinel: return 1.14f;
         case Form::Ogre: return 1.27f;
         default: return .91f+.39f*rand01(a.style);
@@ -42,9 +54,20 @@ void hideColors(Form form,Color& skin,Color& plate,Color& cloth,Color& trim) {
             skin=rgb(0xa56842);plate=rgb(0x733a28);cloth=rgb(0x352631);trim=rgb(0x48261e);break;
         case Form::Harpy:
             skin=rgb(0x80729d);plate=rgb(0x4b375e);cloth=rgb(0x261430);trim=rgb(0xc64577);break;
+        case Form::Oracle:
+            skin=rgb(0xac8056);plate=rgb(0x9e703c);cloth=rgb(0x183d41);trim=rgb(0xb05a37);break;
+        case Form::Stonekin: case Form::Gargoyle:
+            skin=rgb(0x838279);plate=rgb(0x31404b);cloth=rgb(0x586779);break;
+        case Form::Idol:
+            skin=rgb(0xcdad88);plate=rgb(0xac7547);cloth=rgb(0x733c25);break;
+        case Form::Stalker:
+            skin=rgb(0x6597a0);plate=rgb(0x384163);cloth=rgb(0x211c30);break;
+        case Form::Gorgon:
+            skin=rgb(0x9dc988);plate=rgb(0x286551);cloth=rgb(0x293955);break;
         default:break;
     }
 }
+#include "WorldMenagerie.inl"
 // Remains are static props. Keep these cheaper than the full moving rig
 // because many of them can accumulate in a single sector of the map.
 void fallenBody(const VisualActor& a,V root) {
@@ -59,6 +82,7 @@ void fallenBody(const VisualActor& a,V root) {
     Color hide=rgb(0x342834),dark=rgb(0x231e28);
     shadow(root.x,root.z,.59f*scale,.46f*scale);
     place(root,angle,scale);
+    if(Menagerie::relic(form,skin,gear,cloth,side)) return;
     if(a.wolf || a.bat) {
         Color fur=rgb(a.wolf?0x545165:0x512b4a);
         shaft({-.32f,.114f,0},{.23f,.131f,0},.101f,.159f,fur,7);
@@ -115,7 +139,7 @@ void fallenBody(const VisualActor& a,V root) {
 // at distance. Socket inlays, teeth and embroidery are close-up details.
 bool creatureHead(Form form,Color skin,Color plate,Color cloth,bool nearView) {
     const Color deep=rgb(0x201723),ivory=rgb(0xe5d09c),brass=rgb(0xca8c42);
-    bool veil=form==Form::Veil,guard=form==Form::Sentinel;
+    bool veil=form==Form::Veil || form==Form::Oracle,guard=form==Form::Sentinel;
     bool ogre=form==Form::Ogre,dead=form==Form::Shambler,skull=form==Form::Bones;
     if(!veil && !guard && !skull && !dead && !ogre && form!=Form::Harpy) return false;
     if(veil) {

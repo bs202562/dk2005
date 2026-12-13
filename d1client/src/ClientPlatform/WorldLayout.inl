@@ -2,7 +2,7 @@
 // order and wall direction. Geometry and textures are shared by sprite ID.
 enum class Shape { Floor, Wall, Body, Oak, Autumn, Bare, FrostTree, Shrub,
     Reed, Boulder, Column, Fence, LampPost, FirePlug, Barrel, Box, Bench, Cactus, Ice, Sandbags, Abbey, EastWing, Statue, Stump, SandPile, BrickPier, Well, Lab, Cask, Outcrop, Vessel, Kiosk, Kerb, Cellar, Gallery, Sconce, Furniture,
-    Tyres, Salvage, Wreck, Notices, Cart, Pens, Rack, Pipes, GalleryPier, Stair, Joined };
+    Tyres, Salvage, Wreck, Notices, Cart, Pens, Rack, Pipes, GalleryPier, Stair, Tent, Joined };
 struct Swatch {
     unsigned id=0;
     int width=0,height=0,sx=0,sy=0,sw=0,sh=0;
@@ -165,6 +165,7 @@ Shape shapeOf(const MapObject& o,const Swatch& img) {
     case 1018:case 1019:case 380:case 423:return S::SandPile;
     case 328:return S::Bare;
     case 81:case 84:return S::Kiosk;
+    case 1201:case 1202:return S::Tent;
     case 3138:case 3139:case 3140:return S::Vessel;
     case 3060:case 3061:return S::Boulder;
     case 234: case 6401: case 6402: case 4980: return S::Bare;
@@ -318,6 +319,19 @@ void buildLayout() {
             start.w=right-left;
             start.z=z*.5f;
             start.depth=1.25f;
+            end.shape=Shape::Joined;
+            continue;
+        }
+        // The large ridge tents have two painter-order strips. Leave a
+        // partial group intact if the matching half is missing.
+        if((id==1203 || id==1205) && members.size()==2 &&
+           swatches[end.swatch].id==id+1 && fabsf(end.z-start.z)<7.f &&
+           fabsf(start.x+start.w*.5f-(end.x-end.w*.5f))<.08f) {
+            start.shape=Shape::Tent;
+            start.x=(left+right)*.5f;start.z=z*.5f;
+            start.w=right-left;start.depth=start.w*.67f;
+            start.h=std::min(maxH,start.w*.32f);
+            start.slope=0;
             end.shape=Shape::Joined;
             continue;
         }
@@ -485,6 +499,7 @@ void floorInlay(const Placement& p,const Swatch& s) {
 }
 #include "WorldLandmarks.inl"
 #include "WorldCourtyard.inl"
+#include "WorldCanvas.inl"
 void modelAt(const Placement& p,bool near) {
     unsigned seed=hash(p.key);
     float w=p.w,h=p.h;
@@ -532,6 +547,12 @@ void modelAt(const Placement& p,bool near) {
     case S::Kerb:kerb(p,swatches[p.swatch].id==5729?1:-1);break;
     case S::Cellar:dungeonPanel(p,swatches[p.swatch].id,near);break;
     case S::Vessel:jar(w,h,swatches[p.swatch].id);break;
+    case S::Tent: {
+        unsigned id=swatches[p.swatch].id;
+        place(root,id==1201 || id==1203?PI*.25f:-PI*.25f);
+        fieldTent(id,w,h,near && !depthPass);
+        break;
+    }
     case S::Kiosk:place(root,PI*.25f);callBox(w,h,swatches[p.swatch].id==81);break;
     case S::Outcrop: {
         unsigned id=swatches[p.swatch].id;
@@ -636,7 +657,7 @@ void modelAt(const Placement& p,bool near) {
             place(root,PI/4,h/3.23f);
             if(model(Lamp)) break;
         }
-        place(root,PI/4,h/1.96f);waysideLight();break;
+        place(root,PI/4,h/1.96f);waysideLight(near && !depthPass);break;
     case S::FirePlug:model(Hydrant);break;
     case S::Barrel: {
         unsigned id=swatches[p.swatch].id;

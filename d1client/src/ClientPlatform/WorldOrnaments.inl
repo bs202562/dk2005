@@ -12,6 +12,18 @@ void paintedSeal(V origin,V right,V down,bool portal) {
     }
 }
 
+enum class StreetPanel { Glass, Lantern, Notices, Hemp };
+void streetPanel(StreetPanel tile,V a,V b,V c,V d,Color dye=WHITE,
+                 float left=0,float right=1,float top=0,float bottom=1) {
+    if(depthPass || !avenue.id) {face(a,b,c,d,dye);return;}
+    auto emit=[&](V p,float u,float v) {
+        float s=(int(tile)%2)*.5f+.014f+.472f*u;
+        float t=(int(tile)/2)*.5f+.014f+.472f*v;
+        vert(space(p),{-27.f+s,t},dye);
+    };
+    emit(a,left,top);emit(b,right,top);emit(c,right,bottom);emit(d,left,bottom);
+}
+
 enum class Plant { Oak, Ivy, Flowers, Fern };
 // Bend a spray around a fixed axis in the model's local space. Only the
 // free ends flutter, keeping the attachments still even during camera turns.

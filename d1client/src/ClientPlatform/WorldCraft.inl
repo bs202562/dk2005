@@ -156,6 +156,13 @@ void posterColumn(float w,float h) {
             return {s*r*cosf(angle),h*y,s*r*sinf(angle)};
         };
         shaft(at(0,.857f,1.226f),at(0,1,.259f),.022f,.012f,gold,4);
+        if(!depthPass && avenue.id) {
+            float u=(i%2)*.5f;
+            streetPanel(StreetPanel::Notices,at(0,.764f,1.017f),at(1,.764f,1.017f),
+                at(1,.176f,1.017f),at(0,.176f,1.017f),WHITE,u,u+.5f);
+            if(i%3==0) shaft(at(0,.76f,1.026f),at(0,.18f,1.026f),.014f,.013f,metal,4);
+            continue;
+        }
         if(depthPass || i%2) continue;
         float y=.241f+.073f*(i%3);
         face(at(.09f,y,1.04f),at(.1f,y+.348f,1.04f),at(.92f,y+.339f,1.04f),at(.91f,y,1.04f),paper);
@@ -180,6 +187,26 @@ void callBox(float w,float h,bool scarlet) {
             box({0,h*t,r*i},{2*r,.041f,.056f},edge);
         }
         box({0,h*.87f,r*i},{1.69f*r,.078f,.038f},rgb(0xffd181),Lit);
+    }
+    if(!depthPass && avenue.id) for(int j=0;j<4;j++) {
+        auto side=[&](float x,float y,float d) {
+            switch(j) {
+                case 0: return V{x*r,y*h,d*r};
+                case 1: return V{d*r,y*h,-x*r};
+                case 2: return V{-x*r,y*h,-d*r};
+                default:return V{-d*r,y*h,x*r};
+            }
+        };
+        streetPanel(StreetPanel::Glass,side(-1,.82f,.983f),side(1,.82f,.983f),
+                    side(1,.22f,.983f),side(-1,.22f,.983f));
+        streetPanel(StreetPanel::Notices,side(-.89f,.208f,1.045f),side(.89f,.208f,1.045f),
+                    side(.89f,.049f,1.045f),side(-.89f,.049f,1.045f),WHITE,0,1,.13f*j,.55f+.13f*j);
+        for(float u:{-.91f,.91f})
+            shaft(side(u,.045f,1.05f),side(u,.868f,1.05f),.017f,.016f,rgb(0xc18b4a),5);
+        if(j==0) {
+            for(float t:{.368f,.501f}) shaft(side(.79f,t,1),side(.79f,t,1.22f),.032f,.027f,edge,6);
+            shaft(side(.79f,.368f,1.22f),side(.79f,.501f,1.22f),.022f,.022f,rgb(0xf1bf72),7);
+        }
     }
     box({0,h*.94f,0},{r*2.37f,h*.072f,r*2.37f},paint);
     Color brass=rgb(0xb8874d);

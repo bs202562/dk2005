@@ -92,17 +92,48 @@ void grassTuft(unsigned seed,float scale,bool flower) {
         shaft(bud,Vector3Add(bud,{0,.054f,0}),.026f,.071f,rgb(seed%2?0xffc44d:0xf4ead6),5);
     }
 }
-void waysideLight() {
-    Color iron=rgb(0x483437);
-    shaft({0,-.16f,0},{0,1.88f,0},.105f,.073f,rgb(0x885235),6,Wood);
-    shaft({0,.02f,0},{0,.36f,0},.19f,.13f,iron,6);
-    box({0,1.83f,0},{.91f,.094f,.106f},iron);
-    shaft({0,1.39f,0},{.325f,1.8f,0},.048f,.047f,iron,4);
+void waysideLight(bool detail) {
+    Color iron=rgb(0x263245),brass=rgb(0xca8a4c),rim=rgb(0x8e6744);
+    shaft({0,-.16f,0},{0,1.88f,0},.093f,.051f,iron,8,Iron);
+    shaft({0,.015f,0},{0,.359f,0},.181f,.105f,iron,8);
+    for(float t:{.021f,.107f,.354f,.467f,1.367f,1.679f,1.85f}) {
+        float r=t<.25f?.187f:t<.48f?.113f:.091f;
+        shaft({0,t,0},{0,t+.039f,0},r,r-.006f,brass,8);
+    }
+    shaft({0,1.889f,0},{0,2.036f,0},.066f,0,brass,7);
     for(int i:{-1,1}) {
         float x=i*.39f;
-        shaft({x,1.51f,0},{x,1.78f,0},.092f,.127f,rgb(0xffce70),6,Lit);
-        shaft({x,1.46f,0},{x,1.51f,0},.07f,.12f,iron,6);
-        shaft({x,1.78f,0},{x,1.94f,0},.18f,.019f,iron,6);
+        V peak{.197f*i,1.858f,0};
+        shaft({0,1.78f,0},peak,.041f,.032f,iron,6);
+        shaft(peak,{x,1.892f,0},.033f,.025f,iron,6);
+        shaft({0,1.382f,0},{.29f*i,1.867f,0},.026f,.018f,brass,5);
+        if(detail) {
+            V p{.21f*i,1.72f,0};
+            for(int j=1;j<=8;j++) {
+                float t=j*.125f,a=5.48f*t,r=.09f-.06f*t;
+                V q{i*(.12f+r*cosf(a)),1.72f+r*sinf(a),0};
+                shaft(p,q,.015f,.014f,brass,4);p=q;
+            }
+        }
+        shaft({x,1.403f,0},{x,1.518f,0},.014f,.114f,iron,6);
+        shaft({x,1.482f,0},{x,1.519f,0},.111f,.118f,rim,6);
+        shaft({x,1.774f,0},{x,1.906f,0},.164f,.034f,iron,6);
+        shaft({x,1.764f,0},{x,1.783f,0},.154f,.162f,brass,6);
+        shaft({x,1.898f,0},{x,1.974f,0},.046f,.004f,brass,6);
+        for(int j=0;j<6;j++) {
+            auto corner=[&](int index,float radius,float h) {
+                float a=tau*index/6;
+                return V{x+radius*cosf(a),h,radius*sinf(a)};
+            };
+            V a=corner(j,.138f,1.769f),b=corner(j+1,.138f,1.769f);
+            V d=corner(j,.107f,1.514f),c=corner(j+1,.107f,1.514f);
+            if(avenue.id) streetPanel(StreetPanel::Lantern,a,b,c,d);
+            else face(a,b,c,d,rgb(0xffce70),Lit);
+            if(detail) {
+                shaft(d,a,.012f,.011f,iron,4);
+                shaft(corner(j,.164f,1.779f),{x,1.921f,0},.011f,.008f,rim,4);
+            }
+        }
     }
 }
 

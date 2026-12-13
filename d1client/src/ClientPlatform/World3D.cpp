@@ -37,7 +37,7 @@ U project(V point) {
 bool depthPass=false, actorBatch=false, outlinePass=false;
 Shader lighting{};
 Texture2D materials{}, pavement{},heath{},canopy{},reliquary{},glimmer{},highlands{},escarpment{},winter{},lodge{};
-Texture2D tracery{},bower{};
+Texture2D tracery{},bower{},sigils{},avenue{};
 Texture2D paintSheet(const char* name) {
     const char* path=TextFormat("Data/World3D/%s.png",name);
     if(!FileExists(path)) path=TextFormat("../assets/World3D/%s.png",name);
@@ -177,7 +177,9 @@ void main() {
         if(art.a<.45) discard;
         art.rgb=clamp(art.rgb/art.a,0.,1.);
     }
-    bool plant=uv.x< -19.5;
+    bool street=uv.x< -25.;
+    bool crest=!street && uv.x< -22.;
+    bool plant=uv.x> -22. && uv.x< -19.5;
     vec4 spray=vec4(1.);
     if(plant) {
         spray=texture(bower,uv+vec2(21.,0.));
@@ -206,7 +208,7 @@ void main() {
     }
     // Animated silhouettes share the static projection. Only
     // ground and scenery receive this layer, so thin cloth cannot self-shadow.
-    if(movingShade>0. && (terrain || source || uv.x< -3.5)) {
+    if(movingShade>0. && (terrain || source || (uv.x< -3.5 && !crest))) {
         vec2 a=(pos.xz+pos.y*vec2(.74,-.48)-centre)/28.+.5;
         float range=max(abs(a.x-.5),abs(a.y-.5));
         if(range<.43) {
@@ -350,7 +352,27 @@ void main() {
         lit=tint.rgb*mix(vec3(.46,.59,.84),vec3(1.),daylight)*
             (.82+.33*key+.084*n.y)+vec3(.073,.068,.083)*rim;
     }
-    if(plant) {
+    if(street) {
+        vec2 p=uv+vec2(27.,0.);
+        vec3 art=texture(detailSheet,p).rgb;
+        if(p.y>.5) {
+            // Muted notices and dust on the woven fabric.
+            vec3 fleece=mix(art,vec3(dot(art,vec3(.3,.55,.15))),.38);
+            lit=(p.x>.5?fleece*vec3(1.26,1.51,1.72):art)*tint.rgb*(.14+light*.82);
+        } else if(p.x>.5) {
+            lit=art*(1.27-.35*daylight)+vec3(.17,.1,.022)*(1.-daylight);
+        } else {
+            float warm=smoothstep(.11,.52,art.r-art.b);
+            lit=art*(.21+.74*light+warm*(1.-daylight)*1.45)+rim*vec3(.08,.17,.23);
+        }
+    } else if(crest) {
+        vec3 woven=texture(detailSheet,uv+vec2(24.,0.)).rgb;
+        float raised=smoothstep(.31,.91,max(woven.r,max(woven.g,woven.b)));
+        vec3 halfDir=normalize(normalize(view)+vec3(-.47,.81,.31));
+        float glint=pow(max(0.,dot(n,halfDir)),14.)*raised;
+        vec3 fill=mix(vec3(.23,.26,.4),vec3(.45,.47,.53),daylight);
+        lit=woven*(fill+.72*light+raised*.1)+.18*glint*vec3(1.,.87,.67)+.06*rim;
+    } else if(plant) {
         vec3 pigment=spray.rgb;
         if(tint.g<.65) {
             // Keep the oak's yellow edge highlights on copper autumn crowns.
@@ -606,6 +628,7 @@ float clearWallTop(float angle,float range,float dt) {
 #include "WorldBestiary.inl"
 #include "WorldCostumes.inl"
 #include "WorldCryptDress.inl"
+#include "WorldFittings.inl"
 #include "WorldActors.inl"
 #include "WorldSpells.inl"
 
@@ -712,16 +735,33 @@ void drawActors() {
                                      std::max(7,int((right-left)*.5f)+1),depth});
             continue;
         }
-        float height=1.83f;
+        float height=1.83f,halfSpan=0;
         if(a.kind==Beast) {
             Form form=creatureForm(a);
             float top=form==Form::Veil?2.14f:form==Form::Sentinel?1.99f:form==Form::Shambler?1.61f:
                       form==Form::Ogre?2.02f:form==Form::Bones?1.72f:form==Form::Demon?1.975f:1.87f;
+            // Keep the head label and clickable body over the actual rig.
+            // Ignore flexible wing tips, the trailing tail and puppet strings.
+            switch(form) {
+                case Form::Stalker: top=1.19f;halfSpan=.55f;break;
+                case Form::Stonekin: top=1.72f;halfSpan=.61f;break;
+                case Form::Idol: top=1.81f;halfSpan=.42f;break;
+                case Form::Gorgon: top=2.01f;halfSpan=.46f;break;
+                case Form::Gargoyle: top=1.78f;halfSpan=.41f;break;
+                case Form::Oracle: top=2.13f;break;
+                default:break;
+            }
             height=actorScale(a,form)*top;
+            halfSpan*=actorScale(a,form);
         }
         root.y+=(a.wolf || a.bat?actorScale(a,Form::Other)*(a.wolf?1.18f:1.64f):height)+(a.flying?.5f:0);
         auto head=project(root);
         int w=std::max(7,int(foot.y-head.y)/4);
+        if(halfSpan>0) {
+            root.y-=height*.5f;
+            auto edge=project({root.x+halfSpan*forward.y,root.y,root.z-halfSpan*forward.x});
+            w=std::max(w,int(fabsf(edge.x-project(root).x)));
+        }
         // Perspective pushes the head further out than the feet near the
         // edge. Keep a partly visible actor selectable over the whole body.
         if(std::max(head.x,foot.x)<viewport.logicalX(0)-w ||
@@ -761,6 +801,11 @@ void drawSolids() {
     rlDisableTexture();
     rlActiveTextureSlot(0);
     if(!depthPass) {
+        // Layout was flushed above. The two detail atlases never overlap
+        // in this pass, so share one unit on cards with a 16-sampler limit.
+        rlActiveTextureSlot(2);
+        rlEnableTexture(sigils.id?sigils.id:reliquary.id);
+        rlActiveTextureSlot(0);
         rlSetTexture(materials.id);
         rlBegin(RL_QUADS);
         drawActors();
@@ -857,15 +902,15 @@ unsigned HeroMaskTexture() { return heroMask.texture.id; }
 bool SurfacesLoaded() {
     // A texture that loaded successfully can still be unused if a sampler
     // was optimized out of a broken shader. Check both in visual regression.
-    for(auto name:{"tracery","bower","winter","lodge","region","escarpment","silhouettes","heath","canopy","reliquary","contactMap","mountain","sparks[0]"})
+    for(auto name:{"detailSheet","tracery","bower","winter","lodge","region","escarpment","silhouettes","heath","canopy","reliquary","contactMap","mountain","sparks[0]"})
         if(GetShaderLocation(lighting,name)<0) return false;
     return heroMask.id && rawScene.depth.id && silhouetteShader.id!=rlGetShaderIdDefault() &&
            GetShaderLocation(edgeFilter,"heroMask")>=0 && GetShaderLocation(silhouetteShader,"sceneDepth")>=0 &&
-           tracery.id && bower.id && winter.id && lodge.id && escarpment.id && heath.id && canopy.id && reliquary.id && glimmer.id && highlands.id && contact.id && lighting.id!=rlGetShaderIdDefault() &&
+           avenue.id && sigils.id && tracery.id && bower.id && winter.id && lodge.id && escarpment.id && heath.id && canopy.id && reliquary.id && glimmer.id && highlands.id && contact.id && lighting.id!=rlGetShaderIdDefault() &&
            edgeFilter.id!=rlGetShaderIdDefault();
 }
 bool GarmentLoaded(Kind race) {
-    return race>=Slayer && race<=Ousters && !garments[int(race)].facets.empty();
+    return race>=Slayer && race<=Ousters && garments[int(race)].paintedFaces>0;
 }
 Scene& Current() { return scene; }
 void SetTick(unsigned tick,float fraction) {
@@ -912,6 +957,10 @@ void Shutdown() {
     if(lodge.id) UnloadTexture(lodge);
     if(tracery.id) UnloadTexture(tracery);
     if(bower.id) UnloadTexture(bower);
+    if(sigils.id) UnloadTexture(sigils);
+    sigils={};
+    if(avenue.id) UnloadTexture(avenue);
+    avenue={};
     tracery={}; bower={};
     winter={}; lodge={};
     if(heath.id) UnloadTexture(heath);
@@ -1010,6 +1059,8 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
         lodge=paintSheet("lodge");
         tracery=paintSheet("tracery");
         bower=paintSheet("bower");
+        sigils=paintSheet("sigils");
+        avenue=paintSheet("avenue");
         heath=paintSheet("heath");
         canopy=paintSheet("canopy");
         reliquary=paintSheet("reliquary");
@@ -1100,6 +1151,7 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
         rlActiveTextureSlot(0);
         SetShaderValue(lighting,GetShaderLocation(lighting,name),&unit,SHADER_UNIFORM_INT);
     };
+    bind(2,"detailSheet",avenue.id?avenue:reliquary);
     bind(3,"tracery",tracery.id?tracery:heath);
     bind(4,"bower",bower.id?bower:canopy);
     bind(14,"winter",winter.id?winter:heath);
@@ -1166,7 +1218,7 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     drawGround();
     drawSolids();
     EndShaderMode();
-    for(int u:{slot,3,4,7,8,9,10,11,12,13,14,15}) {
+    for(int u:{slot,2,3,4,7,8,9,10,11,12,13,14,15}) {
         rlActiveTextureSlot(u);
         rlDisableTexture();
     }

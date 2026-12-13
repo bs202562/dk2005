@@ -33,11 +33,18 @@ def weights(p):
     t=min(1,max(0,(p[1]-.05)/.32))
     return [1-t,t]
 
-def face(v,col):
+# UV (0,0) is reserved for plain dye. The atlas split follows the actual
+# source image. Keep a gutter for distant mip levels.
+def sigil(u,v):
+    top,bottom=((.018,.464) if race<2 else (.496,.982))
+    return (.5*(race%2)+.015+.47*u,top+(bottom-top)*v)
+
+def face(v,col,uv=None):
     i=len(points)
     faces.append(tuple(range(i,i+len(v))))
     points.extend(map(blender,v))
     colors.append(col)
+    texcoords.extend(uv if uv else [(0.,0.)]*len(v))
     keys={"cape":("Spine","Mantle","Hem"),"Left":("Spine","Left"),"Right":("Spine","Right")}.get(part,("Belt","Spine"))
     for p in v:
         influence.append(dict(zip(keys,weights(p))))
@@ -92,35 +99,75 @@ def stitch(path,width,col,offset=.015):
             face([pt(j,-1),pt(j,1),pt(j+1,1),pt(j+1,-1)],col)
 
 def crest():
+    # Laid over the folded fabric only at the edges. The central motif is
+    # painted directly on the skinned surface so it never floats or clips.
     for i in (-1,1):
-        stitch([(i*.91,.02),(i*.91,.947),(i*.68,.89),(i*.43,.945),(0,.89)],.02,edge)
-        if race==0:
-            # Two laurel branches and a long sunburst.
-            stitch([(0,.779),(i*.46,.67),(i*.74,.415)],.03,edge)
-            for j in range(4):
-                x=.22+.131*j
-                t=.716-j*.064
-                stitch([(i*x,t),(i*(x-.025),t-.077)],.047,edge)
-            for j in range(3):
-                stitch([(i*.34,.31+j*.083),(i*.72,.245+j*.081)],.04,lit)
-        elif race==1:
-            stitch([(0,.524),(i*.42,.383),(i*.66,.446),(i*.17,.642),(0,.824)],.039,edge)
-            stitch([(i*.75,.51),(i*.47,.68),(i*.63,.842)],.054,shadow)
-            stitch([(i*.76,.55),(i*.54,.68),(i*.637,.786)],.031,lit,.023)
-            stitch([(0,.49),(i*.168,.586),(0,.721)],.06,gem,.027)
-        else:
-            for j in range(3):
-                t=.425+j*.131
-                stitch([(0,t+.18),(i*.28,t),(i*.67,t-.079),(i*.34,t+.092),(0,t+.18)],.033,edge)
-            stitch([(0,.521),(i*.15,.627),(0,.79)],.045,gem,.024)
+        stitch([(i*.92,.03),(i*.92,.926),(i*.71,.875),(i*.54,.944),(0,.898)],.021,edge)
+        stitch([(i*.78,.10),(i*.78,.78),(i*.61,.829),(0,.856)],.011,lit)
+        for j in range(5):
+            t=.16+j*.142
+            stitch([(i*.84,t),(i*.875,t+.024),(i*.84,t+.053),(i*.805,t+.024),(i*.84,t)],.014,edge)
+        stitch([(i*.61,.852),(i*.34,.882),(0,.863)],.018,edge)
+    # Narrow fluted tips move with the bottom of the cloak.
+    for i in (-1,0,1):
+        p=Vector(cape(.68*i,.985,.01))
+        q=p+Vector((.018*i,-.044,-.007))
+        tube(p,q,.023,.013,edge,6)
+        tube(q,q+Vector((.009*i,-.052,0)),.018,0,gem,5)
+
+def gorget():
+    # Convex chest plate. The rim follows the same curved rows as the
+    # enameled front, and narrows to a different point for each faction.
+    def relief(x,t):
+        w=(.178,.16,.151)[race]*(1-(.40,.61,.45)[race]*t**3)
+        y=.437-.253*t+abs(x)**2*(.018+.061*t)
+        z=.28-.064*x*x-.043*t+.014*cos(pi*t)
+        return (x*w,y,z)
+    for j in range(4):
+        for k in range(6):
+            corners=[(k/6,j/4),(k/6,(j+1)/4),((k+1)/6,(j+1)/4),((k+1)/6,j/4)]
+            face([relief(u*2-1,v) for u,v in corners],base,[sigil(u,v) for u,v in corners])
+    for sign in (-1,1):
+        pts=[relief(sign*u/3,0) for u in range(4)]+[relief(sign,t/4) for t in range(1,5)]+[relief(sign*u/3,1) for u in (2,1,0)]
+        for a,b in zip(pts,pts[1:]):
+            tube(a,b,.013,.013,edge,5)
+            face([a,b,(b[0]*.9,b[1],.142),(a[0]*.9,a[1],.142)],metal)
+        # Scalloped side panels continue the relief down to the sash.
+        for j in range(3):
+            x=(.163+.017*j)*sign
+            y=.19-j*.061
+            a=(x*.43,y+.036,.185)
+            b=(x,y+.041,.13)
+            c=(x+sign*(.039 if race==2 else .018),y-.023,.148)
+            d=(x*.5,y-.039,.189)
+            face([a,b,c,d],base if j%2 else metal)
+            tube(d,c,.012,.009,edge,4)
+    tube((0,.186,.22),(0,.128,.214),.037,.011,gem,6)
+
+def fauld(i):
+    # Side curtains have different lengths, borders and silhouettes. The
+    # front stays open for the forward knee on the long stride.
+    count=(2,3,4)[race]
+    for j in range(count):
+        x=(.151+.061*j)*i
+        h=(.219,.384,.287)[race]*(1-.16*j)
+        a=(x-.06*i,.017,.163-.027*j)
+        b=(x+.044*i,.029,.113-.048*j)
+        mid=(x+.044*i,-.096,.198-.051*j)
+        tip=(x+i*(.041 if race==0 else .088+.017*j),-h,.216-.064*j)
+        low=(x-.038*i,-h*(.86 if race==0 else .48),.216-.033*j)
+        face([a,b,mid],lit if race==2 else metal)
+        face([a,mid,tip,low],base if race!=1 else shadow)
+        face([mid,b,tip],metal if race!=2 else lit)
+        tube(low,tip,.012,.009,edge,5)
+        tube(b,tip,.013,.007,edge,5)
+        if race!=0:
+            tube(mid,tip,.01,.002,gem if race==2 else lit,4)
     if race==0:
-        for j in range(12):
-            a=j*pi/6
-            x,t=sin(a),cos(a)
-            q=1 if j%3==0 else .76
-            stitch([(.279*x,.461+.092*t),(.553*q*x,.461+.213*q*t)],.038,edge,.02)
-        for radius,width,col,offset in [(.286,.049,edge,.026),(.174,.087,gem,.032)]:
-            stitch([(radius*sin(j*pi/8),.461+radius*cos(j*pi/8)/3) for j in range(17)],width,col,offset)
+        # Side strapping and small gilded buckle.
+        for j in range(2):
+            tube((.139*i,-.03-.065*j,.205),(.249*i,-.032-.058*j,.139),.013,.012,edge,5)
+        tube((.191*i,-.087,.17),(.191*i,-.087,.202),.029,.026,edge,6)
 
 def pinion(i,j):
     # Curved enameled lames on the two shoulder guards, front and back.
@@ -169,6 +216,10 @@ def export(name):
     bpy.ops.object.mode_set(mode='OBJECT')
     mesh=bpy.data.meshes.new(name)
     mesh.from_pydata(points,[],faces)
+    atlas=mesh.uv_layers.new(name="Insignia")
+    for loop in mesh.loops:
+        u,v=texcoords[loop.vertex_index]
+        atlas.data[loop.index].uv=(u,1-v)
     mesh.update()
     obj=bpy.data.objects.new(name,mesh)
     bpy.context.collection.objects.link(obj)
@@ -196,7 +247,7 @@ for race,(name,base,shadow,lit,metal,edge,gem,length) in enumerate([
     ("iris",0x11716d,0x123448,0x43bab0,0x225464,0xe7b555,0x97ffde,.84)
 ]):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    points=[];faces=[];colors=[];influence=[]
+    points=[];faces=[];colors=[];influence=[];texcoords=[]
     part="body"
     shell([(-.08,.21,.16,metal),(.03,.188,.146,shadow),(.19,.184,.135,base),
         (.343,.276,.183,metal),(.449,.257,.15,metal),(.505,.125,.11,edge)])
@@ -260,21 +311,10 @@ for race,(name,base,shadow,lit,metal,edge,gem,length) in enumerate([
             tube(d,c,.009,.006,edge,4)
         tube((.218*i,.426,.117),(0,.269,.195),.018,.014,edge)
         tube((.179*i,.326,.134),(0,.226,.182),.012,.012,edge)
-        # Lapped tassets over the hip seams.
-        for j in range(3):
-            h=.024-.071*j
-            u=i*(.172+.021*j)
-            a=(u-.078*i,h,.157)
-            b=(u+.042*i,h,.078)
-            tip=(u+.043*i,h-.13,.174)
-            c=(u-.081*i,h-.091,.197)
-            face([a,b,tip,c],base if race!=1 else metal)
-            tube(c,tip,.011,.012,edge,5)
-            tube(b,tip,.014,.006,edge,4)
+        fauld(i)
         tube((i*.167,.011,0),(i*.234,-.214,.027),.099,.079,metal,7)
         tube((i*.229,-.182,.024),(i*.238,-.211,.026),.085,.087,edge,7)
-    tube((0,.36,.17),(0,.36,.244),.083,.068,edge,6)
-    tube((0,.36,.244),(0,.36,.286),.058,0,gem,6)
+    gorget()
     tube((0,-.006,.155),(0,-.006,.202),.058,.046,edge,6)
     part="cape"
     for j in range(16):
@@ -285,7 +325,14 @@ for race,(name,base,shadow,lit,metal,edge,gem,length) in enumerate([
             elif k in (1,14):color=lit
             elif k in (4,11):color=shadow
             if j==15:color=edge
-            face([cape(u,t),cape(u+.125,t),cape(u+.125,t+.0625),cape(u,t+.0625)],color)
+            # Map from a regular unposed parameter grid. Keep UV seams on
+            # the existing hem rows so an ordinary dye never interpolates
+            # into a painted panel on a neighbouring triangle.
+            uv=None
+            start,stop=((3,13),(5,14),(4,14))[race]
+            if 2<=k<14 and start<=j<stop:
+                uv=[sigil((k+dx-2)/12,(j+dy-start)/(stop-start)) for dx,dy in [(0,0),(1,0),(1,1),(0,1)]]
+            face([cape(u,t),cape(u+.125,t),cape(u+.125,t+.0625),cape(u,t+.0625)],color,uv)
     crest()
     if race:
         for i in [-1,1]:

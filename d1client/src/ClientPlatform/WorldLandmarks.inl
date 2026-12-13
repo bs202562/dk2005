@@ -197,10 +197,15 @@ void sandbags(const Placement& p) {
     float h=p.h/courses;
     for(int j=0;j<courses;j++) {
         float y=(j+.43f)*h;
-        for(int i=0;i<2;i++) {
-            float x=length*(i-.5f)*.5f;
+        // A slice spans one long sack. Preserve the original seams instead
+        // of dividing each slice into two vertical stacks of octagons.
+        int count=length>1.63f?2:1;
+        for(int i=0;i<count;i++) {
+            float x=length*((i+.5f)/count-.5f)+.037f*sinf(3*j+p.key*.51f);
             Color hemp=rgb((j+i)%2?0xb09064:0xbca372);
-            float dx=length*.244f;
+            const bool woven=avenue.id && !depthPass && distance2(p.x,p.z)<sq(14);
+            if(woven) hemp=rgb((j+i)%2?0xd6c7c1:0xfbe9d0);
+            float dx=length*.499f/count;
             auto point=[&](int k,float vertical,float radius) {
                 float a=tau*k/8+PI/8;
                 float u=cosf(a),v=sinf(a);
@@ -210,6 +215,25 @@ void sandbags(const Placement& p) {
             for(int k=0;k<8;++k) {
                 int e=(k+1)%8;
                 Color hem=shade(hemp,.86f+rand01(k+p.key)*.09f);
+                if(woven) {
+                    float u=(k%4)*.25f;
+                    V a=point(k,.45f,.86f),b=point(e,.45f,.86f);
+                    V d=point(k,0,1),c=point(e,0,1);
+                    streetPanel(StreetPanel::Hemp,a,b,c,d,hem,u,u+.25f,0,.49f);
+                    streetPanel(StreetPanel::Hemp,d,c,point(e,-.49f,.85f),point(k,-.49f,.85f),shade(hem,.77f),u,u+.25f,.49f,1);
+                    if(j==courses-1) {
+                        V peak{x,y+.52f*h,0};
+                        // Project the whole lid in one plane. A different
+                        // UV at the shared centre of each fan triangle makes
+                        // the weave appear to spiral towards the middle.
+                        auto lid=[&](V p) {
+                            vert(space(p),{-27.f+.75f+.21f*(p.x-x)/dx,.75f+p.z*.69f},hemp);
+                        };
+                        lid(a);lid(b);lid(peak);lid(peak);
+                    }
+                    if(k%4==1 && distance2(p.x,p.z)<sq(7)) shaft(d,c,.007f,.007f,rgb(0x684426),4);
+                    continue;
+                }
                 face(point(k,-.49f,.85f),point(e,-.49f,.85f),point(e,0,1),point(k,0,1),shade(hem,.77f));
                 face(point(k,0,1),point(e,0,1),point(e,.45f,.85f),point(k,.45f,.85f),hem);
                 V peak{x,y+.54f*h,0};

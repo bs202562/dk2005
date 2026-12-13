@@ -1,17 +1,42 @@
-﻿param([string]$Directory = "$PSScriptRoot/../../build/world-regression")
+﻿param([string]$Directory = "$PSScriptRoot/../../build/world-regression",
+      [string]$PreviousPrefix = 'prior-7edd3f5')
 $ErrorActionPreference = 'Stop'
 $dir = (Resolve-Path -LiteralPath $Directory).Path
 $program = Join-Path $dir 'Release/world-test.exe'
 $pass = Join-Path $dir 'painted'
 Push-Location "$PSScriptRoot/../../bin"
 try {
-    foreach ($mode in '--route','--art','--display','--districts','--occlusion','--patrol','--corridor','--court') {
+    foreach ($mode in '--route','--art','--display','--districts','--occlusion','--patrol','--corridor','--court','--bestiary') {
         & $program $mode $pass
         if ($LASTEXITCODE) { throw "Render failed for $mode" }
     }
 } finally { Pop-Location }
 
 $groups = [ordered]@{
+    '怪物造型与动作' = [ordered]@{
+        'sentries'='傀儡、岩石怪与变异萨满 · 行进'
+        'brood'='异形、梅杜莎与石像怪 · 行进'
+        'effigy'='傀儡 · 牵线与木关节'
+        'granite'='岩石怪 · 关节与石芯'
+        'granite-swing'='岩石怪 · 挥臂'
+        'gargoyle'='石像怪 · 悬停'
+        'gargoyle-side'='石像怪 · 翼膜侧面'
+        'medusa'='梅杜莎 · 蛇发与尾环'
+        'medusa-side'='梅杜莎 · 施法'
+        'carapace'='异形 · 甲壳'
+        'carapace-side'='异形 · 扑击'
+        'marshal'='混乱骑士 · 胸前纹章'
+        'oracle'='变异萨满 · 施法'
+        'shambler'='僵尸 · 前倾姿势'
+    }
+    '埃斯洛尼安街景' = [ordered]@{
+        'encampment'='城门 · 沙袋与小帐篷'
+        'canopy'='营地 · 拼接篷布'
+        'market'='营地 · 敞篷'
+        'boulevard'='日间路灯与街角'
+        'gaslight'='同一街角 · 夜色'
+        'kiosks'='电话亭 · 蓝玻璃与招贴'
+    }
     '林宝城与三族场景' = [ordered]@{
         'belfry'='林宝城 · 钟楼与玫瑰窗'
         'vespers'='林宝城 · 夜色与灯光'
@@ -162,6 +187,9 @@ $out = foreach ($group in $groups.GetEnumerator()) {
         $image = "painted-$id.png"
         if (!(Test-Path -LiteralPath (Join-Path $dir $image))) { throw "Missing $image" }
         $old = if (Test-Path -LiteralPath (Join-Path $dir "prior-court-$id.png")) { "prior-court-$id.png" } elseif (Test-Path -LiteralPath (Join-Path $dir "before-patrol-$id.png")) { "before-patrol-$id.png" } elseif (Test-Path -LiteralPath (Join-Path $dir "baseline-$id.png")) { "baseline-$id.png" } elseif ($id.EndsWith('-armor')) { "current-$id.png" } else { "afterArt-$id.png" }
+        if ($PreviousPrefix -and (Test-Path -LiteralPath (Join-Path $dir "$PreviousPrefix-$id.png"))) {
+            $old = "$PreviousPrefix-$id.png"
+        }
         $previous = Test-Path -LiteralPath (Join-Path $dir $old)
         "<article id='$id'><h3>$($entry.Value)</h3><div>"
         if ($previous) { "<a href='$old'><img loading='lazy' alt='$($entry.Value)' src='$old'><b>上一轮</b></a>" }

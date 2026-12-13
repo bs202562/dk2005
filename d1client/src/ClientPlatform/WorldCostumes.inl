@@ -68,7 +68,7 @@ void shroud(float hips,float neck,float lean,float cycle,Color cloth,Color trim)
 }
 void boneMantle(const Actor& a,Form form,float hips,float neck,float lean,float cycle,Color hide) {
     Color bone=rgb(0xc9b492),stain=rgb(0x755b47);
-    if(form==Form::Veil && !a.flying) return;
+    if((form==Form::Veil || form==Form::Oracle) && !a.flying) return;
     if(form==Form::Bones || form==Form::Shambler) {
         // Threadbare vestments below the ribs. Stable cuts and dyes keep
         // different members of the same encounter readable while running.

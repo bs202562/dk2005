@@ -404,7 +404,13 @@ bool districts(const std::string& prefix,bool court=false) {
         {"bathory_dungeon_b1f","vigil-night",1,99,49,-25,-36,0,0},
         {"bathory_dungeon_b1f","arcade",1,114,71,-5,-37,0},
         {"asylion_dungeon","priory",0,113,105,207,-24,0},
-        {"LostTower_2F","cloister",0,95,100,-90,-14,0}
+        {"LostTower_2F","cloister",0,95,100,-90,-14,0},
+        {"eslania_NW","boulevard",0,101,164,0,-76,-1},
+        {"eslania_NW","gaslight",0,101,164,0,-76,-1,21},
+        {"eslania_NW","kiosks",0,101,164,392,-45,1},
+        {"eslania_NW","encampment",0,128,200,108,0,1},
+        {"eslania_NW","canopy",0,88,148,141,-52,-4},
+        {"eslania_NW","market",0,208,96,62,-44,-2}
     };
     const View views[]={
         {"guild_cleric_4f","flight",0,12,9,58,-38},
@@ -479,6 +485,79 @@ bool districts(const std::string& prefix,bool court=false) {
         UnloadImage(capture);
         if(!ok) return false;
         std::printf("%s (%d,%d) %s\n",v.map,int(a.x),int(a.z),v.label);
+    }
+    return true;
+}
+// A fixed camera and real Creature.inf sprite numbers make it possible to
+// compare old and new silhouettes independently of labels or HUD scaling.
+bool bestiary(const std::string& prefix) {
+    ConfigureDisplay(100,100);
+    SetWindowSize(1280,720);
+    if(!zone("Data/Map/eslania_NW.map",0)) return false;
+    auto& s=Current();
+    s.hour=13;
+    auto& a=s.actors.front();
+    a.x=101;a.z=164;a.direction=3;
+    Zoom(4);Orbit(0,-49);
+    for(int j=0;j<36;++j) {
+        if(!Draw(frame.data(),stride*2,width,height)) return false;
+        ConsumeFrame(width,height);
+    }
+    struct View { int sprite; const char* name; int direction; Pose pose; bool flying=false; };
+    const View views[]={
+        {40,"effigy",3,Rest},{107,"granite",3,Rest},{107,"granite-swing",4,Slash},
+        {132,"gargoyle",3,Rest,true},{132,"gargoyle-side",4,Rest,true},
+        {133,"medusa",3,Rest},{133,"medusa-side",4,Cast},
+        {60,"carapace",3,Rest},{60,"carapace-side",4,Slash},
+        {71,"marshal",3,Rest},{103,"oracle",3,Cast},{8,"shambler",3,Rest}
+    };
+    for(const auto& v:views) {
+        a.kind=Beast;a.sprite=v.sprite;a.style=v.sprite;a.id++;
+        a.direction=v.direction;a.pose=v.pose;a.progress=.55f;a.flying=v.flying;
+        if(!Draw(frame.data(),stride*2,width,height) || !SurfacesLoaded()) return false;
+        auto f=ConsumeFrame(width,height);
+        if(!f.texture) return false;
+        Image image=LoadImageFromTexture({f.texture,f.width,f.height,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8});
+        if(!image.data) return false;
+        ImageFlipVertical(&image);
+        bool ok=prefix.empty() || ExportImage(image,(prefix+"-"+v.name+".png").c_str());
+        if(prefix.empty()) {
+            // In the test the selected monster occupies the local slot.
+            // Inspect only the model mask so the sky, street and floor
+            // cannot satisfy a material check on their own.
+            Image mask=LoadImageFromTexture({HeroMaskTexture(),f.width,f.height,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8});
+            if(!mask.data) {UnloadImage(image);return false;}
+            ImageFlipVertical(&mask);
+            int area=0,amber=0,cyan=0,jade=0,lime=0;
+            int left=f.width,right=0,top=f.height,bottom=0;
+            for(int y=0;y<f.height;++y) for(int x=0;x<f.width;++x) {
+                if(GetImageColor(mask,x,y).r<128) continue;
+                auto c=GetImageColor(image,x,y);
+                ++area;
+                left=std::min(left,x);right=std::max(right,x);
+                top=std::min(top,y);bottom=std::max(bottom,y);
+                amber+=c.r>146 && c.g>53 && c.r>1.55*c.b;
+                cyan+=c.g>164 && c.b>164 && c.g>1.45*c.r;
+                jade+=c.g>80 && c.g>1.5*c.r && c.g>1.1*c.b;
+                lime+=c.g>145 && c.g>c.r && c.g>1.65*c.b;
+            }
+            UnloadImage(mask);
+            std::printf("%s area=%d extent=%dx%d top=%d amber=%d cyan=%d jade=%d lime=%d\n",
+                v.name,area,right-left,bottom-top,top,amber,cyan,jade,lime);
+            ok=area>4500 && top>4 && right<f.width-4 && bottom<f.height-4 && left>4;
+            if(v.direction==3 && v.pose==Rest) {
+                if(v.sprite==40) ok&=amber>800;
+                if(v.sprite==107) ok&=cyan>90;
+                if(v.sprite==132) ok&=right-left>235;
+                if(v.sprite==133) ok&=jade>900;
+                if(v.sprite==60) ok&=lime>32 && bottom-top<280;
+            }
+            // The antennae reach above the head in front view. Use the
+            // side view for the silhouette ratio of the trailing tail.
+            if(v.sprite==60 && v.direction==4) ok&=right-left>bottom-top;
+        }
+        UnloadImage(image);
+        if(!ok) return false;
     }
     return true;
 }
@@ -802,12 +881,13 @@ bool patrol(const std::string& prefix,bool film) {
         video.open(prefix+"-patrol.rgba",std::ios::binary);
         if(!video) return false;
     }
-    for(int take=0;take<3;++take) {
-        if(!zone(take==1?"Data/Map/Ousters_village.map":take?"Data/Map/bathory_dungeon_b1f.map":
-                 "Data/Map/eslania_NW.map",take==1?2:take?1:0)) return false;
+    for(int take=0;take<5;++take) {
+        const int map=take==3?0:take==4?1:take;
+        if(!zone(map==1?"Data/Map/Ousters_village.map":map?"Data/Map/bathory_dungeon_b1f.map":
+                 "Data/Map/eslania_NW.map",map==1?2:map?1:0)) return false;
         auto& s=Current();
         auto& a=s.actors[0];
-        float x=take==1?26:(take==2?101:102),z=take==1?76:(take==2?59:163);
+        float x=map==1?26:(map==2?101:102),z=map==1?76:(map==2?59:163);
         a.x=x;a.z=z;a.direction=7;
         s.hour=take==2?0:13;
         int count=take==1?2:3;
@@ -817,6 +897,11 @@ bool patrol(const std::string& prefix,bool film) {
             b.sprite=b.style=take==1?(i?19:59):sprites[i];
             b.wolf=take==1 && !i;b.bat=take==1 && i;
             if(take==1) {b.direction=i?1:5; b.flying=i!=0;}
+            if(take>=3) {
+                const unsigned extra[]={40,107,103,60,133,132};
+                b.style=b.sprite=extra[(take-3)*3+i];
+                b.flying=b.sprite==132;
+            }
             b.moveRatio=2;
             s.actors.push_back(b);
         }
@@ -831,6 +916,7 @@ bool patrol(const std::string& prefix,bool film) {
             for(int i=0;i<count;i++) {
                 auto& b=s.actors[i+1];
                 float lateral=i==0?-2.85f:i==1?-1.39f:1.81f;
+                if(take>=3) lateral=i==0?-3.04f:i==1?-1.29f:1.72f;
                 int step=std::min(17,std::max(0,(int(tick)+1-i*2)/2));
                 float d=-2.87f+step/6.f;
                 if(take==1) {
@@ -850,7 +936,8 @@ bool patrol(const std::string& prefix,bool film) {
                 if(!shot.data) return false;
                 ImageFlipVertical(&shot);
                 bool ok=true;
-                if(j==67) ok=ExportImage(shot,(prefix+(take==1?"-wild":take?"-dungeon":"-muster")+".png").c_str());
+                const char* names[]={"-muster","-wild","-dungeon","-sentries","-brood"};
+                if(j==67) ok=ExportImage(shot,(prefix+names[take]+".png").c_str());
                 if(film) video.write(static_cast<const char*>(shot.data),size_t(f.width)*f.height*4);
                 UnloadImage(shot);
                 if(!ok || (film && !video)) return false;
@@ -1007,11 +1094,11 @@ bool interactions() {
     // Include the daylight silhouette pass, which must not move actors,
     // add extra hit boxes, or consume the current selection.
     s.hour=13;
-    for(unsigned sprite:{5u,6u,7u,8u,9u,57u,62u,106u}) {
+    for(unsigned sprite:{5u,6u,7u,8u,9u,40u,57u,60u,62u,71u,103u,106u,107u,132u,133u}) {
         auto& m=s.actors[1];
-        m.sprite=sprite; m.flying=sprite==57;
+        m.sprite=sprite; m.flying=sprite==57 || sprite==132;
         SetTarget(m.id);
-        for(Pose pose:{Run,Slash,Stagger}) {
+        for(Pose pose:{Run,Slash,Cast,Stagger}) {
             m.pose=pose;m.progress=.48f;
             if(!Draw(frame.data(),stride*2,width,height) || s.markers.size()!=1 || LockedTarget()!=m.id) return false;
             const auto& mark=s.markers.front();
@@ -1040,11 +1127,11 @@ bool interactions() {
     }
     if(!NearestInteraction() || NearestInteraction()->id!=5) return false;
     s.actors.back().kind=Remains;
-    const unsigned corpses[]={5,6,7,8,9,59,19,41};
-    for(int d=0;d<8;++d) {
+    const unsigned corpses[]={5,6,7,8,9,59,19,41,40,60,71,103,107,132,133};
+    for(auto sprite:corpses) for(int d=0;d<8;++d) {
         Actor& body=s.actors.back();
         body.direction=d;
-        body.sprite=corpses[d];
+        body.sprite=sprite;
         body.wolf=body.sprite==59;
         body.bat=body.sprite==19;
         if(!Draw(frame.data(),stride*2,width,height) || s.markers.size()!=1) return false;
@@ -1052,7 +1139,7 @@ bool interactions() {
         auto hit=Pick(m.x,(m.top+m.bottom)/2);
         if(!hit || hit->id!=body.id || hit->kind!=Remains || !NearestInteraction()) return false;
     }
-    std::printf("remains directions=8 picking=pass\n");
+    std::printf("remains sprites=%d directions=8 picking=pass\n",int(std::size(corpses)));
     s.actors.back()=drop;
     s.actors.back().kind=Remains;
     s.actors.back().emptyCorpse=true;
@@ -1102,6 +1189,11 @@ int main(int argc,char** argv) {
     if((argc==3 && !std::strcmp(argv[1],"--districts")) || (argc>=2 && !std::strcmp(argv[1],"--court"))) {
         bool ok=districts(argc==3?argv[2]:"",!std::strcmp(argv[1],"--court"));Shutdown();CloseWindow();
         return ok?0:7;
+    }
+    if(argc>=2 && !std::strcmp(argv[1],"--bestiary")) {
+        bool ok=bestiary(argc==3?argv[2]:"");
+        Shutdown();CloseWindow();
+        return ok?0:13;
     }
     if(argc==3 && std::strcmp(argv[1],"--art")==0) {
         bool ok=artCheck(argv[2]);Shutdown();CloseWindow();

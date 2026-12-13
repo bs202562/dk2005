@@ -6,12 +6,14 @@ struct TailoredVertex {
     V point;
     int a,b;
     float blend;
+    U embroidery;
 };
 struct Garment {
     struct Triangle {int a,b,c; Color dye;};
     std::vector<TailoredVertex> vertices;
     std::vector<Triangle> facets;
     std::vector<V> posed;
+    int paintedFaces=0;
     bool import(Model m) {
         if(!m.skeleton.bones || m.skeleton.boneCount!=JointCount) return false;
         const std::array<std::string,JointCount> names={"Belt","Spine","Mantle","Hem","Left","Right"};
@@ -41,11 +43,20 @@ struct Garment {
                 }
                 if(count==0) return false;
                 float* p=mesh.vertices+i*3;
-                vertices.push_back({{p[0],p[1],p[2]},joints[0],joints[1],second});
+                U uv{};
+                if(mesh.texcoords) uv={mesh.texcoords[i*2],mesh.texcoords[i*2+1]};
+                vertices.push_back({{p[0],p[1],p[2]},joints[0],joints[1],second,uv});
             }
             auto index=[&](int k){ return first+(mesh.indices?mesh.indices[k]:k); };
-            for(int i=0;i<mesh.triangleCount*3;i+=3)
-                facets.push_back({index(i),index(i+1),index(i+2),dye});
+            for(int i=0;i<mesh.triangleCount*3;i+=3) {
+                int a=index(i),b=index(i+1),c=index(i+2);
+                // UV zero is plain dye. Only a whole triangle can carry an
+                // emblem, otherwise interpolation would cross material codes.
+                int marks=(vertices[a].embroidery.x>0)+(vertices[b].embroidery.x>0)+(vertices[c].embroidery.x>0);
+                if(marks && marks!=3) return false;
+                paintedFaces+=marks==3;
+                facets.push_back({a,b,c,dye});
+            }
         }
         posed.resize(vertices.size());
         return !facets.empty();
@@ -95,7 +106,9 @@ struct Garment {
                 // This batch computes normals from derivatives. Reuse the
                 // spare attribute for material strokes locked to the bind pose.
                 rlNormal3f(v.point.x,v.point.y,v.point.z);
-                vert(posed[idx],{-.71f,h},t.dye);
+                auto uv=v.embroidery;
+                if(sigils.id && uv.x>0) vert(posed[idx],{uv.x-24.f,uv.y},WHITE);
+                else vert(posed[idx],{-.71f,h},t.dye);
             };
             put(t.a);put(t.b);put(t.c);put(t.c);
         }
