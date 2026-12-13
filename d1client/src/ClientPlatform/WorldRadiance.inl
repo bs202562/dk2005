@@ -96,10 +96,11 @@ void illumination() {
         float r=gateRadius[j*scene.width+i];
         if(r<=0) continue;
         V p{float(i),heightAt(i,j)+.113f,float(j)};
-        lightMask(p,{r,0,0},{0,0,r},0,rgb(0x69ffea,183),clockTime*.31f);
+        // Keep the star and brass channels legible under the moving glow.
+        lightMask(p,{r,0,0},{0,0,r},0,rgb(0x69ffea,tracery.id?49:183),clockTime*.31f);
         for(int k=0;k<3;k++) {
             V q=Vector3Add(p,{0,.51f+.17f*sinf(clockTime*2+k),0});
-            lightMask(q,{r*.69f,0,0},{0,.25f,r*.65f},3,rgb(0x41efd7,157),2.09f*k+clockTime*1.71f);
+            lightMask(q,{r*.79f,0,0},{0,.25f,r*.77f},3,rgb(0x41efd7,112),2.09f*k+clockTime*1.71f);
         }
     }
     rlEnd();

@@ -5,13 +5,30 @@ $program = Join-Path $dir 'Release/world-test.exe'
 $pass = Join-Path $dir 'painted'
 Push-Location "$PSScriptRoot/../../bin"
 try {
-    foreach ($mode in '--route','--art','--display','--districts','--occlusion','--patrol','--corridor') {
+    foreach ($mode in '--route','--art','--display','--districts','--occlusion','--patrol','--corridor','--court') {
         & $program $mode $pass
         if ($LASTEXITCODE) { throw "Render failed for $mode" }
     }
 } finally { Pop-Location }
 
 $groups = [ordered]@{
+    '林宝城与三族场景' = [ordered]@{
+        'belfry'='林宝城 · 钟楼与玫瑰窗'
+        'vespers'='林宝城 · 夜色与灯光'
+        'threshold'='林宝城 · 传送阵'
+        'wagon'='林宝城 · 木车和挂架'
+        'chimes'='林宝城 · 车轮与灯笼'
+        'crates'='林宝城 · 笼架与崖沿'
+        'shipyard'='埃斯洛尼安 · 旧城区管堆'
+        'bank'='埃斯洛尼安 · 小型管堆'
+        'glen'='埃斯洛尼安 · 秋叶与林下植被'
+        'bracken'='魔灵村 · 崖下的蕨丛'
+        'shrine'='魔灵村 · 花地与远山'
+        'vigil-night'='巴托里地牢 · 夜间火光'
+        'arcade'='巴托里地牢 · 石墙与柱脚'
+        'priory'='阿斯利恩地牢 · 仓库石墙'
+        'cloister'='遗失之塔二层 · 转角立柱'
+    }
     '怪物移动与造型' = [ordered]@{
         'muster'='埃斯洛尼安 · 骷髅、角魔与僵尸'
         'wild'='魔灵石窟 · 狼与蝙蝠'
@@ -144,7 +161,7 @@ $out = foreach ($group in $groups.GetEnumerator()) {
         $seen[$id] = $true
         $image = "painted-$id.png"
         if (!(Test-Path -LiteralPath (Join-Path $dir $image))) { throw "Missing $image" }
-        $old = if (Test-Path -LiteralPath (Join-Path $dir "before-patrol-$id.png")) { "before-patrol-$id.png" } elseif (Test-Path -LiteralPath (Join-Path $dir "baseline-$id.png")) { "baseline-$id.png" } elseif ($id.EndsWith('-armor')) { "current-$id.png" } else { "afterArt-$id.png" }
+        $old = if (Test-Path -LiteralPath (Join-Path $dir "prior-court-$id.png")) { "prior-court-$id.png" } elseif (Test-Path -LiteralPath (Join-Path $dir "before-patrol-$id.png")) { "before-patrol-$id.png" } elseif (Test-Path -LiteralPath (Join-Path $dir "baseline-$id.png")) { "baseline-$id.png" } elseif ($id.EndsWith('-armor')) { "current-$id.png" } else { "afterArt-$id.png" }
         $previous = Test-Path -LiteralPath (Join-Path $dir $old)
         "<article id='$id'><h3>$($entry.Value)</h3><div>"
         if ($previous) { "<a href='$old'><img loading='lazy' alt='$($entry.Value)' src='$old'><b>上一轮</b></a>" }

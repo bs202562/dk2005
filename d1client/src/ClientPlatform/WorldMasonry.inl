@@ -1,9 +1,49 @@
 bool cryptWall(unsigned id) {
-    return (id>=585 && id<=598) || (id>=1115 && id<=1121) ||
+    return (id>=565 && id<=578) || (id>=585 && id<=598) || (id>=1115 && id<=1121) ||
         (id>=1392 && id<=1397) || (id>=3141 && id<=3150);
 }
 bool cryptPier(unsigned id) {
     return (id>=579 && id<=584) || id==613 || id==614;
+}
+// These seven-part walls are sorted by integer sectors in MAP, sometimes
+// with one group per strip. Reconstruct the common baseline only for
+// contiguous source pixels, never spanning a skipped panel or a doorway.
+void joinPanels() {
+    std::unordered_multimap<int,Placement*> edges;
+    for(auto& p:layout) if(p.shape==Shape::Cellar) {
+        unsigned id=swatches[p.swatch].id;
+        if((id>=565 && id<=578) || (id>=585 && id<=598))
+            edges.emplace(int(roundf((p.x-p.w*.5f)*tileW)),&p);
+    }
+    for(auto& entry:edges) {
+        auto& first=*entry.second;
+        unsigned id=swatches[first.swatch].id;
+        if(id!=565 && id!=572 && id!=585 && id!=592) continue;
+        Placement* row[7]={&first};
+        float intercept=first.z-first.x*first.slope;
+        float base=intercept,top=first.h;
+        int count=1;
+        while(count<7) {
+            auto& prev=*row[count-1];
+            auto range=edges.equal_range(int(roundf((prev.x+prev.w*.5f)*tileW)));
+            for(auto it=range.first;it!=range.second;++it) {
+                auto& next=*it->second;
+                float v=next.z-next.x*next.slope;
+                if(swatches[next.swatch].id==id+count && next.slope==first.slope && fabsf(v-base)<1.1f) {
+                    row[count]=&next;
+                    intercept+=v;
+                    top+=next.h;
+                    break;
+                }
+            }
+            if(!row[count]) break;
+            ++count;
+        }
+        for(int i=0;i<count;i++) {
+            row[i]->z=intercept/count+row[i]->x*first.slope;
+            row[i]->h=top/count;
+        }
+    }
 }
 // Each modular panel meets the next along the MAP diagonal. Only the
 // identified, blind strips get solid brickwork. Doorways stay in the
@@ -13,13 +53,23 @@ void dungeonPanel(const Placement& p,unsigned id,bool near) {
     float r=p.depth*.5f;
     Color block=rgb(0x877978),edge=rgb(0xada18a),dark=rgb(0x504549);
     place({p.x,0,p.z},-atanf(p.slope));
-    box({0,h*.49f,0},{span+.018f,h*1.01f,r*2},block,Stone);
+    box({0,h*.49f,0},{span,h*1.01f,r*2},block,Stone);
     if(!near || depthPass) return;
     box({0,.22f,0},{span+.019f,.49f,2*r+.126f},dark,Rock);
     box({0,.49f,0},{span+.019f,.094f,2*r+.165f},edge,Stone);
     box({0,h-.32f,0},{span+.02f,.113f,2*r+.094f},dark);
     box({0,h-.146f,0},{span+.023f,.209f,2*r+.19f},block,Stone);
-    if(id==588 || id==595) {
+    if(id==566 || id==570 || id==573 || id==577 || id==586 || id==590 || id==593 || id==597) {
+        box({0,h*.49f,0},{.26f,h*.96f,2*r+.23f},dark,Stone);
+        box({0,.44f,0},{.49f,.91f,2*r+.42f},block,Stone);
+        for(float y:{.96f,h*.62f,h-.59f})
+            box({0,y,0},{.41f,.125f,2*r+.36f},edge,Stone);
+        for(int dir:{-1,1}) for(int side:{-1,1}) {
+            float z=side*(r+.086f);
+            shaft({0,h*.62f,z},{dir*span*.51f,h*.73f,z},.112f,.076f,edge,5,Stone);
+        }
+    }
+    if(id==568 || id==575 || id==588 || id==595) {
         float half=std::min(.49f,span*.39f),top=h-.39f;
         for(int side:{-1,1}) {
             float z=side*(r+.084f);

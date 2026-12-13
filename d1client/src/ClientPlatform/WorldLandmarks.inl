@@ -1,18 +1,57 @@
+// A recessed, ribbed lantern above the ridge, with a flared copper skirt.
+void bellTower(float x,float base,float r) {
+    const Color lead=rgb(0x26333f),copper=rgb(0xd5924b),roof=rgb(0x396675);
+    auto course=[&](float y,float t,float w,float v,Color c,Finish f=Plain) {
+        shaft({x,base+y*r,0},{x,base+t*r,0},r*w,r*v,c,8,f);
+    };
+    course(-1.63f,.15f,.81f,.81f,rgb(0xac8570),Stone);
+    course(-.14f,.03f,.91f,1.11f,lead);
+    course(.03f,.12f,1.11f,1.09f,copper);
+    course(.12f,.25f,1.09f,.84f,roof,Slate);
+    course(.23f,1.17f,.66f,.66f,rgb(0x452b22),Wood);
+    course(.37f,1.02f,.682f,.682f,rgb(0xffac49),Lit);
+    for(int k=0;k<8;k++) {
+        float a=k*tau/8;
+        auto pt=[&](float w,float y)->V {return {x+w*r*cosf(a),base+y*r,w*r*sinf(a)};};
+        shaft(pt(.746f,.21f),pt(.746f,1.23f),r*.125f,r*.088f,lead,5);
+        shaft(pt(.746f,.84f),pt(.746f,1.16f),r*.078f,r*.22f,copper,5);
+        shaft(pt(1.21f,1.33f),pt(.59f,1.83f),r*.047f,r*.041f,copper,4);
+        shaft(pt(.59f,1.83f),pt(.07f,3.24f),r*.043f,r*.024f,copper,4);
+    }
+    course(1.1f,1.24f,.85f,1.23f,lead);
+    course(1.24f,1.33f,1.23f,1.23f,copper);
+    course(1.33f,1.83f,1.22f,.58f,roof,Slate);
+    course(1.83f,3.24f,.58f,.07f,roof,Slate);
+    course(3.1f,3.28f,.08f,.2f,copper);
+    course(3.28f,3.71f,.2f,0,rgb(0xffd979));
+}
+
 // Two halves meet at the original cut between the facade and gable sprites.
 // The roof ridge, timber frame and arcade are local to this single building.
 void abbey(V root,float halfWidth,float height) {
     const float a=halfWidth,d=a*.82f,h=height*.63f;
-    const Color trim=rgb(0x573126),ochre=rgb(0xbd7943),stone=rgb(0xe2be8c);
+    const Color trim=rgb(0x482c29),ochre=rgb(0xc1854d),stone=rgb(0xc29b77);
     const Color slate=rgb(0x356c7b),ridge=rgb(0x244659),gold=rgb(0xffca72);
     place(root,PI*.25f);
     box({0,h*.5f,0},{a*2,h,d*2},stone,Stone);
     for(int i:{-1,1}) {
         float x=i*a;
         face({x,h,d},{x,h,-d},{x,height,0},{x,height,0},stone,Stone);
-        shaft({x,0,0},{x,height,0},.13f,.1f,trim,4,Wood);
+        shaft({x,0,0},{x,h,0},.13f,.1f,trim,4,Wood);
+        float roseY=h+.30f*(height-h),roseR=std::min(.31f*d,(height-h)*.287f);
+        shaft({x,roseY,0},{x+i*.11f,roseY,0},roseR*1.22f,roseR*1.16f,trim,16);
+        shaft({x+i*.11f,roseY,0},{x+i*.15f,roseY,0},roseR*1.16f,roseR,ochre,16);
+        paintedSeal({x+i*.16f,roseY,0},{0,0,roseR},{0,-roseR,0},false);
         for(float z:{-d,0.f,d}) {
-            box({x,h*.5f,z},{.31f,h,.31f},trim,Wood);
-            box({x,.32f,z},{.48f,.64f,.48f},ochre,Stone);
+            box({x,h*.5f,z},{.4f,h,.4f},rgb(0x795c50),Stone);
+            box({x,.39f,z},{.59f,.8f,.59f},ochre,Stone);
+            for(float y:{.83f,h*.72f,h-.29f})
+                box({x,y,z},{.52f,.14f,.52f},ochre);
+            if(z!=0) {
+                shaft({x,h-.27f,z},{x,h+.21f,z},.405f,.31f,ridge,8,Slate);
+                shaft({x,h+.21f,z},{x,h+1.34f,z},.34f,.026f,slate,8,Slate);
+                shaft({x,h+1.13f,z},{x,h+1.54f,z},.091f,0,gold,6);
+            }
         }
         for(int j:{-1,1}) {
             float z=j*d*.5f;
@@ -33,6 +72,35 @@ void abbey(V root,float halfWidth,float height) {
         for(int j:{-1,1}) shaft({j*(a+.25f),h,i*(d+.37f)},{j*(a+.25f),height,0},.12f,.12f,ochre,5,Wood);
         box({0,h-.07f,i*d},{2*a+.34f,.24f,.36f},trim,Wood);
         box({0,.16f,i*d},{2*a+.22f,.33f,.22f},ochre,Stone);
+        // Project the central gable out across the two main roof planes.
+        float frontZ=i*(d+.35f),peak=h+(height-h)*.69f;
+        float span=a*.391f,sill=h*.673f;
+        box({0,(h+sill)*.5f,i*d},{2*span,h-sill,.61f},stone,Stone);
+        face({-span,h,frontZ},{span,h,frontZ},{0,peak,frontZ},{0,peak,frontZ},stone,Stone);
+        box({0,sill,i*d},{2*span+.24f,.148f,.82f},trim,Wood);
+        box({0,sill+.11f,i*d},{2*span+.35f,.087f,.87f},ochre);
+        for(int side:{-1,1}) {
+            float end=side*(span+.18f),eave=h-.063f;
+            V corner{end,eave,frontZ+i*.19f},top{0,peak+.079f,frontZ+i*.19f};
+            face(corner,{end,eave,0},{0,peak+.079f,0},top,slate,Slate);
+            shaft(corner,top,.09f,.086f,ochre,6);
+            shaft({side*span,sill,frontZ},{side*span,h,frontZ},.09f,.11f,trim,5,Wood);
+            shaft({side*span,sill+.13f,frontZ},{side*(span+.53f),h-.16f,frontZ-i*.15f},.084f,.1f,trim,5,Wood);
+            box({side*a*.7f,h*.732f,i*d},{a*.497f,.148f,.32f},trim,Wood);
+            for(int k=0;k<4;k++) {
+                float offset=side*a*(.477f+k*.13f);
+                box({offset,.84f*h,i*d},{.09f,h*.26f,.28f},trim,Wood);
+            }
+            float u=side*a*.43f;
+            spray(Plant::Ivy,{side*a*.8f,h-1.88f,i*(d+.27f)},a*.48f,1.73f,
+                i>0?0:PI,0,rgb(0xb7b685),side*2.f);
+            spray(Plant::Fern,{u,.07f,i*(d+.21f)},1.f,.65f,i>0?0:PI,.42f,rgb(0xd3bd8c),u);
+        }
+        float cy=h*.968f,r=std::min(span*.736f,(h-sill)*.69f);
+        shaft({0,cy,frontZ-i*.09f},{0,cy,frontZ+i*.13f},r*1.19f,r*1.12f,trim,24);
+        shaft({0,cy,frontZ+i*.13f},{0,cy,frontZ+i*.17f},r*1.12f,r,ochre,24);
+        paintedSeal({0,cy,frontZ+i*.18f},{r,0,0},{0,-r,0},false);
+        shaft({0,peak,frontZ},{0,peak+.53f,frontZ},.092f,0,gold,5);
         for(int j=-1;j<=1;j++) {
             float x=j*a*.635f,z=i*(d+.026f),r=a*.228f,base=h*.48f;
             Color panel=j==0?rgb(0x573225):rgb(0xffb75d);
@@ -89,8 +157,11 @@ void abbey(V root,float halfWidth,float height) {
         }
     }
     box({0,height,0},{2*a+.65f,.22f,.28f},ochre,Wood);
-    box({a*.59f,height-.64f,-.55f},{.58f,2.2f,.62f},rgb(0xa06955),Stone);
-    box({a*.59f,height+.46f,-.55f},{.75f,.16f,.78f},trim);
+    bellTower(-a*.56f,height-.1f,std::min(a*.26f,.78f));
+    for(int side:{-1,1}) {
+        shaft({a*side,height-.43f,0},{a*side,height+.15f,0},.245f,.214f,ridge,6);
+        shaft({a*side,height+.15f,0},{a*side,height+.87f,0},.21f,0,ochre,6);
+    }
 }
 void wallTrim(const Placement& p,bool railing) {
     float length=p.w*sqrtf(1+p.slope*p.slope);
@@ -108,6 +179,8 @@ void wallTrim(const Placement& p,bool railing) {
         for(int side:{-1,1}) {
             float z=(thick*.5f+.068f)*side;
             relief({-.32f,2.4f,z},{.32f,2.4f,z},{.32f,1.61f,z},{-.32f,1.61f,z},Lion);
+            spray(Plant::Ivy,{0,h-2.19f,side*(thick*.5f+.115f)},length*1.58f,2.19f,
+                side>0?0:PI,0,rgb(0xb8b777),p.key%8);
         }
     }
     box({0,h-.14f,0},{length+.05f,.22f,thick+.08f},rgb(0x775243),Stone);

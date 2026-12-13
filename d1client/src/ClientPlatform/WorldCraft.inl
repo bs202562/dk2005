@@ -200,9 +200,12 @@ void callBox(float w,float h,bool scarlet) {
 void winterTree(unsigned seed,float h,float w,bool snow,bool near) {
     const Color bark=rgb(snow?0xb1bdc4:0x684533);
     float side=w*.46f;
-    V fork{.042f*w,.42f*h,.02f};
-    shaft({0,-.1f,0},fork,.056f*w,.031f*w,bark,7,Wood);
-    shaft(fork,{-.018f*w,h,0},.034f*w,.004f,bark,6,Wood);
+    V fork{.042f*w,.42f*h,.02f},crook{-.037f*w,.21f*h,.038f*w};
+    V neck{-.05f*w,.69f*h,-.021f*w},crown{.017f*w,h,.032f*w};
+    shaft({0,-.1f,0},crook,.077f*w,.042f*w,bark,8,Wood);
+    shaft(crook,fork,.045f*w,.032f*w,bark,7,Wood);
+    shaft(fork,neck,.035f*w,.023f*w,bark,7,Wood);
+    shaft(neck,crown,.024f*w,.004f,bark,6,Wood);
     for(int i=0;i<10;i++) {
         float a=i*2.4f+rand01(seed)*tau;
         float bend=.51f+.26f*rand01(seed+3*i);
@@ -210,17 +213,28 @@ void winterTree(unsigned seed,float h,float w,bool snow,bool near) {
         auto at=[&](float r,float y,float angle=0.f) {
             return V{cosf(a+angle)*span*r,h*(.3f+i*.045f+y),sinf(a+angle)*span*r};
         };
-        V base=mix(fork,{-.018f*w,h,0},(i-2)*.075f);
+        V base=i<2?mix(crook,fork,.61f+i*.19f):i<8?mix(fork,neck,(i-2)*.173f):mix(neck,crown,(i-8)*.14f);
         V mid=at(bend,.145f),tip=at(1,.31f);
         shaft(base,mid,.028f*w,.014f*w,bark,5,Wood);
-        shaft(mid,tip,.015f*w,.002f,bark,4,Wood);
+        V elbow=at(.84f,.206f,.144f);
+        shaft(mid,elbow,.015f*w,.01f*w,bark,5,Wood);
+        shaft(elbow,tip,.011f*w,.002f,bark,4,Wood);
         if(near) for(int k:{-1,1}) {
             V split=at(.84f,.23f+.052f*k,k*.41f);
             shaft(mid,split,.011f*w,.005f*w,bark,4,Wood);
             shaft(split,at(.97f,.33f+.048f*k,k*.54f),.005f*w,0,bark,3,Wood);
-            shaft(mix(mid,tip,.6f),at(.85f,.355f,.23f*k),.006f*w,0,bark,3,Wood);
+            shaft(elbow,at(.85f,.355f,.23f*k),.006f*w,0,bark,3,Wood);
         }
         if(snow) clump(mid,span*.55f,h*.138f,span*.56f,rgb(0xc2dbe6),seed+7*i);
-        if(i<5) shaft(at(.37f,-.31f-i*.045f),mix(V{},fork,.51f),.01f*w,.042f*w,bark,5,Wood);
+        if(i<5) {
+            V heel{.094f*w*cosf(a),.033f*h,.094f*w*sinf(a)};
+            shaft(at(.46f,-.31f-i*.045f),heel,.006f*w,.033f*w,bark,5,Wood);
+            shaft(heel,crook,.034f*w,.043f*w,bark,5,Wood);
+            if(near && !snow) {
+                heel.y=-.032f;
+                spray(Plant::Fern,heel,.23f*w,.147f*w,a-PI*.5f,.098f*w,rgb(0xd1bb71),a);
+                if(i%2) spray(Plant::Ivy,{mid.x,mid.y-.21f*h,mid.z},w*.19f,.22f*h,a,0,rgb(0xb79c5a),a);
+            }
+        }
     }
 }

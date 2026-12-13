@@ -4,6 +4,8 @@
 R"(
 uniform sampler2D winter;
 uniform sampler2D lodge;
+uniform sampler2D tracery;
+uniform sampler2D bower;
 uniform int region;
 const int MINE=1, GROTTO=2, GLACIER=3, TUNDRA=4, CRYPT=5, HALL=6, DRILL=7, CINDER=8, CATACOMB=9, ROOF=10, DAIS=11;
 uniform sampler2D escarpment;
@@ -43,19 +45,27 @@ vec2 wallUV(vec3 v,vec3 n) {
 vec3 finishPaint(float id,vec3 n,vec3 dye) {
     vec2 wall=wallUV(pos,n);
     if(id<4.5) {
-        vec3 paint=panel(heath,vec2(1.),wall*vec2(.28,.43));
-        return paint*(vec3(.43,.54,.63)+dye*.88);
+        vec3 paint=panel(tracery,vec2(0.),wall*vec2(.31,.33));
+        return paint*(vec3(.38,.38,.43)+dye*1.22);
     }
     if(id<5.5) {
         // Roof caps are horizontal. Project onto both ground axes instead
         // of sampling one fixed row of shingles across the entire cap.
-        vec2 slate=abs(n.y)>.9?mat2(.707,.707,-.707,.707)*pos.xz:wall;
-        vec3 paint=panel(canopy,vec2(0.,1.),slate*vec2(.41,.58));
-        return paint*(vec3(.58,.64,.69)+dye*.84);
+        vec2 slate=abs(n.y)>.9?mat2(.707,.707,-.707,.707)*pos.xz:
+            vec2(dot(pos.xz,normalize(vec2(n.z,-n.x))),-pos.y);
+        vec3 paint=panel(tracery,vec2(1.,0.),slate*vec2(.37,.49));
+        return paint*(vec3(.64,.77,.84)+dye*1.04);
     }
     if(id<6.5) {
         vec3 paint=panel(canopy,vec2(1.,0.),wall*vec2(.73,.38));
         return dye*(.53+1.25*paint.r)+paint*.11;
+    }
+    if(id>8.1 && id<8.4) {
+        vec2 axis=pos.xz+pos.y*vec2(.58,-.39);
+        float scale=brush(axis*7.);
+        float oxide=smoothstep(.46,.76,brush(axis*2.1)*.66+scale*.26+.16*brush(axis*39.));
+        vec3 bare=dye*vec3(.86,1.,1.14)*(.79+.51*scale);
+        return mix(bare,vec3(.53,.283,.148),oxide*.69);
     }
     // Blended planar projections stay continuous over faceted silhouettes.
     vec3 w=n*n; w*=w;

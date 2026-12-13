@@ -51,29 +51,32 @@ void scenery(int x,int z) {
         place({float(x),y+.046f,float(z)});
         // Split brass rim, inward-pointing runes and orbiting lights at
         // the MIP group's centre. Trigger sectors remain unchanged.
-        shaft({0,-.054f,0},{0,.011f,0},r*1.07f,r*1.06f,rgb(0x343645),16);
+        shaft({0,-.085f,0},{0,.011f,0},r*1.09f,r*1.06f,rgb(0x343645),32,Stone);
+        paintedSeal({0,.026f,0},{r,0,0},{0,0,r},true);
         for(int j=0;j<12;++j) {
             float a=j*tau/12;
             auto point=[&](float t,float radius,float h) -> V {
                 return {sinf(a+t)*radius*r,h,cosf(a+t)*radius*r};
             };
-            face(point(-.226f,.91f,.026f),point(.226f,.91f,.026f),
-                 point(.226f,1.05f,.026f),point(-.226f,1.05f,.026f),rgb(0xe0a557));
-            face(point(-.097f,.86f,.034f),point(0,.59f,.034f),
-                 point(.097f,.86f,.034f),point(0,.74f,.034f),edge,Lit);
+            face(point(-.239f,.97f,.042f),point(.239f,.97f,.042f),
+                 point(.239f,1.05f,.034f),point(-.239f,1.05f,.034f),rgb(0xe0a557));
             if(j%3==0) {
-                V v=point(0,.97f,.028f);
-                shaft(v,{v.x,.23f,v.z},.098f,.021f,edge,5,Lit);
+                V v=point(0,1.f,.028f);
+                shaft(v,{v.x,.12f,v.z},.16f*r,.109f*r,rgb(0xb6763a),6);
+                float h=.26f+.042f*sinf(clockTime*3+a);
+                shaft({v.x,.13f,v.z},{v.x,h,v.z},0,.092f*r,edge,5,Lit);
+                shaft({v.x,h,v.z},{v.x,h+.14f,v.z},.092f*r,0,rgb(0xc3fff7),5,Lit);
             }
         }
-        band(0,0,.032f,.895f*r,edge,.021f);
-        for(int i=0;i<3;i++)
-            band(0,0,.055f+i*.052f,r*(.54f-.105f*i),i==1?rgb(0xf3d699):edge,.037f,4.7f,clockTime*1.2f+i*2.f);
+        band(0,0,.043f,.955f*r,edge,.014f);
+        for(int i=0;i<2;i++)
+            band(0,0,.061f+i*.029f,r*(.91f-.03f*i),i?rgb(0xf3d699):edge,.017f,1.78f,clockTime*1.2f+i*PI);
         for(int i=0;i<18;i++) {
             float a=i*2.4f+clockTime*.56f;
             float h=fmodf(clockTime+i*.239f,2.05f);
             V v{sinf(a)*r*.91f,h,cosf(a)*r*.91f};
-            shaft(v,{v.x,h+.11f,v.z},.028f,0,i%3?edge:rgb(0xffe3af),4,Lit);
+            float size=.022f*sinf(h*PI/2.05f);
+            shaft(v,{v.x,h+.069f,v.z},size,0,i%3?edge:rgb(0xffe3af),4,Lit);
         }
         return;
     }

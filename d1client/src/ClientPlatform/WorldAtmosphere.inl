@@ -23,7 +23,7 @@ void sky(int w,int h) {
     Color mist=blend(rgb(0x1a294a),rgb(0x6b879c),daylight);
     // Fade below the camera as well as at the horizon. A distant rift
     // or an exposed roof edge must meet the same colour as the sky.
-    if(region==Region::Glacier || region==Region::Roof) DrawRectangle(0,0,w,h,mist);
+    if(region==Region::Glacier || region==Region::Roof || scene.zone==1003) DrawRectangle(0,0,w,h,mist);
     else DrawRectangleGradientV(0,0,w,h,mist,rgb(0x283545));
     if(!base) return;
     float dusk=unit(1.f-fabsf(fabsf(scene.hour-12)-6)*.45f);

@@ -37,6 +37,7 @@ U project(V point) {
 bool depthPass=false, actorBatch=false, outlinePass=false;
 Shader lighting{};
 Texture2D materials{}, pavement{},heath{},canopy{},reliquary{},glimmer{},highlands{},escarpment{},winter{},lodge{};
+Texture2D tracery{},bower{};
 Texture2D paintSheet(const char* name) {
     const char* path=TextFormat("Data/World3D/%s.png",name);
     if(!FileExists(path)) path=TextFormat("../assets/World3D/%s.png",name);
@@ -175,6 +176,12 @@ void main() {
         art=texture(texture0,uv-vec2(facade?6.:4.,0.));
         if(art.a<.45) discard;
         art.rgb=clamp(art.rgb/art.a,0.,1.);
+    }
+    bool plant=uv.x< -19.5;
+    vec4 spray=vec4(1.);
+    if(plant) {
+        spray=texture(bower,uv+vec2(21.,0.));
+        if(spray.a<.45) discard;
     }
     if(pass>0.) {
         float y=clamp((pos.y+2.)/18.,0.,1.)*255.;
@@ -343,7 +350,25 @@ void main() {
         lit=tint.rgb*mix(vec3(.46,.59,.84),vec3(1.),daylight)*
             (.82+.33*key+.084*n.y)+vec3(.073,.068,.083)*rim;
     }
-    if(uv.x< -13. && painted!=0) {
+    if(plant) {
+        vec3 pigment=spray.rgb;
+        if(tint.g<.65) {
+            // Keep the oak's yellow edge highlights on copper autumn crowns.
+            pigment=vec3(1.38,.98,.48)*dot(pigment,vec3(.32,.61,.07));
+        }
+        lit=pigment*tint.rgb*(light*.76+vec3(.29,.34,.23)*(.48+.52*daylight));
+    } else if(uv.x< -16.5) {
+        vec2 p=uv+vec2(18.,0.);
+        vec3 art=texture(tracery,p).rgb;
+        if(p.x<.5) {
+            float glass=smoothstep(.2,.77,max(art.r,art.g));
+            lit=art*(light*.61+vec3(.41,.36,.33)+glass*vec3(.77,.55,.31));
+        } else {
+            float rune=smoothstep(.06,.34,art.g-art.r);
+            float pulse=.77+.23*sin(timeOfWave*2.5-length(p-.75)*29.);
+            lit=art*(light*.72+.34)+rune*pulse*vec3(.17,.64,.58);
+        }
+    } else if(uv.x< -13. && painted!=0) {
         vec2 p=uv+vec2(15.,0.);
         vec3 marble=texture(escarpment,p).rgb;
         vec3 fill=light+.21;
@@ -371,7 +396,9 @@ void main() {
     }
     if(region==MINE || region==GROTTO || region==CRYPT)
         lit+=vec3(.14,.092,.037)*max(0.,1.-length(pos-player)*.31);
-    float fog=smoothstep(8.,25.,d);
+    // Zooming out should leave nearby buildings as legible as the player.
+    float focus=smoothstep(6.,16.,length(pos.xz-player.xz));
+    float fog=smoothstep(8.,25.,d)*mix(.27,1.,focus);
     vec3 mist=mix(vec3(.47,.625,.64),vec3(.95,.75,.52),smoothstep(1.,13.,pos.y));
     vec3 haze=mix(vec3(.102,.16,.29),vec3(.42,.53,.61),daylight);
     mist=mix(vec3(.102,.16,.29),mist,daylight);
@@ -402,14 +429,18 @@ void main() {
         }
     }
     float fade=(region==GLACIER || region==MINE)?smoothstep(13.,21.,d):smoothstep(16.,24.,d);
-    scene=mix(scene,haze,fade);
-    if((region==GLACIER || region==MINE) && pos.y<-.25) {
+    scene=mix(scene,haze,fade*mix(.15,1.,focus));
+    if((region==GLACIER || region==MINE || (region==0 && (uv.x< -9.5 || uv.x== -2.))) && pos.y<-.25) {
         // Mist drifts below the rim. Keep the far plane continuous with
         // the sky between the rocky spires at shallow camera angles.
         vec2 p=pos.xz*.22+vec2(timeOfWave*.034,.0);
         float folds=brush(p)+.42*brush(p*2.1-.043*timeOfWave);
         vec3 deep=region==GLACIER?vec3(.042,.143,.243):vec3(.053,.057,.107);
         vec3 dust=region==GLACIER?vec3(.19,.37,.48):vec3(.177,.113,.127);
+        if(region==0) {
+            deep=mix(vec3(.058,.065,.13),vec3(.118,.156,.211),daylight);
+            dust=mix(vec3(.131,.149,.235),vec3(.334,.36,.409),daylight);
+        }
         vec3 below=mix(deep,dust,.63*folds);
         scene=mix(scene,mix(below,haze,smoothstep(11.,21.,d)),1.-smoothstep(-4.18,-1.,pos.y));
     }
@@ -438,7 +469,7 @@ Texture2D makeMaterials() {
     SetTextureFilter(tex,TEXTURE_FILTER_TRILINEAR);
     return tex;
 }
-enum Finish { Stone, Slate, Wood, Plain, Lit, Leaves, Rock };
+enum Finish { Stone, Slate, Wood, Plain, Lit, Leaves, Rock, Iron };
 struct Space {
     V at{};
     float c=1,s=0,scale=1,tilt=0,rise=1;
@@ -462,8 +493,8 @@ void face(V a,V b,V c,V d, Color col,Finish finish=Plain) {
         put(a,0);put(b,0);put(c,1);put(d,1);
         return;
     }
-    if(finish==Stone || finish==Slate || finish==Wood || finish==Leaves || finish==Rock) {
-        float code=finish==Leaves?-7.f:finish==Rock?-8.f:-4.f-int(finish);
+    if(finish!=Plain && finish!=Lit) {
+        float code=finish==Leaves?-7.f:finish==Rock?-8.f:finish==Iron?-8.25f:-4.f-int(finish);
         U uv{code,0};
         vert(space(a),uv,col); vert(space(b),uv,col); vert(space(c),uv,col); vert(space(d),uv,col);
         return;
@@ -530,6 +561,7 @@ void relief(V a,V b,V c,V d,Ornament kind,Color light=WHITE) {
     decorate(a,kind,0,0,light);decorate(b,kind,1,0,light);
     decorate(c,kind,1,1,light);decorate(d,kind,0,1,light);
 }
+#include "WorldOrnaments.inl"
 #include "WorldGrove.inl"
 #include "WorldWardrobe.inl"
 #include "WorldKit.inl"
@@ -545,7 +577,8 @@ float clearWallTop(float angle,float range,float dt) {
     const V centre=camera.target;
     float desired=0;
     for(const auto& p:layout) {
-        if(p.shape!=Shape::Wall && p.shape!=Shape::Cellar && p.shape!=Shape::Gallery) continue;
+        if(p.shape!=Shape::Wall && p.shape!=Shape::Cellar && p.shape!=Shape::Gallery &&
+           p.shape!=Shape::GalleryPier) continue;
         if(p.h<2 || distance2(p.x,p.z)>sq(range+p.w+2)) continue;
         float inv=1.f/sqrtf(1+p.slope*p.slope);
         float halfLength=.5f*p.w/inv;
@@ -656,18 +689,7 @@ void drawActors() {
                 box({0,.14f,0},{.41f,.29f,.28f},rgb(0x7a4a28),Wood);
                 box({0,.19f,0},{.43f,.055f,.31f},rgb(0xffd267),Lit);
                 shaft({0,.29f,0},{0,.74f,0},.025f,0,rgb(0xffedbb),4,Lit);
-            } else {
-                Color rag=rgb(0x643547), leather=rgb(0x382937), bone=rgb(0xbba48b);
-                shaft({-.19f,.11f,0},{.29f,.16f,0},.12f,.18f,rag);
-                shaft({-.11f,.12f,0},{-.04f,.12f,0},.137f,.14f,leather);
-                shaft({.30f,.14f,0},{.54f,.13f,0},.125f,.10f,bone);
-                for(int i:{-1,1}) {
-                    shaft({-.16f,.10f,i*.056f},{-.51f,.09f,i*.13f},.076f,.052f,leather);
-                    shaft({.22f,.14f,i*.13f},{-.06f,.08f,i*.26f},.075f,.046f,rag);
-                    box({-.09f,.08f,i*.26f},{.088f,.09f,.09f},bone);
-                    box({.425f,.252f,i*.049f},{.05f,.028f,.034f},leather);
-                }
-            }
+            } else fallenBody(a,root);
         } else figure(a,&a==&poses.list.front());
         if(depthPass || &a==&poses.list.front()) continue;
         if(a.id==target && !prop && a.pose!=Fall) found=true;
@@ -678,10 +700,10 @@ void drawActors() {
         if(prop) {
             // Project the footprint too. At steep angles the vertical span
             // alone shrinks to a few pixels while the body remains wide.
-            float x=a.kind==Loot?.25f:.56f, z=a.kind==Loot?.20f:.30f;
+            float x=a.kind==Loot?.25f:.57f, z=a.kind==Loot?.20f:.37f;
             float left=foot.x,right=left,top=foot.y,bottom=top;
             for(int i:{-1,1}) for(int j:{-1,1}) for(int k:{0,1}) {
-                V p={root.x+i*x,root.y+k*(a.kind==Loot?.64f:.32f),root.z+j*z};
+                V p=space({i*x,k*(a.kind==Loot?.64f:.32f),j*z});
                 auto s=project(p);
                 left=std::min(left,s.x); right=std::max(right,s.x);
                 top=std::min(top,s.y); bottom=std::max(bottom,s.y);
@@ -835,11 +857,11 @@ unsigned HeroMaskTexture() { return heroMask.texture.id; }
 bool SurfacesLoaded() {
     // A texture that loaded successfully can still be unused if a sampler
     // was optimized out of a broken shader. Check both in visual regression.
-    for(auto name:{"winter","lodge","region","escarpment","silhouettes","heath","canopy","reliquary","contactMap","mountain","sparks[0]"})
+    for(auto name:{"tracery","bower","winter","lodge","region","escarpment","silhouettes","heath","canopy","reliquary","contactMap","mountain","sparks[0]"})
         if(GetShaderLocation(lighting,name)<0) return false;
     return heroMask.id && rawScene.depth.id && silhouetteShader.id!=rlGetShaderIdDefault() &&
            GetShaderLocation(edgeFilter,"heroMask")>=0 && GetShaderLocation(silhouetteShader,"sceneDepth")>=0 &&
-           winter.id && lodge.id && escarpment.id && heath.id && canopy.id && reliquary.id && glimmer.id && highlands.id && contact.id && lighting.id!=rlGetShaderIdDefault() &&
+           tracery.id && bower.id && winter.id && lodge.id && escarpment.id && heath.id && canopy.id && reliquary.id && glimmer.id && highlands.id && contact.id && lighting.id!=rlGetShaderIdDefault() &&
            edgeFilter.id!=rlGetShaderIdDefault();
 }
 bool GarmentLoaded(Kind race) {
@@ -888,6 +910,9 @@ void Shutdown() {
     escarpment={};
     if(winter.id) UnloadTexture(winter);
     if(lodge.id) UnloadTexture(lodge);
+    if(tracery.id) UnloadTexture(tracery);
+    if(bower.id) UnloadTexture(bower);
+    tracery={}; bower={};
     winter={}; lodge={};
     if(heath.id) UnloadTexture(heath);
     if(canopy.id) UnloadTexture(canopy);
@@ -983,6 +1008,8 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
         escarpment=paintSheet("escarpment");
         winter=paintSheet("winter");
         lodge=paintSheet("lodge");
+        tracery=paintSheet("tracery");
+        bower=paintSheet("bower");
         heath=paintSheet("heath");
         canopy=paintSheet("canopy");
         reliquary=paintSheet("reliquary");
@@ -1073,6 +1100,8 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
         rlActiveTextureSlot(0);
         SetShaderValue(lighting,GetShaderLocation(lighting,name),&unit,SHADER_UNIFORM_INT);
     };
+    bind(3,"tracery",tracery.id?tracery:heath);
+    bind(4,"bower",bower.id?bower:canopy);
     bind(14,"winter",winter.id?winter:heath);
     bind(15,"lodge",lodge.id?lodge:heath);
     int activeRegion=int(region);
@@ -1137,7 +1166,7 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     drawGround();
     drawSolids();
     EndShaderMode();
-    for(int u:{slot,7,8,9,10,11,12,13,14,15}) {
+    for(int u:{slot,3,4,7,8,9,10,11,12,13,14,15}) {
         rlActiveTextureSlot(u);
         rlDisableTexture();
     }
@@ -1201,16 +1230,21 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     static FILE* beasts=std::getenv("DK_BEAST_PROFILE")?
         std::fopen("../build/world-regression/monster-walk.csv","w"):nullptr;
     if(beasts) {
-        static unsigned frame=0;
+        // Keep real frame numbers for detecting gaps, but don't spend the
+        // sample budget in town, on loading screens or between encounters.
+        static unsigned frame=0,sampled=0;
+        bool present=false;
         for(size_t i=1;i<poses.list.size();++i) {
             const auto& a=scene.actors[i];
             const auto& b=poses.list[i];
             if(a.kind!=Beast || distance2(a.x,a.z)>sq(12)) continue;
+            present=true;
             std::fprintf(beasts,"%u,%.6f,%u,%.4f,%u,%u,%d,%.5f,%.5f,%.5f,%.5f,%.4f,%.4f\n",
                 frame,clockTime,tickId,tickAlpha,a.id,a.sprite,int(a.pose),a.x,a.z,b.x,b.z,b.stride,b.gait);
         }
-        if(++frame%60==0) std::fflush(beasts);
-        if(frame==3600) {std::fclose(beasts);beasts=nullptr;}
+        ++frame;
+        if(present && ++sampled%60==0) std::fflush(beasts);
+        if(sampled==3600) {std::fclose(beasts);beasts=nullptr;}
     }
     return ready=true;
 }

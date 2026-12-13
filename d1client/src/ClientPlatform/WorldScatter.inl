@@ -139,14 +139,38 @@ void understory() {
     for(int z=oz-11;z<=oz+11;z++) for(int x=ox-11;x<=ox+11;x++) {
         if(!inside(x,z) || !visible(x,z,1) || cell(x,z).portal || (cell(x,z).block&2)) continue;
         auto& s=samples[z*scene.width+x];
-        if(s.grass<.48f || s.water>.2f) continue;
+        if(s.water>.2f) continue;
         float fade=unit((120-distance2(x,z))*.038f);
         unsigned key=hash(x+z*1733+scene.zone);
         if(fade<=0 || rand01(key+3)>.52f) continue;
+        if(s.grass<.48f) {
+            if(region!=Region::Ordinary || s.earth<.59f || climate.z>.5f) continue;
+            float u=x+.76f*rand01(key+6)-.38f,v=z+.76f*rand01(key+7)-.38f;
+            place({u,heightAt(u,v),v},rand01(key+9)*tau,fade);
+            if(key%5==0) {
+                spray(Plant::Fern,{0,-.026f,0},.58f,.38f,0,.12f,rgb(0xd7b368),key%7);
+                spray(Plant::Fern,{.1f,-.026f,0},.45f,.28f,1.62f,.17f,rgb(0xbfaa71),key%9);
+            } else if(key%3==0) {
+                stoneChip(key,.15f,.097f,.082f);
+            }
+            for(int k=0;k<5;k++) {
+                float a=tau*rand01(key+k),r=.1f+.32f*rand01(key+15+k);
+                float dx=r*cosf(a),dz=r*sinf(a);
+                leaf({dx,.016f,dz-.099f},{dx-.059f,.031f,dz},{dx,.042f,dz+.081f},
+                    {dx+.048f,.011f,dz},rgb(k%2?0xc98637:0x936132));
+            }
+            continue;
+        }
         for(int i=0;i<3;++i) {
             unsigned k=hash(key+i);
             float u=x+.84f*rand01(k)-.42f,v=z+.84f*rand01(k+7)-.42f;
             place({u,heightAt(u,v),v},rand01(k+8)*tau);
+            if(!i && key%4!=0 && bower.id) {
+                bool flowers=key%3==0;
+                groundPlant(flowers?Plant::Flowers:Plant::Fern,
+                    (flowers?.4f:.31f)*(.74f+.69f*rand01(k+17))*fade,k%29);
+                continue;
+            }
             rosette(k,(.094f+.106f*rand01(k+2))*fade,k%19==0,false);
         }
     }

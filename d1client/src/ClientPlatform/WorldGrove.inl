@@ -23,7 +23,15 @@ void clump(V p,float w,float h,float depth,Color c,unsigned seed,bool rock=false
         face(lower[j],lower[i],upper[i],upper[j],shade(c,light),finish);
         face(upper[j],upper[i],tip,tip,shade(c,light*(rock?1.12f:1.27f)),finish);
         if(!rock) face(lower[i],lower[j],bottom,bottom,shade(c,.64f),finish);
-        if(fringe) {
+        if(fringe && bower.id && w>.19f) {
+            V root=mix(lower[j],lower[i],.5f);
+            float a=(i-.5f)*tau/n;
+            float size=.92f+.35f*rand01(seed+11+i);
+            root.y-=h*(.31f+.1f*size);
+            Color leaf=c.r>c.g?rgb(0xff8937):rgb(0xd4efbc);
+            spray(Plant::Oak,root,w*size,1.17f*h*size,a-PI*.5f,-.17f*w,
+                shade(leaf,.91f+rand01(seed+i)*.19f),a+seed%13);
+        } else if(fringe) {
             // Folded groups of outer leaves break the flat hull silhouette.
             for(int k=0;k<3;k++) {
                 V root=mix(lower[i],lower[j],(k+.5f)/3);
@@ -60,6 +68,14 @@ void groveTree(unsigned seed,bool autumn,bool near) {
         }
     }
     clump({-.04f,3.08f,-.06f},1.12f,.91f,1.09f,shade(leaf,1.24f),seed+62);
+    if(near && !depthPass) {
+        for(int k=0;k<3;k++) {
+            float a=k*2.0944f;
+            spray(Plant::Fern,{.37f*sinf(a),-.03f,.37f*cosf(a)},.99f,.61f,-a,.32f,WHITE,a);
+        }
+        if(!autumn && seed%3!=0)
+            spray(Plant::Ivy,{bend,1.07f,.12f},.98f,1.19f,0,.04f,rgb(0xced797),seed%9);
+    }
 }
 void grassTuft(unsigned seed,float scale,bool flower) {
     Color green=rgb(seed%3?0x88a848:0xd4ae4e);

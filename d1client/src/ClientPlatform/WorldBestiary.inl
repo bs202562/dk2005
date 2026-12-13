@@ -2,7 +2,7 @@
 // Keep sprite identity intact for animation, combat and selection.
 enum class Form { Other, Bones, Demon, Veil, Shambler, Sentinel, Ogre, Harpy };
 Form creatureForm(const Actor& a) {
-    if(a.kind!=Beast || a.wolf || a.bat) return Form::Other;
+    if((a.kind!=Beast && a.kind!=Remains) || a.wolf || a.bat) return Form::Other;
     switch(a.sprite) {
         case 5: case 90: case 108: return Form::Bones;
         case 6: return Form::Demon;
@@ -45,6 +45,72 @@ void hideColors(Form form,Color& skin,Color& plate,Color& cloth,Color& trim) {
         default:break;
     }
 }
+// Remains are static props. Keep these cheaper than the full moving rig
+// because many of them can accumulate in a single sector of the map.
+void fallenBody(const VisualActor& a,V root) {
+    Form form=creatureForm(a);
+    bool bones=form==Form::Bones,large=form==Form::Ogre || form==Form::Demon;
+    float scale=large?1.16f:a.bat?.72f:1.f;
+    float side=(hash(a.id)&1)?1.f:-1.f;
+    float angle=a.turn+PI*.5f+.37f*(rand01(a.id)-.5f);
+    bool nearView=distance2(a.x,a.z)<sq(8);
+    Color skin=rgb(0xbb9677),gear=rgb(0x695244),cloth=rgb(0x573448),trim=rgb(0xc39353);
+    hideColors(form,skin,gear,cloth,trim);
+    Color hide=rgb(0x342834),dark=rgb(0x231e28);
+    shadow(root.x,root.z,.59f*scale,.46f*scale);
+    place(root,angle,scale);
+    if(a.wolf || a.bat) {
+        Color fur=rgb(a.wolf?0x545165:0x512b4a);
+        shaft({-.32f,.114f,0},{.23f,.131f,0},.101f,.159f,fur,7);
+        shaft({.19f,.138f,0},{.47f,.087f,.063f},.126f,.056f,shade(fur,1.28f),6);
+        for(int k:{-1,1}) {
+            shaft({.27f,.16f,k*.057f},{.29f,.23f,k*.164f},.064f,0,fur,4);
+            if(a.bat) {
+                face({.17f,.133f,0},{.06f,.071f,k*.37f},{-.26f,.068f,k*.29f},
+                     {-.16f,.104f,0},rgb(0x783350));
+                shaft({.18f,.152f,0},{.06f,.082f,k*.37f},.041f,.019f,dark,4);
+            } else {
+                for(float x:{-.236f,.18f})
+                    shaft({x,.092f,k*.059f},{x+.093f,.05f,side*.26f+.059f*k},.046f,.029f,fur,5);
+            }
+        }
+        if(a.wolf) shaft({-.28f,.108f,0},{-.56f,.071f,-side*.082f},.085f,.039f,fur,6);
+        return;
+    }
+    shaft({-.152f,.131f,0},{.21f,.146f,0},.124f,.175f,cloth,7);
+    shaft({-.135f,.13f,0},{-.07f,.13f,0},.139f,.15f,hide,7);
+    shaft({.249f,.131f,0},{.419f,.135f,side*.049f},.083f,.132f,skin,7);
+    shaft({.416f,.135f,side*.049f},{.503f,.129f,side*.065f},.133f,.077f,
+        bones?skin:form==Form::Shambler?dark:gear,7);
+    for(int k:{-1,1}) {
+        float s=side*k;
+        V knee{-.319f,k<0?.144f:.081f,s*(k<0?.158f:.084f)};
+        V foot{-.509f,.062f,s*.117f};
+        shaft({-.117f,.106f,s*.061f},knee,bones?.041f:.077f,.057f,bones?skin:cloth,5);
+        shaft(knee,foot,.058f,.041f,bones?skin:hide,5);
+        V elbow{.107f,.074f,s*(k<0?.279f:.19f)};
+        V hand=k<0?V{-.047f,.053f,s*.322f}:V{-.052f,.227f,s*.076f};
+        shaft({.206f,.138f,s*.132f},elbow,.083f,.054f,gear,5);
+        shaft(elbow,hand,.056f,.033f,skin,5);
+        if(nearView) {
+            shaft(foot,{foot.x,.073f,foot.z+s*.101f},.054f,.04f,hide,5);
+            box(hand,{.078f,.063f,.075f},skin);
+            shaft({.12f,.15f,s*.142f},{.235f,.15f,s*.142f},.092f,.085f,gear,6);
+            box({.387f,.257f,side*.037f+k*.048f},{.024f,.013f,.048f},dark);
+            if(large) shaft({.423f,.165f,s*.085f},{.56f,.119f,s*.207f},.057f,0,trim,5);
+        }
+    }
+    if(nearView) {
+        box({-.104f,.267f,0},{.053f,.038f,.065f},trim);
+        if(bones) for(int j=0;j<4;j++) {
+            float x=j*.064f;
+            shaft({x,.205f,-.117f},{x,.205f,.117f},.029f,.029f,skin,5);
+        }
+        if(form==Form::Shambler) for(int j=-1;j<=1;j++)
+            shaft({.452f,.151f,.074f*j},{.567f,.099f,.095f*j},.052f,.005f,dark,4);
+    }
+}
+
 // Head-space, forward +Z. Keep the major outlines in the shadow pass and
 // at distance. Socket inlays, teeth and embroidery are close-up details.
 bool creatureHead(Form form,Color skin,Color plate,Color cloth,bool nearView) {

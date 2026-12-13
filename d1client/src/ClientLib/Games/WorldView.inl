@@ -233,6 +233,23 @@ void DrawWorldView(CSpriteSurface& surface, CSpritePack& tiles, CSpritePack& ima
         a.id=p->GetID(); a.x=p->GetX(); a.z=p->GetY();
         a.kind=p->GetItemClass()==ITEM_CLASS_CORPSE?World3D::Remains:World3D::Loot;
         a.emptyCorpse=a.kind==World3D::Remains && !p->GetNumber();
+        if(a.kind==World3D::Remains && g_pCreatureTable)
+        {
+            // Copy appearance while the item owns the creature. A partially
+            // loaded corpse can still be picked by its original item ID.
+            auto* body=static_cast<MCorpse*>(p)->GetCreature();
+            if(body && unsigned(body->GetCreatureType())<unsigned(g_pCreatureTable->GetSize()))
+            {
+                auto& sprites=(*g_pCreatureTable)[body->GetCreatureType()].SpriteTypes;
+                a.style=body->GetCreatureType();
+                a.direction=body->GetDirection();
+                int n=body->GetSpriteIndex();
+                if(n>=0 && n<sprites.GetSize()) a.sprite=sprites[n];
+                else if(sprites.GetSize()>0) a.sprite=sprites[0];
+                a.wolf=a.style==CREATURETYPE_WOLF || a.style==CREATURETYPE_WILD_WOLF || a.sprite==59;
+                a.bat=a.style==CREATURETYPE_BAT || a.style==CREATURETYPE_FLITTERMOUSE;
+            }
+        }
         if ((g_pTopView->IsDrawItemNameList() || a.id==g_pTopView->GetSelectedItemID()) && p->GetName())
             a.name=p->GetName();
         scene.actors.push_back(a);

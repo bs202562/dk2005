@@ -48,6 +48,13 @@ vec3 paintedGround(vec2 p,vec3 texel) {
         vec3 sod=meadow(vec2(0.),patch);
         blades=mix(blades,sod*vec3(.84,.88,1.)+vec3(.017,.049,.113),.83);
         soil=mix(soil,meadow(vec2(1.,0.),flow*.196),.85);
+        // Break the ochre expanse into cool worn patches and warm ridges.
+        if(dirt>.2 && grass<.7) {
+            float wear=smoothstep(.36,.74,.54*broad+.27*mid+.19*stroke);
+            vec3 gravel=panel(lodge,vec2(0.,1.),flow*.31);
+            soil=mix(soil,gravel*vec3(.75,.83,.94),.18+.61*wear);
+            soil*=.94+.14*chip;
+        }
     } else {
         paving=masonry(street*vec2(1.21,1.84),vec3(.231,.256,.32),vec3(.56,.553,.486),1.);
         fine=masonry(street*vec2(2.8,4.36),vec3(.304,.242,.207),vec3(.715,.578,.396),1.);

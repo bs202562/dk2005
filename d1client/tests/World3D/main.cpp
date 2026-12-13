@@ -366,8 +366,46 @@ bool corridor(const std::string& prefix) {
     }
     return pass;
 }
-bool districts(const std::string& prefix) {
-    struct View {const char* map;const char* label;int race,x,z;float yaw,pitch;};
+// Count broad colour regions, not exact pixels. The flame, foliage and
+// spell animation phases vary between runs and between GPU drivers.
+bool checkCourt(const Image& capture,const char* label) {
+    if(capture.width!=1280 || capture.height!=720 || !capture.data) return false;
+    std::string view=label;
+    auto pixels=static_cast<const Color*>(capture.data);
+    int rose=0,verdant=0,teal=0,gold=0;
+    for(int y=0;y<720;y++) for(int x=0;x<1280;x++) {
+        Color c=pixels[y*1280+x];
+        if(y>110 && y<253 && x>518 && x<693 && c.r>145 && c.r>c.g*1.48 && c.r>c.b*2) ++rose;
+        if(c.g>75 && c.g>c.r*1.12 && c.g>c.b*1.4) ++verdant;
+        if(c.g>133 && c.b>104 && c.g>c.r*1.48) ++teal;
+        if(c.r>140 && c.g>93 && c.r>c.b*1.75) ++gold;
+    }
+    std::printf("%s rose=%d leaves=%d teal=%d gold=%d\n",label,rose,verdant,teal,gold);
+    if(view=="belfry") return rose>800;
+    if(view=="threshold") return teal>1200;
+    if(view=="glen" || view=="shrine") return verdant>9000;
+    if(view=="cloister") return teal>700 && gold>500;
+    return true;
+}
+bool districts(const std::string& prefix,bool court=false) {
+    struct View {const char* map;const char* label;int race,x,z;float yaw,pitch;int zoom=0,hour=14;};
+    const View closeups[]={
+        {"vampire_village","belfry",1,26,71,-16,-89,-8},
+        {"vampire_village","vespers",1,24,72,35,-89,-7,20},
+        {"vampire_village","threshold",1,29,65,81,18,3},
+        {"vampire_village","wagon",1,21,74,-64,-19,1},
+        {"vampire_village","chimes",1,15,75,59,-36,3,19},
+        {"vampire_village","crates",1,26,88,-64,-17,2},
+        {"eslania_NW","shipyard",0,97,186,140,-22,-1},
+        {"eslania_NW","bank",0,108,178,159,-23,1},
+        {"eslania_SE","glen",0,215,179,21,-31,-2},
+        {"Ousters_village","bracken",2,50,55,-133,-21,-2},
+        {"Ousters_village","shrine",2,26,76,57,-42,-3},
+        {"bathory_dungeon_b1f","vigil-night",1,99,49,-25,-36,0,0},
+        {"bathory_dungeon_b1f","arcade",1,114,71,-5,-37,0},
+        {"asylion_dungeon","priory",0,113,105,207,-24,0},
+        {"LostTower_2F","cloister",0,95,100,-90,-14,0}
+    };
     const View views[]={
         {"guild_cleric_4f","flight",0,12,9,58,-38},
         {"guild_army_4f","landing",0,8,12,0,0},
@@ -415,7 +453,12 @@ bool districts(const std::string& prefix) {
     };
     ConfigureDisplay(100,100);SetWindowSize(1280,720);
     float yaw=0,pitch=0;
-    for(const auto& v:views) {
+    int zoom=0;
+    const auto* list=court?closeups:views;
+    for(size_t i=0;i<(court?std::size(closeups):std::size(views));++i) {
+        const auto& v=list[i];
+        Zoom(v.zoom-zoom);
+        zoom=v.zoom;
         Orbit(v.yaw-yaw,v.pitch-pitch);
         yaw=v.yaw; pitch=v.pitch;
         if(!zone(std::string("Data/Map/")+v.map+".map",v.race)) return false;
@@ -424,13 +467,15 @@ bool districts(const std::string& prefix) {
         if(v.x) { a.x=float(v.x);a.z=float(v.z); }
         a.female=v.race==2;
         a.direction=7;
-        s.hour=14;
+        s.hour=v.hour;
         if(!Draw(frame.data(),stride*2,width,height)) return false;
         Frame f=ConsumeFrame(width,height);
         if(!f.texture) return false;
         Image capture=LoadImageFromTexture({f.texture,f.width,f.height,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8});
+        if(!capture.data) return false;
         ImageFlipVertical(&capture);
-        bool ok=ExportImage(capture,(prefix+"-"+v.label+".png").c_str());
+        bool ok=prefix.empty() || ExportImage(capture,(prefix+"-"+v.label+".png").c_str());
+        if(court && !checkCourt(capture,v.label)) ok=false;
         UnloadImage(capture);
         if(!ok) return false;
         std::printf("%s (%d,%d) %s\n",v.map,int(a.x),int(a.z),v.label);
@@ -995,6 +1040,21 @@ bool interactions() {
     }
     if(!NearestInteraction() || NearestInteraction()->id!=5) return false;
     s.actors.back().kind=Remains;
+    const unsigned corpses[]={5,6,7,8,9,59,19,41};
+    for(int d=0;d<8;++d) {
+        Actor& body=s.actors.back();
+        body.direction=d;
+        body.sprite=corpses[d];
+        body.wolf=body.sprite==59;
+        body.bat=body.sprite==19;
+        if(!Draw(frame.data(),stride*2,width,height) || s.markers.size()!=1) return false;
+        const auto& m=s.markers.front();
+        auto hit=Pick(m.x,(m.top+m.bottom)/2);
+        if(!hit || hit->id!=body.id || hit->kind!=Remains || !NearestInteraction()) return false;
+    }
+    std::printf("remains directions=8 picking=pass\n");
+    s.actors.back()=drop;
+    s.actors.back().kind=Remains;
     s.actors.back().emptyCorpse=true;
     if(NearestInteraction()) return false;
     s.actors.back().emptyCorpse=false;
@@ -1039,8 +1099,8 @@ int main(int argc,char** argv) {
         bool ok=occlusionCheck(argc==3?argv[2]:"");Shutdown();CloseWindow();
         return ok?0:8;
     }
-    if(argc==3 && std::strcmp(argv[1],"--districts")==0) {
-        bool ok=districts(argv[2]);Shutdown();CloseWindow();
+    if((argc==3 && !std::strcmp(argv[1],"--districts")) || (argc>=2 && !std::strcmp(argv[1],"--court"))) {
+        bool ok=districts(argc==3?argv[2]:"",!std::strcmp(argv[1],"--court"));Shutdown();CloseWindow();
         return ok?0:7;
     }
     if(argc==3 && std::strcmp(argv[1],"--art")==0) {

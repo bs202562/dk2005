@@ -18,7 +18,9 @@ bool safeLedge(int x,int z) {
 }
 void buildRifts() {
     clearRifts();
-    if(region!=Region::Glacier && region!=Region::Mine) return;
+    // Both versions of the vampire village use the same sloping edge of
+    // blocked, unpainted cells. Leave blank interior floor tiles alone.
+    if(region!=Region::Glacier && region!=Region::Mine && scene.zone!=1003) return;
     rimIndex.assign(scene.cells.size(),0);
     // Shares a boundary with a walkable sector, so keep the entire
     // contacting edge pinned, including its two endpoints.
@@ -27,7 +29,7 @@ void buildRifts() {
         float holes=0,total=0;
         for(int j=b/3-2;j<=b/3+1;j++) for(int i=a/3-2;i<=a/3+1;i++) {
             float d2=sq(u-i)+sq(v-j);
-            if(d2<.501f && safeLedge(i,j)) return {u,0,v};
+            if(d2<.501f && safeLedge(i,j)) return {u,heightAt(u,v),v};
             float wt=sq(unit(1-d2*.67f));
             if(abyss(i,j)) holes+=wt;
             total+=wt;
@@ -38,7 +40,7 @@ void buildRifts() {
         float drop=t*t*(3-2*t);
         float scatter=drop*(1-drop);
         return {u+.56f*scatter*(fieldNoise(u*2,v*2,74)-.5f),
-            -4.45f*drop+scatter*(fracture-.5f),
+            heightAt(u,v)*(1-drop)-4.45f*drop+scatter*(fracture-.5f),
             v+.56f*scatter*(fieldNoise(u*2,v*2,87)-.5f)};
     };
     for(int z=0;z<scene.height;z++) for(int x=0;x<scene.width;x++) {
@@ -107,6 +109,8 @@ void drawRimDetails() {
             } else if(!ice && seed%3==0) {
                 float r=.16f+.19f*rand01(seed);
                 clump({0,-.18f,0},r,.53f+r,r,rgb(0x867161),seed,true);
+                if(scene.zone==1003 && seed%2==0)
+                    spray(Plant::Ivy,{0,-1.16f,0},.96f,1.24f,seed%7,0,rgb(0xb4a572),seed%11);
             }
         }
     }

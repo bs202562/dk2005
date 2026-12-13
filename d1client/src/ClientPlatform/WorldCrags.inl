@@ -150,6 +150,8 @@ void drawBluffs() {
             if(d<sq(9)) rushes(b.seed,span*1.34f,2990);
             else grassTuft(b.seed,.75f,false);
         }
+        if(!depthPass && b.seed%5==0)
+            groundPlant(b.seed%2?Plant::Fern:Plant::Flowers,span*1.35f,b.seed%11);
     }
     place();
 }

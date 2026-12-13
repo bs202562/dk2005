@@ -24,6 +24,42 @@ def lock(a,b,c,width,color):
 def tint(c,f):
     return sum(min(255,round(((c>>i)&255)*f))<<i for i in (0,8,16))
 
+def complexion(skin, angular):
+    # Rings tighten under the cheekbone and project at the chin. Bake
+    # warm cheek planes and cool ambient shadows into the material palette
+    # so they remain visible in the small forward-facing gameplay portrait.
+    profile=[
+        (-.156,.031,.047,-.07,.65),(-.141,.054 if angular else .046,.069,-.055,.81),
+        (-.117,.087 if angular else .07,.087,-.042,.91),
+        (-.084,.107 if angular else .094,.103,-.028,.97),
+        (-.055,.119,.114,-.018,1.),(-.031,.13,.119,-.013,1.06),
+        (-.009,.133,.121,-.006,.9),(.039,.134,.129,-.006,1.03),
+        (.075,.132,.132,0,.95),(.116,.126,.122,.004,.82),(.165,.074,.077,.009,.77)]
+    last=None
+    for z,w,d,cy,value in profile:
+        ring=[(w*sin(i*pi/10),cy-d*cos(i*pi/10),z) for i in range(20)]
+        if last is None:
+            face(ring[::-1],tint(skin,.63))
+        else:
+            for i in range(20):
+                j=(i+1)%20
+                angle=min(i,19-i)
+                tone=value*(1 if angle<2 else .94 if angle==2 else .83 if angle==3 else .75)
+                face([last[i],last[j],ring[j],ring[i]],tint(skin,round(tone*14)/14))
+        last=ring
+    face(last,tint(skin,.72))
+
+def cabochon(center,width,height,gem):
+    x,y,z=center
+    outer=[(x+width*sin(a*pi/3),y,z+height*cos(a*pi/3)) for a in range(6)]
+    inner=[(x+.72*(u-x),y-.006,z+.78*(v-z)) for u,_,v in outer]
+    for i in range(6):
+        j=(i+1)%6
+        face([outer[i],outer[j],inner[j],inner[i]],0xffd676 if i in (0,4,5) else 0x985324)
+        face([inner[i],inner[j],(x-width*.14,y-.023,z+height*.18)],
+             tint(gem,(1.22,.93,.54,.76,1.09,1.38)[i]))
+    face([(x-.009,y-.024,z+.012),(x+.002,y-.024,z+.015),(x-.005,y-.024,z+.005)],0xfff6d0)
+
 def curl(start,bend,tip,width,dark,light,normal=(0,-1,0)):
     """Taper a curved, ridged lock. Paint a broken highlight on the convex edge."""
     a,b,c=map(Vector,(start,bend,tip))
@@ -78,6 +114,21 @@ def headdress(key,hair,accent):
                  .058,hair,accent,(0,-1,.65))
         curl((flip*.107,.064,.117),(-flip*.065,-.094,.351),
              (-flip*.204,-.099,.15),.065,hair,accent,(0,-1,.45))
+        # Overlapping tapered tips break up the straight silhouette of the part.
+        for i in range(4):
+            x=flip*(.119-.045*i)
+            curl((x,-.063,.19), (x-.043*flip,-.204,.178+.024*i),
+                 (x-flip*(.093+.011*i),-.17+.004*i,.077-.017*i),
+                 .036,hair if i%2 else tint(hair,1.25),accent,(0,-1,.28))
+        for i in range(3):
+            curl((.039*flip,.043,.18),(flip*(.038-.061*i),-.102,.286),
+                 (flip*(.202-.044*i),.031-.027*i,.193+.038*i),
+                 .044,tint(hair,.94),accent,(0,-1,.74))
+        if not short:
+            for k in (-1,1):
+                curl((k*.136,.018,.121),(k*.218,-.071,-.036),
+                     (k*.10,-.129,-.213),.047,hair,accent,(k*.56,-1,0))
+                segment((k*.166,-.064,-.063),(k*.157,-.071,-.085),.039,.038,brass,6)
     else:
         # Receding silver widow's peak and a shorter, split jade crown.
         for i in range(-4,5):
@@ -101,9 +152,44 @@ def headdress(key,hair,accent):
                     y=-.065+.695*(h-.099)
                     r=.044-(h-.099)*.112
                     segment((x*k,y,h),((x+.009)*k,y+.01,h+.014),r,r-.002,brass,7)
-            segment((0,-.18,.052),(.139*k,-.081,.111),.012,.009,brass,5)
-            face([(0,-.195,.098),(.027*k,-.184,.065),(0,-.196,.019),
-                  (0,-.21,.061)],tint(0xeb1640 if blood else 0x25ebc5,1. if k>0 else .68))
+            for j in range(3):
+                curl((.035*k,-.087,.204),((.12+.03*j)*k,-.194+.016*j,.16),
+                     ((.127+.019*j)*k,-.112+.012*j,.031-.049*j),
+                     .043,tint(hair,.84 if j%2 else 1.04),accent,(k*.45,-1,.28))
+            # Gilt brows turn up into the temples, following the swept locks.
+            for j in range(3):
+                x=.043*j
+                def brow(u):
+                    return (u*k,-.192+u*u*3.46,.069+.54*u)
+                segment(brow(x),brow(x+.043),.012,.011,brass,5)
+                curl(brow(x),((x+.037)*k,-.191+x*x*3.1,.114+.47*x),
+                     ((x+.05)*k,-.172+x*x*3.46,.162+.59*x),.017,
+                     0x8d4829 if blood else 0x146664,0xffd76e)
+            if blood:
+                curl((.097*k,-.078,.172),(.206*k,-.086,.286),(.163*k,.014,.371),
+                     .031,0x42152b,0xbe4864,(k*.36,-1,.3))
+        cabochon((0,-.207,.079),.037,.056,0xea1441 if blood else 0x23e3d1)
+    # Converge at a clasp on the nape. The two outer locks fall clear of
+    # the cape's collar and stay inside the silhouette of the shoulder pads.
+    if blood or leaf:
+        jewel=0xd32d51 if blood else 0x23edcd
+        for k in (-1,1):
+            curl((.13*k,.087,.138),(.151*k,.224,.071),
+                 (.011*k,.248,-.044),.039,tint(hair,.83),accent,(.3*k,1,.31))
+            curl((.034*k,.221,-.026),(.117*k,.241,-.118),
+                 (.066*k,.236,-.241),.033,hair,accent,(0,1,0))
+            segment((.132*k,.191,.063),(.045*k,.253,-.021),.008,.011,brass,5)
+            segment((.046*k,.253,-.021),(0,.265,-.035),.011,.009,brass,5)
+        for z,r,c in ((-.031,.047,brass),(-.03,.033,jewel)):
+            y=.265 if c==brass else .278
+            segment((0,y-.012,z),(0,y+.009,z),r,r*.87,c,8)
+        segment((0,.258,-.067),(0,.254,-.137),.014,.007,brass,6)
+        segment((0,.253,-.107),(0,.253,-.183),.021,0,jewel,6)
+    else:
+        for i in range(4):
+            x=flip*(.1-.063*i)
+            curl((x,.049,.174),(x+.067*flip,.225,.196),
+                 (x-.046*flip,.237,-.065+.026*i),.042,hair,accent,(0,1,.31))
 
 for key,skin,hair,iris,accent in [
     ("warden",0xe8ac85,0x8b3b21,0x458f97,0xb65527),
@@ -116,10 +202,7 @@ for key,skin,hair,iris,accent in [
     # A continuous jaw, cheeks and temples. Recess eyes under a shaped
     # brow and paint in dark lower planes that remain legible at game scale.
     angular=key in ("ghoul","ranger","nocturne")
-    shell([(-.152,.037,.05,-.066),(-.125,.084 if angular else .067,.086,-.042),
-           (-.087,.107 if angular else .096,.103,-.027),(-.035,.128,.119,-.014),
-           (-.008,.133,.121,-.007),(.043,.132,.125,-.006),(.11,.126,.125,.004),
-           (.165,.074,.077,.009)],skin,16)
+    complexion(skin,angular)
     outline=0x301b24 if key!="nocturne" else 0x441c38
     for k in (-1,1):
         def sym(x,y,z): return (x*k,y,z)
@@ -140,7 +223,18 @@ for key,skin,hair,iris,accent in [
         lift=.01 if key in ("verdant","warden","rebecca") else 0.
         patch([(.015,-.147,.015+lift),(.022,-.146,.033+lift),(.079,-.124,.051),
                (.107,-.101,.027),(.079,-.127,.035)],outline)
-        patch([(.038,-.135,-.032),(.108,-.09,-.017),(.094,-.089,-.057)],tint(skin,1.015))
+        patch([(.038,-.135,-.032),(.108,-.09,-.017),(.094,-.089,-.057)],tint(skin,1.06))
+        patch([(.023,-.143,-.012),(.044,-.143,-.024),(.084,-.121,-.018),
+               (.06,-.139,-.029)],tint(skin,.76))
+        patch([(.074,-.136,.012),(.108,-.111,.027),(.08,-.132,.004)],outline)
+        if key=="verdant":
+            for j in range(2):
+                x=.071+j*.018
+                y=-.129+j*.014
+                patch([(x,y,-.031),(x+.012,y+.006,-.026),
+                       (x-.014,y-.003,-.071+j*.01)],0x148d89)
+        if key=="nocturne":
+            patch([(.068,-.138,-.022),(.085,-.125,-.02),(.078,-.13,-.059)],0x8e2149)
         patch([(.092,-.09,-.061),(.123,-.061,-.018),(.093,-.063,-.092)],tint(skin,.89))
         patch([(0,-.139,-.085),(.017,-.14,-.083),(.04,-.132,-.083 if lift else -.09),
                (.018,-.14,-.092),(0,-.142,-.092)],0x682736)
@@ -165,20 +259,40 @@ for key,skin,hair,iris,accent in [
     face([(0,-.166,-.054),(-.023,-.136,-.061),(.023,-.136,-.061)],tint(skin,.6))
     if key=="ghoul":
         for k in (-1,1):
+            # Prominent brow ridge and cheek ornaments for the cave dwellers.
+            segment((.021*k,-.14,.031),(.108*k,-.089,.052),.021,.016,0x494438,6)
+            segment((.102*k,-.086,.047),(.121*k,-.047,.147),.024,.007,0x666444,5)
+            for z in (.137,.162):
+                t=(z-.08)/.121
+                x=(.086+.092*t)*k
+                segment((x,.026*t,z),(x+.009*k,.026*t+.003,z+.013),
+                        .075-.03*t,.069-.026*t,brass,7)
             segment((.05*k,-.122,-.108),(.062*k,-.146,-.061),.018,0,0xf5e9d0,5)
             segment((.086*k,0,.08),(.178*k,.026,.201),.072,.04,0x362832,7)
             segment((.178*k,.026,.201),(.149*k,.073,.337),.042,0,0xafa18a,7)
     elif key=="rebecca":
-        shell([(.063,.133,.13,.005),(.134,.17,.17,.013),(.231,.155,.144,.054),
-               (.292,.096,.119,.096),(.31,.025,.026,.096)],hair)
+        shell([(.063,.133,.13,.005),(.134,.151,.15,.013),(.205,.143,.151,.054),
+               (.251,.096,.116,.096),(.27,.025,.026,.096)],hair)
         for i in range(-6,7):
             a=i*.243
-            lock((.121*sin(a),-.116*cos(a),.072+.03*abs(sin(a))),
-                 (.177*sin(a),-.162*cos(a),.193),(.045*sin(a),.092,.309),
-                 .037,accent if i%2 else hair)
+            curl((.121*sin(a),-.116*cos(a),.072+.03*abs(sin(a))),
+                 (.193*sin(a),-.197*cos(a),.238),(.051*sin(a),.102,.271),
+                 .039,hair if i%2 else tint(hair,1.15),accent,(sin(a),-cos(a),.75))
+        for i in range(-4,5):
+            a=i*.32
+            curl((.088*sin(a),.071,.24),(.219*sin(a),.268*cos(a),.168),
+                 (.128*sin(a),.199*cos(a),-.196+.049*cos(3*a)),.054,hair,accent,
+                 (sin(a),cos(a),.21))
         for k in (-1,1):
+            for i in range(3):
+                curl((.026*k,-.122,.207),((.128+.019*i)*k,-.193,.181),
+                     ((.094+.021*i)*k,-.136+.014*i,.044-.046*i),
+                     .034,hair,accent,(.17*k,-1,.19))
+            curl((.127*k,-.033,.114),(.205*k,-.064,-.06),(.108*k,-.093,-.26),
+                 .049,hair,accent,(.59*k,-1,.19))
             segment((.135*k,-.029,-.068),(.14*k,-.034,-.112),.019,0,0x62e5c0,6)
             segment((0,-.125,-.089),(.041*k,-.115,-.084),.012,.002,0x3b1228,6)
+        cabochon((0,-.176,.11),.03,.049,0x27bbac)
     else:
         headdress(key,hair,accent)
     export(key)

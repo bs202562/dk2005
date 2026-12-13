@@ -2,7 +2,7 @@
 // order and wall direction. Geometry and textures are shared by sprite ID.
 enum class Shape { Floor, Wall, Body, Oak, Autumn, Bare, FrostTree, Shrub,
     Reed, Boulder, Column, Fence, LampPost, FirePlug, Barrel, Box, Bench, Cactus, Ice, Sandbags, Abbey, EastWing, Statue, Stump, SandPile, BrickPier, Well, Lab, Cask, Outcrop, Vessel, Kiosk, Kerb, Cellar, Gallery, Sconce, Furniture,
-    Tyres, Salvage, Wreck, Notices, Joined };
+    Tyres, Salvage, Wreck, Notices, Cart, Pens, Rack, Pipes, GalleryPier, Stair, Joined };
 struct Swatch {
     unsigned id=0;
     int width=0,height=0,sx=0,sy=0,sw=0,sh=0;
@@ -154,6 +154,9 @@ Shape shapeOf(const MapObject& o,const Swatch& img) {
     case 225:return S::Bare;
     case 694:case 349:return S::Well;
     case 345:case 347:return S::Cask;
+    case 350:return S::Cart;
+    case 516:case 517:return S::Pens;
+    case 529:return S::Rack;
     case 465:case 687:return S::Barrel;
     case 788:case 790:return S::Abbey;
     case 789:case 791:return S::EastWing;
@@ -237,6 +240,7 @@ void buildLayout() {
         float x=o.left/float(tileW)-.5f+w*.5f,top=o.top/float(tileH)-.5f;
         float z=float(o.view),slope=0,depth=std::min(w*.68f,2.6f);
         unsigned id=o.sprite;
+        bool towerSlab=false;
         if(region!=Region::Glacier && o.view && id>=3496 && id<=3583) {
             bool statue=alternateTower?(id==3524 || id==3525):(id==3512 || id==3513);
             bool sconce=alternateTower?(id==3540 || id==3541):(id==3528 || id==3529);
@@ -246,6 +250,15 @@ void buildLayout() {
                 w=1.56f;
                 x=o.left/float(tileW)-.5f+w*.5f;
                 depth=1.05f;
+            } else if(id<=3503 && (z-top)>8.f) {
+                // Full-height corner stones and broad wall panels have an
+                // X coordinate in the wall field, not a direction flag.
+                towerSlab=id>=3498 && id<=3501;
+                shape=towerSlab?Shape::Gallery:Shape::GalleryPier;
+                if(!towerSlab) {
+                    w=std::min(1.45f,w);
+                    depth=w;
+                }
             } else if(sconce) shape=Shape::Sconce;
             else if(panel && (o.wall==1 || o.wall==2)) {
                 shape=Shape::Gallery;
@@ -263,16 +276,18 @@ void buildLayout() {
                 // The 2D wall test uses x-y or x+y through the original
                 // left sector and viewpoint. Split pieces share that line.
                 slope=o.wall==1 ? 1.f : o.wall==2 ? -1.f : 0.f;
+                if(towerSlab) slope=id%2?1.f:-1.f;
                 z+=slope*(x-int(o.left/tileW));
                 depth=shape==Shape::Fence || (img.id>=5884 && img.id<=5887) ||
                     (img.id>=895 && img.id<=906) ? .12f:std::min(.94f,.42f+w*.15f);
                 if(shape==Shape::Sandbags) { z=float(o.view); depth=.5f; }
                 ++scene.layout.walls;
             } else ++scene.layout.models;
-            if(shape==Shape::LampPost || shape==Shape::Well || shape==Shape::Sconce) mapLights.push_back({x,z});
+            if(shape==Shape::LampPost || shape==Shape::Well || shape==Shape::Sconce || shape==Shape::Rack) mapLights.push_back({x,z});
             // One upright unit occupies 48 source pixels. Avoid scaling
             // successive sections of a facade by a random height.
             h=std::max(.12f,(z-top)*tileH/tileW);
+            if(shape==Shape::GalleryPier) h=3.96f;
         }
         if(o.group!=0xffffffffu && shape!=Shape::Floor && shape!=Shape::Joined) groups[o.group].push_back(layout.size());
         layout.push_back({shape,n,o.key,x,z,w,h,slope,depth});
@@ -306,6 +321,24 @@ void buildLayout() {
             end.shape=Shape::Joined;
             continue;
         }
+        // The sort direction and height vary across the eight/five/six
+        // slices of one pipe pile. Require the entire authored sequence.
+        size_t pipes=(id==6047 || id==6055)?8:id==6063?5:id==6068?6:0;
+        if(pipes==members.size()) {
+            bool complete=true;
+            for(size_t i=0;i<pipes;i++) {
+                const auto& cur=layout[members[i]];
+                if(swatches[cur.swatch].id!=id+i || fabsf(cur.z-start.z)>6.f ||
+                   (i && cur.x-layout[members[i-1]].x>1.1f)) complete=false;
+            }
+            if(complete) {
+                start.shape=Shape::Pipes;
+                start.x=(left+right)*.5f;start.w=right-left;
+                start.h=maxH;start.z=z/pipes;start.depth=start.w*.78f;start.slope=0;
+                for(size_t i=1;i<pipes;i++) layout[members[i]].shape=Shape::Joined;
+                continue;
+            }
+        }
         if(!ok) continue;
         z/=members.size();
         bool pier=(id==5838 || id==5857 || id==5854) && members.size()==3;
@@ -327,6 +360,7 @@ void buildLayout() {
             }
         }
     }
+    joinPanels();
     // Matching left/right chapel pieces touch at the same pixel column.
     // Fuse only real pairs. A missing half retains its own projected mesh.
     for(auto& left:layout) if(left.shape==Shape::Abbey) {
@@ -363,6 +397,10 @@ void buildLayout() {
     packAtlas();
     for(auto& p:layout) {
         unsigned id=swatches[p.swatch].id;
+        if(p.shape==Shape::Floor && (id==621 || id==622)) {
+            p.shape=Shape::Stair;
+            p.h=.095f;
+        }
         if(p.shape==Shape::Floor && (id==5729 || id==5730)) {
             p.shape=Shape::Kerb; p.h=.072f;
         }
@@ -446,6 +484,7 @@ void floorInlay(const Placement& p,const Swatch& s) {
     }
 }
 #include "WorldLandmarks.inl"
+#include "WorldCourtyard.inl"
 void modelAt(const Placement& p,bool near) {
     unsigned seed=hash(p.key);
     float w=p.w,h=p.h;
@@ -453,6 +492,25 @@ void modelAt(const Placement& p,bool near) {
     place(root);
     using S=Shape;
     switch(p.shape) {
+    case S::Cart:
+        place(root,-PI*.25f,std::max(.78f,std::min(w/3.38f,1.17f)));
+        wagon(near && !depthPass);
+        break;
+    case S::Pens:
+        place(root,PI*.25f);
+        animalPens(swatches[p.swatch].id==516,near && !depthPass);
+        break;
+    case S::Rack:
+        place(root,PI*.25f,std::max(.82f,std::min(w/3.37f,1.21f)));
+        hangingPots(near && !depthPass);
+        break;
+    case S::Pipes: {
+        unsigned id=swatches[p.swatch].id;
+        bool large=id==6047 || id==6055;
+        place(root,id==6047 || id==6063?-PI*.25f:PI*.25f,w/(large?7.1f:5.f));
+        pipeStack(large,near && !depthPass);
+        break;
+    }
     case S::Salvage:salvage(root,swatches[p.swatch].id,w,h,seed,near && !depthPass);break;
     case S::Tyres:roadTyres(w,h,swatches[p.swatch].id,near);break;
     case S::Wreck: {
@@ -468,6 +526,8 @@ void modelAt(const Placement& p,bool near) {
         break;
     case S::Furniture:roomFurniture(p,root,swatches[p.swatch].id,seed,near);break;
     case S::Gallery:galleryWall(p,swatches[p.swatch].id,near);break;
+    case S::GalleryPier:galleryPier(w,h,near);break;
+    case S::Stair:stairwell(root,w,swatches[p.swatch].id);break;
     case S::Sconce:place(root,PI*.25f);sconce(h);break;
     case S::Kerb:kerb(p,swatches[p.swatch].id==5729?1:-1);break;
     case S::Cellar:dungeonPanel(p,swatches[p.swatch].id,near);break;

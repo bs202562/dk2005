@@ -14,6 +14,7 @@ target_link_libraries(world-test PRIVATE "${root}/build/raylib/lib/$<CONFIG>/ray
 enable_testing()
 add_test(NAME world-motion COMMAND world-test --motion WORKING_DIRECTORY "${root}/bin")
 add_test(NAME world-corridor COMMAND world-test --corridor WORKING_DIRECTORY "${root}/bin")
+add_test(NAME world-court COMMAND world-test --court WORKING_DIRECTORY "${root}/bin")
 add_test(NAME world-realms COMMAND world-test --realms WORKING_DIRECTORY "${root}/bin")
 add_test(NAME world-occlusion COMMAND world-test --occlusion WORKING_DIRECTORY "${root}/bin")
 add_test(NAME world-display COMMAND world-test --display WORKING_DIRECTORY "${root}/bin")

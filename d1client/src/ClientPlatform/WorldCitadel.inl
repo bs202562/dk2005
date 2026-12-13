@@ -37,6 +37,21 @@ bool towerFloor(const Placement& p,unsigned id) {
         rgb(seal?0xffefd8:id==3493?0xcaddec:id==3494?0x99c4d1:0xb5b6bd));
     return true;
 }
+void galleryPier(float width,float h,bool near) {
+    const float r=width*.469f;
+    Color foot=rgb(0x303855),body=rgb(0x708498),edge=rgb(0xe1a84e);
+    shaft({0,-.067f,0},{0,.37f,0},r*1.24f,r,foot,8,Stone);
+    shaft({0,.35f,0},{0,h-.46f,0},r*.89f,r*.85f,body,8,Stone);
+    shaft({0,h-.46f,0},{0,h,0},r*.98f,r*1.25f,foot,8,Slate);
+    if(!near || depthPass) return;
+    for(float y:{.35f,.58f,h-.51f,h-.23f})
+        shaft({0,y,0},{0,y+.083f,0},r*1.13f,r*1.13f,edge,8);
+    for(int k=0;k<8;k++) {
+        float x=r*.917f*cosf(k*tau/8),z=r*.917f*sinf(k*tau/8);
+        shaft({x,.62f,z},{x,h-.48f,z},.087f,.072f,foot,5);
+        shaft({x,2.23f,z},{x,2.45f,z},.131f,.078f,edge,5);
+    }
+}
 void galleryWall(const Placement& p,unsigned id,bool near) {
     float span=p.w*sqrtf(1+p.slope*p.slope),d=.298f;
     float h=std::min(3.65f,std::max(2.85f,p.h*.78f));
