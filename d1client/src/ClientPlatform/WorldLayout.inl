@@ -1,7 +1,8 @@
 // A single per-zone atlas. Each MAP instance keeps its own origin, drawing
 // order and wall direction. Geometry and textures are shared by sprite ID.
 enum class Shape { Floor, Wall, Body, Oak, Autumn, Bare, FrostTree, Shrub,
-    Reed, Boulder, Column, Fence, LampPost, FirePlug, Barrel, Box, Bench, Cactus, Ice, Sandbags, Abbey, EastWing, Statue, Stump, SandPile, BrickPier, Well, Lab, Cask, Outcrop, Vessel, Kiosk, Kerb, Cellar, Gallery, Sconce, Furniture, Joined };
+    Reed, Boulder, Column, Fence, LampPost, FirePlug, Barrel, Box, Bench, Cactus, Ice, Sandbags, Abbey, EastWing, Statue, Stump, SandPile, BrickPier, Well, Lab, Cask, Outcrop, Vessel, Kiosk, Kerb, Cellar, Gallery, Sconce, Furniture,
+    Tyres, Salvage, Wreck, Notices, Joined };
 struct Swatch {
     unsigned id=0;
     int width=0,height=0,sx=0,sy=0,sw=0,sh=0;
@@ -135,23 +136,25 @@ Shape shapeOf(const MapObject& o,const Swatch& img) {
     if(region==Region::Crypt && ((i>=3601 && i<=3612) || (i>=3619 && i<=3630))) return S::Floor;
     if(!o.view || o.top>=int((o.view+1)*tileH)) return S::Floor;
     if(roomProp(i)) return S::Furniture;
-    if(region==Region::Hall) {
-        if(i==381 || i==382 || i==399 || (i>=406 && i<=410) || i==418 ||
-           (i>=420 && i<=422) || i==429) return S::Box;
-        if(i==465) return S::Barrel;
-    }
-    if(region==Region::Grotto && (i==3258 || i==3259)) return S::Barrel;
+    if(i==381 || i==382 || i==399 || (i>=406 && i<=410) || i==418 ||
+       (i>=420 && i<=422) || i==429) return S::Box;
+    if(i==3258 || i==3259) return S::Barrel;
+    if(i>=92 && i<=100) return S::Tyres;
+    if(i==52 || i==53 || (i>=66 && i<=74) || (i>=879 && i<=882) ||
+       (i>=1458 && i<=1461)) return S::Salvage;
     if(region==Region::Mine && ((i>=1272 && i<=1278) || (i>=1305 && i<=1309) || i==1322 || i==1323)) return S::Outcrop;
     if(region==Region::Crypt && (i==3648 || i==3649)) return S::Column;
     if(cryptPier(i)) return S::Column;
     if(cryptWall(i) && (o.wall==1 || o.wall==2)) return S::Cellar;
     switch(i) {
-    case 0: case 1: case 2: case 3: case 1538: return S::LampPost;
+    case 0: case 1: case 2: case 3: case 1538: case 3006:return S::LampPost;
+    case 3007:case 3008:return S::Notices;
+    case 183:case 184:case 185:case 186:return S::Wreck;
     case 39: case 42: return S::FirePlug;
     case 225:return S::Bare;
     case 694:case 349:return S::Well;
     case 345:case 347:return S::Cask;
-    case 687:return S::Barrel;
+    case 465:case 687:return S::Barrel;
     case 788:case 790:return S::Abbey;
     case 789:case 791:return S::EastWing;
     case 3512:case 3513:return S::Statue;
@@ -450,6 +453,19 @@ void modelAt(const Placement& p,bool near) {
     place(root);
     using S=Shape;
     switch(p.shape) {
+    case S::Salvage:salvage(root,swatches[p.swatch].id,w,h,seed,near && !depthPass);break;
+    case S::Tyres:roadTyres(w,h,swatches[p.swatch].id,near);break;
+    case S::Wreck: {
+        unsigned id=swatches[p.swatch].id;
+        float turn=id==183?-.75f:id==184?.75f:id==185?.25f:-.25f;
+        place(root,turn*PI,w/3.46f);
+        oldCar(id,near && !depthPass);
+        break;
+    }
+    case S::Notices:
+        place(root,swatches[p.swatch].id==3007?PI*.25f:-PI*.25f);
+        posterColumn(w,h);
+        break;
     case S::Furniture:roomFurniture(p,root,swatches[p.swatch].id,seed,near);break;
     case S::Gallery:galleryWall(p,swatches[p.swatch].id,near);break;
     case S::Sconce:place(root,PI*.25f);sconce(h);break;
@@ -466,13 +482,9 @@ void modelAt(const Placement& p,bool near) {
     case S::Well:well(w,h,swatches[p.swatch].id==349);break;
     case S::Lab:laboratory(p,swatches[p.swatch].id);break;
     case S::Cask: {
-        place(root,swatches[p.swatch].id==345?PI/4:-PI/4);
-        float r=w*.31f;
-        shaft({-w*.5f,r,0},{w*.5f,r,0},r,r,rgb(0xad6937),10,Wood);
-        for(float sign:{-1.f,1.f}) {
-            shaft({w*.36f*sign,r,0},{w*.42f*sign,r,0},r+.016f,r+.016f,rgb(0x3c4352),10);
-            shaft({w*.5f*sign,r,0},{w*.506f*sign,r,0},r*.93f,r*.93f,rgb(0xc28a51),10);
-        }
+        unsigned id=swatches[p.swatch].id;
+        place(root,id==345?PI/4:-PI/4);
+        cooperage(id,seed,w*.31f,w,near);
         break;
     }
     case S::BrickPier: {
@@ -492,8 +504,7 @@ void modelAt(const Placement& p,bool near) {
         sentinel(h,w,reverse);break;
     }
     case S::Stump:
-        shaft({0,-.04f,0},{0,h,0},w*.43f,w*.25f,rgb(0x714c36),7,Wood);
-        shaft({0,h,0},{0,h+.02f,0},w*.25f,w*.25f,rgb(0xd5ad70),7);break;
+        fallenTrunk(seed,w,h,swatches[p.swatch].id==327,near);break;
     case S::SandPile:
         clump({0,h*.26f,0},w*.49f,h*.86f,w*.31f,rgb(0xb1875d),seed,true);break;
     case S::Oak:case S::Autumn:
@@ -560,21 +571,49 @@ void modelAt(const Placement& p,bool near) {
         }
         break;
     }
-    case S::LampPost:place(root,PI/4,h/1.96f);waysideLight();break;
+    case S::LampPost:
+        if(swatches[p.swatch].id==3006) {
+            place(root,PI/4,h/3.23f);
+            if(model(Lamp)) break;
+        }
+        place(root,PI/4,h/1.96f);waysideLight();break;
     case S::FirePlug:model(Hydrant);break;
     case S::Barrel: {
-        float r=std::min(w*.47f,h*.49f);
-        shaft({0,0,0},{0,h*.55f,0},r*.88f,r,rgb(0x99562e),10,Wood);
-        shaft({0,h*.55f,0},{0,h,0},r,r*.88f,rgb(0xb2743c),10,Wood);
-        for(float t:{.14f,.84f}) shaft({0,h*t-.033f,0},{0,h*t+.033f,0},r*.97f,r*.97f,rgb(0x393e42),10);
+        unsigned id=swatches[p.swatch].id;
+        if(id==400) {
+            float r=std::min(w*.238f,h*.431f);
+            for(int i:{-1,0,1}) {
+                place(Vector3Add(root,{i*1.05f*r,0,(i?.72f:-1.12f)*r}),i*1.24f);
+                cooperage(id,seed+i,r,h*.92f,near);
+            }
+        } else {
+            place(root,rand01(seed)*tau);
+            cooperage(id,seed,std::min(w*.47f,h*.54f),h,near);
+        }
         break;
     }
-    case S::Box:place(root,PI/4,region==Region::Hall?std::min(1.82f,w/1.12f):w/1.1f);crate();break;
+    case S::Box: {
+        unsigned id=swatches[p.swatch].id;
+        place(root,id==408 || id==410?-PI/4:PI/4,std::min(1.82f,w/1.12f));
+        crate();
+        break;
+    }
     case S::Bench: {
-        place(root,swatches[p.swatch].id==107?PI/4:-PI/4);
-        for(float a:{-.2f,0.f,.2f}) box({0,.49f,a},{w,.075f,.18f},rgb(0xb57139),Wood);
-        for(int i:{-1,1}) for(int j:{-1,1})
-            shaft({w*.41f*i,0,.22f*j},{w*.4f*i,.49f,.18f*j},.05f,.05f,rgb(0x443536),5);
+        unsigned id=swatches[p.swatch].id;
+        place(root,id==107?PI/4:-PI/4);
+        Color iron=rgb(0x41343b),plank=rgb(id==106?0x5c4435:0xb57139);
+        for(float a:{-.2f,0.f,.2f}) box({0,.49f,a},{w,.075f,.18f},plank,Wood);
+        for(int i:{-1,1}) {
+            float x=w*.41f*i;
+            for(int j:{-1,1}) shaft({x,0,.27f*j},{x*.96f,.49f,.18f*j},.041f,.062f,iron,6);
+            box({x,.417f,0},{.086f,.086f,.64f},iron);
+            if(id==106) continue;
+            shaft({x,.39f,-.214f},{x,.98f,-.369f},.04f,.039f,iron,6);
+            shaft({x,.51f,.211f},{x,.695f,.172f},.031f,.03f,iron,6);
+            shaft({x,.695f,.172f},{x,.695f,-.298f},.03f,.03f,iron,6);
+            if(i==1) for(int j=0;j<3;++j)
+                box({0,.634f+j*.141f,-.23f-.038f*j},{w,.122f,.062f},shade(plank,.92f+.094f*j),Wood);
+        }
         break;
     }
     case S::Cactus:

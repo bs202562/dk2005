@@ -50,12 +50,12 @@ struct Garment {
         posed.resize(vertices.size());
         return !facets.empty();
     }
-    bool draw(float hips,float lean,float swing,float stride,float cast,float attack,float cycle) {
+    bool draw(float hips,float lean,float swing,float stride,float cast,float attack,float cycle,float gait) {
         if(facets.empty()) return false;
         float wind=sinf(clockTime*2.65f+cycle*.17f);
         float twist=swing*.14f+attack*.235f;
         float breathing=.055f*wind;
-        float beat=.12f*wind+.27f*cast+.14f*stride*cosf(cycle);
+        float beat=.12f*wind+.27f*cast+.14f*stride*cosf(gait);
         auto transform=[](V anchor,V shift,V rotation) {
             Matrix m=MatrixRotateXYZ(rotation);
             V t=Vector3Subtract(Vector3Add(anchor,shift),Vector3Transform(anchor,m));

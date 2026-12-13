@@ -111,7 +111,7 @@ void wallTrim(const Placement& p,bool railing) {
         }
     }
     box({0,h-.14f,0},{length+.05f,.22f,thick+.08f},rgb(0x775243),Stone);
-    box({0,h,0},{length+.07f,.127f,thick+.18f},edge);
+    box({0,h,0},{length+.07f,.127f,thick+.18f},edge,Stone);
     if(h>2.1f) {
         box({0,h*.5f,0},{.13f,h,thick+.042f},rgb(0x715045),Wood);
         box({0,h-.48f,0},{length,.12f,thick+.065f},rgb(0x634434),Wood);

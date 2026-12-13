@@ -5,13 +5,18 @@ $program = Join-Path $dir 'Release/world-test.exe'
 $pass = Join-Path $dir 'painted'
 Push-Location "$PSScriptRoot/../../bin"
 try {
-    foreach ($mode in '--route','--art','--display','--districts','--occlusion') {
+    foreach ($mode in '--route','--art','--display','--districts','--occlusion','--patrol','--corridor') {
         & $program $mode $pass
         if ($LASTEXITCODE) { throw "Render failed for $mode" }
     }
 } finally { Pop-Location }
 
 $groups = [ordered]@{
+    '怪物移动与造型' = [ordered]@{
+        'muster'='埃斯洛尼安 · 骷髅、角魔与僵尸'
+        'wild'='魔灵石窟 · 狼与蝙蝠'
+        'dungeon'='巴托里地牢 · 火把与暗部轮廓'
+    }
     '地貌与室内' = [ordered]@{
         'flight'='公会屋顶 · 停机区'
         'landing'='公会屋顶 · 停机坪'
@@ -53,6 +58,21 @@ $groups = [ordered]@{
         'prison'='艾森地牢 · 石柱'
         'manor'='林宝城 · 建筑侧面'
     }
+    '地图物件' = [ordered]@{
+        'wellside'='魔灵石窟 · 陶罐'
+        'tubs'='魔灵地牢 · 敞口桶'
+        'stores'='城堡 · 横放与直立的酒桶'
+        'stack'='地牢 · 三只木桶和木料'
+        'drums'='城郊 · 锈铁桶与轮胎'
+        'benches'='城区 · 长椅'
+    }
+    '巴托里地牢 · 同一入口旋转镜头' = [ordered]@{
+        'door0'='朝向入口'
+        'door32'='向右旋转一次'
+        'door64'='向右旋转两次 · 墙顶近景'
+        'door96'='向右旋转三次'
+        'door128'='向右旋转四次'
+    }
     '遮挡专项测试 · 同一面测试墙' = [ordered]@{
         'wall-0-0'='人类 · 无遮挡'
         'wall-0-1'='人类 · 半遮挡'
@@ -82,6 +102,14 @@ $groups = [ordered]@{
         'vampire-chant'='吸血鬼 · 鲜血施法'
         'ousters-mantle'='魔灵 · 叶翼'
         'ousters-chant'='魔灵 · 冰霜施法'
+    }
+    '近景造型' = [ordered]@{
+        'slayer-profile'='人类 · 侧面'
+        'vampire-profile'='吸血鬼 · 侧面'
+        'ousters-profile'='魔灵 · 侧面'
+        'slayer-portrait'='人类 · 女性'
+        'vampire-portrait'='林宝城 · NPC'
+        'ousters-portrait'='怪物 · 角与獠牙'
     }
     '角色与生物' = [ordered]@{
         'slayer-armor'='人类 · 板甲'
@@ -116,7 +144,7 @@ $out = foreach ($group in $groups.GetEnumerator()) {
         $seen[$id] = $true
         $image = "painted-$id.png"
         if (!(Test-Path -LiteralPath (Join-Path $dir $image))) { throw "Missing $image" }
-        $old = if (Test-Path -LiteralPath (Join-Path $dir "baseline-$id.png")) { "baseline-$id.png" } elseif ($id.EndsWith('-armor')) { "current-$id.png" } else { "afterArt-$id.png" }
+        $old = if (Test-Path -LiteralPath (Join-Path $dir "before-patrol-$id.png")) { "before-patrol-$id.png" } elseif (Test-Path -LiteralPath (Join-Path $dir "baseline-$id.png")) { "baseline-$id.png" } elseif ($id.EndsWith('-armor')) { "current-$id.png" } else { "afterArt-$id.png" }
         $previous = Test-Path -LiteralPath (Join-Path $dir $old)
         "<article id='$id'><h3>$($entry.Value)</h3><div>"
         if ($previous) { "<a href='$old'><img loading='lazy' alt='$($entry.Value)' src='$old'><b>上一轮</b></a>" }
@@ -137,6 +165,9 @@ nav a{color:#dae6da;text-decoration:none;border:1px solid #3c5555;border-radius:
 nav a:hover,nav a:focus-visible{color:#ffe1ab;border-color:#e1b472}article,h2{scroll-margin-top:80px}article:target h3{color:#ffcf89}
 </style><header><h1>场景与角色</h1>
 '@
+if (Test-Path -LiteralPath (Join-Path $dir 'painted-patrol.mp4')) {
+    $header += '<a href="painted-patrol.mp4">查看移动演示 · 60 帧/秒</a>'
+}
 if (Test-Path -LiteralPath (Join-Path $dir 'atlas/index.html')) {
     $header += '<a href="atlas/index.html">全部地图对照 →</a>'
 }

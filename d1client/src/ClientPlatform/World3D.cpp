@@ -2,7 +2,7 @@
 #include "WorldLabel.h"
 #include "DisplayViewport.h"
 #include "WorldPlates.h"
-#include "WalkMotion.h"
+#include "ActorMotion.h"
 #include <raylib.h>
 #include <raymath.h>
 #include <rlgl.h>
@@ -49,12 +49,12 @@ Texture2D paintSheet(const char* name) {
     return t;
 }
 bool enabled = true, ready = false;
-float daylight=1, crowdLift=0;
+float daylight=1, crowdLift=0, wallLift=0;
 float yaw = .65f, pitch = .693f, zoom = 7.95f, clockTime, previousTime;
 int ox, oz;
 Id target;
 V player, focus;
-WalkMotion motion;
+ActorPresentation poses;
 unsigned tickId=0;
 float tickAlpha=-1;
 float yawGoal=yaw,pitchGoal=pitch,zoomGoal=zoom;
@@ -70,7 +70,7 @@ bool visible(float x,float z,float margin) {
 std::vector<unsigned char> boundary;
 std::array<int,side*side> atlas;
 
-std::unordered_map<unsigned, float> facing;
+
 struct HitNumber { V at; float start; int change; };
 std::vector<HitNumber> hits;
 std::unordered_map<unsigned,int> previousHP;
@@ -307,7 +307,12 @@ void main() {
         float brushwork=.89+.17*brush(grain*vec2(18.,52.))+.085*brush(grain*92.);
         float sheen=pow(max(0.,dot(n,normalize(normalize(view)+vec3(-.47,.81,.31)))),12.);
         lit=tint.rgb*light*(ridge*brushwork+.081)+vec3(.14,.17,.23)*rim+vec3(.15,.12,.075)*sheen;
-        lit*=mix(.72,1.,daylight);
+        // Reflected light below the silhouette keeps dark bodies distinct
+        // from the ground even outside the player's moving pool of light.
+        float bounce=max(climate.x*.82,1.-daylight);
+        float fill=.14+.21*max(0.,dot(n,vec3(.34,.84,.42)));
+        lit=lit*mix(.83,1.,daylight)+bounce*tint.rgb*fill*vec3(.93,.87,1.07);
+        lit+=bounce*vec3(.064,.105,.139)*rim;
     }
     if(uv.x<-.5 && uv.x>-1.) {
         vec3 pigment=tint.rgb;
@@ -530,9 +535,44 @@ void relief(V a,V b,V c,V d,Ornament kind,Color light=WHITE) {
 #include "WorldKit.inl"
 #include "WorldArchitecture.inl"
 #include "WorldLayout.inl"
+// Detect only walls approaching the lens end of the orbit. A wall near the
+// player still gets the usual silhouette. Measure against the requested
+// orbit every frame so raising the camera cannot switch its own test off.
+float clearWallTop(float angle,float range,float dt) {
+    constexpr float ceiling=1.255f;
+    const float dx=sinf(yaw)*range*cosf(angle),dz=cosf(yaw)*range*cosf(angle);
+    const float dy=range*sinf(angle);
+    const V centre=camera.target;
+    float desired=0;
+    for(const auto& p:layout) {
+        if(p.shape!=Shape::Wall && p.shape!=Shape::Cellar && p.shape!=Shape::Gallery) continue;
+        if(p.h<2 || distance2(p.x,p.z)>sq(range+p.w+2)) continue;
+        float inv=1.f/sqrtf(1+p.slope*p.slope);
+        float halfLength=.5f*p.w/inv;
+        // Work in the wall's local axes. Three samples sweep across the
+        // near quarter of the arm, including sloped diagonal MAP strips.
+        for(float t:{.74f,.87f,1.f}) {
+            float x=centre.x+t*dx-p.x,z=centre.z+t*dz-p.z;
+            float along=std::max(0.f,fabsf(x+p.slope*z)*inv-halfLength);
+            float across=std::max(0.f,fabsf(z-p.slope*x)*inv-p.depth*.5f);
+            float rise=p.h+.18f-centre.y;
+            float above=std::max(0.f,t*dy-rise);
+            float d2=sq(along)+sq(across)+sq(above*.67f);
+            if(d2>sq(1.55f)) continue;
+            float weight=unit((1.55f-sqrtf(d2))/1.35f);
+            float safe=atan2f(rise+.84f,std::max(.45f,t*range*cosf(angle)-1.15f));
+            float extra=std::min(.51f,safe-angle);
+            desired=std::max(desired,extra*weight*weight*(3-2*weight));
+        }
+    }
+    float blend=ready?1.f-expf(-dt*(desired>wallLift?22.f:8.f)):1.f;
+    wallLift+=(desired-wallLift)*blend;
+    return angle+std::min(wallLift,std::max(0.f,ceiling-angle));
+}
 #include "WorldAtmosphere.inl"
 #include "WorldBestiary.inl"
 #include "WorldCostumes.inl"
+#include "WorldCryptDress.inl"
 #include "WorldActors.inl"
 #include "WorldSpells.inl"
 
@@ -599,29 +639,17 @@ void drawGround() {
     rlEnd();
     rlSetTexture(0);
 }
-// Both draws use the same interpolated coordinates, orientation, pose and
-// equipment. The mask pass must not advance the animation or target state.
-void drawLocal(const Actor& a,float turn,float dt) {
-    Actor visual=a;
-    visual.x=player.x; visual.z=player.z;
-    if(visual.pose==Run || visual.pose==Rest) visual.pose=motion.weight>.025f?Run:Rest;
-    figure(visual,turn,dt,true);
-}
-void drawActors(float dt) {
+void drawActors() {
     actorBatch=true;
     if(!depthPass) scene.markers.clear();
     bool found=false;
-    for(auto& a:scene.actors) {
+    for(const auto& a:poses.list) {
         if(distance2(a.x,a.z)>sq(22) || !visible(a.x,a.z,2)) continue;
         // Limit the second geometry pass in a crowd. Distant actors retain
         // the inexpensive ground contact shadow.
         if(depthPass && (a.kind>=Loot || distance2(a.x,a.z)>sq(8))) continue;
         bool prop=a.kind>=Loot;
         V root{a.x,heightAt(a.x,a.z),a.z};
-        float goal=(a.direction-2)*PI/4;
-        auto it=facing.emplace(a.id,goal).first;
-        float turn=it->second+remainderf(goal-it->second,tau)*(1-expf(-dt*18));
-        if(!depthPass) it->second=turn;
         if(prop) {
             place(root);
             if(a.kind==Loot) {
@@ -640,10 +668,8 @@ void drawActors(float dt) {
                     box({.425f,.252f,i*.049f},{.05f,.028f,.034f},leather);
                 }
             }
-        } else if(&a==&scene.actors.front()) {
-            drawLocal(a,turn,dt);
-        } else figure(a,turn,dt,false);
-        if(depthPass || &a==&scene.actors.front()) continue;
+        } else figure(a,&a==&poses.list.front());
+        if(depthPass || &a==&poses.list.front()) continue;
         if(a.id==target && !prop && a.pose!=Fall) found=true;
         float depth=Vector3DotProduct(Vector3Subtract(root,camera.position),
             Vector3Normalize(Vector3Subtract(camera.target,camera.position)));
@@ -668,10 +694,10 @@ void drawActors(float dt) {
         if(a.kind==Beast) {
             Form form=creatureForm(a);
             float top=form==Form::Veil?2.14f:form==Form::Sentinel?1.99f:form==Form::Shambler?1.61f:
-                      form==Form::Ogre?2.02f:form==Form::Bones?1.72f:1.87f;
+                      form==Form::Ogre?2.02f:form==Form::Bones?1.72f:form==Form::Demon?1.975f:1.87f;
             height=actorScale(a,form)*top;
         }
-        root.y+=a.wolf?1.18f:a.bat?1.64f:height+(a.flying?.5f:0);
+        root.y+=(a.wolf || a.bat?actorScale(a,Form::Other)*(a.wolf?1.18f:1.64f):height)+(a.flying?.5f:0);
         auto head=project(root);
         int w=std::max(7,int(foot.y-head.y)/4);
         // Perspective pushes the head further out than the feet near the
@@ -686,9 +712,8 @@ void drawActors(float dt) {
     actorBatch=false;
     rlNormal3f(0,0,1);
     if(!depthPass && !found) target=0;
-    if(!depthPass && facing.size()>2048) facing.clear();
 }
-void drawSolids(float dt) {
+void drawSolids() {
     rlSetTexture(materials.id);
     rlBegin(RL_QUADS);
     const int r=depthPass?19:radius;
@@ -716,7 +741,7 @@ void drawSolids(float dt) {
     if(!depthPass) {
         rlSetTexture(materials.id);
         rlBegin(RL_QUADS);
-        drawActors(dt);
+        drawActors();
         particles();
         rlEnd();
     }
@@ -738,14 +763,14 @@ void renderLightMap() {
     SetShaderValue(lighting,GetShaderLocation(lighting,"pass"),&pass,SHADER_UNIFORM_FLOAT);
     SetShaderValue(lighting,GetShaderLocation(lighting,"centre"),&sunCenter,SHADER_UNIFORM_VEC2);
     rlDisableBackfaceCulling();
-    drawSolids(0);
+    drawSolids();
     EndShaderMode();
     rlEnableBackfaceCulling();
     EndMode3D();
     EndTextureMode();
     depthPass=false;
 }
-float renderSilhouettes(float dt) {
+float renderSilhouettes() {
     if(scene.dark || daylight<.05f || !sunMap.id) return 0;
     if(!actorDepth.id) {
         actorDepth=LoadRenderTexture(512,512);
@@ -762,7 +787,7 @@ float renderSilhouettes(float dt) {
     rlDisableBackfaceCulling();
     rlSetTexture(materials.id);
     rlBegin(RL_QUADS);
-    drawActors(dt);
+    drawActors();
     rlEnd();
     rlSetTexture(0);
     EndShaderMode();
@@ -832,15 +857,14 @@ void Invalidate() {
     ready=false;
     scene=Scene{};
     target=0;
-    crowdLift=0;
+    crowdLift=wallLift=0;
     atlas.fill(-1);
     elevation.clear();samples.clear();
     releaseLayout();
     boundary.clear();
-    facing.clear();
+    poses.clear();
     missiles.clear();
     clearLabels();
-    motion={};
     previousHP.clear(); hits.clear();
 }
 void Shutdown() {
@@ -990,20 +1014,22 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     yaw=remainderf(yaw+remainderf(yawGoal-yaw,tau)*follow,tau);
     pitch+=(pitchGoal-pitch)*follow;
     zoom+=(zoomGoal-zoom)*follow;
-    motion.update(local.x,local.z,dt,local.pose==Run || local.pose==Rest,tickId,tickAlpha);
-    player={motion.x,heightAt(motion.x,motion.z),motion.z};
+    poses.advance(scene.actors,dt,tickId,tickAlpha);
+    const auto& hero=poses.list.front();
+    player={hero.x,heightAt(hero.x,hero.z),hero.z};
     ox=int(roundf(player.x));oz=int(roundf(player.z));
     focus=(!ready || Vector3DistanceSqr(focus,player)>4)?player:mix(focus,player,1-expf(-dt*9));
     focus.x=player.x; focus.z=player.z;
     camera.target={focus.x,focus.y+.68f,focus.z};
     // Raise the view gradually in melee so the avatar stays visible.
     int nearby=0;
-    for(const auto& a:scene.actors)
+    for(const auto& a:poses.list)
         if(a.kind==Beast && a.pose!=Fall && distance2(a.x,a.z)<sq(2.3f)) ++nearby;
     float wanted=unit((nearby-1)*.5f);
     crowdLift+=(wanted-crowdLift)*(1-expf(-dt*(wanted>crowdLift?4.f:1.5f)));
     float angle=pitch+crowdLift*std::max(0.f,.92f-pitch);
     float range=zoom+crowdLift*std::max(0.f,7.5f-zoom);
+    angle=clearWallTop(angle,range,dt);
     camera.position=Vector3Add(camera.target,{range*sinf(yaw)*cosf(angle),range*sinf(angle),range*cosf(yaw)*cosf(angle)});
     // Raise low orbit angles just enough to clear a convex hillside.
     for(int step=1;step<=12;step++) {
@@ -1018,7 +1044,7 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     daylight=unit(.5f+.36f*(6.f-fabsf(scene.hour-12.f)));
     daylight=daylight*daylight*(3-2*daylight);
     renderLightMap();
-    float movingShade=renderSilhouettes(dt);
+    float movingShade=renderSilhouettes();
     const bool filter=edgeFilter.id && rawScene.id;
     BeginTextureMode(filter?rawScene:output);
     ClearBackground(scene.dark?BLACK:rgb(0x6b879c));
@@ -1109,7 +1135,7 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     SetShaderValue(lighting,GetShaderLocation(lighting,"night"),&night,SHADER_UNIFORM_FLOAT);
     rlDisableBackfaceCulling();
     drawGround();
-    drawSolids(dt);
+    drawSolids();
     EndShaderMode();
     for(int u:{slot,7,8,9,10,11,12,13,14,15}) {
         rlActiveTextureSlot(u);
@@ -1121,7 +1147,7 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     EndMode3D();
     if(filter) {
         EndTextureMode();
-        renderHeroMask(local,dt);
+        renderHeroMask(hero);
         BeginTextureMode(output);
         BeginShaderMode(edgeFilter);
         SetShaderValueTexture(edgeFilter,GetShaderLocation(edgeFilter,"heroMask"),heroMask.texture);
@@ -1169,6 +1195,22 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
         std::fprintf(trace,"%.6f,%.3f,%.3f,%.4f,%.4f,%.3f,%d\n",
             clockTime,local.x,local.z,player.x,player.z,(GetTime()-clockTime)*1000,int(local.pose));
         if(++frames%60==0) std::fflush(trace);
+    }
+    // Optional short comparison on local monsters only. Sample the same
+    // frame before and after presentation, not the interpolated result twice.
+    static FILE* beasts=std::getenv("DK_BEAST_PROFILE")?
+        std::fopen("../build/world-regression/monster-walk.csv","w"):nullptr;
+    if(beasts) {
+        static unsigned frame=0;
+        for(size_t i=1;i<poses.list.size();++i) {
+            const auto& a=scene.actors[i];
+            const auto& b=poses.list[i];
+            if(a.kind!=Beast || distance2(a.x,a.z)>sq(12)) continue;
+            std::fprintf(beasts,"%u,%.6f,%u,%.4f,%u,%u,%d,%.5f,%.5f,%.5f,%.5f,%.4f,%.4f\n",
+                frame,clockTime,tickId,tickAlpha,a.id,a.sprite,int(a.pose),a.x,a.z,b.x,b.z,b.stride,b.gait);
+        }
+        if(++frame%60==0) std::fflush(beasts);
+        if(frame==3600) {std::fclose(beasts);beasts=nullptr;}
     }
     return ready=true;
 }

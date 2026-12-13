@@ -113,7 +113,7 @@ void bars() {
     for(auto row:scene.notices) layout.reserve({row.x,row.y,row.w,row.h});
     std::unordered_map<unsigned,int> hp;
     std::unordered_map<unsigned,const Actor*> actors;
-    for(const auto& a:scene.actors) {
+    for(const auto& a:poses.list) {
         actors.emplace(a.id,&a);
         if(a.kind>=Loot || a.hp<0) continue;
         hp.emplace(a.id,a.hp);
@@ -136,7 +136,7 @@ void bars() {
         escutcheon(cx,y,142,27,rgb(0x63bbac));
         nameplate("\xd7\xd4\xb6\xaf\xc5\xdc\xb2\xbd   Esc",float(cx),y+4.f,18,116,rgb(0xffdd94));
     }
-    const Actor& hero=scene.actors.front();
+    const Actor& hero=poses.list.front();
     // Keep readable space around the local player's head and interaction hint.
     auto face=project({player.x,player.y+(hero.wolf?.82f:1.56f)+(hero.flying?.5f:0),player.z});
     int size=std::max(10,std::min(34,int(std::abs(project(player).y-face.y)*.16f)));

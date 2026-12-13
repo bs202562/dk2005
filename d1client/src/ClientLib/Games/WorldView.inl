@@ -99,7 +99,9 @@ void AddWorldActor(MCreature& c)
     a.kind=c.IsNPC()?World3D::Citizen:(&c!=g_pPlayer && !c.IsPlayerOnly())?World3D::Beast:
         c.IsSlayer()?World3D::Slayer:
         c.IsVampire()?World3D::Vampire:c.IsOusters()?World3D::Ousters:World3D::Beast;
-    a.sprite=(*g_pCreatureTable)[c.GetCreatureType()].SpriteTypes[c.GetSpriteIndex()];
+    const auto& info=(*g_pCreatureTable)[c.GetCreatureType()];
+    a.sprite=info.SpriteTypes[c.GetSpriteIndex()];
+    a.moveRatio=info.MoveRatio;
     a.wolf=a.style==CREATURETYPE_WOLF || a.style==CREATURETYPE_WILD_WOLF ||
         (a.kind==World3D::Beast && a.sprite==59);
     a.bat=a.style==CREATURETYPE_BAT || a.style==CREATURETYPE_FLITTERMOUSE;

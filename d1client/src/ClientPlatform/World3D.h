@@ -13,6 +13,7 @@ struct Actor {
     std::string name;
     Element element = Neutral;
     unsigned id = 0, style = 0, skill = 0, sprite = 0;
+    unsigned moveRatio = 1; // simulation ticks per sprite offset in Creature.inf
     bool wolf = false, bat = false, emptyCorpse = false;
     int hp = -1;
     Kind kind = Slayer;

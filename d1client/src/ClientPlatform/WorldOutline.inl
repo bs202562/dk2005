@@ -27,7 +27,7 @@ void main() {
     color=vec4(1.,float(gl_FragCoord.z>depth+bias),0.,1.);
 })";
 
-void renderHeroMask(const Actor& hero,float dt) {
+void renderHeroMask(const VisualActor& hero) {
     if(!heroMask.id) return;
     BeginTextureMode(heroMask);
     ClearBackground(BLACK);
@@ -43,8 +43,7 @@ void renderHeroMask(const Actor& hero,float dt) {
     rlDisableBackfaceCulling();
     outlinePass=actorBatch=true;
     rlBegin(RL_QUADS);
-    auto it=facing.find(hero.id);
-    drawLocal(hero,it==facing.end()?(hero.direction-2)*PI/4:it->second,dt);
+    figure(hero,true);
     rlEnd();
     outlinePass=actorBatch=false;
     rlNormal3f(0,0,1);

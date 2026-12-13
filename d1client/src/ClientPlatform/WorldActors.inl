@@ -21,61 +21,125 @@ void magic(const Actor& a,V palm,Color light,float power) {
         }
     }
 }
-// Four-legged and flying forms share the original creature's action clock.
-void animal(const Actor& a,float cycle,float swing,float strike,Color glow) {
-    Color fur=rgb(a.bat?0x51425e:0x635b61), hide=rgb(0x292439), pale=rgb(0xcbc3ae);
-    float h=(a.bat?.93f:.59f)+.046f*fabsf(swing)+strike*.14f;
-    float z=a.bat?.19f:.53f;
+// Digitigrade gait and membrane deformation are evaluated in local space for
+// both the light pass and the camera. The distance clock drives foot contact,
+// while breathing and wing beats continue at rest.
+void animal(const VisualActor& a,float cycle,float size,float strike,Color glow) {
+    bool detail=!depthPass && distance2(a.x,a.z)<sq(10);
+    Color fur=rgb(a.bat?0x63354e:0x566583),hide=rgb(0x252134),pale=rgb(0xe4d4af);
+    float h,z;
     if(a.bat) {
-        shaft({0,h-.27f,-.12f},{0,h+.02f,.07f},.06f,.16f,fur);
+        float beat=cycle*1.42f;
+        h=.986f+.067f*sinf(beat-.98f)+.036f*sinf(cycle*.38f);
+        z=.165f+.155f*strike;
+        shaft({0,h-.242f,-.226f},{0,h+.021f,.061f},.063f,.164f,fur);
         for(int i:{-1,1}) {
-            float flap=sinf(cycle*1.53f);
-            V base{0,h,0}, joint{i*.47f,h+.21f+flap*.23f,.12f};
-            V end{i*.93f,h+.55f*flap,-.18f};
-            shaft(base,joint,.042f,.026f,hide);
-            shaft(joint,end,.026f,0,hide);
-            V last{0,h-.23f,-.16f};
-            for(int n=1;n<=4;n++) {
-                V tip{i*.23f*n,h-.17f+n*.12f*flap,-.4f};
-                if(n==4) tip=end;
-                V fold=mix(last,tip,.5f);fold.z+=.12f;
-                face(joint,last,fold,tip,rgb(0x832b4c));
-                shaft(joint,tip,.017f,0,hide,4);
-                last=tip;
+            float flap=sinf(beat);
+            V base{i*.086f,h+.013f,.043f};
+            V elbow{i*.29f,h+.12f+.151f*flap,.022f};
+            V wrist{i*(.524f-.071f*flap),h+.194f+.302f*flap,.196f};
+            V prev{i*.049f,h-.182f,-.231f};
+            shaft(base,elbow,.054f,.042f,hide,6);
+            shaft(elbow,wrist,.044f,.033f,fur,6);
+            shaft(wrist,{wrist.x+i*.037f,wrist.y+.091f,wrist.z+.06f},.031f,0,pale,5);
+            face(base,elbow,wrist,prev,fur);
+            for(int j=1;j<=5;++j) {
+                float s=j*.2f,lag=sinf(beat-.63f+.21f*s);
+                float reach=.99f-.14f*flap*flap;
+                V tip{i*(.08f+s*reach),h-.202f+.21f*s*s+s*lag*.593f,-.28f-.15f*s+.48f*s*s*s*s};
+                V notch=mix(prev,tip,.5f);notch.z+=.115f;notch.y+=.06f;
+                V ridge=mix(wrist,notch,.54f);
+                ridge.y+=.054f*cosf(beat-.6f);ridge.z-=.043f;
+                Color membrane=shade(rgb(0x962048),.73f+.17f*s+.24f*flap);
+                face(wrist,prev,notch,ridge,membrane);
+                face(wrist,ridge,notch,tip,shade(membrane,1.33f));
+                shaft(wrist,tip,.024f,.006f,hide,4);
+                if(detail) {
+                    face(prev,notch,mix(notch,wrist,.045f),mix(prev,wrist,.034f),rgb(0xc38278));
+                    face(tip,notch,mix(notch,wrist,.045f),mix(tip,wrist,.034f),rgb(0xde9381));
+                }
+                prev=tip;
             }
-            face(base,joint,{0,h-.23f,-.16f},base,fur);
+            shaft({i*.079f,h-.136f,-.113f},{i*.097f,h-.227f,-.34f},.038f,.013f,hide,5);
         }
     } else {
-        shaft({0,h,-.44f},{0,h,.34f},.19f,.26f,fur,9);
-        shaft({0,h,.25f},{0,h+.22f,.49f},.28f,.17f,hide,8);
-        shaft({0,h,-.39f},{.095f*sinf(cycle*.4f),h-.17f,-.96f},.11f,.025f,fur,7);
-        for(int i:{-1,1}) for(int j:{-1,1}) {
-            float p=i*j*swing;
-            V hip{i*.13f,h,j*.32f};
-            V foot{i*.16f,.081f+.16f*std::max(0.f,p),j*.38f+.18f*i*j*(a.pose==Run?cosf(cycle):0)};
-            V bend{i*.17f,.3f+.11f*p,j*.32f-.09f};
-            shaft(hip,bend,.118f,.073f,fur);
-            shaft(bend,foot,.062f,.045f,hide);
-            box(foot,{.128f,.12f,.19f},pale);
+        const float phase=a.gait; // Opposite paws are in stance as a diagonal pair.
+        float stride=a.stride;
+        float lift=.029f*stride*cosf(2*phase)+.016f*sinf(cycle*.32f);
+        float chest=.6f+lift+strike*.107f;
+        h=chest+.244f-.095f*stride-.142f*strike;
+        z=.601f+.105f*strike;
+        shaft({0,chest-.022f,-.482f},{0,chest-.019f,-.226f},.176f,.204f,fur,9);
+        shaft({0,chest-.019f,-.226f},{0,chest+.011f,.317f},.187f,.274f,fur,9);
+        shaft({0,chest,.209f},{0,h,.516f},.294f,.161f,hide,9);
+        V tail{0,chest+.041f,-.417f};
+        for(int j=1;j<=4;j++) {
+            float t=j*.25f;
+            V tip{(.153f+.066f*stride)*sinf(cycle*.41f-t*2)*t,
+                  chest+.041f-.36f*sinf(t*2.4f)+stride*.25f*t,-.417f-t*.747f};
+            shaft(tail,tip,j==1?.08f:.119f,j==4?.004f:.119f,j==4?pale:fur,7);
+            tail=tip;
+        }
+        for(int i:{-1,1}) {
+            // Mane, shoulder blades and ruff have separate taper and value.
+            for(int j=0;j<5;j++) {
+                float f=j*.25f;
+                V root{(.115f+.096f*f)*i,h-.066f-f*.211f,.513f-.256f*f};
+                V tip{(.25f+.071f*f)*i,root.y+.098f-.252f*f,root.z-.315f-.047f*f};
+                shaft(root,tip,.124f,0,shade(fur,1.52f-.56f*f),5);
+            }
+            shaft({i*.046f,h-.124f,.573f},{i*.119f,chest-.291f,.456f},.095f,.008f,rgb(0xc2bfa9),6);
+            for(int j:{-1,1}) {
+                bool front=j>0;
+                auto step=footStep(phase,i*j);
+                V hip{i*.157f,chest+(front?.009f:-.045f),j*.348f};
+                V toe{i*.166f,.071f+.94f*stride*step.lift,j*.403f+stride*step.forward/size};
+                if(a.pose!=Fall && !a.flying) {
+                    V pt=space(toe);
+                    toe.y+=(heightAt(pt.x,pt.z)-space.at.y)/size;
+                }
+                V elbow=mix(hip,toe,.45f);
+                elbow.z+=front?-.102f:.163f;
+                V hock=mix(elbow,toe,.61f);
+                hock.z-=front?.032f:.134f;
+                shaft(hip,elbow,front?.123f:.146f,.082f,fur,7);
+                shaft(elbow,hock,.082f,.044f,hide,6);
+                shaft(hock,toe,.052f,.04f,pale,6);
+                shaft({toe.x,toe.y-.062f,toe.z+.017f},{toe.x,toe.y+.034f,toe.z+.017f},
+                      .087f,.072f,hide,7,Plain,1.42f);
+                if(detail) for(int k:{-1,0,1}) {
+                    V nail{toe.x+k*.039f,toe.y-.017f,toe.z+.078f};
+                    shaft(nail,{nail.x,nail.y-.032f,nail.z+.053f},.022f,0,pale,4);
+                }
+            }
         }
     }
-    h+=a.bat?.04f:.24f;
-    shaft({0,h,z-.16f},{0,h,z+.08f},.161f,.139f,fur);
-    shaft({0,h-.04f,z+.04f},{0,h-.081f,z+.26f},.115f,.065f,hide,6);
+    shaft({0,h,z-.16f},{0,h,z+.08f},.177f,.149f,fur,8);
+    float snout=a.bat?.186f:.302f;
+    shaft({0,h-.042f,z+.066f},{0,h-.074f,z+snout},.121f,.065f,a.bat?hide:pale,7);
+    shaft({0,h-.064f,z+snout-.037f},{0,h-.06f,z+snout+.032f},.067f,.04f,hide,6);
+    shaft({0,h-.118f,z+.041f},{0,h-.132f-.081f*strike,z+snout-.028f},.097f,.043f,hide,6);
     for(int i:{-1,1}) {
-        shaft({.095f*i,h+.09f,z-.04f},{.15f*i,h+.32f,z-.12f},.075f,0,hide,4);
-        box({i*.087f,h+.027f,z+.091f},{.045f,.023f,.032f},glow,Lit);
-        shaft({i*.055f,h-.12f,z+.19f},{i*.05f,h-.2f,z+.2f},.026f,0,pale,4);
+        V ear{i*(a.bat?.251f:.145f),h+(a.bat?.308f:.264f),z-.124f};
+        shaft({.101f*i,h+.076f,z-.04f},ear,.091f,0,hide,5);
+        face({.06f*i,h+.1f,z+.031f},{.147f*i,h+.114f,z+.013f},ear,ear,rgb(0xac5961));
+        shaft({i*.059f,h+.011f,z+.153f},{i*.136f,h+.047f,z+.091f},.022f,.013f,glow,5,Lit);
+        shaft({i*.047f,h+.039f,z+.146f},{i*.145f,h+.081f,z+.062f},.026f,.027f,hide,5);
+        shaft({i*.054f,h-.102f,z+snout-.048f},{i*.064f,h-.2f,z+snout-.066f},.025f,0,pale,5);
+        if(!a.bat) shaft({i*.088f,h-.05f,z+.052f},{i*.263f,h-.117f,z-.129f},.098f,0,pale,6);
     }
 }
-void figure(const Actor& a,float turn,float dt,bool local) {
+void figure(const VisualActor& a,bool local) {
+    const float turn=a.turn;
     const bool vamp=a.kind==Vampire, sylph=a.kind==Ousters;
     const bool monster=a.kind==Beast,npc=a.kind==Citizen;
     const bool rebecca=npc && a.style==255;
     const bool run=a.pose==Run,cast=a.pose==Cast || a.pose==Drain,shoot=a.pose==Shoot;
-    const float stride=run?(local?motion.weight:1.f):0.f;
-    const float cycle=run && local?motion.phase:clockTime*10.f+(a.id%31)*.51f;
-    const float t=unit(a.progress),swing=run?stride*sinf(cycle):0, pulse=sinf(t*PI);
+    const float stride=run?a.stride:0.f;
+    // Gait is distance based. Wind, hovering and wingbeats use a continuous
+    // clock so a phase wrap or a stop cannot jerk the upper body.
+    const float cycle=clockTime*10.f+(a.id%31)*.51f;
+    const float t=unit(a.progress),swing=run?stride*sinf(a.gait):0, pulse=sinf(t*PI);
     auto ease=[](float u){u=unit(u);return u*u*(3-2*u);};
     float windup=a.pose==Slash?ease(t/.28f)*(1-ease((t-.28f)/.24f)):0.f;
     float strike=a.pose==Slash?ease((t-.22f)/.31f)*(1-ease((t-.55f)/.45f)):0;
@@ -121,7 +185,7 @@ void figure(const Actor& a,float turn,float dt,bool local) {
         space.rise=cosf(angle);
         space.at.y+=.218f*phase;
     }
-    if(a.wolf || a.bat) { animal(a,cycle,swing,strike,light); return; }
+    if(a.wolf || a.bat) { animal(a,cycle,size,strike,light); return; }
     if(rebecca) {
         cloth=rgb(0x411532); accent=rgb(0x1d1424); plate=rgb(0x892744);
     }
@@ -133,9 +197,9 @@ void figure(const Actor& a,float turn,float dt,bool local) {
     float lean=(bone?.246f:undead?.405f:veil || form==Form::Sentinel?.048f:monster?.22f:0)+.095f*stride+strike*.17f-hit*.23f-windup*.074f;
     V hip{0,hips,0},chest{0,neck-.11f,lean};
     bool clothed=!monster && !npc && (local || distance2(a.x,a.z)<sq(12)) &&
-        garments[int(a.kind)].draw(hips,lean,swing,stride,cast?pulse:0,strike-.86f*windup,cycle);
-    if(!clothed) {
-    shaft(hip,chest,bone?.094f:.148f,brute?.345f:.248f,cloth,9,Plain,.74f);
+        garments[int(a.kind)].draw(hips,lean,swing,stride,cast?pulse:0,strike-.86f*windup,cycle,a.gait);
+    if(!clothed && !bone) {
+    shaft(hip,chest,.148f,brute?.345f:.248f,cloth,9,Plain,.74f);
     shaft(mix(hip,chest,.55f),chest,brute?.276f:.168f,brute?.368f:.251f,plate,8,Plain,.73f);
     shaft({0,hips-.04f,0},{0,hips+.049f,0},.197f,.195f,leather,9,Plain,.76f);
     box({0,hips,.149f},{.12f,.081f,.032f},gold);
@@ -144,7 +208,10 @@ void figure(const Actor& a,float turn,float dt,bool local) {
     shaft({0,neck-.115f,lean},{0,neck-.012f,lean},.25f,.154f,accent,9,Plain,.91f);
     if(npc) townDress(a,hips,neck,lean,swing,cycle,cloth,accent);
     if(veil) shroud(hips,neck,lean,cycle,cloth,accent);
-    if(monster) boneMantle(a,form,hips,neck,lean,cycle,cloth);
+    if(monster) {
+        cryptVest(a,form,hips,neck,lean,swing);
+        boneMantle(a,form,hips,neck,lean,cycle,cloth);
+    }
     if(clothed) {
         shaft({0,neck-.049f,lean},{0,neck-.026f,lean},.204f,.191f,shade(accent,.63f),12,Plain,.91f);
         shaft({0,neck-.018f,lean},{0,neck-.005f,lean},.169f,.167f,gold,12,Plain,.91f);
@@ -197,7 +264,8 @@ void figure(const Actor& a,float turn,float dt,bool local) {
     const Space body=space;
     place(body({0,head,lean}),turn+.062f*swing,size*(clothed?1.13f:1.f));
     space.tilt=body.tilt;space.rise=body.rise;
-    bool faceDrawn=monster && creatureHead(form,skin,plate,cloth,detailed);
+    bool faceDrawn=monster && (form==Form::Demon || creatureHead(form,skin,plate,cloth,detailed));
+    if(monster) cryptHead(a,form,detailed);
     if(!faceDrawn) faceDrawn=detailed && model(rebecca?Rebecca:monster?Ghoul:vamp?Nocturne:sylph || (npc && climate.w>.5f)?Verdant:a.female?Warden:Ranger);
     space=body;
     if(!faceDrawn) {
@@ -216,7 +284,7 @@ void figure(const Actor& a,float turn,float dt,bool local) {
         if(monster || sylph) shaft({i*.106f,head+.06f,lean},{i*.29f,head+.39f,lean-.08f},.072f,0,gold,6);
         }
         V joint{.104f*i,hips-.02f,0};
-        auto step=footStep(cycle,i);
+        auto step=footStep(a.gait,i);
         float stance=clothed?.108f:.05f;
         V foot{(.128f+(clothed?.044f:0)*(1-stride))*i,.109f+step.lift*stride,
                step.forward*stride/size+(1-stride)*stance*i+.13f*strike*i};
@@ -270,8 +338,13 @@ void figure(const Actor& a,float turn,float dt,bool local) {
             elbow={i*.396f,neck-.29f,lean+.041f};
             fist={i*.443f,neck-.19f+.052f*sinf(cycle*.31f+i),lean+.286f};
         } else if(undead && !cast && !shoot && a.pose!=Slash && (!bone || i>0)) {
-            elbow={i*.27f,neck-.23f,lean+.21f};
-            fist={i*.23f,neck-.15f+.08f*i*sinf(cycle*.51f),lean+.46f};
+            float reach=.06f*swing*i;
+            elbow={i*.27f,neck-.23f+reach,lean+.21f+reach};
+            fist={i*.23f,neck-.15f+.052f*i*sinf(cycle*.51f)+reach,lean+.46f+reach};
+        } else if(form==Form::Demon && (run || a.pose==Rest)) {
+            elbow.x+=.097f*i;
+            elbow.z-=.085f;
+            fist={i*.39f,neck-.52f-.058f*i*swing,lean+.108f-.21f*i*swing};
         } else if(cast || shoot) {
             elbow={i*.34f,neck-.25f,lean+.24f};
             fist={i*(shoot?.095f:.27f),neck-.1f+(cast?.29f*pulse:0),lean+.49f};
@@ -309,6 +382,18 @@ void figure(const Actor& a,float turn,float dt,bool local) {
             }
             shaft(elbow,fist,.088f,.063f,leather);
             shaft(mix(elbow,fist,.15f),mix(elbow,fist,.76f),brute?.147f:.094f,veil?.138f:brute?.124f:.074f,plate);
+        }
+        if(monster && detailed && (bone || form==Form::Demon || form==Form::Shambler)) {
+            bool demon=form==Form::Demon;
+            float width=bone?.068f:.101f;
+            shaft(mix(elbow,fist,.68f),mix(elbow,fist,.87f),width,width*.89f,shade(plate,.62f),6);
+            shaft(mix(elbow,fist,.82f),mix(elbow,fist,.89f),width*.99f,width*.97f,gold,6);
+            for(int j=-1;j<=1;j++) {
+                V p{fist.x+.042f*j,fist.y-.047f,fist.z+.071f};
+                V q{p.x+.013f*j,p.y-(demon?.084f:.042f),p.z+.063f-.018f*j*j};
+                shaft(p,q,.021f,.015f,skin,4);
+                shaft(q,{q.x-.011f*i,q.y-.049f,q.z-.011f},.017f,0,rgb(0xf4ddb2),4);
+            }
         }
         if(!clothed) shaft(fist,{fist.x,fist.y-.06f,fist.z+.065f},.076f,.065f,skin);
         else {

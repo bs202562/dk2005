@@ -5,6 +5,10 @@
 #include <rlgl.h>
 #include "DisplayViewport.h"
 #include <fstream>
+#include <future>
+#include <chrono>
+#include <cstdio>
+#include <string>
 #include <ctime>
 
 #include <algorithm>
@@ -16,6 +20,35 @@ namespace ClientPlatform {
 namespace {
 
 Texture2D frameTexture{};
+
+// Screen readback stays on the GL thread. Keep only one uncompressed image
+// in flight, even when the capture key repeats on a large display.
+std::future<bool> savingScreen;
+bool finishScreen(bool wait)
+{
+    if(!savingScreen.valid()) return true;
+    if(!wait && savingScreen.wait_for(std::chrono::milliseconds(0))!=std::future_status::ready)
+        return false;
+    if(!savingScreen.get()) TraceLog(LOG_WARNING,"Screenshot PNG write failed");
+    return true;
+}
+
+bool saveScreen(Image screen,const std::string& path)
+{
+    // This PNG encoder operates on the private RGBA buffer. No GL, raylib
+    // text formatting buffers or application logging callbacks on the worker.
+    int size=0;
+    unsigned char* png=ExportImageToMemory(screen,".png",&size);
+    UnloadImage(screen);
+    if(!png) return false;
+    bool ok=false;
+    if(auto* file=std::fopen(path.c_str(),"wb")) {
+        ok=size>0 && std::fwrite(png,1,size,file)==std::size_t(size);
+        ok=std::fclose(file)==0 && ok;
+    }
+    MemFree(png);
+    return ok;
+}
 
 std::array<std::uint16_t, 65536> gammaTable;
 bool applyGamma = false;
@@ -64,6 +97,7 @@ void* OpenWindow(int width, int height, const char* title)
 
 void CloseWindow()
 {
+    finishScreen(true);
     if (!IsWindowReady())
         return;
 
@@ -167,15 +201,19 @@ bool PresentRgb565(const std::uint16_t* pixels, int width, int height, int pitch
     DrawTexturePro(frameTexture,{0,0,float(width),float(height)},hud,{},0,WHITE);
     if(panel) drawOptions();
     if(panel || !CheckCollisionPointRec(pointer,hud)) drawPointer();
-    if(capture) {
+    if(finishScreen(false) && capture) {
         capture=false;
         rlDrawRenderBatchActive();
         int w=GetRenderWidth(),h=GetRenderHeight();
         Image screen{rlReadScreenPixels(w,h),w,h,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
         if(screen.data) {
-            ExportImage(screen,TextFormat("ScreenShot/DarkEden3D_%lld_%d.png",
-                static_cast<long long>(std::time(nullptr)),int(GetTime()*1000)%1000));
-            UnloadImage(screen);
+            std::string path=TextFormat("ScreenShot/DarkEden3D_%lld_%d.png",
+                static_cast<long long>(std::time(nullptr)),int(GetTime()*1000)%1000);
+            try {
+                savingScreen=std::async(std::launch::async,saveScreen,screen,path);
+            } catch(const std::system_error&) {
+                if(!saveScreen(screen,path)) TraceLog(LOG_WARNING,"Screenshot PNG write failed");
+            }
         }
     }
     EndDrawing();

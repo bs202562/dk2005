@@ -90,13 +90,197 @@ void waysideLight() {
     }
 }
 
+// The casks share a cooper's profile. Their axes and openings come from
+// the MAP image, including the two end views and the three-cask stack.
+void cooperage(unsigned id,unsigned seed,float r,float h,bool close) {
+    const bool side=id==345 || id==347;
+    const bool metal=id==54 || id==465 || id==687;
+    const bool open=id==54 || id==3258 || id==3259;
+    const bool detail=close && !depthPass;
+    Color oak=rgb(id==1529?0x874923:id==342?0xb88049:0xa16034);
+    Color iron=rgb(id==687?0x776348:0x424457),edge=rgb(0x988a69);
+    const int n=detail?12:8;
+    auto point=[&](float x,float y,float z)->V {
+        return side ? V{h*(y-.5f),r*(1-x),r*z} : V{r*x,h*y,r*z};
+    };
+    auto size=[&](float y){return metal?1.f:open?.89f+.10f*y:1-.148f*fabsf(2*y-1);};
+    float offset=rand01(seed)*tau;
+    for(int i=0;i<n;++i) {
+        float a=offset+tau*i/n,b=offset+tau*(i+1)/n;
+        float x=cosf(a),z=sinf(a),u=cosf(b),v=sinf(b);
+        auto panel=[&](float lo,float hi,float f,float g,Color c,Finish finish=Plain) {
+            face(point(x*f,lo,z*f),point(x*g,hi,z*g),point(u*g,hi,v*g),point(u*f,lo,v*f),c,finish);
+        };
+        float wear=rand01(seed+11*i);
+        Color paint=shade(metal?(wear<.32f?rgb(0x8b4928):iron):oak,.81f+.37f*wear);
+        float top=open && !metal?.93f+wear*.07f:1.f;
+        panel(0,.5f,size(0),size(.5f),shade(paint,.84f),metal?Plain:Wood);
+        panel(.5f,top,size(.5f),size(top),paint,metal?Plain:Wood);
+        if(!detail) {
+            face(point(0,1,0),point(u*size(1),top,v*size(1)),point(x*size(1),top,z*size(1)),
+                 point(0,1,0),open?rgb(0x302025):paint);
+            if(side) face(point(0,0,0),point(x*size(0),0,z*size(0)),point(u*size(0),0,v*size(0)),point(0,0,0),oak);
+            continue;
+        }
+        if(!metal) {
+            // Dark joint on the leading edge of each stave.
+            float endX=u,endZ=v;
+            u=.94f*x+.06f*u;v=.94f*z+.06f*v;
+            panel(0,.5f,size(0)+.006f,size(.5f)+.006f,rgb(0x603722));
+            panel(.5f,top,size(.5f)+.006f,size(top)+.006f,rgb(0x6d402d));
+            u=endX;v=endZ;
+        }
+        for(float y:{.155f,.805f}) {
+            float f=size(y)+.046f,g=size(y+.074f)+.046f;
+            panel(y,y+.064f,f,g,iron);
+            panel(y+.064f,y+.078f,g,g,edge);
+            panel(y+.078f,y+.078f,g,g-.057f,shade(edge,1.23f));
+            if(i%3==0) {
+                float d=(f+g)*.25f;
+                shaft(point((x+u)*d,y+.032f,(z+v)*d),point((x+u)*(d+.017f),y+.032f,(z+v)*(d+.017f)),
+                      r*.056f,r*.044f,rgb(0xce9c57),5);
+            }
+        }
+        float rim=size(top);
+        panel(top,top,rim,rim-.083f,metal?edge:shade(oak,1.43f));
+        panel(top,open?.25f:.947f,rim-.083f,rim-.083f,shade(paint,.43f));
+        if(side) panel(0,0,size(0)-.083f,size(0),shade(oak,1.31f));
+    }
+    for(int sign:{1,-1}) {
+        if(sign<0 && !side) break;
+        float y=open?.25f:sign==1?.947f:.012f;
+        float lid=size(sign==1?1.f:0.f)-.028f;
+        shaft(point(0,y-.012f,0),point(0,y,0),r*lid,r*lid,open?rgb(0x23171a):metal?iron:shade(oak,1.14f),12,metal?Plain:Wood);
+        if(open) break;
+        y+=sign==1?.009f:-.021f;
+        if(!metal) for(float x:{-.45f,-.15f,.15f,.45f}) {
+            float z=sqrtf(lid*lid-x*x)*.95f;
+            face(point(x,y,-z),point(x,y,z),point(x+.022f,y,z),point(x+.022f,y,-z),rgb(0x57331e));
+        }
+        shaft(point(.29f,y,-.24f),point(.29f,y+sign*.024f,-.24f),r*.115f,r*.103f,metal?edge:rgb(0x693b23),7);
+    }
+}
+
+void fallenTrunk(unsigned seed,float w,float h,bool fork,bool close) {
+    Color bark=rgb(0x603d2d),pith=rgb(0xd59754);
+    float r=w*(fork?.182f:.286f);
+    V top={-.05f*w,h*(fork?.6f:.97f),0};
+    shaft({0,-.08f,0},top,r*1.32f,r,bark,9,Wood);
+    int limbs=fork?3:0;
+    for(int j=0;j<limbs;++j) {
+        float a=2.1f*j+rand01(seed)*tau;
+        V cut={.33f*w*sinf(a),h*(.97f-.107f*j),.33f*w*cosf(a)};
+        shaft(mix({0,0,0},top,.52f),cut,r*.72f,r*.36f,bark,6,Wood);
+        shaft(cut,Vector3Add(cut,{0,.014f,0}),r*.31f,r*.31f,pith,6);
+    }
+    if(!close || depthPass) return;
+    for(int j=0;j<7;++j) {
+        float a=tau*j/7;
+        V at={.47f*w*cosf(a),-.05f,.47f*w*sinf(a)};
+        V knee=mix(at,top,.49f);
+        shaft(at,knee,r*.24f,r*.45f,shade(bark,.9f+.38f*rand01(seed+j)),5,Wood);
+        if(j%2) clump(mix(at,top,.19f),r*.49f,r*.39f,r*.44f,rgb(0x758645),seed+j);
+    }
+    for(int j=0;j<5;++j) {
+        V p=Vector3Add(top,{0,.006f*j,0});
+        float radius=(.88f-.175f*j)*r;
+        shaft(p,Vector3Add(p,{0,.008f,0}),radius,radius,shade(pith,j%2?.81f:1.f),9);
+    }
+}
+
 void crate() {
-    Color oak=rgb(0x9f6033),trim=rgb(0xd1904e);
+    Color oak=rgb(0x79452b),trim=rgb(0xb17a44);
     box({0,.28f,0},{.74f,.63f,.74f},oak,Wood);
     for(int i:{-1,1}) {
-        box({0,.28f+i*.30f,0},{.795f,.065f,.795f},trim,Wood);
+        box({i*.36f,.579f,0},{.072f,.087f,.795f},trim,Wood);
+        box({0,.579f,i*.36f},{.646f,.087f,.072f},trim,Wood);
+        box({0,0,i*.36f},{.795f,.085f,.072f},trim,Wood);
         for(int j:{-1,1}) box({.35f*i,.28f,.35f*j},{.084f,.59f,.084f},trim,Wood);
         shaft({-.29f,0,i*.375f},{.29f,.56f,i*.375f},.06f,.06f,trim,4,Wood);
         shaft({i*.375f,0,-.29f},{i*.375f,.56f,.29f},.06f,.06f,trim,4,Wood);
+    }
+    if(!depthPass) for(int j=-2;j<=2;++j)
+        box({j*.13f,.598f,0},{.119f,.016f,.653f},shade(oak,1.18f+.061f*j),Wood);
+}
+
+void roadTyres(float w,float h,unsigned id,bool near) {
+    int count=id==92?1:id<95 || id>=97?3:2;
+    bool leaning=id>=93 && id<=96;
+    float r=std::min(w*(leaning?.255f:.46f),h/(.51f*(count-leaning)));
+    float thick=r*.51f;
+    const int n=near && !depthPass?12:8;
+    Color rubber=rgb(id<94?0x3f5144:0x34313a);
+    for(int i=0;i<count;i++) {
+        const bool tipped=leaning && i==count-1;
+        float dx=(id==93 || id==96?1.f:-1.f)*r;
+        float roll=tipped?(count==3?1.03f:.49f):0;
+        float bottom=tipped?r*sinf(roll)-.03f:thick*i-.03f;
+        auto point=[&](float a,float d,float t) {
+            float x=cosf(a)*d*r;
+            float x0=leaning?(tipped?.92f:-.62f)*dx:0;
+            return V{x0+x*cosf(roll)-t*thick*sinf(roll),bottom+x*sinf(roll)+t*thick*cosf(roll),sinf(a)*d*r};
+        };
+        for(int j=0;j<n;++j) {
+            float a=tau*j/n,b=tau*(j+1)/n;
+            auto strip=[&](float r0,float t0,float r1,float t1,Color col) {
+                face(point(a,r0,t0),point(a,r1,t1),point(b,r1,t1),point(b,r0,t0),col);
+            };
+            strip(.86f,0,1,.19f,shade(rubber,.61f));
+            strip(1,.19f,1,.81f,shade(rubber,j%2?.93f:1.11f));
+            strip(1,.81f,.86f,1,shade(rubber,1.43f));
+            strip(.86f,1,.57f,1,rubber);
+            strip(.57f,1,.49f,.89f,shade(rubber,1.37f));
+            strip(.49f,.89f,.49f,0,shade(rubber,.46f));
+            if(tipped) strip(.49f,0,.86f,0,rubber);
+        }
+    }
+}
+
+void salvage(V root,unsigned id,float w,float h,unsigned seed,bool detailed) {
+    if(id==52 || id==53) {
+        float dir=id==52?-1.f:1.f;
+        place(Vector3Add(root,{dir*w*.11f,0,0}));
+        cooperage(54,seed,w*.19f,h*.91f,detailed);
+        for(int i=0;i<4;++i) {
+            float r=w*(.097f+.047f*rand01(seed+i));
+            V p{w*dir*(.22f*i-.36f),.69f*r,w*(i%2?.28f:-.16f)};
+            clump(p,r,r*.88f,r,shade(rgb(0x867f67),.62f+.55f*rand01(seed+i+7)),seed+i);
+            if(detailed) shaft(Vector3Add(p,{0,r*.61f,0}),Vector3Add(p,{.066f,r*1.12f,0}),
+                               r*.09f,r*.29f,rgb(0x53463d),5);
+        }
+        return;
+    }
+    if(id>=879 && id<=882) {
+        int count=id==879?2:4;
+        float yaw=id==881?1.23f:id==880?.68f:-.44f;
+        float step=w*(id==879?.32f:.225f);
+        for(int j=0;j<count;++j) {
+            float a=step*(j-(count-1)*.5f);
+            place(Vector3Add(root,{a*cosf(yaw),0,-a*sinf(yaw)}),yaw+.37f*rand01(seed+j));
+            float top=h*(.46f+.27f*rand01(seed+j));
+            box({0,top*.44f,0},{step*1.22f,top,step*.89f},rgb(0x897869),Stone);
+            box({0,top*.94f,0},{step*1.09f,.067f,step*.76f},rgb(0xb39c81),Stone);
+        }
+        return;
+    }
+    bool burnt=id>=1458;
+    if(burnt) for(int i=0;i<6;++i) {
+        float a=i*2.4f,r=w*(.11f+.041f*rand01(seed+i));
+        clump({.21f*w*cosf(a),r*.48f,.19f*w*sinf(a)},r,r,r,rgb(0x5d5148),seed+i,true);
+    }
+    int layers=burnt?2:id<=69?3:2;
+    float thick=std::min(h/(layers+.6f),.047f*w);
+    for(int j=0;j<layers;++j) {
+        float angle=(id%2?-.49f:.53f)+(j%2?1.29f:0);
+        for(int i=0;i<(burnt?2:3);++i) {
+            float d=(i-1)*.158f*w;
+            float y=thick*(.4f+j)+(burnt?.074f*w:0);
+            place(Vector3Add(root,{d*sinf(angle),y,d*cosf(angle)}),angle+.26f*rand01(seed+i*6+j));
+            float length=w*(.65f+.245f*rand01(seed+i*8+j));
+            Color paint=shade(rgb(burnt?0x523329:0x745038),.75f+.39f*rand01(seed+i+6*j));
+            box({0,0,0},{length,thick,w*.132f},paint,Wood);
+            if(detailed && j==layers-1) for(float sign:{-1.f,1.f})
+                box({length*sign*.395f,.5f*thick,0},{.035f,.013f,.034f},rgb(0x453437));
+        }
     }
 }

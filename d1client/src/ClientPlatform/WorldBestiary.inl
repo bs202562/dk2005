@@ -37,7 +37,7 @@ void hideColors(Form form,Color& skin,Color& plate,Color& cloth,Color& trim) {
         case Form::Sentinel:
             skin=rgb(0x72727b);plate=rgb(0x475770);cloth=rgb(0x301932);trim=rgb(0xb72630);break;
         case Form::Demon:
-            skin=rgb(0x808864);plate=rgb(0x603a36);cloth=rgb(0x3c2534);trim=rgb(0xa9391e);break;
+            skin=rgb(0x9e6356);plate=rgb(0x873326);cloth=rgb(0x462039);trim=rgb(0xcb5823);break;
         case Form::Ogre:
             skin=rgb(0xa56842);plate=rgb(0x733a28);cloth=rgb(0x352631);trim=rgb(0x48261e);break;
         case Form::Harpy:

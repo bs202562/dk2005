@@ -42,7 +42,7 @@ void illumination() {
             halo(origin,.264f,e.element==Frost?2:3,alpha(hue,.89f),t*6);
             continue;
         }
-        if(e.lift<.12f) imprint(origin,1.06f,t*.32f,alpha(hue,.78f));
+        if(e.lift<.12f) imprint(origin,1.06f,t*.32f,alpha(hue,e.element==Radiance?.55f:.21f));
         switch(e.element) {
         case Flame:
             for(int j=0;j<6;j++) {
@@ -57,33 +57,33 @@ void illumination() {
             for(int i=0;i<3;i++) {
                 float y=.4f+i*.31f;
                 V p=Vector3Add(origin,{0,y,0});
-                lightMask(p,{.86f,0,0},{0,.22f,.86f},3,alpha(hue,.83f),i*2.4f-t*3);
+                lightMask(p,{.86f,0,0},{0,.22f,.86f},3,alpha(hue,.47f),i*2.4f-t*3);
             }
             break;
         case Venom:
             for(int j=0;j<4;j++) {
                 float u=fmodf(t*.66f+j*.25f,1.f);
                 V p=Vector3Add(origin,polar(j*2.4f+u,.32f,.14f+.8f*u));
-                halo(p,.39f+.49f*u,1,alpha(hue,.54f*(1-u)),t*.33f+j);
+                halo(p,.35f+.49f*u,1,alpha(hue,.43f*(1-u)),t*.33f+j);
             }
             break;
         case Frost:
-            halo(Vector3Add(origin,{0,.81f,0}),.64f+.06f*cosf(t*3),2,alpha(hue,.71f),t*.81f);
+            halo(Vector3Add(origin,{0,.81f,0}),.64f+.06f*cosf(t*3),2,alpha(hue,.46f),t*.81f);
             break;
         default:
-            halo(Vector3Add(origin,{0,.91f,0}),.69f,0,alpha(hue,.93f),t);
+            halo(Vector3Add(origin,{0,.91f,0}),.69f,0,alpha(hue,.55f),t);
             break;
         }
     }
-    for(const Actor& a:scene.actors) {
+    for(const auto& a:poses.list) {
         if(a.kind>=Loot || distance2(a.x,a.z)>sq(14) || !visible(a.x,a.z,2)) continue;
         float u=unit(a.progress),pulse=sinf(PI*u);
-        bool self=&a==&scene.actors.front();
+        bool self=&a==&poses.list.front();
         V p=self?player:V{a.x,heightAt(a.x,a.z),a.z};
-        float angle=facing.count(a.id)?facing.at(a.id):(a.direction-2)*PI/4;
+        float angle=a.turn;
         Color hue=elementColor(a.pose==Drain?Blood:a.element);
         if(a.pose==Cast || a.pose==Drain) {
-            imprint(p,.98f,clockTime*.58f,alpha(hue,.33f+.49f*pulse));
+            imprint(p,.96f,clockTime*.58f,alpha(hue,.14f+.28f*pulse));
             V hand=Vector3Add(p,polar(angle,.59f,1.2f+.23f*pulse));
             halo(hand,.46f*pulse,0,alpha(hue,pulse),-clockTime*2.3f);
         }

@@ -21,56 +21,155 @@ void flare(V p,float size,Color c) {
         vert(edge((i+1)*tau/16),{},transparent);vert(p,{},c);
     }
 }
+// Each family should remain legible with the color removed. Ground strokes
+// use a single quad rather than extruded tubes for small filigree.
+void stroke(V a,V b,float width,Color hue) {
+    V d=Vector3Subtract(b,a);
+    V wing=Vector3Scale(Vector3Normalize({d.z,0,-d.x}),width*.5f);
+    face(Vector3Add(a,wing),Vector3Subtract(a,wing),Vector3Subtract(b,wing),Vector3Add(b,wing),hue,Lit);
+}
 void sigil(Element type,float t,float strength) {
     Color hue=elementColor(type);
-    float r=.72f+.055f*sinf(t*3);
-    band(0,0,.064f,r+.06f,alpha(hue,.21f*strength),.15f);
-    band(0,0,.069f,r,alpha(hue,.65f*strength),.018f);
-    int count=type==Frost?6:5;
-    for(int i=0;i<count;++i) {
-        float a=i*tau/count+t*.65f;
-        band(0,0,.073f,r-.09f,alpha(hue,.76f*strength),.03f,tau/count-.28f,a+.14f);
-        face(polar(a,r+.14f,.08f),polar(a+.084f,r,.08f),polar(a,r-.16f,.08f),
-             polar(a-.084f,r,.08f),alpha(hue,strength),Lit);
+    float r=.72f+.052f*sinf(t*3);
+    Color edge=alpha(hue,.71f*strength),soft=alpha(hue,.25f*strength);
+    if(type==Frost) {
+        for(int j=0;j<6;j++) {
+            float angle=j*tau/6+.155f*t;
+            stroke(polar(angle,.086f,.081f),polar(angle,r+.28f,.081f),.034f,edge);
+            for(float d:{-.27f,.27f}) {
+                stroke(polar(angle,.55f,.081f),polar(angle+d,.83f,.081f),.024f,edge);
+                stroke(polar(angle,.32f,.081f),polar(angle+1.9f*d,.53f,.081f),.018f,soft);
+            }
+        }
+    } else if(type==Blood) {
+        // Three inward crescents, each tapering to a thorn.
+        for(int k=0;k<3;k++) {
+            auto arc=[&](float u,float offset) {
+                float w=sinf(PI*u);
+                return polar(k*tau/3-t*.71f+u*2.61f,.96f-u*.51f+w*offset,.082f);
+            };
+            for(int j=0;j<14;j++) {
+                float u=j/14.f,v=(j+1)/14.f;
+                face(arc(u,.09f),arc(v,.09f),arc(v,-.03f),arc(u,-.03f),edge,Lit);
+            }
+        }
+    } else if(type==Venom) {
+        for(int k=0;k<3;++k) {
+            float a=k*tau/3+.21f*t;
+            V p=polar(a,.41f,.077f);
+            band(p.x,p.z,p.y,.407f,edge,.029f,tau-1.12f,a+.56f);
+            V q=polar(a,.61f,.079f);
+            band(q.x,q.z,q.y,.104f,soft,.078f);
+        }
+    } else {
+        bool sun=type==Radiance;
+        int count=sun?8:5;
+        band(0,0,.069f,r,edge,.016f);
+        for(int i=0;i<count;++i) {
+            float a=i*tau/count+t*(sun?.34f:.74f);
+            float ray=sun && i%2==0?.41f:.14f;
+            face(polar(a,r+ray,.08f),polar(a+.098f,r,.08f),polar(a,r-.31f,.08f),
+                 polar(a-.098f,r,.08f),edge,Lit);
+            if(!sun) band(0,0,.073f,r-.09f,edge,.03f,tau/count-.28f,a+.14f);
+        }
     }
+}
+// Two concentric facets and a brilliant ridge give the ice a glassy core.
+void prism(V p,V tip,float radius,float turn,Color tint) {
+    V mid=mix(p,tip,.68f);
+    auto ring=[&](int j){return Vector3Add(mid,polar(turn+j*tau/5,radius,0));};
+    for(int j=0;j<5;j++) {
+        V a=ring(j),b=ring(j+1);
+        face(p,a,b,p,alpha(tint,j%2?.27f:.086f),Lit);
+        face(a,tip,tip,b,alpha(j==3?WHITE:tint,j==1?.53f:.28f),Lit);
+        if(j==0 || j==2) {
+            face(p,a,mix(a,b,.21f),p,alpha(tint,.55f),Lit);
+            face(a,tip,tip,mix(a,b,.17f),alpha(WHITE,.79f),Lit);
+        }
+    }
+}
+void bloodCrest(float t) {
+    float y=1.24f+.12f*sinf(3*t);
+    V across{cosf(yaw),0,-sinf(yaw)};
+    auto point=[&](float x,float lift){return Vector3Add(Vector3Scale(across,x),V{0,y+lift,0});};
+    for(int i:{-1,1}) {
+        V root=point(.069f*i,-.089f),elbow=point(.38f*i,.266f);
+        V last=point(.11f*i,-.27f);
+        for(int j=1;j<=5;j++) {
+            float u=j*.2f;
+            V tip=point(i*(.09f+.79f*u),-.25f+.82f*u*u+.155f*u*sinf(4*t-u));
+            V fold=mix(last,tip,.49f);fold.y+=.091f;
+            face(elbow,last,fold,elbow,alpha(rgb(0xff1139),.46f),Lit);
+            face(elbow,fold,tip,elbow,alpha(rgb(0xff1830),.23f),Lit);
+            face(elbow,mix(elbow,fold,.098f),tip,tip,alpha(rgb(0xff6670),.73f),Lit);
+            last=tip;
+        }
+        face(root,elbow,last,point(i*.32f,.112f),alpha(rgb(0xff2d47),.74f),Lit);
+        face(root,elbow,point(.1f*i,-.26f),root,alpha(rgb(0xff2951),.46f),Lit);
+    }
+    prism(point(0,-.37f),point(0,.381f),.124f,t,rgb(0xff193e));
 }
 void eruption(Element type,float t) {
     Color hue=elementColor(type);
     sigil(type,t,1);
     if(type==Frost) {
+        prism({0,.084f,0},{0,1.89f+.13f*sinf(t*3),0},.206f,t*.73f,rgb(0x3792ff));
         for(int i=0;i<6;i++) {
             float a=i*tau/6;
-            float h=.52f+.26f*sinf(t*5+a)+rand01(i)*.42f;
-            V tip=polar(a,.84f,h);
-            for(int j=0;j<4;j++) {
-                V a0=polar(a,.49f,.08f);
-                auto base=[&](int k){return Vector3Add(a0,polar(k*PI/2,.145f,0));};
-                face(base(j),base(j+1),tip,tip,alpha(j==0?WHITE:hue,j==1?.11f:.31f),Lit);
-            }
-            shaft(polar(a,.52f,.12f),tip,.035f,0,alpha(hue,.26f),4,Lit);
+            float h=.68f+.22f*sinf(t*4.7f+a)+rand01(i)*.61f;
+            prism(polar(a,.32f,.073f),polar(a,.804f,h),.135f,a+1,rgb(0x51dcff));
         }
     } else if(type==Flame || type==Blood) {
+        if(type==Blood) bloodCrest(t);
         // Flames climb and narrow. Blood coils inward towards the centre.
         for(int k=0;k<5;k++) {
             auto point=[&](float u,float spread) {
                 float a=k*tau/5+t*(type==Blood?-2.f:3.f)+u*2.7f;
-                float h=(type==Blood?.9f:1.36f)+.35f*sinf(k+t*6);
+                float h=(type==Blood?1.15f:1.84f)+.32f*sinf(k+t*6);
                 float r=type==Blood?.66f*(1-u):.31f+.17f*sinf(u*4);
                 return polar(a+spread*(1-u),r,.085f+u*h);
             };
             for(int j=0;j<16;j++) {
                 float u=j/16.f,v=u+.0625f;
-                face(point(u,-.45f),point(v,-.45f),point(v,.45f),point(u,.45f),alpha(hue,.32f*(1-u)),Lit);
+                face(point(u,-.45f),point(v,-.45f),point(v,.45f),point(u,.45f),alpha(hue,(type==Blood?.21f:.37f)*(1-u)),Lit);
                 face(point(u,-.07f),point(v,-.07f),point(v,.07f),point(u,.07f),
                      alpha(type==Flame?rgb(0xffdc58):rgb(0xff5770),.71f*(1-u)),Lit);
             }
         }
     } else if(type==Radiance) {
+        // Luminous vanes unfurl either side of the central shaft.
+        for(int sign:{-1,1}) for(int j=0;j<6;++j) {
+            float a=yaw+sign*PI*.5f;
+            float open=.12f*sinf(2.6f*t-.2f*j);
+            V toe=polar(a,.071f,.29f+.11f*j);
+            V tip=polar(a,.565f+.076f*j,.937f+.197f*j+open);
+            V ridge=mix(toe,tip,.73f);ridge.y+=.077f;
+            V base=mix(toe,tip,.53f);base.y-=.061f;
+            face(toe,ridge,tip,base,alpha(hue,.5f),Lit);
+            face(ridge,tip,tip,mix(ridge,base,.33f),alpha(WHITE,.77f),Lit);
+        }
+        prism({0,.07f,0},{0,2.2f,0},.077f,t,hue);
         for(int i=0;i<8;i++) {
             float a=t*.6f+tau*i/8,h=1.2f+.52f*sinf(t*4+i);
             face(polar(a-.12f,.5f,.08f),polar(a+.12f,.5f,.08f),polar(a,.5f,h),polar(a,.5f,h),
                  alpha(hue,.32f),Lit);
             shaft(polar(a,.5f,.08f),polar(a,.5f,h),.015f,0,alpha(hue,.52f),4,Lit);
+        }
+    }
+    if(type==Venom) {
+        for(int k=0;k<3;k++) {
+            auto tendril=[&](float u,float delta){
+                float a=k*tau/3+.52f*t+u*3.58f;
+                return polar(a+delta,(.46f+.17f*cosf(t*3+u*6))*(1-u*.6f),.1f+u*1.41f);
+            };
+            for(int j=0;j<10;++j) {
+                float u=.1f*j,v=u+.1f;
+                face(tendril(u,0),tendril(v,0),tendril(v,.18f),tendril(u,.18f),alpha(hue,.42f),Lit);
+                if(j%3==0) {
+                    V tip=tendril(u,.61f);tip.y-=.036f;
+                    face(tendril(u,0),tendril(v,.18f),tip,tip,alpha(rgb(0xb9ff26),.58f),Lit);
+                }
+            }
         }
     }
     for(int i=0;i<19;i++) {
@@ -123,14 +222,14 @@ void drawSpellFX() {
             place(p);
             eruption(e.element,clockTime);
             p.y+=.4f;
-            flare(p,1.1f,alpha(hue,.32f));
+            flare(p,1.04f,alpha(hue,.23f));
         }
     }
-    for(const Actor& a:scene.actors) {
+    for(const auto& a:poses.list) {
         if(a.kind>=Loot || distance2(a.x,a.z)>sq(15)) continue;
         float u=unit(a.progress),pulse=sinf(u*PI);
-        V root=&a==&scene.actors.front()?player:V{a.x,heightAt(a.x,a.z),a.z};
-        float angle=facing.count(a.id)?facing.at(a.id):(a.direction-2)*PI/4;
+        V root=&a==&poses.list.front()?player:V{a.x,heightAt(a.x,a.z),a.z};
+        float angle=a.turn;
         place(root,angle);
         if(a.pose==Slash && pulse>.07f) {
             Color hue=a.element==Neutral?rgb(0xffb34c):elementColor(a.element);

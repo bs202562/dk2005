@@ -2,7 +2,7 @@
 #include "DisplayViewport.h"
 #include "WorldPlates.h"
 #include "ClientLib/Managers/SkillTimer.h"
-#include "WalkMotion.h"
+#include "ActorMotion.h"
 #include "RaylibSpriteSource.h"
 #include <raylib.h>
 #include <algorithm>
@@ -331,6 +331,41 @@ bool realmCheck() {
     }
     return ok;
 }
+// Real entrance in Bathory B1. The close side of a five-sector wall could
+// fill most of the window after turning to the right twice at (114,71).
+bool corridor(const std::string& prefix) {
+    ConfigureDisplay(100,100);
+    SetWindowSize(1280,720);
+    bool pass=true;
+    int previous=0;
+    for(int turn:{0,32,64,96,128}) {
+        Orbit(float(previous-turn),0);
+        previous=turn;
+        if(!zone("Data/Map/bathory_dungeon_b1f.map",1)) return false;
+        auto& s=Current();
+        auto& a=s.actors.front();
+        a.x=114;a.z=71;a.direction=7;a.female=false;
+        s.hour=10;
+        if(!Draw(frame.data(),stride*2,width,height)) return false;
+        auto f=ConsumeFrame(width,height);
+        if(!f.texture || f.width!=1280 || f.height!=720) return false;
+        Image shot=LoadImageFromTexture({f.texture,f.width,f.height,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8});
+        if(!shot.data) return false;
+        ImageFlipVertical(&shot);
+        if(!prefix.empty() && !ExportImage(shot,(prefix+"-door"+std::to_string(turn)+".png").c_str()))
+            pass=false;
+        const auto* rgba=static_cast<const Color*>(shot.data);
+        int cape=0;
+        for(int y=260;y<455;++y) for(int x=520;x<760;++x) {
+            Color c=rgba[y*f.width+x];
+            if(c.r>78 && c.r>c.g*2 && c.r>c.b*1.18f && c.b>c.g) ++cape;
+        }
+        std::printf("corridor turn=%d cape_pixels=%d\n",turn,cape);
+        if(turn==64 && cape<500) pass=false;
+        UnloadImage(shot);
+    }
+    return pass;
+}
 bool districts(const std::string& prefix) {
     struct View {const char* map;const char* label;int race,x,z;float yaw,pitch;};
     const View views[]={
@@ -370,7 +405,13 @@ bool districts(const std::string& prefix) {
         {"Ousters_dungeon02","vault",2,68,68,0,0},
         {"icen_Dungeon3F","prison",0,64,64,0,0},
         {"bathory_dungeon_b1f","cellar",1,61,64,0,0},
-        {"vampire_village","manor",1,28,71,-44,-25}
+        {"vampire_village","manor",1,28,71,-44,-25},
+        {"Ousters_village","wellside",2,51,51,0,-9},
+        {"Ousters_dungeon01","tubs",2,111,107,0,-9},
+        {"castle_octavus","stores",0,37,80,0,-12},
+        {"asylion_dungeon","stack",0,113,105,0,0},
+        {"drobeta_NW","drums",1,63,106,0,0},
+        {"castalo_NE","benches",0,32,78,0,0}
     };
     ConfigureDisplay(100,100);SetWindowSize(1280,720);
     float yaw=0,pitch=0;
@@ -428,6 +469,15 @@ bool artCheck(const std::string& prefix) {
         }
         if(!image("-armor")) return false;
         // A new ID starts at the requested direction without a turn blend.
+        Actor original=hero;
+        hero.direction=4;hero.id=102;
+        if(!image("-profile")) return false;
+        hero.direction=3;hero.id=103;
+        if(i==0) hero.female=true;
+        if(i==1) {hero.kind=Citizen;hero.style=255;}
+        if(i==2) {hero.kind=Beast;hero.sprite=0;hero.female=false;}
+        if(!image("-portrait")) return false;
+        hero=original;
         hero.direction=7;hero.id=101;
         if(!image("-mantle")) return false;
         hero.pose=Cast;hero.progress=.48f;hero.element=i==0?Flame:i==1?Blood:Frost;
@@ -696,6 +746,183 @@ bool steps() {
     }
     return true;
 }
+// Export a real render path with the 62 ms clock and quantized one-sixth
+// cell offsets observed in the dungeon. The view changes, not the map data.
+// Optional raw frames are RGBA8 at 960x540, 60 fps, in presentation order.
+bool patrol(const std::string& prefix,bool film) {
+    ConfigureDisplay(100,100);
+    SetWindowSize(960,540);
+    std::ofstream video;
+    if(film) {
+        video.open(prefix+"-patrol.rgba",std::ios::binary);
+        if(!video) return false;
+    }
+    for(int take=0;take<3;++take) {
+        if(!zone(take==1?"Data/Map/Ousters_village.map":take?"Data/Map/bathory_dungeon_b1f.map":
+                 "Data/Map/eslania_NW.map",take==1?2:take?1:0)) return false;
+        auto& s=Current();
+        auto& a=s.actors[0];
+        float x=take==1?26:(take==2?101:102),z=take==1?76:(take==2?59:163);
+        a.x=x;a.z=z;a.direction=7;
+        s.hour=take==2?0:13;
+        int count=take==1?2:3;
+        for(int i=0;i<count;i++) {
+            Actor b;b.id=101+i+(take==2?3:0);b.kind=Beast;b.direction=3;
+            const unsigned sprites[]={5,6,8};
+            b.sprite=b.style=take==1?(i?19:59):sprites[i];
+            b.wolf=take==1 && !i;b.bat=take==1 && i;
+            if(take==1) {b.direction=i?1:5; b.flying=i!=0;}
+            b.moveRatio=2;
+            s.actors.push_back(b);
+        }
+        if(!take) { Zoom(2);Orbit(-16,-32); }
+        // Start each take on an established sample, then move towards the
+        // camera. Small differences in start time break up the formation.
+        double next=GetTime();
+        for(int j=-2;j<(film?150:68);++j) {
+            int frameNo=std::max(j,0);
+            float time=frameNo*1000.f/(60.f*62);
+            unsigned tick=unsigned(time);
+            for(int i=0;i<count;i++) {
+                auto& b=s.actors[i+1];
+                float lateral=i==0?-2.85f:i==1?-1.39f:1.81f;
+                int step=std::min(17,std::max(0,(int(tick)+1-i*2)/2));
+                float d=-2.87f+step/6.f;
+                if(take==1) {
+                    lateral=(i?1.f:-1.f)*(2.99f-step*.235702f);
+                    d=i?-1.58f:.76f;
+                }
+                b.pose=step>0 && int(tick)<35+i*2?Run:Rest;
+                b.x=x+d+lateral*.7071f;
+                b.z=z+d-lateral*.7071f;
+            }
+            SetTick(tick,time-tick);
+            if(!Draw(frame.data(),stride*2,width,height)) return false;
+            auto f=ConsumeFrame(width,height);
+            if(!f.texture || f.width!=960 || f.height!=540 || s.markers.size()!=size_t(count)) return false;
+            if(j==67 || (film && j>=0)) {
+                Image shot=LoadImageFromTexture({f.texture,f.width,f.height,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8});
+                if(!shot.data) return false;
+                ImageFlipVertical(&shot);
+                bool ok=true;
+                if(j==67) ok=ExportImage(shot,(prefix+(take==1?"-wild":take?"-dungeon":"-muster")+".png").c_str());
+                if(film) video.write(static_cast<const char*>(shot.data),size_t(f.width)*f.height*4);
+                UnloadImage(shot);
+                if(!ok || (film && !video)) return false;
+            }
+            if(film) {
+                next=std::max(next+1./60,GetTime());
+                if(next>GetTime()) WaitTime(next-GetTime());
+            }
+        }
+        std::printf("patrol take=%d actors=%d projection=pass\n",take,count);
+    }
+    return true;
+}
+bool checkMotion() {
+    for(int fps:{30,60,120,144}) for(unsigned ratio:{1u,2u,3u,4u}) {
+        ActorPresentation p;
+        std::vector<Actor> src(3);
+        src[0].id=13;
+        src[1].kind=Beast;src[1].id=8;src[1].sprite=5;
+        src[2].kind=Beast;src[2].id=17;src[2].sprite=8;
+        src[1].moveRatio=src[2].moveRatio=ratio;
+        float last=20,prev=20,maxRaw=0,maxStep=0;
+        int oldHolds=0,holds=0;
+        for(int frame=0;frame<=fps*3;frame++) {
+            float ticks=frame*1000.f/(fps*62);
+            unsigned tick=unsigned(ticks);
+            float pos=(tick/ratio)/6.f;
+            src[1].pose=src[2].pose=Run;
+            src[1].x=20+pos; src[1].z=10+pos;
+            src[2].x=17-pos;
+            if(frame%2) std::swap(src[1],src[2]);
+            p.advance(src,1.f/fps,tick,ticks-tick);
+            auto& v=p.list[frame%2?2:1];
+            auto& other=p.list[frame%2?1:2];
+            if(frame%2) std::swap(src[1],src[2]);
+            float expect=std::max(0.f,ticks/ratio-1.f)/6.f;
+            if(std::abs(v.x-20-expect)>.00002f || std::abs(v.z-10-expect)>.00002f ||
+               std::abs(other.x-17+expect)>.00002f || v.x>src[1].x+.00001f ||
+               src[1].x!=20+pos || v.x<last) return false;
+            if(ticks>ratio+1) {
+                if(prev==src[1].x) ++oldHolds;
+                if(last==v.x) ++holds;
+                maxRaw=std::max(maxRaw,src[1].x-prev);
+                maxStep=std::max(maxStep,v.x-last);
+            }
+            last=v.x;prev=src[1].x;
+        }
+        std::printf("monsters fps=%d ratio=%u held=%d->%d peak=%.4f->%.4f\n",fps,ratio,oldHolds,holds,maxRaw,maxStep);
+        if(!oldHolds || holds || maxStep>=maxRaw) return false;
+        src[1].pose=Rest;
+        for(int i=1;i<=fps;++i) {
+            float ticks=(3*fps+i)*1000.f/(fps*62);
+            p.advance(src,1.f/fps,unsigned(ticks),ticks-std::floor(ticks));
+        }
+        if(p.list[1].x!=src[1].x || p.list[1].pose!=Rest || p.list[1].stride>.001f) return false;
+    }
+    ActorPresentation p;
+    std::vector<Actor> a(2);
+    auto& b=a[1];
+    b.kind=Beast;b.id=1;b.x=31;b.z=45;b.sprite=5;b.pose=Run;b.moveRatio=2;
+    p.advance(a,.016f,10,0);
+    b.x+=.25f;
+    p.advance(a,.016f,11,.5f);
+    if(p.list[1].x!=31.0625f) return false;
+    // An early correction is allowed to shorten a stride, never to overshoot it.
+    b.x=31;
+    p.advance(a,.016f,12,.2f);
+    if(p.list[1].x>31.0625f || p.list[1].x<31) return false;
+    b.x=49; b.z=50;
+    p.advance(a,.016f,13,.5f);
+    if(p.list[1].x!=49 || p.list[1].z!=50 || p.list[1].stride!=0) return false;
+    b.pose=Slash;b.progress=.2f;
+    p.advance(a,.016f,14,.5f);
+    b.progress=.6f;
+    p.advance(a,.016f,15,.5f);
+    if(std::abs(p.list[1].progress-.4f)>.0001f) return false;
+    b.pose=Fall;b.progress=.05f;
+    p.advance(a,.016f,16,.5f);
+    if(p.list[1].pose!=Fall || p.list[1].progress!=.05f) return false;
+    // A one-frame disappearance must discard even a same-ID, same-style track.
+    p.advance({a[0]},.016f,17,0);
+    b.x=49.5f;b.pose=Rest;
+    p.advance(a,.016f,18,.25f);
+    if(p.list[1].x!=49.5f || p.list[1].gait!=0) return false;
+    b.x=50;b.style=42;
+    p.advance(a,.016f,19,0);
+    if(p.list[1].x!=50) return false;
+    b.x=50.5f;
+    p.advance(a,.25f,24,.1f);
+    return p.list[1].x==50.5f;
+}
+// Run through the actual depth, model and marker passes with no camera
+// changes. A raw one-cell update should not move the hitbox to the end.
+bool checkMotionPicking() {
+    if(!zone("Data/Map/eslania_NW.map",0)) return false;
+    auto& s=Current();
+    s.actors[0].x=101;s.actors[0].z=164;
+    Actor beast;
+    beast.id=803;beast.kind=Beast;beast.sprite=6;beast.pose=Run;
+    beast.x=99;beast.z=162;beast.moveRatio=2;
+    s.actors.push_back(beast);
+    SetTarget(beast.id);
+    int pixels[5]{};
+    for(int i=0;i<=4;++i) {
+        if(i==1) s.actors[1].x=100;
+        SetTick(i==0?10:11+i/2,i%2?.5f:0.f);
+        if(!Draw(frame.data(),stride*2,width,height) || s.markers.size()!=1) return false;
+        const auto& m=s.markers.front();
+        auto picked=Pick(m.x,(m.top+m.bottom)/2);
+        if(!picked || picked->id!=beast.id || LockedTarget()!=beast.id ||
+           s.actors[1].x!=(i?100.f:99.f)) return false;
+        pixels[i]=m.x;
+        if(i && pixels[i]<=pixels[i-1]) return false;
+    }
+    std::printf("projected motion=%d,%d,%d,%d,%d picking=pass\n",pixels[0],pixels[1],pixels[2],pixels[3],pixels[4]);
+    return true;
+}
 bool interactions() {
     if(!zone("Data/Map/eslania_NW.map",0)) return false;
     auto& s=Current();
@@ -789,6 +1016,21 @@ int main(int argc,char** argv) {
     InitWindow(width,height,"3D regression");
     if(!IsWindowReady() || !pack.Open("Data/Image/tile.spk")) return 1;
     if(!images.Open("Data/Image/ImageObject.spk")) return 1;
+    if(argc>=2 && std::strcmp(argv[1],"--corridor")==0) {
+        bool ok=corridor(argc==3?argv[2]:"");
+        Shutdown();CloseWindow();
+        return ok?0:12;
+    }
+    if(argc==2 && std::strcmp(argv[1],"--motion")==0) {
+        bool ok=checkMotion() && checkMotionPicking();
+        Shutdown();CloseWindow();
+        return ok?0:10;
+    }
+    if(argc>=3 && std::strcmp(argv[1],"--patrol")==0) {
+        bool ok=patrol(argv[2],argc==4 && std::strcmp(argv[3],"--film")==0);
+        Shutdown();CloseWindow();
+        return ok?0:11;
+    }
     if(argc==2 && std::strcmp(argv[1],"--realms")==0) {
         bool ok=realmCheck();Shutdown();CloseWindow();
         return ok?0:9;

@@ -66,30 +66,103 @@ void outcrop(unsigned seed,float w,float h,bool hollow,bool near) {
 }
 void jar(float w,float h,unsigned id) {
     float r=w*.41f;
-    Color clay=rgb(0x968061),gold=rgb(0xc89445),bronze=rgb(0x52402b);
+    Color clay=rgb(0xb48553),gold=rgb(0xe5ad58),bronze=rgb(0x513624);
+    bool tall=id==3140;
+    Color glaze=rgb(tall?0x27665e:0x427569);
     auto turn=[&](float a,float b,float u,float v,Color c) {
         shaft({0,a*h,0},{0,b*h,0},u*r,v*r,c,10);
     };
-    turn(-.05f,.09f,.66f,.8f,bronze);
-    turn(.09f,.61f,.8f,1,clay);
-    turn(.61f,.69f,1,.97f,gold);
-    turn(.69f,.79f,.97f,.65f,bronze);
-    turn(.79f,.87f,.67f,.78f,gold);
-    turn(.87f,1,.74f,id==3138?.4f:.09f,clay);
-    turn(.28f,.39f,.91f,.955f,rgb(0x3d6751));
-    turn(.257f,.286f,.913f,.92f,gold);
-    turn(.39f,.418f,.957f,.964f,gold);
-    if(id==3138) {
-        turn(1,1.04f,.383f,.389f,bronze);
-        turn(1.04f,1.134f,.19f,.12f,gold);
-    }
-    for(int k=0;k<10;k++) {
+    turn(-.04f,.09f,.69f,.82f,bronze);
+    turn(.09f,.31f,.82f,1,clay);
+    turn(.31f,.52f,1,.91f,glaze);
+    turn(.29f,.33f,1.027f,1.027f,gold);
+    turn(.51f,.54f,.964f,.953f,gold);
+    turn(.54f,.64f,.92f,.75f,shade(clay,1.16f));
+    turn(.64f,.68f,.78f,.739f,bronze);
+    turn(.68f,.72f,.754f,.746f,gold);
+    turn(.72f,.834f,.72f,tall?.43f:.64f,clay);
+    turn(.834f,1,tall?.43f:.64f,id==3138?.31f:tall?.08f:.24f,shade(clay,1.17f));
+    if(depthPass) return;
+    for(int k=0;k<10;++k) {
         auto at=[&](float a,float y,float d) {
             return V{r*d*sinf((k+a)*tau/10),y*h,r*d*cosf((k+a)*tau/10)};
         };
-        face(at(-.16f,.59f,1.02f),at(0,.44f,.977f),at(.16f,.59f,1.02f),at(0,.54f,1.014f),bronze);
-        face(at(-.19f,.83f,.762f),at(0,.956f,.559f),at(.19f,.83f,.762f),at(0,.892f,.754f),gold);
+        face(at(-.35f,.422f,.968f),at(0,.34f,1.014f),at(.35f,.422f,.968f),at(0,.5f,.947f),gold);
+        face(at(-.18f,.422f,.997f),at(0,.386f,.997f),at(.18f,.422f,.997f),at(0,.46f,.97f),bronze);
     }
+}
+// ImageObject 183..186 are complete derelict cars. The adjacent trucks are
+// split over multiple MAP objects and must not use this single-piece model.
+void oldCar(unsigned id,bool close) {
+    Color lacquer=rgb(id==184?0x596675:id==186?0x576555:0x464d4d);
+    Color rust=rgb(0x7c432b),steel=rgb(0x938676),tyre=rgb(0x28242a),glass=rgb(0x18222d);
+    box({0,.405f,0},{1.38f,.29f,3.16f},shade(lacquer,.71f));
+    box({0,.697f,-.34f},{1.41f,.43f,2.35f},lacquer);
+    box({0,.673f,1.19f},{1.36f,.256f,.969f},shade(lacquer,1.12f));
+    box({0,1.394f,-.304f},{1.226f,.114f,1.29f},lacquer);
+    for(float side:{-1.f,1.f}) {
+        V front={side*.695f,.882f,.823f},rear={side*.695f,.882f,-1.34f};
+        V top={side*.595f,1.369f,.30f},back={side*.595f,1.369f,-.92f};
+        face(front,top,back,rear,glass);
+        shaft(front,top,.059f,.048f,steel,5);
+        shaft(rear,back,.076f,.074f,lacquer,5);
+        shaft(mix(rear,front,.45f),mix(back,top,.45f),.047f,.051f,lacquer,5);
+        box({side*.71f,.825f,-.336f},{.042f,.039f,2.12f},steel);
+        box({side*.757f,.54f,1.193f},{.17f,.281f,.981f},lacquer);
+        box({0,.339f,side*1.61f+.045f},{1.63f,.126f,.15f},steel);
+        for(int j:{-1,1}) {
+            float z=j*1.084f;
+            bool flat=id!=184 && (side>0)==(j==1);
+            V start={side*.61f,.31f,z},end={side*(flat?.973f:.89f),flat?.249f:.31f,z};
+            shaft(start,end,.329f,.326f,tyre,10);
+            shaft(end,Vector3Add(end,{.053f*side,0,0}),.197f,.159f,flat?rust:steel,8);
+            if(!close) continue;
+            shaft(Vector3Add(end,{.052f*side,0,0}),Vector3Add(end,{.071f*side,0,0}),.104f,.09f,tyre,8);
+            box({side*.718f,.68f,z*.346f},{.048f,.04f,.145f},steel);
+        }
+        V head={side*.588f,.683f,1.68f};
+        shaft(head,Vector3Add(head,{0,0,.069f}),.117f,.093f,side<0?glass:rgb(0xc7a775),8);
+        box({side*.618f,.681f,-1.53f},{.133f,.129f,.06f},rgb(0x812624));
+        if(close) {
+            V corner=mix(top,back,.13f);
+            face(corner,mix(front,top,.17f),mix(front,top,.64f),corner,rgb(0x557281));
+            for(int i=0;i<4;++i) {
+                float x=side*.145f*(i+1);
+                box({x,.806f,1.1f+i*.09f},{.021f,.023f,.38f},i%2?steel:rust);
+            }
+        }
+    }
+    face({-.691f,.884f,.832f},{.691f,.884f,.832f},{.598f,1.37f,.31f},{-.598f,1.37f,.31f},glass);
+    face({.691f,.884f,-1.34f},{-.691f,.884f,-1.34f},{-.598f,1.37f,-.92f},{.598f,1.37f,-.92f},glass);
+    if(!close) return;
+    face({-.59f,1.363f,.327f},{-.133f,1.363f,.327f},{-.456f,.895f,.834f},{-.678f,.895f,.834f},rgb(0x41535d));
+    box({0,.644f,1.69f},{.779f,.304f,.05f},tyre);
+    for(int i=-4;i<=4;++i) box({i*.083f,.644f,1.724f},{.034f,.291f,.033f},i%2?rust:steel);
+}
+
+void posterColumn(float w,float h) {
+    Color metal=rgb(0x354b46),gold=rgb(0xc69149),paper=rgb(0xdfcda3);
+    float r=std::min(w*.427f,h*.253f);
+    shaft({0,-.05f,0},{0,h*.827f,0},r,r,rgb(0x716755),10);
+    for(float t:{0.f,.143f,.765f,.837f}) {
+        shaft({0,h*t,0},{0,h*(t+.021f),0},r*1.13f,r*1.13f,metal,10);
+        shaft({0,h*(t+.021f),0},{0,h*(t+.035f),0},r*1.09f,r*1.064f,gold,10);
+    }
+    shaft({0,h*.856f,0},{0,h,0},r*1.224f,r*.256f,metal,10);
+    for(int i=0;i<10;++i) {
+        float a=tau*i/10,b=tau*(i+1)/10;
+        auto at=[&](float u,float y,float s)->V{
+            float angle=a+(b-a)*u;
+            return {s*r*cosf(angle),h*y,s*r*sinf(angle)};
+        };
+        shaft(at(0,.857f,1.226f),at(0,1,.259f),.022f,.012f,gold,4);
+        if(depthPass || i%2) continue;
+        float y=.241f+.073f*(i%3);
+        face(at(.09f,y,1.04f),at(.1f,y+.348f,1.04f),at(.92f,y+.339f,1.04f),at(.91f,y,1.04f),paper);
+        face(at(.2f,y+.09f,1.066f),at(.2f,y+.3f,1.066f),at(.8f,y+.3f,1.066f),at(.8f,y+.09f,1.066f),
+             rgb(i%4?0x39415c:0x953627));
+    }
+    shaft({0,h,0},{0,h*1.04f,0},r*.23f,0,gold,7);
 }
 void callBox(float w,float h,bool scarlet) {
     float r=std::min(w*.36f,h*.21f);
