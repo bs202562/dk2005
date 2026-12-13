@@ -1,5 +1,9 @@
 # Included by build_world.py after exporting the landscape kit.
 # Facial profiles use local X across, -Y towards the viewer, +Z up.
+# TEXCOORD_0.x carries a constant region per polygon in sixteenths.
+# Keep values in sync with HeadRegion in WorldKit.inl.
+FACE, SKIN, JEWEL, HAIR, FIXED, CROP, TIED, ALT_FACE, ALT_SKIN, ALT_FIXED = range(10)
+
 def shell(profile, color, n=12):
     rows = []
     for z, w, depth, center in profile:
@@ -83,6 +87,8 @@ def curl(start,bend,tip,width,dark,light,normal=(0,-1,0)):
         last=row
 
 def headdress(key,hair,accent):
+    global head_region
+    head_region=HAIR
     blood=key=="nocturne"
     leaf=key=="verdant"
     short=key=="ranger"
@@ -128,7 +134,9 @@ def headdress(key,hair,accent):
             for k in (-1,1):
                 curl((k*.136,.018,.121),(k*.218,-.071,-.036),
                      (k*.10,-.129,-.213),.047,hair,accent,(k*.56,-1,0))
+                head_region=JEWEL
                 segment((k*.166,-.064,-.063),(k*.157,-.071,-.085),.039,.038,brass,6)
+                head_region=HAIR
     else:
         # Receding silver widow's peak and a shorter, split jade crown.
         for i in range(-4,5):
@@ -143,20 +151,26 @@ def headdress(key,hair,accent):
                     curl((.128*k,-.045,.08),(.174*k,.014+j*.046,.246-j*.037),
                          ((.211+j*.056)*k,.12+j*.057,.368-j*.098),.051,
                          0x188782 if j%2 else 0x38af91,0xa3efa2,(k*.62,-1,.4))
+                    head_region=JEWEL
                     segment((.151*k,-.048,.118),((.21+j*.056)*k,.12+j*.057,.368-j*.098),.009,0,brass,5)
+                    head_region=HAIR
             if blood:
+                head_region=FIXED
                 segment((.133*k,-.065,.099),(.207*k,.017,.217),.043,.028,0x562337,7)
                 segment((.207*k,.017,.217),(.158*k,.112,.342),.033,0,0x341228,7)
+                head_region=JEWEL
                 for h in (.135,.183):
                     x=.133+.626*(h-.099)
                     y=-.065+.695*(h-.099)
                     r=.044-(h-.099)*.112
                     segment((x*k,y,h),((x+.009)*k,y+.01,h+.014),r,r-.002,brass,7)
+                head_region=HAIR
             for j in range(3):
                 curl((.035*k,-.087,.204),((.12+.03*j)*k,-.194+.016*j,.16),
                      ((.127+.019*j)*k,-.112+.012*j,.031-.049*j),
                      .043,tint(hair,.84 if j%2 else 1.04),accent,(k*.45,-1,.28))
             # Gilt brows turn up into the temples, following the swept locks.
+            head_region=JEWEL
             for j in range(3):
                 x=.043*j
                 def brow(u):
@@ -166,18 +180,23 @@ def headdress(key,hair,accent):
                      ((x+.05)*k,-.172+x*x*3.46,.162+.59*x),.017,
                      0x8d4829 if blood else 0x146664,0xffd76e)
             if blood:
+                head_region=FIXED
                 curl((.097*k,-.078,.172),(.206*k,-.086,.286),(.163*k,.014,.371),
                      .031,0x42152b,0xbe4864,(k*.36,-1,.3))
+            head_region=HAIR
+        head_region=JEWEL
         cabochon((0,-.207,.079),.037,.056,0xea1441 if blood else 0x23e3d1)
     # Converge at a clasp on the nape. The two outer locks fall clear of
     # the cape's collar and stay inside the silhouette of the shoulder pads.
     if blood or leaf:
         jewel=0xd32d51 if blood else 0x23edcd
         for k in (-1,1):
+            head_region=HAIR
             curl((.13*k,.087,.138),(.151*k,.224,.071),
                  (.011*k,.248,-.044),.039,tint(hair,.83),accent,(.3*k,1,.31))
             curl((.034*k,.221,-.026),(.117*k,.241,-.118),
                  (.066*k,.236,-.241),.033,hair,accent,(0,1,0))
+            head_region=JEWEL
             segment((.132*k,.191,.063),(.045*k,.253,-.021),.008,.011,brass,5)
             segment((.046*k,.253,-.021),(0,.265,-.035),.011,.009,brass,5)
         for z,r,c in ((-.031,.047,brass),(-.03,.033,jewel)):
@@ -191,18 +210,114 @@ def headdress(key,hair,accent):
             curl((x,.049,.174),(x+.067*flip,.225,.196),
                  (x-.046*flip,.237,-.065+.026*i),.042,hair,accent,(0,1,.31))
 
+def alternate_hair(key,hair,accent):
+    """Two additional Slayer cuts and a separate female vampire silhouette.
+    Roots tuck under a continuous scalp. The runtime can bend the lengths
+    behind the nape while keeping the fringe and the part completely rigid.
+    """
+    global head_region
+    blood=key=="nocturne"
+    male=key=="ranger"
+    # Tapered undercut or a neat blunt bob, with a diagonal fringe.
+    if not blood:
+        head_region=CROP
+        shell([(.069,.139,.139,.005),(.129,.133,.136,.017),
+               (.174,.103,.112,.025),(.198,.055,.071,.023)],tint(hair,.78))
+        for i in range(-6,7):
+            a=i*.252
+            x,y=sin(a),cos(a)
+            length=(-.092 if male else -.209)+(.09 if male else .055)*abs(x)
+            curl((.042*x,.058+.034*y,.173),
+                 ((.18 if male else .225)*x,.032+(.181 if male else .221)*y,.139),
+                 ((.136 if male else .169)*x,.014+(.119 if male else .171)*y,length),
+                 .044 if male else .065,tint(hair,.81+.1*(i%2)),accent,(x,y,0))
+        for i in range(-4,5):
+            u=i*.25
+            if male:
+                curl((.116*u,-.113+.053*u*u,.082+.025*abs(u)),
+                     (.16*u-.021,-.184+.081*u*u,.202-.051*abs(u)),
+                     (.128*u-.053,.014,.288-.109*abs(u)),
+                     .047,hair,accent,(0,-1,.52))
+            else:
+                curl((.057*u-.042,.023,.189),
+                     (.194*u-.015,-.207+.047*u*u,.239-.054*abs(u)),
+                     (.122*u+.035,-.155+.076*u*u,.043+.032*u+.029*abs(u)),
+                     .051,hair,accent,(0,-1,.52))
+        if not male:
+            for k in (-1,1):
+                curl((k*.09,-.016,.162),(k*.195,-.067,.079),
+                     (k*.127,-.118,-.142),.05,hair,accent,(k*.63,-1,0))
+    # Swept temples converge at a high knot. The female profile has a
+    # long swinging tail, the male profile a loop with a loose tip.
+    head_region=TIED
+    shell([(.061,.139,.136,.008),(.134,.14,.134,.015),
+           (.182,.112,.131,.038),(.21,.074,.074,.054)],tint(hair,.73))
+    for i in range(-5,6):
+        a=i*.293
+        x,y=sin(a),cos(a)
+        curl((x*.067,.052+y*.043,.173),(.193*x,.034+.201*y,.082),
+             (x*.143,.013+.152*y,(-.268 if blood else -.107)+.062*abs(x)),
+             .056,tint(hair,.92),accent,(x,y,.07))
+    for i in range(-4,5):
+        u=i*.25
+        curl((.129*u,-.133+.077*u*u,.057+.032*abs(u)),
+             (.192*u,-.167+.089*u*u,.246-.107*u*u),
+             (.053*u,.164,.185+.044*(1-u*u)),
+             .059,hair,accent,(.38*u,-1,.77))
+    for k in (-1,1):
+        curl((k*.1,-.062,.134),(k*.167,-.131,.043),
+             (k*.136,-.121,-.071 if male else -.157),.031,hair,accent,(.58*k,-1,.07))
+        if blood:
+            # Swept hook and an inner barb growing out of the temple.
+            head_region=ALT_FIXED
+            a=(k*.108,.022,.131)
+            b=(k*.194,.081,.212)
+            c=(k*.219,.061,.292)
+            d=(k*.173,-.016,.363)
+            segment(a,b,.055,.043,0x4d142d,8)
+            segment(b,c,.045,.024,0x75203c,8)
+            segment(c,d,.025,0,0xc13c51,7)
+            segment(b,(k*.251,.132,.255),.031,0,0x60152d,6)
+            head_region=TIED
+            curl((.03*k,-.138,.104),(.129*k,-.164,.068),
+                 (.146*k,-.091,.002),.036,hair,accent,(.52*k,-1,.4))
+    if blood:
+        for i in range(-4,5):
+            u=i*.25
+            curl((.088*u,.057,.188),(.219*u,.274,.101),
+                 (.173*u,.226,-.425+.173*u*u),.059,
+                 tint(hair,.83+i%2*.12),accent,(u,1,0))
+    else:
+        segment((0,.094,.151),(0,.189,.203),.088,.059,tint(hair,.58),10)
+        for i in range(-3,4):
+            u=i/3
+            curl((u*.032,.156,.18),(.093*u,.322,.393-.12*u*u),
+                 (.082*u,.201 if male else .289,.184 if male else -.372+.111*u*u),
+                 .054,tint(hair,1.05-.12*(i%2)),accent,(u,1,.37))
+        if male:
+            curl((0,.173,.236),(-.031,.203,.337),(.111,.233,.304),
+                 .044,hair,accent,(0,-.18,1))
+        else:
+            curl((.032,-.096,.128),(-.024,-.186,.104),(-.123,-.116,.021),
+                 .036,hair,accent,(0,-1,.24))
+
 for key,skin,hair,iris,accent in [
     ("warden",0xe8ac85,0x8b3b21,0x458f97,0xb65527),
     ("ranger",0xd4976d,0x583029,0x427576,0xb16a44),
     ("nocturne",0xc6b5b9,0xb0afcb,0xe8303f,0xe6e5ff),
+    ("nocturne_f",0xe1c6d6,0xb0afcb,0xff4261,0xfce6ff),
     ("verdant",0xf2ba96,0x308881,0x26c3b3,0x82dfbd),
     ("ghoul",0x7a8363,0x332528,0xff5823,0x56332a),
     ("rebecca",0xdeb092,0xb77632,0x79a878,0xf7c46d)
 ]:
     # A continuous jaw, cheeks and temples. Recess eyes under a shaped
     # brow and paint in dark lower planes that remain legible at game scale.
-    angular=key in ("ghoul","ranger","nocturne")
+    alt=key=="nocturne_f"
+    if alt: key="nocturne"
+    angular=key in ("ghoul","ranger","nocturne") and not alt
+    head_region=ALT_SKIN if alt else SKIN
     complexion(skin,angular)
+    head_region=ALT_FACE if alt else FACE
     outline=0x301b24 if key!="nocturne" else 0x441c38
     for k in (-1,1):
         def sym(x,y,z): return (x*k,y,z)
@@ -220,7 +335,7 @@ for key,skin,hair,iris,accent in [
         segment(sym(.052,-.149,-.004),sym(.052,-.15,-.004),.012,.012,iris,9)
         segment(sym(.052,-.151,-.001),sym(.052,-.152,-.001),.008,.007,outline,7)
         segment(sym(.052-.005*k,-.154,.003),sym(.052-.005*k,-.155,.003),.004,.004,0xfffbdd,5)
-        lift=.01 if key in ("verdant","warden","rebecca") else 0.
+        lift=.01 if alt or key in ("verdant","warden","rebecca") else 0.
         patch([(.015,-.147,.015+lift),(.022,-.146,.033+lift),(.079,-.124,.051),
                (.107,-.101,.027),(.079,-.127,.035)],outline)
         patch([(.038,-.135,-.032),(.108,-.09,-.017),(.094,-.089,-.057)],tint(skin,1.06))
@@ -235,17 +350,23 @@ for key,skin,hair,iris,accent in [
                        (x-.014,y-.003,-.071+j*.01)],0x148d89)
         if key=="nocturne":
             patch([(.068,-.138,-.022),(.085,-.125,-.02),(.078,-.13,-.059)],0x8e2149)
+            if alt:
+                patch([(.065,-.135,.009),(.123,-.108,.041),(.093,-.122,.005)],outline)
+                patch([(.079,-.129,.005),(.105,-.121,.04),(.1,-.123,.008)],outline)
         patch([(.092,-.09,-.061),(.123,-.061,-.018),(.093,-.063,-.092)],tint(skin,.89))
         patch([(0,-.139,-.085),(.017,-.14,-.083),(.04,-.132,-.083 if lift else -.09),
                (.018,-.14,-.092),(0,-.142,-.092)],0x682736)
         patch([(0,-.142,-.094),(.03,-.138,-.092),(.012,-.141,-.1),
-               (0,-.142,-.101)],0xc2786c if key!="ghoul" else 0x755946)
+               (0,-.142,-.101)],0xd33763 if alt else 0xc2786c if key!="ghoul" else 0x755946)
+        head_region=ALT_SKIN if alt else SKIN
         ear=.235 if key in ("verdant","nocturne") else .163
         patch([(.117,-.008,-.054),(ear,.044,.069),(.127,-.021,.024)],tint(skin,1.05))
         patch([(.128,-.019,-.04),(ear*.93,.029,.049),(.14,-.016,.004)],tint(skin,.66))
-        if key not in ("ghoul","ranger"):
+        if key not in ("ghoul","ranger") and not alt:
+            head_region=JEWEL
             segment(sym(.136,-.021,-.028),sym(.141,-.03,-.082),.012,.009,brass,6)
             segment(sym(.141,-.03,-.079),sym(.142,-.033,-.115),.014,0,iris,5)
+        head_region=ALT_FACE if alt else FACE
         if key=="ranger":
             patch([(.091,-.092,-.06),(.074,-.123,-.111),(.018,-.139,-.129),
                    (0,-.127,-.118),(0,-.122,-.156),(.076,-.088,-.14)],0x62372b)
@@ -254,6 +375,7 @@ for key,skin,hair,iris,accent in [
                 patch([(.084,-.135,-.008),(.063,-.138,-.064),(.077,-.136,-.012)],0x984737)
         if key=="nocturne":
             segment(sym(.031,-.136,-.088),sym(.032,-.142,-.116),.008,0,0xfff3e2,5)
+    head_region=ALT_SKIN if alt else SKIN
     face([(0,-.141,.008),(-.023,-.136,-.061),(0,-.166,-.054)],tint(skin,.82))
     face([(0,-.141,.008),(0,-.166,-.054),(.023,-.136,-.061)],tint(skin,1.08))
     face([(0,-.166,-.054),(-.023,-.136,-.061),(.023,-.136,-.061)],tint(skin,.6))
@@ -293,8 +415,16 @@ for key,skin,hair,iris,accent in [
             segment((.135*k,-.029,-.068),(.14*k,-.034,-.112),.019,0,0x62e5c0,6)
             segment((0,-.125,-.089),(.041*k,-.115,-.084),.012,.002,0x3b1228,6)
         cabochon((0,-.176,.11),.03,.049,0x27bbac)
+    elif alt:
+        alternate_hair(key,hair,accent)
     else:
         headdress(key,hair,accent)
+        if key=="nocturne":
+            # Both heads share one GLB. Only one face is emitted per actor.
+            continue
+        if key in ("ranger","warden"):
+            alternate_hair(key,hair,accent)
+    head_region=FACE
     export(key)
 
 # Ornamental spaulder, with a flared lower rim, split shell and enamel inlay.

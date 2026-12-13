@@ -12,6 +12,35 @@
 
 在 `d1client` 目录执行 `.\Start-Local3D.ps1 -Race Vampire` 可以直接选中吸血鬼。使用 `-Race Select` 停在选角。脚本会检查本机数据库、共享服、登录服和游戏服。自动登录仅供当前 Windows 用户和本机测试账号使用，需要已有的 Docker 容器、游戏数据、服务端配置和 `bin/local-playtest.dpapi`。该文件受 Windows 用户保护，不随代码分发。三个角色使用独立测试账号，初始装备、技能与正常养成角色可能不同。
 
+## 三族试衣间与装备图鉴
+
+双击 [Show-Wardrobe.cmd](Show-Wardrobe.cmd) 打开独立的 3D 试衣间。它读取本机模型和装备目录，使用正式客户端的绘制和动作代码。试穿不会登录账号、改背包或追加属性。可用的职业技能和装备条件仍由游戏服判定。
+
+- 顶部选人类男女、吸血鬼男女或魔灵女性，也可以按 1 到 5。右侧提供基础装、常服和礼装。
+- 左侧选择部位，右侧用上一件、下一件或 7、9 换装。点色块预览染色。卸下只影响当前分类。相同部位的装备会相互替换，试衣间的戒指和护符只使用第一个同类槽位。
+- 拖动模型转动镜头，滚轮缩放。按 Z 在全身和面部特写间切换，空格切换八种动作。可选择日光、夜色与自动旋转。
+- 打开 [三族装备图鉴](build/wear/catalog.html) 可以按名字搜索、对比穿戴前后、查看正侧背和套装动作。图鉴的图片位于同目录的 `models` 子目录，移动时需一起保留。
+
+角色使用五套 Blender 基础模型，每套有 14 个关节和 27 个分区。躯干、四肢、衣袖、手套、裤装和靴子按穿戴情况选取，外层衣摆、披肩、发束、首饰和手持物由运行时绘制。三族有各自的剪裁和纹样，同类装备共享一部分几何形状。人物面部、衣襟、背饰和织物使用内置 ImageGen 生成的原创图集，生成记录见 [terrain-prompts.md](tools/terrain-prompts.md)。
+
+[WorldWear.inl](src/ClientLib/Games/WorldWear.inl) 读取本地角色装备和远端角色的外观数据。物品编号来自原版 Item.inf，染色使用客户端调色板。若远端只提供多个道具共用的外观帧，只能还原对应款式。装备图鉴按真实类别和类型编号索引，共 36 类 483 件，其中人类 238 件、吸血鬼 103 件、魔灵 142 件。
+
+从 `d1client` 目录运行下列命令可重新生成试穿图和图鉴。试衣间程序由下文的 world-regression 构建步骤生成。需要本机中文黑体字体。
+
+```powershell
+cmake --build build/world-regression --config Release
+Push-Location bin
+try {
+    & ../build/world-regression/Release/world-test.exe --fitting ../build/wear/models
+    if ($LASTEXITCODE) { throw "Fitting failed" }
+} finally {
+    Pop-Location
+}
+python tools/wear_catalog.py --check --report --models
+```
+
+2026-12-14 在本机验证了 483 件单品的试穿前后差异、五个体型与八种动作、换色、脱下再穿、其他角色的外观独立性、基础装和套装的墙后描边。图鉴检查覆盖 558 张图。正式客户端使用空背包的人类测试角色进图并往返移动。单品试穿测试使用独立场景，未在正式服逐件领取和穿脱。
+
 ## 操作
 
 | 输入 | 效果 |
@@ -48,7 +77,7 @@
 - `src/ClientLib/Games/WorldView.inl` 从当前地图和实体读取快照。角色、怪物、技能和物品来自联网会话。实际移动、攻击、拾取和任务仍由原逻辑和本机服务端处理。
 - `src/ClientLib/Games/WorldControls.inl` 处理视角和键盘意图。交互时根据对象 ID 重新查找当前实体。
 - `src/ClientPlatform/World3D.cpp` 及同目录的相关文件负责投影、相机、地表、阴影、天气、模型、动作、血条和点选。3D 场景按窗口比例独立渲染，只回读与原界面重合的区域。最终合成时将界面改动的像素覆盖在高分辨率场景上。旧地图绘制和回读仍有开销。
-- `assets/World3D` 保存 18 个 GLB 和 12 张原创 PNG。重建模型会覆盖这里的 GLB，保留 PNG。按 [raylib 构建说明](RAYLIB-MIGRATION.md) 编译 Release 客户端，链接完成后资源目录复制到 `bin/Data/World3D`。单独修改资源时，需复制更新的文件并重开客户端。
+- `assets/World3D` 保存 23 个 GLB 和 19 张 PNG，含旧版模型和贴图。重建模型会覆盖这里的 GLB，保留 PNG。按 [raylib 构建说明](RAYLIB-MIGRATION.md) 编译 Release 客户端，链接完成后资源目录复制到 `bin/Data/World3D`。增量构建会校验并补拷更新的 GLB 和 PNG，重开客户端后加载。
 
 ## 重建与复测
 
@@ -56,7 +85,7 @@
 
 ```powershell
 & 'D:/tools/blender/Blender5.2/blender.exe' -b --factory-startup -t 4 -P d1client/tools/build_world.py
-& 'D:/tools/blender/Blender5.2/blender.exe' -b --factory-startup -t 4 --python-exit-code 1 -P d1client/tools/hero_armor.py
+& 'D:/tools/blender/Blender5.2/blender.exe' -b --factory-startup -t 4 --python-exit-code 1 -P d1client/tools/player_forms.py
 .\d1client\Build-RaylibClient.ps1 -Premake 'D:/work_new/dk/tmpcvs/premake-beta8/premake5.exe'
 cmake -S d1client/tests/World3D -B d1client/build/world-regression -G 'Visual Studio 17 2022' -A Win32
 cmake --build d1client/build/world-regression --config Release
@@ -172,7 +201,7 @@ WorldCrags.inl 将魔灵石窟的岩壁叠图按原像素位置合并，在阻�
 
 地图仍使用 MAP 原始地砖、阻挡格和传送标记。181 份文件中，58 份按区域使用专用材质或造型。冰原区分湖面、冰面和积雪，矿洞和冰谷沿阻挡边界生成断崖，巴托里地牢铺设蓝灰石板并增加火柱局部照明。室内按原地砖方向铺地毯和木地板，并用书柜、烛台、桌椅和物资补全陈设。公会屋顶根据原图块布局重建停机坪、护墙和直升机。原画图集与生成提示词见 [材质记录](tools/terrain-prompts.md)。
 
-三族披风和翼甲由 Blender 脚本 [hero_armor.py](tools/hero_armor.py) 生成。行走、转身和施法会带动布料和翼膜。角色被挡时只在被挡的外缘描边，保持前景完整。
+三族的贴身服装由 Blender 脚本 [player_forms.py](tools/player_forms.py) 随基础模型生成。[外层服饰](src/ClientPlatform/WorldAttire.inl) 根据肩、腰和膝盖的位置生成披肩、衣摆和甲片，行走、转身和施法会带动这些部件。角色被挡时只在被挡的外缘描边，保持前景完整。
 
 姓名和血条在逻辑坐标下排布，保留宽屏两侧的负坐标和超出原画布的坐标。锁定目标优先，名字会避开状态栏、小地图、主要面板和显示中的系统公告。目标框在顶部快捷栏下方，名称和生命条放在左侧，生命值和快捷键放在右侧。空间不足时先缩小名字，再尝试只显示血条，仍然放不下才省略。场景点击与选中仍按模型投影判断。公告宽度按原客户端编码的字节数留余量，没有逐字精确测量。
 

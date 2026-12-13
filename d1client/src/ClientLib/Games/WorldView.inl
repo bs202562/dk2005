@@ -1,5 +1,6 @@
 // The game thread owns all MZone and sprite-pack references. World3D receives
 // values and object IDs only; pick results are resolved again on every click.
+#include "WorldWear.inl"
 namespace {
 CSpritePack* worldTiles = nullptr;
 bool ReadWorldTile(unsigned id, unsigned short* pixels)
@@ -49,6 +50,8 @@ World3D::Pose WorldPose(MCreature& actor)
 bool VisibleInWorld(MCreature* c)
 {
     if (!c || c==g_pPlayer || c->IsCutHeight() || c->IsInvisible() || c->IsUndergroundCreature()) return false;
+    if (!c->IsNPC() && c->IsPlayerOnly() && (c->HasEffectStatus(EFFECTSTATUS_GHOST) ||
+        (c->IsGhost(1) && c->IsGhost(2) && c->IsGhost(4)))) return false;
     if (c->IsOusters() && c->IsInGroundElemental() && !g_pPlayer->IsOusters()) return false;
     return (g_pPlayer->IsVampire() && g_pZone->GetID()!=3001) ||
         (!g_pPlayer->IsVampire() && (!c->IsInDarkness() || c->IsNPC())) ||
@@ -92,7 +95,9 @@ void AddSpell(MEffect* e)
 
 void AddWorldActor(MCreature& c)
 {
-    World3D::Actor a;
+    auto& actors=World3D::Current().actors;
+    actors.emplace_back();
+    auto& a=actors.back();
     a.id=c.GetID();
     if(c.GetName()) a.name=c.GetName();
     a.style=c.GetCreatureType();
@@ -118,17 +123,8 @@ void AddWorldActor(MCreature& c)
     a.progress=count>1?float(c.GetActionCount())/(count-1):.5f;
     a.hp=int(c.GetHP());
     a.health=c.GetMAX_HP()>0?float(c.GetHP())/c.GetMAX_HP():1;
-    if (auto* wear=dynamic_cast<MCreatureWear*>(&c))
-    {
-        const auto& hand=wear->GetAddonInfo(ADDON_RIGHTHAND);
-        if (hand.bAddon)
-        {
-            a.ranged=hand.ItemClass==ITEM_CLASS_SG || hand.ItemClass==ITEM_CLASS_SMG ||
-                hand.ItemClass==ITEM_CLASS_AR || hand.ItemClass==ITEM_CLASS_SR;
-            a.blade=hand.ItemClass==ITEM_CLASS_SWORD || hand.ItemClass==ITEM_CLASS_BLADE;
-        }
-    }
-    World3D::Current().actors.push_back(a);
+    if (a.kind==World3D::Slayer || a.kind==World3D::Vampire || a.kind==World3D::Ousters)
+        if (auto* wear=dynamic_cast<MCreatureWear*>(&c)) WorldWearSnapshot::read(a,*wear);
 }
 
 CSpritePack* worldImages=nullptr;
@@ -229,7 +225,8 @@ void DrawWorldView(CSpriteSurface& surface, CSpritePack& tiles, CSpritePack& ima
         MItem* p=item->second;
         if (!p || scene.dark || !g_pZone->IsPositionInZone(p->GetX(),p->GetY()) ||
             g_pZone->GetSector(p->GetX(),p->GetY()).HasDarkness()) continue;
-        World3D::Actor a;
+        scene.actors.emplace_back();
+        auto& a=scene.actors.back();
         a.id=p->GetID(); a.x=p->GetX(); a.z=p->GetY();
         a.kind=p->GetItemClass()==ITEM_CLASS_CORPSE?World3D::Remains:World3D::Loot;
         a.emptyCorpse=a.kind==World3D::Remains && !p->GetNumber();
@@ -252,7 +249,6 @@ void DrawWorldView(CSpriteSurface& surface, CSpritePack& tiles, CSpritePack& ima
         }
         if ((g_pTopView->IsDrawItemNameList() || a.id==g_pTopView->GetSelectedItemID()) && p->GetName())
             a.name=p->GetName();
-        scene.actors.push_back(a);
     }
     scene.spells.clear();
     const int activeSkill=g_pPlayer->GetSpecialActionInfo();

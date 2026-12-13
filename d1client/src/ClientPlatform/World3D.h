@@ -9,6 +9,30 @@ namespace World3D {
 enum Kind { Slayer, Vampire, Ousters, Citizen, Beast, Loot, Remains };
 enum Pose { Rest, Run, Slash, Shoot, Cast, Drain, Stagger, Fall };
 enum Element { Neutral, Frost, Flame, Venom, Blood, Radiance };
+
+// Stable body attachments across the three different gear inventories.
+// The source inventory slot is preserved separately. Remote players only
+// supply their visible addons, never another player's full inventory.
+enum WearSlot {
+    WearHair, WearHelm, WearCoat, WearTrouser, WearLeft, WearRight,
+    WearBoots, WearGloves, WearBelt, WearShoulder, WearNeck,
+    WearBracelet1, WearBracelet2, WearRing1, WearRing2, WearRing3, WearRing4,
+    WearEarring1, WearEarring2, WearAmulet1, WearAmulet2, WearAmulet3, WearAmulet4,
+    WearStone1, WearStone2, WearStone3, WearStone4, WearMotor,
+    WearReceiver, WearChain, WearZap1, WearZap2, WearZap3, WearZap4,
+    WearCue1, WearCue2, WearBible1, WearBible2, WearBible3, WearBible4, WearBible5, WearBible6,
+    WearCount
+};
+
+struct WearItem {
+    int itemClass = -1;
+    int itemType = -1, frame = -1; // A frame can be known without an exact item.
+    int color1 = -1, color2 = -1, effect = -1; // 0xfffe and 0xffff are valid colors.
+    std::int16_t gearSlot = -1, itemStyle = -1;
+    unsigned tint = 0; // RGB from the active palette, 0 for an unmodified material.
+    bool equipped() const { return itemClass >= 0; }
+};
+
 struct Actor {
     std::string name;
     Element element = Neutral;
@@ -21,6 +45,9 @@ struct Actor {
     int direction = 0;
     float x = 0, z = 0, progress = 0, health = 1;
     bool female = false, flying = false, selected = false, ranged = false, blade = false;
+    bool wearKnown = false;
+    unsigned skinTint = 0;
+    WearItem wear[WearCount];
 };
 struct Tile {
     unsigned short image = 65535;
@@ -71,6 +98,9 @@ struct Scene {
     std::string selectedName;
     bool skillReady=false;
     float hour = 12;
+    // Freeze breathing and lighting for repeatable offline fitting captures.
+    float previewSeconds = -1;
+    float previewFocusY = 0, previewRange = 0;
     bool dark = false, rain = false, snow = false, autoRun=false;
     // Copies one original 48x24 RGB565 tile, if resident.
     bool (*tilePixels)(unsigned id, unsigned short* dest) = nullptr;

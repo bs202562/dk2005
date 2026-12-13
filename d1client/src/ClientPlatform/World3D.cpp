@@ -1,4 +1,5 @@
 #include "World3D.h"
+#include "WearCatalog.h"
 #include "WorldLabel.h"
 #include "DisplayViewport.h"
 #include "WorldPlates.h"
@@ -37,7 +38,7 @@ U project(V point) {
 bool depthPass=false, actorBatch=false, outlinePass=false;
 Shader lighting{};
 Texture2D materials{}, pavement{},heath{},canopy{},reliquary{},glimmer{},highlands{},escarpment{},winter{},lodge{};
-Texture2D tracery{},bower{},sigils{},avenue{};
+Texture2D tracery{},bower{},sigils{},avenue{},brocade{},hems{},visages{},regalia{},crests{},textiles{};
 Texture2D paintSheet(const char* name) {
     const char* path=TextFormat("Data/World3D/%s.png",name);
     if(!FileExists(path)) path=TextFormat("../assets/World3D/%s.png",name);
@@ -177,8 +178,9 @@ void main() {
         if(art.a<.45) discard;
         art.rgb=clamp(art.rgb/art.a,0.,1.);
     }
-    bool street=uv.x< -25.;
-    bool crest=!street && uv.x< -22.;
+    bool fabric=uv.x< -28.;
+    bool street=!fabric && uv.x< -25.;
+    bool crest=!street && !fabric && uv.x< -22.;
     bool plant=uv.x> -22. && uv.x< -19.5;
     vec4 spray=vec4(1.);
     if(plant) {
@@ -194,6 +196,11 @@ void main() {
     float d=length(view);
     bool terrain=uv.x>1.5 && !source;
     if(terrain && n.y<0.) n=-n;
+    // Only the skinned islands carry interpolated world normals. Other meshes
+    // use the same attribute for grain coordinates or strand parameters.
+    bool skinNormal=abs(uv.x+.32)<.005 || abs(uv.x+.485)<.002 || abs(uv.x+.715)<.002;
+    if((skinNormal || (fabric && (uv.x< -37. || uv.x> -31.))) && dot(bindPoint,bindPoint)>.01)
+        n=normalize(bindPoint);
     float key=max(0.,dot(n,normalize(vec3(-.65,.8,.52))));
     float rim=pow(max(0.,1.-abs(dot(n,normalize(view)))),3.);
     vec2 shadowUV=(pos.xz+pos.y*vec2(.74,-.48)-centre)/28.+.5;
@@ -352,7 +359,50 @@ void main() {
         lit=tint.rgb*mix(vec3(.46,.59,.84),vec3(1.),daylight)*
             (.82+.33*key+.084*n.y)+vec3(.073,.068,.083)*rim;
     }
-    if(street) {
+)"
+R"(
+    if(abs(uv.x+.38)<.005) {
+        float w=uv.y, t=bindPoint.y, seed=bindPoint.x;
+        float strand=.063*sin(w*51.+seed*72.+t*3.)+.035*sin(w*114.+seed*28.);
+        float gloss=exp(-90.*pow(abs(t-.37-.061*sin(seed*18.+w*2.)),2.));
+        float centre=sin(3.14159*w);
+        lit=tint.rgb*(.69+.47*key+strand+.16*centre+.12*t)*(.69+.31*daylight);
+        lit+=vec3(.34,.36,.42)*(rim*.4+gloss*(.14+.22*key)*centre);
+    }
+    if(uv.x< -43.) {
+        vec2 p=uv+vec2(45.,0.);
+        vec3 cloth=texture(portals,p).rgb;
+        float luma=dot(cloth,vec3(.3,.56,.14));
+        vec3 dye=p.y>.5?mix(cloth,cloth*tint.rgb,.48):
+            mix(cloth*.79,tint.rgb*(.41+2.82*luma),.7);
+        lit=dye*(light*.67+vec3(.38,.35,.37))+.064*rim;
+    } else if(uv.x< -37.) {
+        bool reverse=uv.x< -40.;
+        vec2 p=uv+vec2(reverse?42.:39.,0.);
+        vec3 cloth=reverse?texture(escarpment,p).rgb:texture(winter,p).rgb;
+        float gold=smoothstep(.06,.27,cloth.r-cloth.b)*smoothstep(.31,.69,cloth.g);
+        float luma=dot(cloth,vec3(.29,.55,.16));
+        float glint=pow(max(0.,dot(n,normalize(normalize(view)+vec3(-.51,.78,.36)))),19.);
+        vec3 dyed=mix(cloth*1.14,tint.rgb*(.18+1.69*luma),.41*(1.-gold));
+        lit=dyed*(light*.72+vec3(.36,.34,.36))+.073*rim+glint*(.04+gold*.17+luma*.14);
+    } else if(uv.x< -34.) {
+        vec3 portrait=texture(lodge,uv+vec2(36.,0.)).rgb*tint.rgb;
+        lit=portrait*mix(vec3(.66,.72,.93),vec3(1.),daylight)*
+            (.92+.145*key+.036*n.y)+vec3(.056,.053,.079)*rim;
+    } else if(fabric) {
+        // The actor pass reuses the leaf sampler after the scenery flush.
+        // Dye the velvet and steel, preserving warm stitchwork and glints.
+        bool hem=uv.x< -31.;
+        vec2 p=uv+vec2(hem?33.:30.,0.);
+        vec3 weave=hem?texture(tracery,p).rgb:texture(bower,p).rgb;
+        float yarn=smoothstep(.055,.19,weave.r-weave.b);
+        float value=dot(weave,vec3(.29,.55,.16));
+        float reflectance=clamp(.18+step(.5,p.x)*.32,0.,1.);
+        float bright=pow(max(0.,dot(n,normalize(normalize(view)+vec3(-.51,.78,.36)))),15.);
+        vec3 dyed=mix(tint.rgb*(.19+(hem?1.49:1.84)*value),weave*1.14,yarn);
+        lit=dyed*(light*.82+vec3(.27,.265,.29))+.086*rim+
+            bright*(.07+yarn*.32+reflectance*value*.61);
+    } else if(street) {
         vec2 p=uv+vec2(27.,0.);
         vec3 art=texture(detailSheet,p).rgb;
         if(p.y>.5) {
@@ -565,11 +615,14 @@ void shadow(float x,float z,float w,float d,float cast=0) {
     float strength=cast!=0?.39f*daylight:w<.25f?.44f:.72f;
     Color core=rgb(0x080f1d,(unsigned char)(strength*255));
     Color edge=rgb(0x080f1d,0);
+    // A contact decal must not get between the soles and the camera.
+    // Its depth would turn the lower edge of both feet into a gold outline.
+    float lift=actorBatch?.003f:.041f;
     auto point=[&](float a) {
         float u=x+cosf(a)*w+sinf(a)*cast,v=z+sinf(a)*d;
-        return V{u,heightAt(u,v)+.041f,v};
+        return V{u,heightAt(u,v)+lift,v};
     };
-    V center{x,heightAt(x,z)+.042f,z};
+    V center{x,heightAt(x,z)+lift+.001f,z};
     for(int i=0;i<14;i++) {
         vert(center,{-2,0},core);vert(point(i*tau/14),{-2,0},edge);
         vert(point((i+1)*tau/14),{-2,0},edge);vert(center,{-2,0},core);
@@ -585,7 +638,6 @@ void relief(V a,V b,V c,V d,Ornament kind,Color light=WHITE) {
 }
 #include "WorldOrnaments.inl"
 #include "WorldGrove.inl"
-#include "WorldWardrobe.inl"
 #include "WorldKit.inl"
 #include "WorldArchitecture.inl"
 #include "WorldLayout.inl"
@@ -628,7 +680,13 @@ float clearWallTop(float angle,float range,float dt) {
 #include "WorldBestiary.inl"
 #include "WorldCostumes.inl"
 #include "WorldCryptDress.inl"
+#include "WorldBody.inl"
+#include "WorldHeld.inl"
 #include "WorldFittings.inl"
+#include "WorldAttire.inl"
+#include "WorldJewels.inl"
+void portraitPoint(V local,float u,float v,Color tint=WHITE) {vert(space(local),{u-36.f,v},tint);}
+#include "WorldHeadwear.inl"
 #include "WorldActors.inl"
 #include "WorldSpells.inl"
 
@@ -805,6 +863,20 @@ void drawSolids() {
         // in this pass, so share one unit on cards with a 16-sampler limit.
         rlActiveTextureSlot(2);
         rlEnableTexture(sigils.id?sigils.id:reliquary.id);
+        if(brocade.id) {
+            rlActiveTextureSlot(4);
+            rlEnableTexture(brocade.id);
+        }
+        if(hems.id) {
+            rlActiveTextureSlot(3);
+            rlEnableTexture(hems.id);
+        }
+        // The terrain textures are no longer needed after the layout flush.
+        // Reuse their slots within the GLSL 3.3 minimum of 16 fragment units.
+        if(textiles.id) { rlActiveTextureSlot(maskSlot); rlEnableTexture(textiles.id); }
+        if(crests.id) { rlActiveTextureSlot(13); rlEnableTexture(crests.id); }
+        if(regalia.id) { rlActiveTextureSlot(14); rlEnableTexture(regalia.id); }
+        if(visages.id) { rlActiveTextureSlot(15); rlEnableTexture(visages.id); }
         rlActiveTextureSlot(0);
         rlSetTexture(materials.id);
         rlBegin(RL_QUADS);
@@ -906,11 +978,13 @@ bool SurfacesLoaded() {
         if(GetShaderLocation(lighting,name)<0) return false;
     return heroMask.id && rawScene.depth.id && silhouetteShader.id!=rlGetShaderIdDefault() &&
            GetShaderLocation(edgeFilter,"heroMask")>=0 && GetShaderLocation(silhouetteShader,"sceneDepth")>=0 &&
-           avenue.id && sigils.id && tracery.id && bower.id && winter.id && lodge.id && escarpment.id && heath.id && canopy.id && reliquary.id && glimmer.id && highlands.id && contact.id && lighting.id!=rlGetShaderIdDefault() &&
+           avenue.id && sigils.id && brocade.id && hems.id && visages.id && regalia.id && crests.id && textiles.id && Tailor::complete() && tracery.id && bower.id && winter.id && lodge.id && escarpment.id && heath.id && canopy.id && reliquary.id && glimmer.id && highlands.id && contact.id && lighting.id!=rlGetShaderIdDefault() &&
            edgeFilter.id!=rlGetShaderIdDefault();
 }
 bool GarmentLoaded(Kind race) {
-    return race>=Slayer && race<=Ousters && garments[int(race)].paintedFaces>0;
+    if(race<Slayer || race>Ousters || !regalia.id || !crests.id) return false;
+    const int first=2*int(race);
+    return Tailor::bodies[first].span>0 && (race==Ousters || Tailor::bodies[first+1].span>0);
 }
 Scene& Current() { return scene; }
 void SetTick(unsigned tick,float fraction) {
@@ -958,6 +1032,15 @@ void Shutdown() {
     if(tracery.id) UnloadTexture(tracery);
     if(bower.id) UnloadTexture(bower);
     if(sigils.id) UnloadTexture(sigils);
+    if(brocade.id) UnloadTexture(brocade);
+    brocade={};
+    for(auto* texture:{&visages,&regalia,&crests,&textiles}) {
+        if(texture->id) UnloadTexture(*texture);
+        *texture={};
+    }
+    if(hems.id) UnloadTexture(hems);
+    hems={};
+    Tailor::release();
     sigils={};
     if(avenue.id) UnloadTexture(avenue);
     avenue={};
@@ -972,7 +1055,6 @@ void Shutdown() {
     if(lighting.id) UnloadShader(lighting);
     kitLoaded=false;
     for(auto& mesh:kit) mesh.clear();
-    for(auto& armor:garments) armor={};
     output={};pavement={};materials={};lighting={};
 }
 void Orbit(float dx,float dy) {
@@ -1060,6 +1142,13 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
         tracery=paintSheet("tracery");
         bower=paintSheet("bower");
         sigils=paintSheet("sigils");
+        brocade=paintSheet("brocade");
+        visages=paintSheet("visages");
+        regalia=paintSheet("regalia");
+        crests=paintSheet("crests");
+        textiles=paintSheet("textiles");
+        hems=paintSheet("hems");
+        Tailor::load();
         avenue=paintSheet("avenue");
         heath=paintSheet("heath");
         canopy=paintSheet("canopy");
@@ -1085,7 +1174,7 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     if(!output.id || !pavement.id || !lighting.id) return false;
     loadKit();
     if(boundary.empty()) buildLayout();
-    clockTime=float(GetTime());
+    clockTime=scene.previewSeconds>=0?scene.previewSeconds:float(GetTime());
     float dt=unit(clockTime-previousTime); previousTime=clockTime;
     const Actor& local=scene.actors.front();
     float follow=ready ? 1-expf(-dt*26.f) : 1.f;
@@ -1098,7 +1187,7 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     ox=int(roundf(player.x));oz=int(roundf(player.z));
     focus=(!ready || Vector3DistanceSqr(focus,player)>4)?player:mix(focus,player,1-expf(-dt*9));
     focus.x=player.x; focus.z=player.z;
-    camera.target={focus.x,focus.y+.68f,focus.z};
+    camera.target={focus.x,focus.y+(scene.previewSeconds>=0 && scene.previewFocusY>0?scene.previewFocusY:.68f),focus.z};
     // Raise the view gradually in melee so the avatar stays visible.
     int nearby=0;
     for(const auto& a:poses.list)
@@ -1107,6 +1196,7 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     crowdLift+=(wanted-crowdLift)*(1-expf(-dt*(wanted>crowdLift?4.f:1.5f)));
     float angle=pitch+crowdLift*std::max(0.f,.92f-pitch);
     float range=zoom+crowdLift*std::max(0.f,7.5f-zoom);
+    if(scene.previewSeconds>=0 && scene.previewRange>0) range=scene.previewRange;
     angle=clearWallTop(angle,range,dt);
     camera.position=Vector3Add(camera.target,{range*sinf(yaw)*cosf(angle),range*sinf(angle),range*cosf(yaw)*cosf(angle)});
     // Raise low orbit angles just enough to clear a convex hillside.
@@ -1218,7 +1308,7 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     drawGround();
     drawSolids();
     EndShaderMode();
-    for(int u:{slot,2,3,4,7,8,9,10,11,12,13,14,15}) {
+    for(int u:{slot,2,3,4,6,7,8,9,10,11,12,13,14,15}) {
         rlActiveTextureSlot(u);
         rlDisableTexture();
     }

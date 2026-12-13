@@ -14,6 +14,10 @@ dest.mkdir(exist_ok=True, parents=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 rng = Random(9804)
 materials, points, faces, colors = {}, [], [], []
+# Player faces can share a pigment with hair or jewellery. Keep an explicit
+# polygon label rather than recovering those regions by RGB or vertex order.
+head_region, regions = 0, []
+player_heads = {"warden", "ranger", "nocturne", "verdant"}
 # Right-handed +Z up for Blender. Game space is +Y up.
 def material(color):
     if color not in materials:
@@ -29,6 +33,7 @@ def face(vertices, color):
     faces.append(tuple(range(len(points), len(points)+len(vertices))))
     points.extend(vertices)
     colors.append(color)
+    regions.append(head_region)
 
 def segment(a, b, r, s, color, n=8, flat=1., angle=0.):
     a, b = Vector(a), Vector(b)
@@ -56,10 +61,12 @@ def block(x,y,z,w,d,h,col):
     segment((x,y,z-h/2),(x,y,z+h/2),w*.70710678,w*.70710678,col,4,d/w,pi/4)
 
 def export(name):
-    if "--portraits" in sys.argv and name not in {"warden","ranger","nocturne","verdant","rebecca","ghoul"}:
+    if (("--portraits" in sys.argv and name not in player_heads | {"rebecca","ghoul"}) or
+            ("--player-heads" in sys.argv and name not in player_heads)):
         points.clear()
         faces.clear()
         colors.clear()
+        regions.clear()
         return
     mesh=bpy.data.meshes.new(name)
     mesh.from_pydata(points,[],faces)
@@ -69,15 +76,21 @@ def export(name):
     palette=list(dict.fromkeys(colors))
     for c in palette: mesh.materials.append(material(c))
     for polygon,c in zip(mesh.polygons,colors): polygon.material_index=palette.index(c)
+    if name in player_heads:
+        layer=mesh.uv_layers.new(name="HeadRegion")
+        for polygon,region in zip(mesh.polygons,regions,strict=True):
+            for loop in polygon.loop_indices:
+                layer.uv[loop].vector=(region/16.,.5)
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
     bpy.context.view_layer.objects.active=obj
     bpy.ops.export_scene.gltf(filepath=str(dest/(name+".glb")), export_format="GLB", use_selection=True,
-                              export_yup=True, export_texcoords=False, export_normals=True)
+                              export_yup=True, export_texcoords=name in player_heads, export_normals=True)
     obj.location.x=3*len(bpy.context.scene.objects)
     points.clear()
     faces.clear()
     colors.clear()
+    regions.clear()
 
 brass, iron, edge, glow = 0xbe8741,0x2f3641,0x667684,0xffcf78
 column(0,0,[(-.16,.23,iron),(.07,.22,iron),(.14,.2,edge),(.18,.14,brass),(.83,.087,iron),
@@ -165,4 +178,5 @@ exec((Path(__file__).with_name("heads.py")).read_text(encoding="utf8"))
 # Keep a grouped authoring file outside client runtime data.
 (root/"build").mkdir(exist_ok=True)
 project="Portraits.blend" if "--portraits" in sys.argv else "WorldKit.blend"
+if "--player-heads" in sys.argv: project="PlayerHeads.blend"
 bpy.ops.wm.save_as_mainfile(filepath=str(root/"build"/project))

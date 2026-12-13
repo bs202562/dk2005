@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夜幕之下 · 三族角色设定</title>
+<style>
+*{box-sizing:border-box}
+html{color-scheme:dark;background:#131416;color:#efebe3;font:15px/1.6 "Microsoft YaHei",sans-serif}
+body{max-width:1800px;margin:0 auto;padding:clamp(16px,4vw,64px);--gold:#dec194}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2{font-family:"Songti SC",SimSun,serif;margin:0;font-weight:500}
+h1{font-size:clamp(30px,4vw,54px);letter-spacing:.09em}h2{font-size:22px}
+small,em{color:var(--gold);letter-spacing:.15em;font:13px/1.6 Georgia,serif}
+em{display:block;font-style:normal;margin:12px 0 4px}
+p{margin:6px 0 12px;color:#c9c2b8;font-size:14px}
+button,a{color:inherit}button{cursor:pointer;border:1px solid #494742;background:none;padding:8px 16px;font:inherit}
+button:hover,button:focus-visible{color:var(--gold);border-color:var(--gold)}
+button[aria-pressed=true]{color:#191818;background:var(--gold);border-color:var(--gold)}
+nav{margin:24px 0 20px;padding-top:20px;border-top:1px solid #494742}
+nav div{display:flex;gap:6px;flex-wrap:wrap}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.4vw,24px)}
+article button{display:block;width:100%;padding:0;border:none;position:relative;overflow:hidden;aspect-ratio:.309;background:#c3b7ad}
+article img{height:100%;width:auto;position:absolute;max-width:none;top:0;left:50%;transform:translateX(var(--crop))}
+body[data-mode=face] article button{aspect-ratio:.704}
+body[data-mode=front] article button,body[data-mode=back] article button{aspect-ratio:.369}
+body[data-mode=base] article button{aspect-ratio:.288}
+body[data-mode=face] article img{height:165%;top:0}
+article button:focus-visible,article button:hover{outline:2px solid var(--gold);outline-offset:3px}
+dialog{background:#19191b;color:inherit;border:1px solid #776349;width:min(96vw,1600px);padding:10px}
+dialog::backdrop{background:#000d}dialog header{margin:0 0 10px}dialog img{display:block;width:100%;max-height:78vh;object-fit:contain}
+footer{border-top:1px solid #47443e;margin-top:24px;padding-top:12px;color:#b5aea6;font-size:13px}
+@media(max-width:890px){.strip{overflow-x:auto;grid-template-columns:repeat(5,minmax(178px,1fr));scroll-snap-type:x proximity;padding:4px}
+article{scroll-snap-align:start}button{padding:7px 10px}nav p{margin:0}h2{font-size:19px}}
+</style>
+<body>
+<header><div><small>DARKEDEN &nbsp; / &nbsp; CHARACTER STUDIES &nbsp; · &nbsp; 01</small>
+<h1>夜幕之下</h1></div><div>三族角色与服装设定<p>韩式暗黑奇幻 × 半写实人物 × 现代都市服饰</p></div></header>
+<nav><div id="modes"></div><p>点击角色查看整张设定图，方向键切换人物。</p></nav>
+<main class="strip"></main>
+<footer><span>本页展示美术概念图，游戏内模型尚未按此版本制作。</span><a href="prompts.md">制作提示词</a></footer>
+<dialog><header><h2 id="caption"></h2><div><button id="prev">上一位</button> <button id="next">下一位</button> <a id="full" target="_blank" rel="noopener">查看原图</a> &nbsp; <button id="close">关闭</button></div></header><img id="sheet" alt=""></dialog>
+<script>
+const cast=[
+ ['01-slayer-m','人类 · 男','SLAYER','单侧肩甲与绯红衬里的半披肩，日轮塔徽落在背部。'],
+ ['02-slayer-f','人类 · 女','SLAYER','铜扣、斜挎皮包和不对称风衣，后摆为奔跑留出空间。'],
+ ['03-vampire-m','吸血鬼 · 男','VAMPIRE','银发与高领勾出轮廓，长礼服以酒红衬里和暗银装饰收尾。'],
+ ['04-vampire-f','吸血鬼 · 女','VAMPIRE','盘发露出领口，层叠的黑红裙片与骑装长靴形成对照。'],
+ ['05-ousters-f','魔灵 · 女','OUSTERS','青绿、象牙白与古金的分层长衣，叶脉纹饰呼应尖耳和长辫。']
+]
+const modes=[['front','装备正面'],['base','基础装'],['back','装备背面'],['face','面部']]
+const crops={front:[62.9,62.7,61.7,61.1,62.1],base:[39.4,39.4,39.6,39.5,39.8],back:[87.4,87.5,87.6,87.6,87.6],face:[14.1,14.1,14.1,14.1,14.1]}
+const id=s=>document.getElementById(s)
+const dialog=document.querySelector('dialog')
+let current=0
+function open(i){
+ current=(i+cast.length)%cast.length
+ const [path,name]=cast[current]
+ id('sheet').src=id('full').href=path+'.png'
+ id('sheet').alt=name+'设定图'
+ id('caption').textContent=name
+ if(!dialog.open)dialog.showModal()
+}
+cast.forEach(([path,name,faction,note],i)=>{
+ let a=document.createElement('article')
+ a.innerHTML='<button><img alt="'+name+'设定图" src="'+path+'.png"></button><em>0'+(i+1)+'　'+faction+'</em><h2>'+name+'</h2><p>'+note+'</p>'
+ a.querySelector('button').onclick=()=>open(i)
+ document.querySelector('main').append(a)
+})
+function mode(key){
+ document.body.dataset.mode=key
+ document.querySelectorAll('article').forEach((a,i)=>a.style.setProperty('--crop',-crops[key][i]+'%'))
+ for(const b of id('modes').children)b.setAttribute('aria-pressed',b.dataset.key===key)
+}
+modes.forEach(([key,title])=>{
+ let b=document.createElement('button')
+ b.dataset.key=key
+ b.textContent=title
+ b.onclick=()=>mode(key)
+ id('modes').append(b)
+})
+id('close').onclick=()=>dialog.close()
+id('prev').onclick=()=>open(current-1)
+id('next').onclick=()=>open(current+1)
+dialog.onkeydown=e=>{if(e.key==='ArrowLeft')open(current-1);if(e.key==='ArrowRight')open(current+1)}
+mode('front')
+</script>
+</body></html>

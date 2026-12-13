@@ -61,7 +61,7 @@ struct Garment {
         posed.resize(vertices.size());
         return !facets.empty();
     }
-    bool draw(float hips,float lean,float swing,float stride,float cast,float attack,float cycle,float gait) {
+    bool draw(float hips,float lean,float swing,float stride,float cast,float attack,float cycle,float gait,unsigned tint) {
         if(facets.empty()) return false;
         float wind=sinf(clockTime*2.65f+cycle*.17f);
         float twist=swing*.14f+attack*.235f;
@@ -100,6 +100,12 @@ struct Garment {
             posed[i]=space(p);
         }
         for(const auto& t:facets) {
+            Color pigment=t.dye;
+            if(tint && std::max({pigment.r,pigment.g,pigment.b})<215) {
+                float value=std::max({pigment.r,pigment.g,pigment.b})/170.f;
+                Color dye=shade(rgb(tint),value);
+                pigment=ColorLerp(pigment,dye,.81f);
+            }
             const auto put=[&](int idx){
                 auto& v=vertices[idx];
                 float h=unit((v.point.y+.61f)*.791f);
@@ -108,7 +114,7 @@ struct Garment {
                 rlNormal3f(v.point.x,v.point.y,v.point.z);
                 auto uv=v.embroidery;
                 if(sigils.id && uv.x>0) vert(posed[idx],{uv.x-24.f,uv.y},WHITE);
-                else vert(posed[idx],{-.71f,h},t.dye);
+                else vert(posed[idx],{-.71f,h},pigment);
             };
             put(t.a);put(t.b);put(t.c);put(t.c);
         }

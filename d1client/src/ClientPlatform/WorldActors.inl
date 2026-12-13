@@ -1,9 +1,9 @@
 // Joint positions are evaluated in character space. +Z is the facing axis.
 // Two-segment legs solve the knee from the ankle instead of scaling a sprite.
-V knee(V hip,V ankle) {
+V knee(V hip,V ankle,float length=.39f) {
     V mid=mix(hip,ankle,.5f);
     V bend=Vector3Normalize(Vector3CrossProduct({1,0,0},Vector3Subtract(ankle,hip)));
-    return Vector3Subtract(mid,Vector3Scale(bend,sqrtf(std::max(0.f,.39f*.39f-Vector3DistanceSqr(hip,ankle)*.25f))));
+    return Vector3Subtract(mid,Vector3Scale(bend,sqrtf(std::max(0.f,length*length-Vector3DistanceSqr(hip,ankle)*.25f))));
 }
 void magic(const Actor& a,V palm,Color light,float power) {
     float t=clockTime*4;
@@ -195,8 +195,9 @@ void figure(const VisualActor& a,bool local) {
     const bool undead=bone || form==Form::Shambler;
     if(monster) hideColors(form,skin,plate,cloth,accent);
     if(veil) bob+=.062f*sinf(cycle*.31f);
-    float hips=.86f+bob-.11f*hit-.06f*strike-.049f*windup;
-    float neck=hips+(form==Form::Shambler?.35f:brute || veil?.59f:monster?.44f:.55f);
+    const bool hero=!monster && !npc;
+    float hips=(hero?.96f:.86f)+bob-.11f*hit-.06f*strike-.049f*windup;
+    float neck=hips+(form==Form::Shambler?.35f:brute || veil?.59f:monster?.44f:hero?.57f:.55f);
     float lean=(bone?.246f:undead?.405f:veil || form==Form::Sentinel?.048f:monster?.22f:0)+.095f*stride+strike*.17f-hit*.23f-windup*.074f;
     if(monster) {
         Menagerie::Action motion{a,hips,neck,lean,cycle,strike,windup,pulse,swing,size,
@@ -205,75 +206,41 @@ void figure(const VisualActor& a,bool local) {
         Menagerie::regalia(form,neck,lean,cycle);
     }
     V hip{0,hips,0},chest{0,neck-.11f,lean};
-    bool clothed=!monster && !npc && (local || distance2(a.x,a.z)<sq(12)) &&
-        garments[int(a.kind)].draw(hips,lean,swing,stride,cast?pulse:0,strike-.86f*windup,cycle,a.gait);
-    if(!clothed && !bone) {
+    bool fitted=hero && Tailor::bodies[Tailor::bodyIndex(a)].span>0;
+    const float twist=swing*.14f+(strike-.86f*windup)*.235f;
+    Tailor::BodyPose joints{hips,lean,twist};
+    if(!fitted && !bone) {
     shaft(hip,chest,.148f,brute?.345f:.248f,cloth,9,Plain,.74f);
     shaft(mix(hip,chest,.55f),chest,brute?.276f:.168f,brute?.368f:.251f,plate,8,Plain,.73f);
     shaft({0,hips-.04f,0},{0,hips+.049f,0},.197f,.195f,leather,9,Plain,.76f);
     box({0,hips,.149f},{.12f,.081f,.032f},gold);
     }
+    if(!fitted) {
     shaft({0,neck-.14f,lean},{0,neck+.095f,lean},.093f,.081f,skin);
     shaft({0,neck-.115f,lean},{0,neck-.012f,lean},.25f,.154f,accent,9,Plain,.91f);
+    }
     if(npc) townDress(a,hips,neck,lean,swing,cycle,cloth,accent);
     if(veil) shroud(hips,neck,lean,cycle,cloth,accent);
     if(monster) {
         cryptVest(a,form,hips,neck,lean,swing);
         boneMantle(a,form,hips,neck,lean,cycle,cloth);
     }
-    if(clothed) {
-        shaft({0,neck-.049f,lean},{0,neck-.026f,lean},.204f,.191f,shade(accent,.63f),12,Plain,.91f);
-        shaft({0,neck-.018f,lean},{0,neck-.005f,lean},.169f,.167f,gold,12,Plain,.91f);
-        for(int i:{-1,1}) {
-            V p{.144f*i,neck-.067f,lean+.132f};
-            V q{0,neck-.13f,lean+.192f};
-            shaft(p,q,.012f,.012f,gold,5);
-            V tuck{.113f*i,neck-.125f,lean+.172f};
-            face(p,q,tuck,tuck,shade(accent,.68f));
-        }
-    }
-    // Layered cloak with contrasting piping and a split, wind-driven hem.
-    if(!monster && !npc && !clothed) for(int dir : {-1,1}) {
-        float end=hips-(vamp?.68f:sylph?.33f:.46f)+dir*.075f*swing;
-        float trail=-.33f-.16f*fabsf(swing)-.04f*sinf(cycle*.36f);
-        V inner{.018f*dir,end+.09f,trail},outer{.344f*dir,end,trail+.053f};
-        V top{.218f*dir,neck-.068f,lean-.117f},mid{0,neck-.09f,lean-.225f};
-        face(mid,top,outer,inner,cloth);
-        face(top,mix(top,mid,.1f),mix(outer,inner,.08f),outer,gold);
-        face(inner,outer,mix(outer,top,.04f),mix(inner,mid,.04f),accent);
-        V crest=mix(mid,inner,.3f); crest.z-=.043f;
-        V point{crest.x,crest.y-.24f,crest.z-.042f};
-        V edge{crest.x+dir*.14f,crest.y+.083f,crest.z};
-        face(crest,edge,point,point,gold);
-        shaft(top,outer,.019f,.012f,gold,4);
-        shaft(inner,outer,.014f,.014f,accent,4);
-        if(vamp || sylph) {
-            // Articulated scallops and ribs read clearly from the chase camera.
-            const float beat=.065f*sinf(clockTime*2.4f);
-            V root{dir*.12f,neck-.16f,-.29f};
-            V knuckle{dir*.43f,neck+.08f+beat,-.4f};
-            Color rib=vamp?rgb(0x51213b):rgb(0xc7ba67);
-            shaft(root,knuckle,.039f,.023f,rib,5);
-            V prev=knuckle;
-            for(int j=0;j<5;++j) {
-                float u=j*.25f;
-                V tip{dir*(.73f-.31f*u+.098f*sinf(u*PI)),neck+.22f-.93f*u+beat,-.51f-.09f*u};
-                V scallop=mix(prev,tip,.46f);
-                scallop.x-=dir*.076f;
-                scallop.y+=.032f;
-                face(root,prev,scallop,root,shade(accent,1-.12f*j));
-                face(root,scallop,tip,root,shade(accent,.94f-.12f*j));
-                shaft(root,tip,.022f,.008f,rib,4);
-                prev=tip;
-            }
-        }
-    }
     float head=neck+.167f;
     const bool detailed=distance2(a.x,a.z)<sq(9) && !depthPass;
     const Space body=space;
-    place(body({0,head,lean}),turn+.062f*swing,size*(clothed?1.13f:1.f));
+    V headCenter={0,head,lean};
+    if(fitted) {
+        Matrix rotation=MatrixRotateXYZ({lean*1.28f,twist,0});
+        headCenter=Vector3Add({0,hips+.493f,lean},Vector3Transform({0,.239f,.012f},rotation));
+    }
+    place(body(headCenter),turn+.062f*swing,size);
     space.tilt=body.tilt;space.rise=body.rise;
     bool faceDrawn=monster && (form==Form::Demon || creatureHead(form,skin,plate,cloth,detailed));
+    if(hero) {
+        skin=Tailor::complexion(a);
+        dressedHead(a,detailed,skin,hair,swing);
+        faceDrawn=true;
+    }
     if(monster) cryptHead(a,form,detailed);
     if(!faceDrawn) faceDrawn=detailed && model(rebecca?Rebecca:monster?Ghoul:vamp?Nocturne:sylph || (npc && climate.w>.5f)?Verdant:a.female?Warden:Ranger);
     space=body;
@@ -282,7 +249,7 @@ void figure(const VisualActor& a,bool local) {
     shaft({0,head+.05f,lean},{0,head+.198f,lean-.02f},.18f,.102f,hair,10);
     shaft({0,head-.133f,lean-.091f},{0,head+.1f,lean-.056f},.114f,.149f,hair,8,Plain,.75f);
     }
-    if(a.female && !monster && (!faceDrawn || !sylph)) {
+    if(a.female && npc) {
         shaft({0,head+.08f,lean-.18f},{.07f*swing,neck-.22f,lean-.29f},.084f,.041f,hair);
         shaft({0,head+.051f,lean-.188f},{0,head+.01f,lean-.206f},.089f,.081f,gold);
     }
@@ -292,10 +259,10 @@ void figure(const VisualActor& a,bool local) {
         shaft({i*.127f,head+.092f,lean+.061f},{i*.142f,head-.127f,lean+.043f},.066f,.015f,hair,5);
         if(monster || sylph) shaft({i*.106f,head+.06f,lean},{i*.29f,head+.39f,lean-.08f},.072f,0,gold,6);
         }
-        V joint{.104f*i,hips-.02f,0};
+        V joint{(fitted?.091f:.104f)*i,hips-(fitted?.022f:.02f),0};
         auto step=footStep(a.gait,i);
-        float stance=!clothed?.05f:vamp?.169f:sylph?.074f:.135f;
-        V foot{(.128f+(clothed?.044f:0)*(1-stride))*i,.109f+step.lift*stride,
+        float stance=!fitted?.05f:vamp?.097f:sylph?.042f:.073f;
+        V foot{(fitted?.101f+.023f*(1-stride):.128f)*i,(fitted?.085f:.109f)+step.lift*stride,
                step.forward*stride/size+(1-stride)*stance*i+.13f*strike*i};
         if(!a.flying && !a.bat && a.pose!=Fall) {
             V contact=body(foot);
@@ -306,8 +273,11 @@ void figure(const VisualActor& a,bool local) {
             foot.z-=.22f+.064f*i;
         }
         if(brute) foot.x+=i*.075f;
-        V k=knee(joint,foot);
-        if(bone) {
+        V k=knee(joint,foot,fitted?.4265f:.39f);
+        if(fitted) {
+            auto& limb=joints.side[i>0];
+            limb.hip=joint;limb.knee=k;limb.foot=foot;
+        } else if(bone) {
             shaft(joint,k,.072f,.043f,skin,6);
             shaft(k,mix(k,foot,.14f),.072f,.058f,skin,6);
             for(float d:{-.024f,.024f})
@@ -318,22 +288,23 @@ void figure(const VisualActor& a,bool local) {
             shaft(k,foot,.097f,.064f,leather);
             shaft(k,mix(k,foot,.23f),.103f,.092f,plate);
             shaft(mix(k,foot,.24f),mix(k,foot,.33f),.091f,.086f,gold);
-            if(!clothed) shaft({foot.x,foot.y-.097f,foot.z+.052f},{foot.x,foot.y+.008f,foot.z+.023f},.101f,.081f,leather,7,Plain,1.56f);
+            shaft({foot.x,foot.y-.097f,foot.z+.052f},{foot.x,foot.y+.008f,foot.z+.023f},.101f,.081f,leather,7,Plain,1.56f);
         }
-        if(clothed) greave(a.kind,i,k,foot,plate,gold,leather);
         V shoulder{i*(brute?.316f:.234f),neck-.121f,lean};
         V elbow{i*.302f,neck-.402f,lean-.035f-i*.205f*swing};
         V fist{i*.285f,neck-.627f,lean+.145f-i*.31f*swing};
-        if(clothed && !cast && !shoot) {
-            // Ease out the ready stance as the arms start swinging.
-            float rest=1-stride;
-            float move=sinf(cycle*.23f+i);
-            elbow.x+=i*(.041f+rest*(sylph?.091f:vamp?.079f:.035f));
-            elbow.z-=.095f*rest;
-            fist.x+=i*(.032f+rest*(sylph?.173f:vamp?.098f:-.042f));
-            fist.y+=.034f+rest*(.021f*move+(sylph?.201f:vamp?.117f:(i>0?.058f:.123f)));
-            fist.z+=.045f+rest*(sylph?.054f:vamp?.133f:i>0?.098f:.152f);
-            if(sylph) elbow.y+=.061f*rest;
+        if(fitted) {
+            const float span=Tailor::bodies[Tailor::bodyIndex(a)].span;
+            shoulder={i*span*cosf(twist),hips+.493f,lean-i*span*sinf(twist)};
+        }
+        if(fitted && !cast && !shoot) {
+            // Relax at the sides, then ease into a higher ready position.
+            bool occupied=a.wear[i>0?WearRight:WearLeft].equipped();
+            float guard=(occupied?.94f:0.f)*(1-stride),reach=i*swing;
+            float width=(a.female || sylph?.063f:.071f)+guard*.025f;
+            elbow={shoulder.x+i*width,shoulder.y-.306f,shoulder.z-.042f-.158f*reach};
+            fist={elbow.x+i*(.016f+guard*.025f),elbow.y-.242f+.098f*guard,
+                  elbow.z+.081f+.123f*guard-.187f*reach+.008f*sinf(cycle*.23f+i)};
         }
         if(a.pose==Fall) {
             elbow={i*.36f,neck-.32f,-.088f};
@@ -370,6 +341,18 @@ void figure(const VisualActor& a,bool local) {
             elbow.x+=i*.164f;
             fist.x+=i*.092f;
         }
+        if(fitted) {
+            auto& limb=joints.side[i>0];
+            auto segment=[](V from,V target,float length) {
+                return Vector3Scale(Vector3Normalize(Vector3Subtract(target,from)),length);
+            };
+            limb.shoulder=shoulder;
+            limb.elbow=Vector3Add(shoulder,segment(shoulder,elbow,Tailor::Held::upperArm));
+            limb.palm=Vector3Add(limb.elbow,segment(elbow,fist,Tailor::Held::forearm));
+            fist=Tailor::Held::grasp(limb);
+            if(cast && !depthPass && !outlinePass) magic(a,fist,light,pulse);
+            continue;
+        }
         if(bone) {
             shaft(shoulder,elbow,.064f,.041f,skin,5);
             for(float d:{-.025f,.025f})
@@ -378,7 +361,7 @@ void figure(const VisualActor& a,bool local) {
         } else {
             shaft(shoulder,elbow,brute?.145f:.096f,brute?.119f:.072f,cloth);
             place(body(shoulder),turn,size);
-            bool armor=clothed || (detailed && !monster && !npc && model(Mantle));
+            bool armor=detailed && hero && model(Mantle);
             space=body;
             if(!armor) {
                 shaft(mix(shoulder,elbow,.49f),{shoulder.x,shoulder.y+.085f,lean},.151f,.086f,plate,8);
@@ -399,8 +382,7 @@ void figure(const VisualActor& a,bool local) {
                 shaft(q,{q.x-.011f*i,q.y-.049f,q.z-.011f},.017f,0,rgb(0xf4ddb2),4);
             }
         }
-        if(!clothed) shaft(fist,{fist.x,fist.y-.06f,fist.z+.065f},.076f,.065f,skin);
-        else vambrace(a.kind,i,elbow,fist,plate,gold,skin,leather);
+        shaft(fist,{fist.x,fist.y-.06f,fist.z+.065f},.076f,.065f,skin);
         if(monster) for(int j=-1;j<=1;j++) {
             V root{fist.x+j*.036f,fist.y-.04f,fist.z+.06f};
             shaft(root,{root.x,root.y-.12f,root.z+.11f},.024f,0,rgb(0xe1d5ae),4);
@@ -418,19 +400,16 @@ void figure(const VisualActor& a,bool local) {
             }
         }
         if(cast && !depthPass && !outlinePass) magic(a,fist,light,pulse);
-        if(i<0 || cast || monster || npc || a.pose==Fall) continue;
-        if(shoot || (a.ranged && a.pose!=Slash)) {
-            box({fist.x,fist.y+.04f,fist.z+.13f},{.084f,.096f,.59f},leather);
-            if(!depthPass && !outlinePass && pulse>.65f) shaft({fist.x,fist.y+.04f,fist.z+.43f},{fist.x,fist.y+.04f,fist.z+.8f},.105f,0,light,5,Lit);
-        } else if(sylph) {
-            if(!depthPass && !outlinePass) band(fist.x,fist.z,fist.y,.25f,light,.046f);
-        } else if(!vamp && (a.blade || a.pose==Slash)) {
-            V tip{fist.x+.194f,fist.y+.81f-strike*.83f,fist.z+.23f+strike*.64f};
-            shaft(fist,mix(fist,tip,.21f),.039f,.034f,leather);
-            V guard=mix(fist,tip,.2f);
-            box(guard,{.25f,.042f,.047f},gold);
-            shaft(guard,tip,.071f,0,rgb(0xd3efff),4);
-        }
+    }
+    if(fitted) {
+        auto& rig=Tailor::bodies[Tailor::bodyIndex(a)];
+        Tailor::poseHeld(a,joints,strike,pulse);
+        joints.solve(rig.span);
+        Tailor::Ensemble outfit(a);
+        joints.draw(rig,outfit);
+        Tailor::dress(a,outfit,joints,detailed,cycle);
+        Tailor::jewels(a,outfit,joints,detailed);
+        Tailor::heldItems(a,outfit,joints,detailed,strike,pulse,light);
     }
 
 }

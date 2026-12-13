@@ -1,4 +1,5 @@
 #include "World3D.h"
+#include "WearCatalog.h"
 #include "DisplayViewport.h"
 #include "WorldPlates.h"
 #include "ClientLib/Managers/SkillTimer.h"
@@ -224,11 +225,15 @@ bool zone(const std::filesystem::path& file,int race) {
 // Use real zones and the production renderer at two distances, with
 // controlled actor poses for reproducible inspection outside a live account.
 // Real map positions, including the narrow path from the local session.
+namespace fitting {
+    bool outfit(Actor&);
+    bool regalia(Actor&);
+}
 bool occlusionCheck(const std::string& prefix) {
     // Use a solid panel with a controlled width, at two known positions.
     // The same projection must be clear in front, outlined behind it, and
     // only partly outlined where the actor peeks around the end of the wall.
-    for(int race=0;race<3;race++) {
+    for(bool worn:{false,true}) for(int race=0;race<3;race++) {
         int n[3]={},area[3]={},hidden[3]={};
         int winW=race==0?960:race==1?1280:1920;
         int winH=winW*9/16;
@@ -244,10 +249,14 @@ bool occlusionCheck(const std::string& prefix) {
                 w=7*48;h=312;data.assign(w*h,0xffff);return true;
             };
             Actor a;a.id=1;a.x=a.z=16;a.direction=7;a.kind=Kind(race);
+            a.female=race==Ousters;
+            a.wearKnown=true;
+            if(worn && !fitting::outfit(a)) return false;
+            s.previewSeconds=1.43f;
             s.actors.push_back(a);
             int left=test==1?18:14;
             // x+z is constant along this panel. Only its left edge moves.
-            if(test) s.objects.push_back({1,585,0xffffffffu,left*48+(test==1?16:0),7*24,36-left,2});
+            if(test) s.objects.push_back({1,585,0xffffffffu,left*48+(test==1?13:0),7*24,36-left,2});
             if(!Draw(frame.data(),stride*2,width,height) || !SurfacesLoaded()) return false;
             auto f=ConsumeFrame(width,height);
             if(!f.texture) return false;
@@ -267,7 +276,7 @@ bool occlusionCheck(const std::string& prefix) {
                 if(c.r>=254 && std::abs(int(c.g)-217)<=1 && std::abs(int(c.b)-107)<=1) n[test]++;
             }
             UnloadImageColors(colors);UnloadImageColors(pixels);UnloadImage(mask);
-            bool ok=prefix.empty() || ExportImage(im,(prefix+"-wall-"+std::to_string(race)+"-"+std::to_string(test)+".png").c_str());
+            bool ok=prefix.empty() || ExportImage(im,(prefix+(worn?"-wall-":"-base-wall-")+std::to_string(race)+"-"+std::to_string(test)+".png").c_str());
             UnloadImage(im);
             if(!ok) return false;
         }
@@ -345,6 +354,10 @@ bool corridor(const std::string& prefix) {
         auto& s=Current();
         auto& a=s.actors.front();
         a.x=114;a.z=71;a.direction=7;a.female=false;
+        // The new base body has no implicit cape. Exercise the actual
+        // ceremonial outfit against the original dungeon obstruction.
+        if(!fitting::regalia(a)) return false;
+        s.previewSeconds=1.43f;
         s.hour=10;
         if(!Draw(frame.data(),stride*2,width,height)) return false;
         auto f=ConsumeFrame(width,height);
@@ -561,6 +574,8 @@ bool bestiary(const std::string& prefix) {
     }
     return true;
 }
+#include "FittingRoom.inl"
+#include "WardrobeStudio.inl"
 bool artCheck(const std::string& prefix) {
     ConfigureDisplay(100,100);
     SetWindowSize(1280,720);
@@ -574,6 +589,7 @@ bool artCheck(const std::string& prefix) {
         hero.female=i==2;
         hero.x=float(starts[i][0]);hero.z=float(starts[i][1]);
         hero.direction=3;hero.blade=i==0;
+        fitting::regalia(hero);
         s.hour=13;
         auto image=[&](const char* tag){
             if(!Draw(frame.data(),stride*2,width,height)) return false;
@@ -1158,11 +1174,25 @@ bool interactions() {
 }
 }
 int main(int argc,char** argv) {
-    SetConfigFlags(FLAG_WINDOW_HIDDEN|FLAG_WINDOW_RESIZABLE);
+    if(argc==2 && std::strcmp(argv[1],"--wardrobe-check")==0) return studio::check()?0:17;
+    bool showroom=argc>=2 && std::strcmp(argv[1],"--studio")==0;
+    bool review=showroom && argc==3;
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE | (showroom && !review?0:FLAG_WINDOW_HIDDEN));
     SetTraceLogLevel(LOG_WARNING);
-    InitWindow(width,height,"3D regression");
+    InitWindow(showroom?studio::W:width,showroom?studio::H:height,
+               showroom?"DarkEden | Wardrobe":"3D regression");
     if(!IsWindowReady() || !pack.Open("Data/Image/tile.spk")) return 1;
     if(!images.Open("Data/Image/ImageObject.spk")) return 1;
+    if(showroom) {
+        bool ok=studio::open(review?argv[2]:nullptr);
+        Shutdown();CloseWindow();
+        return ok?0:16;
+    }
+    if(argc>=2 && std::strcmp(argv[1],"--fitting")==0) {
+        bool ok=fitting::check(argc==3?argv[2]:"");
+        Shutdown();CloseWindow();
+        return ok?0:15;
+    }
     if(argc>=2 && std::strcmp(argv[1],"--corridor")==0) {
         bool ok=corridor(argc==3?argv[2]:"");
         Shutdown();CloseWindow();
