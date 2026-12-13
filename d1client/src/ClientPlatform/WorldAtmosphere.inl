@@ -9,6 +9,8 @@ Color elementColor(Element type) {
     }
 }
 
+Vector4 skyline{};
+V skyTint{};
 void sky(int w,int h) {
     V direction=Vector3Subtract(camera.position,camera.target);
     float slope=direction.y/std::max(.01f,hypotf(direction.x,direction.z));
@@ -25,6 +27,30 @@ void sky(int w,int h) {
     Color horizonColor=blend(rgb(0x334571),rgb(0xb5d9e3),daylight);
     if(!scene.rain) horizonColor=blend(horizonColor,rgb(0xfa996c),dusk);
     DrawRectangleGradientV(0,0,w,base,blend(rgb(0x080f2c),scene.rain?rgb(0x4e6275):rgb(0x5277a1),daylight),horizonColor);
+    if(highlands.id) {
+        // Two mirrored halves span a full turn. Draw into the haze below
+        // the optical horizon, with no screen-space drift as FOV changes.
+        float f=h/(2*tanf(camera.fovy*DEG2RAD*.5f));
+        float span=PI*f;
+        float rise=span*highlands.height/highlands.width;
+        float offset=w*.5f+(yaw-.78f)*f;
+        Color tint=blend(rgb(0x334576),scene.rain?rgb(0x96a2af):WHITE,daylight);
+        tint=blend(tint,rgb(0xffaf84),.46f*dusk);
+        skyline={offset,h-(horizon+.195f*rise),span,rise};
+        skyTint={tint.r/255.f,tint.g/255.f,tint.b/255.f};
+        int first=int(floorf(-offset/span));
+        for(int i=first;offset+i*span<w;i++) {
+            float x=offset+i*span;
+            float tw=float(highlands.width),th=float(highlands.height);
+            DrawTexturePro(highlands,{0,0,(i&1)?-tw:tw,th},
+                {x,horizon-.805f*rise,span+.5f,rise},{},0,tint);
+        }
+        int edge=int(horizon+.195f*rise);
+        int fade=std::max(1,int(rise*.085f));
+        Color clear=mist;clear.a=0;
+        DrawRectangleGradientV(0,edge-fade,w,fade+1,clear,mist);
+        if(edge<h) DrawRectangle(0,edge,w,h-edge,mist);
+    }
     if(!scene.rain && !scene.snow) {
         if(daylight<.55f) for(int i=0;i<530;i++) {
             int x=int(w*(.5f+remainderf(yaw-rand01(i)*tau,tau)*.81f));
@@ -40,6 +66,7 @@ void sky(int w,int h) {
             DrawCircle(x,y,h*.035f,moon?rgb(0xd9edff):rgb(0xffe8c6));
         }
     }
+    if(highlands.id) return;
     for(int layer=0;layer<3;layer++) {
         int y0=0;
         Color c=layer==0?rgb(0x918496):layer==1?rgb(0x75809a):rgb(0x6b879c);

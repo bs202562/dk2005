@@ -1,7 +1,7 @@
 // A single per-zone atlas. Each MAP instance keeps its own origin, drawing
 // order and wall direction. Geometry and textures are shared by sprite ID.
 enum class Shape { Floor, Wall, Body, Oak, Autumn, Bare, FrostTree, Shrub,
-    Reed, Boulder, Column, Fence, LampPost, FirePlug, Barrel, Box, Bench, Cactus, Ice, Sandbags, Abbey, EastWing, Statue, Stump, SandPile, BrickPier, Well, Lab, Cask, Joined };
+    Reed, Boulder, Column, Fence, LampPost, FirePlug, Barrel, Box, Bench, Cactus, Ice, Sandbags, Abbey, EastWing, Statue, Stump, SandPile, BrickPier, Well, Lab, Cask, Outcrop, Vessel, Kiosk, Kerb, Cellar, Gallery, Sconce, Joined };
 struct Swatch {
     unsigned id=0;
     int width=0,height=0,sx=0,sy=0,sw=0,sh=0;
@@ -36,7 +36,14 @@ U Swatch::uv(float u,float v,bool raised) const {
     return {(raised?6.f:4.f)+(sx+.5f+u*(sw-1))/mapAtlas.width,
             (sy+.5f+v*(sh-1))/mapAtlas.height};
 }
+#include "WorldCraft.inl"
+#include "WorldMasonry.inl"
+
+void clearBluffs();
 void releaseLayout() {
+    clearBluffs();
+    if(contact.id) UnloadTexture(contact);
+    contact={};
     if(portalMask.id) UnloadTexture(portalMask);
     portalMask={};
     if(mapAtlas.id) UnloadTexture(mapAtlas);
@@ -103,7 +110,10 @@ void packAtlas() {
     }
     Image atlasImage{pixels.data(),width,height,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
     mapAtlas=LoadTextureFromImage(atlasImage);
-    if(mapAtlas.id) SetTextureFilter(mapAtlas,TEXTURE_FILTER_BILINEAR);
+    if(mapAtlas.id) {
+        GenTextureMipmaps(&mapAtlas);
+        SetTextureFilter(mapAtlas,TEXTURE_FILTER_TRILINEAR);
+    }
     else ++scene.layout.missing;
 }
 Shape shapeOf(const MapObject& o,const Swatch& img) {
@@ -111,6 +121,8 @@ Shape shapeOf(const MapObject& o,const Swatch& img) {
     using S=Shape;
     unsigned i=o.sprite;
     if(!o.view || o.top>=int((o.view+1)*tileH)) return S::Floor;
+    if(cryptPier(i)) return S::Column;
+    if(cryptWall(i) && (o.wall==1 || o.wall==2)) return S::Cellar;
     switch(i) {
     case 0: case 1: case 2: case 3: case 1538: return S::LampPost;
     case 39: case 42: return S::FirePlug;
@@ -124,7 +136,9 @@ Shape shapeOf(const MapObject& o,const Swatch& img) {
     case 327:case 329:return S::Stump;
     case 1018:case 1019:case 380:case 423:return S::SandPile;
     case 328:return S::Bare;
-    case 3138:case 3139:case 3140:case 3060:case 3061:return S::Boulder;
+    case 81:case 84:return S::Kiosk;
+    case 3138:case 3139:case 3140:return S::Vessel;
+    case 3060:case 3061:return S::Boulder;
     case 234: case 6401: case 6402: case 4980: return S::Bare;
     case 235: case 237: case 259: case 4950:return S::Autumn;
     case 236: case 238: case 257: case 258: case 695: case 696:return S::Oak;
@@ -145,8 +159,9 @@ Shape shapeOf(const MapObject& o,const Swatch& img) {
     if((i>=700 && i<=703) || i==346 || i==348 || (i>=5782 && i<=5788) ||
        (i>=5841 && i<=5843) || (i>=5848 && i<=5853) || (i>=4041 && i<=4043)) return S::Floor;
     if(i>=4306 && i<=4346) return S::Lab;
-    if((i>=5984 && i<=5989) || (i>=5995 && i<=6001) || i==6026 || i==6027) return S::Sandbags;
-    if((i>=3062 && i<=3067) || (i>=3099 && i<=3104) || (i>=1272 && i<=1274)) return S::Boulder;
+    if((i>=5984 && i<=5989) || (i>=5995 && i<=6001) || (i>=6026 && i<=6029)) return S::Sandbags;
+    if((i>=3062 && i<=3067) || (i>=3096 && i<=3103)) return S::Outcrop;
+    if(i>=1272 && i<=1274) return S::Boulder;
     if((i>=753 && i<=759) || (i>=2990 && i<=2995)) return S::Reed;
     if((i>=214 && i<=218) || (i>=308 && i<=313)) return S::Fence;
     if((i>=3667 && i<=3675) || (i>=3573 && i<=3583)) return S::Ice;
@@ -154,7 +169,16 @@ Shape shapeOf(const MapObject& o,const Swatch& img) {
     if((o.wall==1 || o.wall==2) && img.height>img.width*.56f) return S::Wall;
     return S::Body;
 }
+#include "WorldRelief.inl"
+#include "WorldScatter.inl"
+#include "WorldCrags.inl"
+#include "WorldCitadel.inl"
 void buildLayout() {
+    // Older tower files use standing-figure images for ground borders and
+    // narrow wall strips that are stored separately in the later set.
+    bool alternateTower=std::any_of(scene.objects.begin(),scene.objects.end(),[](const MapObject& o){
+        return !o.view && (o.sprite==3512 || o.sprite==3513);
+    });
     groupPortals();
     climate=environment(scene.zone);
     boundary.assign(scene.cells.size(),0);
@@ -184,12 +208,30 @@ void buildLayout() {
         float w=img.width/float(tileW),h=img.height/float(tileH);
         float x=o.left/float(tileW)-.5f+w*.5f,top=o.top/float(tileH)-.5f;
         float z=float(o.view),slope=0,depth=std::min(w*.68f,2.6f);
+        unsigned id=o.sprite;
+        if(o.view && id>=3496 && id<=3583) {
+            bool statue=alternateTower?(id==3524 || id==3525):(id==3512 || id==3513);
+            bool sconce=alternateTower?(id==3540 || id==3541):(id==3528 || id==3529);
+            bool panel=alternateTower?(id>=3548 && id<=3583):(id>=3536 && id<=3571);
+            if(statue) {
+                shape=Shape::Statue;
+                w=1.56f;
+                x=o.left/float(tileW)-.5f+w*.5f;
+                depth=1.05f;
+            } else if(sconce) shape=Shape::Sconce;
+            else if(panel && (o.wall==1 || o.wall==2)) {
+                shape=Shape::Gallery;
+                // Strips are cut at their authored x positions. A border
+                // slice is at most one sector wide, even for a wider image.
+                if(w>1) {x-=.5f*(w-1);w=1;}
+            }
+        }
         if(shape==Shape::Floor) {
             z=top+h*.5f;
             depth=h;
             ++scene.layout.surfaces;
         } else {
-            if(shape==Shape::Wall || shape==Shape::Fence || shape==Shape::Sandbags) {
+            if(shape==Shape::Wall || shape==Shape::Gallery || shape==Shape::Cellar || shape==Shape::Fence || shape==Shape::Sandbags) {
                 // The 2D wall test uses x-y or x+y through the original
                 // left sector and viewpoint. Split pieces share that line.
                 slope=o.wall==1 ? 1.f : o.wall==2 ? -1.f : 0.f;
@@ -199,7 +241,7 @@ void buildLayout() {
                 if(shape==Shape::Sandbags) { z=float(o.view); depth=.5f; }
                 ++scene.layout.walls;
             } else ++scene.layout.models;
-            if(shape==Shape::LampPost || shape==Shape::Well) mapLights.push_back({x,z});
+            if(shape==Shape::LampPost || shape==Shape::Well || shape==Shape::Sconce) mapLights.push_back({x,z});
             // One upright unit occupies 48 source pixels. Avoid scaling
             // successive sections of a facade by a random height.
             h=std::max(.12f,(z-top)*tileH/tileW);
@@ -230,7 +272,7 @@ void buildLayout() {
         if(!ok) continue;
         z/=members.size();
         bool pier=(id==5838 || id==5857 || id==5854) && members.size()==3;
-        if(pier || start.shape==Shape::Boulder || start.shape==Shape::Lab || id==2524) {
+        if(pier || start.shape==Shape::Outcrop || start.shape==Shape::Boulder || start.shape==Shape::Lab || id==2524) {
             start.x=(left+right)*.5f;start.w=right-left;
             start.h=maxH;start.z=z;start.slope=0;
             start.depth=start.w*.7f;
@@ -266,7 +308,16 @@ void buildLayout() {
             mapLights.push_back({left.x+sign*left.w*.18f,left.z+sign*left.w*.18f});
     }
     for(auto& p:layout) if(p.shape==Shape::EastWing && p.w>0) p.shape=Shape::Body;
+    bakeContact();
+    buildRelief();
+    buildBluffs();
     packAtlas();
+    for(auto& p:layout) {
+        unsigned id=swatches[p.swatch].id;
+        if(p.shape==Shape::Floor && (id==5729 || id==5730)) {
+            p.shape=Shape::Kerb; p.h=.072f;
+        }
+    }
     if(!scene.objects.empty()) return;
     for(int z=0;z<scene.height;z++) for(int x=0;x<scene.width;x++) {
         if(!(cell(x,z).block&2) || cell(x,z).portal) continue;
@@ -328,19 +379,29 @@ void loft(const Placement& p,const Swatch& s,bool near) {
 }
 void floorInlay(const Placement& p,const Swatch& s) {
     float y=.004f+.000018f*(p.key%241);
+    Color tint=WHITE;
+    if(s.id>=5704 && s.id<=5709) tint.b=128;
+    if(s.id>=5710 && s.id<=5722) { tint.b=0; y+=.022f; }
     for(int corner:{0,1,3,2}) {
         float u=float(corner&1),v=float(corner>>1);
-        vert({p.x+(u-.5f)*p.w,y,p.z+(v-.5f)*p.depth},s.uv(u,v,false),WHITE);
+        vert({p.x+(u-.5f)*p.w,y,p.z+(v-.5f)*p.depth},s.uv(u,v,false),tint);
     }
 }
 #include "WorldLandmarks.inl"
 void modelAt(const Placement& p,bool near) {
     unsigned seed=hash(p.key);
     float w=p.w,h=p.h;
-    V root{p.x,0,p.z};
+    V root{p.x,decorHeight(p.x,p.z),p.z};
     place(root);
     using S=Shape;
     switch(p.shape) {
+    case S::Gallery:galleryWall(p,swatches[p.swatch].id,near);break;
+    case S::Sconce:place(root,PI*.25f);sconce(h);break;
+    case S::Kerb:kerb(p,swatches[p.swatch].id==5729?1:-1);break;
+    case S::Cellar:dungeonPanel(p,swatches[p.swatch].id,near);break;
+    case S::Vessel:jar(w,h,swatches[p.swatch].id);break;
+    case S::Kiosk:place(root,PI*.25f);callBox(w,h,swatches[p.swatch].id==81);break;
+    case S::Outcrop:outcrop(seed,w,h,swatches[p.swatch].id>=3096,near && !depthPass);break;
     case S::Well:well(w,h,swatches[p.swatch].id==349);break;
     case S::Lab:laboratory(p,swatches[p.swatch].id);break;
     case S::Cask: {
@@ -364,7 +425,11 @@ void modelAt(const Placement& p,bool near) {
     }
     case S::Abbey:abbey(root,w*.30f,h);break;
     case S::Sandbags:sandbags(p);break;
-    case S::Statue:place(root,swatches[p.swatch].id==3512?PI/4:-PI/4);sentinel(h,w,swatches[p.swatch].id==3513);break;
+    case S::Statue: {
+        bool reverse=swatches[p.swatch].id%2;
+        place(root,reverse?-PI/4:PI/4);
+        sentinel(h,w,reverse);break;
+    }
     case S::Stump:
         shaft({0,-.04f,0},{0,h,0},w*.43f,w*.25f,rgb(0x714c36),7,Wood);
         shaft({0,h,0},{0,h+.02f,0},w*.25f,w*.25f,rgb(0xd5ad70),7);break;
@@ -374,35 +439,46 @@ void modelAt(const Placement& p,bool near) {
         place(root,rand01(seed)*tau,std::min(w/3.15f,h/3.6f));
         groveTree(seed,p.shape==S::Autumn,near);break;
     case S::Bare:case S::FrostTree:
-        place(root,rand01(seed)*tau,h/4.1f);
-        model(Ash);
-        if(p.shape==S::FrostTree) {
-            for(int j=0;j<3;j++) clump({0,2.4f+j*.65f,0},1.33f-j*.31f,.81f,
-                1.25f-j*.27f,rgb(j==2?0xe2f7f8:0xa6ced9),seed+7*j);
-        }
+        place(root,rand01(seed)*tau);
+        winterTree(seed,h,w,p.shape==S::FrostTree,near && !depthPass);
         break;
     case S::Shrub:
+        if(h>w*1.3f) {
+            float width=std::min(h*.8f,1.45f*w);
+            for(int i=0;i<5;i++) {
+                float a=i*2.4f;
+                V tip={.28f*width*cosf(a),h*(.38f+.102f*i),.24f*width*sinf(a)};
+                shaft({0,-.05f,0},tip,.055f,.014f,rgb(0x654532),5,Wood);
+                clump(tip,width*.35f,h*.218f,width*.33f,shade(rgb(0x658c41),.71f+i*.11f),seed+i*3);
+            }
+            break;
+        }
         clump({0,h*.29f,0},w*.45f,h*.75f,w*.32f,rgb(seed%2?0x558239:0x709439),seed);
         if(near) clump({w*.23f,h*.43f,w*.08f},w*.29f,h*.52f,w*.24f,rgb(0x97ad46),seed+9);
         break;
     case S::Reed:
         place(root,rand01(seed)*tau);
-        grassTuft(seed,std::max(w*.6f,h*2.f),seed%5==0);break;
+        if(near && !depthPass) rushes(seed,std::min(.85f,std::max(w*.3f,h*.83f)),swatches[p.swatch].id);
+        else grassTuft(seed,std::min(1.75f,std::max(w*.52f,h*1.6f)),false);
+        break;
     case S::Ice:case S::Boulder:
         clump({0,h*.35f,0},w*.5f,h*.83f,w*.4f,
             rgb(p.shape==S::Ice?0x9de8ee:seed%2?0x978676:0x837974),seed,true);
+        if(near && !depthPass && p.shape==S::Boulder) {
+            for(int i=0;i<5;i++) {
+                float a=i*2.4f,b=w*(.37f+.14f*rand01(seed+i));
+                place({root.x+cosf(a)*b,root.y,root.z+sinf(a)*b},a);
+                stoneChip(seed+i,w*.18f,w*.14f,h*.29f);
+            }
+        }
         if(p.shape==S::Ice) for(int j=-1;j<=1;j++)
             shaft({j*w*.21f,0,0},{j*w*.28f,h*(j?1:1.5f),.07f},.24f*w,0,
                 rgb(j?0xa9dbea:0xe2faf7),5);
         break;
     case S::Column: {
-        float r=w*.35f;
-        Color stone=rgb(0xb09b82);
-        shaft({0,.09f,0},{0,h,0},r,r*.85f,stone,8,Stone);
-        for(float t:{.13f,h-.13f}) {
-            box({0,t,0},{w,.26f,w},rgb(0x77695f),Stone);
-            box({0,t+(t>.2f?-.16f:.16f),0},{w*.83f,.086f,w*.83f},rgb(0xd5b175));
-        }
+        bool shrine=cryptPier(swatches[p.swatch].id) || swatches[p.swatch].id==599 || swatches[p.swatch].id==600;
+        place(root,PI*.25f);
+        pillar(w,h,near,shrine);
         break;
     }
     case S::Fence: {
@@ -444,6 +520,7 @@ void modelAt(const Placement& p,bool near) {
     }
 }
 void drawLayout() {
+    drawBluffs();
     // Immediate batches must use the same texture for every quad.
     if(mapAtlas.id) {
         rlSetTexture(mapAtlas.id);
@@ -454,17 +531,22 @@ void drawLayout() {
             if(d>sq((depthPass?20.f:27.f)+margin) || !visible(p.x,p.z,margin)) continue;
             const auto& s=swatches[p.swatch];
             if(p.shape==Shape::Floor) {
-                if(!depthPass) floorInlay(p,s);
+                if(!depthPass && !scattered(s.id) && !bankArt(s.id) && !towerTrim(s.id) && !towerFloor(p,s.id)) floorInlay(p,s);
             } else if(p.shape==Shape::Wall) wallMesh(p,s);
             else loft(p,s,d<sq(12));
         }
         rlSetTexture(materials.id);
     }
     for(const auto& p:layout) {
-        if(p.shape==Shape::Floor || p.shape==Shape::Body || p.shape==Shape::Joined) continue;
+        if(p.shape==Shape::Floor) {
+            unsigned id=swatches[p.swatch].id;
+            if(!depthPass && towerTrim(id) && visible(p.x,p.z,2) && distance2(p.x,p.z)<sq(24)) towerFloor(p,id);
+            if(!depthPass && scattered(id) && visible(p.x,p.z,2)) patchDetails(p,id,distance2(p.x,p.z));
+            continue;
+        }
+        if(p.shape==Shape::Body || p.shape==Shape::Joined) continue;
         float d=distance2(p.x,p.z);
         if(d>sq(depthPass?21:26) || !visible(p.x,p.z,p.w+1.f)) continue;
-        if(p.h>1.3f && obscures(p.x,p.z,p.w*.42f,p.depth*.55f)) continue;
         if(p.shape==Shape::Wall) {
             const auto& s=swatches[p.swatch];
             if(p.h>1 && p.w<2.5f && (s.solid || p.depth<.2f) && d<sq(19))
@@ -472,12 +554,13 @@ void drawLayout() {
         } else modelAt(p,d<sq(12));
     }
     if(depthPass) return;
+    understory();
     for(const auto& fx:scene.effects) {
         float x=fx.left/float(tileW)-.5f,z=fx.top/float(tileH)-.5f;
         if(distance2(x,z)>sq(17) || !visible(x,z,1)) continue;
         float y=fx.view>z && fx.view-z<14?(fx.view-z)*.5f:0;
         if(y>0) z=float(fx.view);
-        place({x,y+.04f,z});
+        place({x,heightAt(x,z)+y+.04f,z});
         for(int i=0;i<4;i++) {
             float t=fmodf(clockTime*.76f+i*.25f+rand01(fx.frame),1.f);
             float a=t*6.28f+i*1.4f;

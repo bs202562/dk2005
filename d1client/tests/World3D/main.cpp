@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdio>
+#include <cmath>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -27,7 +28,8 @@ std::string gallery;
 
 using Pixels=std::array<unsigned short,48*24>;
 std::unordered_map<unsigned,Pixels> loaded;
-int missing=0,portalRecords=0;
+int missing=0,portalRecords=0,reliefMaps=0,flatPortals=0;
+float steepest=0;
 bool bonusIcons() {
     SpriteSource icons;
     std::ifstream in("Data/Info/zh-CN/Skill.inf",std::ios::binary);
@@ -190,6 +192,21 @@ bool zone(const std::filesystem::path& file,int race) {
         const auto &c=s.cells[i], &r=original[i];
         if(r.image!=c.image || r.portal!=c.portal || r.block!=c.block) return false;
     }
+    float low=0,high=0;
+    for(int z=0;z<s.height;++z) for(int x=0;x<s.width;++x) {
+        float a=GroundHeight(x-.5f,z-.5f),b=GroundHeight(x+.5f,z-.5f);
+        float c=GroundHeight(x-.5f,z+.5f),d=GroundHeight(x+.5f,z+.5f);
+        if(!std::isfinite(a+b+c+d) || std::abs(GroundHeight(x,z)-.5f*(b+c))>.0001f) return false;
+        low=std::min({low,a,b,c,d});high=std::max({high,a,b,c,d});
+        if(original[z*s.width+x].portal) {
+            if(a || b || c || d) return false;
+            ++flatPortals;
+        }
+        if(!(original[z*s.width+x].block&2))
+            steepest=std::max({steepest,std::abs(a-b),std::abs(a-c),std::abs(b-d),std::abs(c-d)});
+    }
+    if(high-low>.05f) ++reliefMaps;
+    if(!SurfacesLoaded() || !GarmentLoaded(Slayer) || !GarmentLoaded(Vampire) || !GarmentLoaded(Ousters)) return false;
     cells+=original.size(); objects+=s.objects.size();effects+=s.effects.size();shadows+=shadowCount;
     totals.models+=l.models;totals.surfaces+=l.surfaces;totals.walls+=l.walls;
     totals.empty+=l.empty;totals.outside+=l.outside;
@@ -202,6 +219,190 @@ bool zone(const std::filesystem::path& file,int race) {
     }
     for(int y=0;y<height;y++) if(frame[y*stride+width]!=0xbeef) return false;
     return std::any_of(frame.begin()+1,frame.begin()+width*height,[](unsigned short c){return c!=frame[0] && c!=0xbeef;});
+}
+// Use real zones and the production renderer at two distances, with
+// controlled actor poses for reproducible inspection outside a live account.
+// Real map positions, including the narrow path from the local session.
+bool occlusionCheck(const std::string& prefix) {
+    // Use a solid panel with a controlled width, at two known positions.
+    // The same projection must be clear in front, outlined behind it, and
+    // only partly outlined where the actor peeks around the end of the wall.
+    for(int race=0;race<3;race++) {
+        int n[3]={},area[3]={},hidden[3]={};
+        int winW=race==0?960:race==1?1280:1920;
+        int winH=winW*9/16;
+        SetWindowSize(winW,winH);
+        ConfigureDisplay(race==0?80:100,100);
+        for(int test=0;test<3;test++) {
+            Invalidate();
+            auto& s=Current();
+            s.zone=1100;s.width=s.height=32;s.cells.resize(32*32);
+            for(auto& t:s.cells) t.image=0;
+            s.tilePixels=readTile;
+            s.objectPixels=[](unsigned,int& w,int& h,std::vector<unsigned short>& data){
+                w=7*48;h=312;data.assign(w*h,0xffff);return true;
+            };
+            Actor a;a.id=1;a.x=a.z=16;a.direction=7;a.kind=Kind(race);
+            s.actors.push_back(a);
+            int left=test==1?18:14;
+            // x+z is constant along this panel. Only its left edge moves.
+            if(test) s.objects.push_back({1,585,0xffffffffu,left*48+(test==1?16:0),7*24,36-left,2});
+            if(!Draw(frame.data(),stride*2,width,height) || !SurfacesLoaded()) return false;
+            auto f=ConsumeFrame(width,height);
+            if(!f.texture) return false;
+            Image im=LoadImageFromTexture({f.texture,f.width,f.height,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8});
+            ImageFlipVertical(&im);
+            Image mask=LoadImageFromTexture({HeroMaskTexture(),f.width,f.height,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8});
+            ImageFlipVertical(&mask);
+            auto colors=LoadImageColors(im);
+            auto pixels=LoadImageColors(mask);
+            if(!colors || !pixels) return false;
+            for(int i=0;i<im.width*im.height;i++) {
+                if(pixels[i].r>127) area[test]++;
+                if(pixels[i].g<128) continue;
+                hidden[test]++;
+                if(!test && hidden[test]<=2) std::printf("clear mask pixel %d,%d\n",i%im.width,i/im.width);
+                Color c=colors[i];
+                if(c.r>=254 && std::abs(int(c.g)-217)<=1 && std::abs(int(c.b)-107)<=1) n[test]++;
+            }
+            UnloadImageColors(colors);UnloadImageColors(pixels);UnloadImage(mask);
+            bool ok=prefix.empty() || ExportImage(im,(prefix+"-wall-"+std::to_string(race)+"-"+std::to_string(test)+".png").c_str());
+            UnloadImage(im);
+            if(!ok) return false;
+        }
+        std::printf("outline race=%d clear=%d partial=%d hidden=%d\n",race,n[0],n[1],n[2]);
+        std::printf("mask=%d/%d %d/%d %d/%d\n",hidden[0],area[0],hidden[1],area[1],hidden[2],area[2]);
+        if(n[0]>12 || n[1]<18 || n[2]<n[1]+25 || !area[0] ||
+           hidden[0]>area[0]/100 || hidden[1]<=area[1]/6 || hidden[1]>=area[1]*5/6 ||
+           hidden[2]<area[2]*99/100 || n[2]>=area[2]/4) return false;
+    }
+    return true;
+}
+bool districts(const std::string& prefix) {
+    struct View {const char* map;const char* label;int race,x,z;float yaw,pitch;};
+    const View views[]={
+        {"Ousters_village","ridge",2,89,67,0,0},
+        {"Ousters_village","pass",2,78,70,0,0},
+        {"Ousters_village","ridge-back",2,89,67,310,-27},
+        {"Ousters_village","mouth",2,43,109,-214,-36},
+        {"LostTower_1F","tower",1,95,100,0,0},
+        {"LostTower_1F","tower-back",1,95,100,352,-27},
+        {"LostTower_2F","gallery",0,0,0,-90,-14},
+        {"LustTower_1F","regent",1,95,100,-194,20},
+        {"LustTower_2F","royal",2,95,100,140,24},
+        {"Ousters_dungeon02","vault",2,68,68,0,0},
+        {"icen_Dungeon3F","prison",0,64,64,0,0},
+        {"bathory_dungeon_b1f","cellar",1,61,64,0,0},
+        {"vampire_village","manor",1,28,71,-44,-25}
+    };
+    ConfigureDisplay(100,100);SetWindowSize(1280,720);
+    float yaw=0,pitch=0;
+    for(const auto& v:views) {
+        Orbit(v.yaw-yaw,v.pitch-pitch);
+        yaw=v.yaw; pitch=v.pitch;
+        if(!zone(std::string("Data/Map/")+v.map+".map",v.race)) return false;
+        auto& s=Current();
+        auto& a=s.actors.front();
+        if(v.x) { a.x=float(v.x);a.z=float(v.z); }
+        a.female=v.race==2;
+        a.direction=7;
+        s.hour=14;
+        if(!Draw(frame.data(),stride*2,width,height)) return false;
+        Frame f=ConsumeFrame(width,height);
+        if(!f.texture) return false;
+        Image capture=LoadImageFromTexture({f.texture,f.width,f.height,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8});
+        ImageFlipVertical(&capture);
+        bool ok=ExportImage(capture,(prefix+"-"+v.label+".png").c_str());
+        UnloadImage(capture);
+        if(!ok) return false;
+        std::printf("%s (%d,%d) %s\n",v.map,int(a.x),int(a.z),v.label);
+    }
+    return true;
+}
+bool artCheck(const std::string& prefix) {
+    ConfigureDisplay(100,100);
+    SetWindowSize(1280,720);
+    const char* maps[]={"eslania_NW","vampire_village","Ousters_village"};
+    const char* names[]={"slayer","vampire","ousters"};
+    int starts[][2]={{101,164},{28,71},{26,76}};
+    for(int i=0;i<3;++i) {
+        if(!zone(std::string("Data/Map/")+maps[i]+".map",i)) return false;
+        auto& s=Current();
+        Actor& hero=s.actors.front();
+        hero.female=i==2;
+        hero.x=float(starts[i][0]);hero.z=float(starts[i][1]);
+        hero.direction=3;hero.blade=i==0;
+        s.hour=13;
+        auto image=[&](const char* tag){
+            if(!Draw(frame.data(),stride*2,width,height)) return false;
+            Frame f=ConsumeFrame(width,height);
+            if(!f.texture) return false;
+            Image capture=LoadImageFromTexture({f.texture,f.width,f.height,1,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8});
+            ImageFlipVertical(&capture);
+            bool ok=ExportImage(capture,(prefix+"-"+names[i]+tag+".png").c_str());
+            UnloadImage(capture);
+            return ok;
+        };
+        if(!image("-terrain")) return false;
+        Zoom(6);Orbit(0,-58);
+        for(int j=0;j<24;j++) {
+            if(!Draw(frame.data(),stride*2,width,height)) return false;
+            ConsumeFrame(width,height);
+        }
+        if(!image("-armor")) return false;
+        Zoom(-6);Orbit(0,58);
+        if(!zone(std::string("Data/Map/")+maps[i]+".map",i)) return false;
+        Actor& anchor=s.actors.front();
+        anchor.female=i==2;anchor.direction=3;
+        anchor.x=float(starts[i][0]);anchor.z=float(starts[i][1]);
+        s.hour=15;
+        auto spawn=[&](Kind type,float x,float z,unsigned id,int style,int sprite) {
+            Actor actor;
+            actor.kind=type;actor.style=style;actor.sprite=sprite;
+            actor.id=id;actor.x=x;actor.z=z;actor.direction=3;
+            s.actors.push_back(actor);
+        };
+        float x=anchor.x,z=anchor.z;
+        spawn(Citizen,x-2.3f,z+.5f,2,i==1?255:39,0);
+        spawn(Beast,x+1.8f,z-1.8f,3,6,6);
+        spawn(Beast,x-2.9f,z-3.4f,4,57,57);
+        s.actors.back().flying=true;
+        if(!image("-company")) return false;
+        s.actors[2].pose=Fall;s.actors[2].progress=1.f;
+        s.actors[3].pose=Stagger;s.actors[3].progress=.55f;
+        if(!image("-fall")) return false;
+        if(i==0) {
+            for(int row=0;row<2;++row) {
+                s.actors.resize(1);
+                const int sprites[2][4]={{5,6,7,8},{9,57,62,106}};
+                for(int j=0;j<4;++j) {
+                    int sprite=sprites[row][j];
+                    float lateral=(j<2?j-2:j-1)*1.22f;
+                    spawn(Beast,x+.796f*lateral+.046f,z-.605f*lateral+.061f,5+sprite,sprite,sprite);
+                    s.actors.back().flying=sprite==57;
+                }
+                Zoom(3);Orbit(0,-36);
+                for(int j=0;j<18;j++) {
+                    if(!Draw(frame.data(),stride*2,width,height)) return false;
+                    ConsumeFrame(width,height);
+                }
+                if(!image(row?"-guard":"-undead")) return false;
+                Zoom(-3);Orbit(0,36);
+            }
+            if(!zone("Data/Map/eslania_SE.map",i)) return false;
+            s.actors.front().x=217;s.actors.front().z=179;s.hour=14;
+            if(!image("-grove")) return false;
+            if(!zone("Data/Map/bathory_dungeon_b1f.map",i)) return false;
+            s.hour=11;
+            if(!image("-crypt")) return false;
+        }
+        if(i==2) {
+            if(!zone("Data/Map/Ousters_village.map",i)) return false;
+            s.actors.front().x=43;s.actors.front().z=109;s.hour=11;
+            if(!image("-cavern")) return false;
+        }
+    }
+    return true;
 }
 // Exercise actual framebuffer sizes, calibrated picking and skill effects.
 bool display(const std::string& prefix) {
@@ -245,6 +446,8 @@ bool display(const std::string& prefix) {
     s.autoRun=true;
     if(!Draw(frame.data(),stride*2,width,height) || s.markers.size()!=1) return false;
     auto wing=s.markers.front();
+    std::printf("widescreen edge marker=%d top=%d bottom=%d half=%d cell=(%d,%d)\n",
+                wing.x,wing.top,wing.bottom,wing.halfWidth,wingX,wingZ);
     if(wing.x>=0 || !Pick(wing.x,(wing.top+wing.bottom)/2) || CycleTarget()!=823) return false;
     s.autoRun=false;
     s.actors[1].hp=82;s.actors[1].health=.82f;
@@ -322,6 +525,17 @@ bool route(const char* prefix) {
         && zone("Data/Map/Ousters_village.map",2) && capture(26,76,12,"-wood");
 }
 bool steps() {
+    for(int side:{-1,1}) {
+        float start=side>0?PI*.5f:PI*1.5f;
+        auto touch=footStep(start,side);
+        for(int j=1;j<60;j++) {
+            float travel=j*(PI/gaitRadiansPerCell)/60;
+            auto planted=footStep(start+travel*gaitRadiansPerCell,side);
+            if(std::abs(planted.forward+travel-touch.forward)>.00001f || planted.lift>.00001f) return false;
+        }
+        if(footStep(start+1.5f*PI,side).lift<.19f) return false;
+    }
+    std::printf("locomotion stance=pass recovery=pass\n");
     for(int fps:{30,60,120}) {
         WalkMotion fixed;
         fixed.update(0,0,0,true,0,0);
@@ -393,6 +607,22 @@ bool interactions() {
         s.actors[1].pose=Run;
         if(!Draw(frame.data(),stride*2,width,height) || s.markers.empty()) return false;
     }
+    // Include the daylight silhouette pass, which must not move actors,
+    // add extra hit boxes, or consume the current selection.
+    s.hour=13;
+    for(unsigned sprite:{5u,6u,7u,8u,9u,57u,62u,106u}) {
+        auto& m=s.actors[1];
+        m.sprite=sprite; m.flying=sprite==57;
+        SetTarget(m.id);
+        for(Pose pose:{Run,Slash,Stagger}) {
+            m.pose=pose;m.progress=.48f;
+            if(!Draw(frame.data(),stride*2,width,height) || s.markers.size()!=1 || LockedTarget()!=m.id) return false;
+            const auto& mark=s.markers.front();
+            auto hit=Pick(mark.x,(mark.top+mark.bottom)/2);
+            if(!hit || hit->id!=m.id || mark.top>=mark.bottom) return false;
+        }
+    }
+    s.actors[1]=beast;
     beast.id=3;beast.x=111;beast.z=137;
     s.actors.push_back(beast);
     SetTarget(0);
@@ -434,6 +664,18 @@ int main(int argc,char** argv) {
     InitWindow(width,height,"3D regression");
     if(!IsWindowReady() || !pack.Open("Data/Image/tile.spk")) return 1;
     if(!images.Open("Data/Image/ImageObject.spk")) return 1;
+    if(argc>=2 && std::strcmp(argv[1],"--occlusion")==0) {
+        bool ok=occlusionCheck(argc==3?argv[2]:"");Shutdown();CloseWindow();
+        return ok?0:8;
+    }
+    if(argc==3 && std::strcmp(argv[1],"--districts")==0) {
+        bool ok=districts(argv[2]);Shutdown();CloseWindow();
+        return ok?0:7;
+    }
+    if(argc==3 && std::strcmp(argv[1],"--art")==0) {
+        bool ok=artCheck(argv[2]);Shutdown();CloseWindow();
+        return ok?0:7;
+    }
     if(argc>=2 && std::strcmp(argv[1],"--display")==0) {
         bool ok=display(argc==3?argv[2]:"");
         Shutdown();CloseWindow();
@@ -496,6 +738,7 @@ int main(int argc,char** argv) {
         if(ext!=".map" && ext!=".MAP") continue;
         if(!zone(f.path(),n++)) { std::printf("failed: %s\n",f.path().filename().string().c_str()); ++failures; }
     }
+    std::printf("relief_maps=%d portal_sectors=%d max_walkable_edge=%.3f\n",reliefMaps,flatPortals,steepest);
     std::printf("portal_records=%d extra_views=%d\n",portalRecords,sampled);
     std::printf("cells=%llu objects=%llu surfaces=%d walls=%d models=%d empty=%d outside=%d effects=%llu shadows=%llu\n",
         cells,objects,totals.surfaces,totals.walls,totals.models,totals.empty,totals.outside,effects,shadows);
@@ -505,5 +748,5 @@ int main(int argc,char** argv) {
         n,failures,loaded.size(),missing,controls?"pass":"fail");
     Shutdown();
     CloseWindow();
-    return !controls || !n || failures || missing ? 2:0;
+    return !controls || !n || failures || missing || steepest>.171f || !reliefMaps ? 2:0;
 }

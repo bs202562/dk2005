@@ -31,22 +31,12 @@ void groupPortals() {
         gateRadius[anchor]=std::min(1.26f,.43f*sqrtf(float(region.size())));
     }
 }
-bool obscures(float x,float z,float w,float d) {
-    if(depthPass) return false;
-    // Clip architecture between the camera and the player, not the player.
-    for(int i=0;i<=16;i++) {
-        V p=mix(camera.position,player,i/16.f);
-        if(fabsf(p.x-x)<w*.5f+.35f && fabsf(p.z-z)<d*.5f+.35f) return true;
-    }
-    return false;
-}
 void scenery(int x,int z) {
     auto& tile=cell(x,z);
     if(!tile.portal) {
         if(!scene.objects.empty() || !(tile.block&2) || !boundary[z*scene.width+x]) return;
         // Keep bare collision edges legible, even on MAPs with no art layer.
         float h=tile.block==7 ? 1.35f : .11f;
-        if(h>.3f && obscures(x,z,1,1)) h=.15f;
         place({float(x),heightAt(x,z),float(z)});
         box({0,h*.5f-.02f,0},{1,h+.025f,1},rgb(0x847568),Stone);
         if(h>.3f) box({0,h,0},{1,.09f,1},rgb(0xb69973),Stone);
@@ -55,18 +45,30 @@ void scenery(int x,int z) {
     float y=heightAt(float(x),float(z));
     if(tile.portal) {
         if(depthPass) return;
-        Color edge=rgb(0x58cbb6);
-        place({float(x),y+.058f,float(z)});
-        for(int d:{-1,1}) {
-            if(!inside(x+d,z) || !cell(x+d,z).portal)
-                box({.47f*d,0,0},{.028f,.022f,.97f},edge,Lit);
-            if(!inside(x,z+d) || !cell(x,z+d).portal)
-                box({0,0,.47f*d},{.97f,.022f,.028f},edge,Lit);
-        }
+        Color edge=rgb(0x58dcc6);
         float r=gateRadius[z*scene.width+x];
         if(r==0) return;
+        place({float(x),y+.046f,float(z)});
+        // Split brass rim, inward-pointing runes and orbiting lights at
+        // the MIP group's centre. Trigger sectors remain unchanged.
+        shaft({0,-.054f,0},{0,.011f,0},r*1.07f,r*1.06f,rgb(0x343645),16);
+        for(int j=0;j<12;++j) {
+            float a=j*tau/12;
+            auto point=[&](float t,float radius,float h) -> V {
+                return {sinf(a+t)*radius*r,h,cosf(a+t)*radius*r};
+            };
+            face(point(-.226f,.91f,.026f),point(.226f,.91f,.026f),
+                 point(.226f,1.05f,.026f),point(-.226f,1.05f,.026f),rgb(0xe0a557));
+            face(point(-.097f,.86f,.034f),point(0,.59f,.034f),
+                 point(.097f,.86f,.034f),point(0,.74f,.034f),edge,Lit);
+            if(j%3==0) {
+                V v=point(0,.97f,.028f);
+                shaft(v,{v.x,.23f,v.z},.098f,.021f,edge,5,Lit);
+            }
+        }
+        band(0,0,.032f,.895f*r,edge,.021f);
         for(int i=0;i<3;i++)
-            band(0,0,.085f+i*.06f,r*(1-.16f*i),i==1?rgb(0xf3d699):edge,.032f,4.7f,clockTime*1.2f+i*2.f);
+            band(0,0,.055f+i*.052f,r*(.54f-.105f*i),i==1?rgb(0xf3d699):edge,.037f,4.7f,clockTime*1.2f+i*2.f);
         for(int i=0;i<18;i++) {
             float a=i*2.4f+clockTime*.56f;
             float h=fmodf(clockTime+i*.239f,2.05f);

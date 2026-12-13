@@ -3,6 +3,7 @@
 void clump(V p,float w,float h,float depth,Color c,unsigned seed,bool rock=false) {
     constexpr int n=7;
     V lower[n],upper[n];
+    Finish finish=rock?Rock:c.b<c.g*.8f?Leaves:Plain;
     for(int i=0;i<n;i++) {
         float angle=tau*i/n;
         float variation=rand01(seed+i);
@@ -15,11 +16,27 @@ void clump(V p,float w,float h,float depth,Color c,unsigned seed,bool rock=false
     }
     V tip{p.x+w*.1f,p.y+h*(rock?.71f:.94f),p.z-depth*.13f};
     V bottom{p.x,p.y-h*.84f,p.z};
+    bool fringe=finish==Leaves && !depthPass && distance2(space.at.x,space.at.z)<sq(11);
+    float flutter=.086f*sinf(2.12f*clockTime+rand01(seed)*tau);
     for(int i=0,j=n-1;i<n;j=i++) {
         float light=.88f+.2f*rand01(seed+i);
-        face(lower[j],lower[i],upper[i],upper[j],shade(c,light));
-        face(upper[j],upper[i],tip,tip,shade(c,light*(rock?1.12f:1.27f)));
-        if(!rock) face(lower[i],lower[j],bottom,bottom,shade(c,.64f));
+        face(lower[j],lower[i],upper[i],upper[j],shade(c,light),finish);
+        face(upper[j],upper[i],tip,tip,shade(c,light*(rock?1.12f:1.27f)),finish);
+        if(!rock) face(lower[i],lower[j],bottom,bottom,shade(c,.64f),finish);
+        if(fringe) {
+            // Folded groups of outer leaves break the flat hull silhouette.
+            for(int k=0;k<3;k++) {
+                V root=mix(lower[i],lower[j],(k+.5f)/3);
+                V stem=mix(root,p,.33f);
+                V mid=mix(root,upper[i],.21f);
+                V far=mix(p,root,1.15f+rand01(seed+3*i+k)*.23f);
+                far.y+=h*(flutter-.09f*k);
+                V side=Vector3Scale(Vector3Subtract(lower[i],lower[j]),.22f);
+                V ridge=mix(mid,far,.45f);ridge.y+=.063f*h;
+                face(stem,Vector3Add(mid,side),far,ridge,shade(c,1.12f),Leaves);
+                face(stem,ridge,far,Vector3Subtract(mid,side),shade(c,.79f),Leaves);
+            }
+        }
     }
 }
 void groveTree(unsigned seed,bool autumn,bool near) {
@@ -32,7 +49,10 @@ void groveTree(unsigned seed,bool autumn,bool near) {
         float a=i*2.0944f;
         V tip{.85f*sinf(a),2.07f+.62f*rand01(seed+i),.83f*cosf(a)};
         shaft(mix(joint,fork,.14f*i),tip,.117f,.063f,bark,5,Wood);
-        if(near) shaft({.49f*sinf(a),-.06f,.48f*cosf(a)},mix(base,joint,.45f),.086f,.13f,bark,4,Wood);
+        if(near) {
+            shaft({.56f*sinf(a),-.11f,.51f*cosf(a)},mix(base,joint,.46f),.079f,.135f,bark,5,Wood);
+            if(!depthPass) clump({.31f*sinf(a),.067f,.36f*cosf(a)},.28f,.17f,.24f,rgb(0x658246),seed+i*9);
+        }
         clump(tip,.85f,.69f,.8f,shade(leaf,.76f+i*.09f),seed+34*i);
         if(near) {
             V b{tip.x*1.42f,tip.y+.22f,tip.z*1.42f};

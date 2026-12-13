@@ -5,6 +5,21 @@
 namespace World3D {
 // Smooth the legacy sprite offsets only for presentation. Never predict
 // past the last simulated position or write back to the network actor.
+constexpr float gaitRadiansPerCell=4.15f;
+struct FootStep {
+    float forward,lift;
+};
+// The planted ankle moves backwards at ground speed. During recovery a
+// Hermite curve returns it to the front with the same endpoint velocity.
+inline FootStep footStep(float phase,int side) {
+    constexpr float pi=3.14159265f;
+    float t=phase/pi+(side>0?1.5f:.5f);
+    t-=2.f*std::floor(t*.5f);
+    float length=pi/gaitRadiansPerCell;
+    if(t<1.f) return {length*(.5f-t),0};
+    float u=t-1.f;
+    return {length*(-.5f-u+u*u*(6.f-4.f*u)),.205f*16.f*u*u*(1-u)*(1-u)};
+}
 struct WalkMotion {
     float x=0,z=0,vx=0,vz=0,phase=0,weight=0;
     float startX=0,startZ=0,endX=0,endZ=0;
@@ -46,7 +61,7 @@ struct WalkMotion {
             x+=dx; z+=dz;
         }
         float travel=std::sqrt(dx*dx+dz*dz);
-        phase=std::fmod(phase+travel*4.15f,6.2831853f);
+        phase=std::fmod(phase+travel*gaitRadiansPerCell,6.2831853f);
         const float goal=(std::min)(1.f,travel/(dt*1.35f));
         weight+=(goal-weight)*(1-std::exp(-(goal>weight?26.f:18.f)*dt));
     }

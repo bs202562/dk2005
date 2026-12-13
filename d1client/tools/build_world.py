@@ -1,6 +1,7 @@
 """Blender 5.2 background authoring script. Model units are game sectors.
 Run from the repository root: blender -b --factory-startup -P d1client/tools/build_world.py
 """
+import sys
 import bpy
 from math import sin, cos, pi
 from mathutils import Vector
@@ -55,6 +56,11 @@ def block(x,y,z,w,d,h,col):
     segment((x,y,z-h/2),(x,y,z+h/2),w*.70710678,w*.70710678,col,4,d/w,pi/4)
 
 def export(name):
+    if "--portraits" in sys.argv and name not in {"warden","ranger","nocturne","verdant","rebecca","ghoul"}:
+        points.clear()
+        faces.clear()
+        colors.clear()
+        return
     mesh=bpy.data.meshes.new(name)
     mesh.from_pydata(points,[],faces)
     mesh.update()
@@ -157,4 +163,6 @@ export("belfry")
 
 exec((Path(__file__).with_name("heads.py")).read_text(encoding="utf8"))
 # Keep a grouped authoring file outside client runtime data.
-bpy.ops.wm.save_as_mainfile(filepath=str(root/"build"/"WorldKit.blend"))
+(root/"build").mkdir(exist_ok=True)
+project="Portraits.blend" if "--portraits" in sys.argv else "WorldKit.blend"
+bpy.ops.wm.save_as_mainfile(filepath=str(root/"build"/project))

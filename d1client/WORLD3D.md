@@ -48,7 +48,7 @@
 - `src/ClientLib/Games/WorldView.inl` 从当前地图和实体读取快照。角色、怪物、技能和物品来自联网会话。实际移动、攻击、拾取和任务仍由原逻辑和本机服务端处理。
 - `src/ClientLib/Games/WorldControls.inl` 处理视角和键盘意图。交互时根据对象 ID 重新查找当前实体。
 - `src/ClientPlatform/World3D.cpp` 及同目录的相关文件负责投影、相机、地表、阴影、天气、模型、动作、血条和点选。3D 场景按窗口比例独立渲染，只回读与原界面重合的区域。最终合成时将界面改动的像素覆盖在高分辨率场景上。旧地图绘制和回读仍有开销。
-- `assets/World3D` 保存 15 个 GLB。重建模型会覆盖这里的生成文件。按 [raylib 构建说明](RAYLIB-MIGRATION.md) 编译 Release 客户端，构建完成后模型复制到 `bin/Data/World3D`。
+- `assets/World3D` 保存 18 个 GLB 和 6 张原创 PNG。重建模型会覆盖这里的 GLB，保留 PNG。按 [raylib 构建说明](RAYLIB-MIGRATION.md) 编译 Release 客户端，链接完成后资源目录复制到 `bin/Data/World3D`。只改贴图时，需另行复制更新的文件。
 
 ## 重建与复测
 
@@ -56,6 +56,7 @@
 
 ```powershell
 & 'D:/tools/blender/Blender5.2/blender.exe' -b --factory-startup -t 4 -P d1client/tools/build_world.py
+& 'D:/tools/blender/Blender5.2/blender.exe' -b --factory-startup -t 4 --python-exit-code 1 -P d1client/tools/hero_armor.py
 .\d1client\Build-RaylibClient.ps1 -Premake 'D:/work_new/dk/tmpcvs/premake-beta8/premake5.exe'
 cmake -S d1client/tests/World3D -B d1client/build/world-regression -G 'Visual Studio 17 2022' -A Win32
 cmake --build d1client/build/world-regression --config Release
@@ -66,9 +67,40 @@ Blender 工程保存在 `build/WorldKit.blend`。回归测试使用 Release 库�
 
 ## 以原地图为准的 3D 场景
 
-正式客户端从 MZone 读取原始地砖、阻挡位和传送格，以每个格子的中心为整数坐标。3D 地面使用统一的高度基准。物件来自 MAP 内的绘制记录，使用 ImageObject.spk 的宽高、像素原点、物件组、排序深度及两种斜墙方向。取消了按障碍矩形猜测房屋和随机补树、路灯的逻辑。无静态物件的地图只保留原地面与阻挡边界。
+正式客户端从 MZone 读取原始地砖、阻挡位和传送格，以每个格子的中心为整数坐标。物件来自 MAP 内的绘制记录，使用 ImageObject.spk 的宽高、像素原点、物件组、排序深度及两种斜墙方向。房屋、树木和灯具沿用原坐标。
 
-地面叠图贴在原坐标。树木、石块、井亭、拱廊、灯具、部分家具等使用专用几何体，其余墙段按方向拉伸，普通物件按轮廓生成截面。没有高度和背面信息的部分需要估算。原阴影记录不重复放置，动态环境物件目前使用简化的粒子表现。传送格上方预留 2.65 格高的开口。遮挡镜头时会局部隐藏模型。
+### 地势、材质和贴地
+
+MAP 缺少连续高程。WorldRelief.inl 使用地砖取色、阻挡位和地图编号生成稳定的起伏，相邻方格共享角点。室内保持平整，地基、水面和传送格固定在基准面。沿格边每格高差限制为 0.17。WorldTerrain.inl 沿实际绘制的三角形对角线计算高度，角色、物件、接触阴影和鼠标选点共用地表。高度只影响显示，寻路、地图坐标和服务器判定保持原样。
+
+WorldPigment.inl 结合原地砖与相邻材质权重，绘制泥土、植被、石板和水岸。WorldScatter.inl 在原装饰区域生成花草、碎石和枯枝，并在草地补充小型植被。WorldFilter.inl 在合成二维界面前处理三维画面的锯齿。传送提示按入口绘制符文和微粒。
+
+### 三族角色近景
+
+人类 dawnwatch、吸血鬼 vesper 和魔灵 iris 各有一份 Blender 工程，生成在 `d1client/build`。装备使用六个关节，每个顶点最多受两个关节影响。WorldWardrobe.inl 根据跑动、攻击和施法驱动躯干、披风与翼片。头部造型来自 `tools/heads.py`。只重建六份头部模型时，在上面的 Blender 命令中给 `build_world.py` 追加 `-- --portraits`。重建模型后需重新部署 GLB。
+
+可以从仓库根目录导出三族近景和地形预览。回归程序使用正式渲染器、真实地图和指定姿势，不连接账号。
+
+```powershell
+Push-Location d1client/bin
+try {
+    ../build/world-regression/Release/world-test.exe --art ../build/world-regression/preview
+    if ($LASTEXITCODE) { throw 'World art review failed' }
+} finally { Pop-Location }
+```
+
+### 材质、光照与生物
+
+- `heath.png` 提供草地、泥土、石路和砌块，`canopy.png` 提供树叶、木料、石板和苔石。WorldSurfaces.inl 对相邻材质采样时保留导数，减轻重复纹理和远景接缝。WorldCraft.inl 根据地图静态物件生成接触阴影。
+- `reliquary.png` 包含花窗、木门、旗帜和徽饰。`highlands.png` 用于远山和天际雾色。`glimmer.png` 包含法阵、火焰、冰晶与弧光。WorldRadiance.inl 用深度测试绘制叠加光效。最多选取八个附近的场景灯光和四个附近的技能光源。
+- 日照下，场景复用 1024×1024 的静态阴影图，八格内的角色另绘 512×512 动态阴影图。两者共用投影，地表取遮蔽较强的一层。远处角色保留简化阴影。阴影绘制不推进动作，不改变选中的目标。
+- WorldBestiary.inl 根据原版 Creature.inf 的造型编号绘制骨架、魔鬼、兜帽法师、僵尸、重盔、巨兽和翼魔。多种怪物仍会共用一类造型。WorldCostumes.inl 负责衣褶、骨饰和翼膜。战斗仍使用原生物编号和服务器坐标。
+
+从仓库根目录运行 `.\d1client\tests\World3D\Build-ArtReview.ps1`，会使用已编译的 Release 测试程序生成 `d1client/build/world-regression/painted.html`。页面包含 46 组画面，其中 13 组用于复查实景地形和建筑，9 组用于检查三族角色的遮挡。旧的 `baseline-*.png`、`afterArt-*.png` 和 `current-*-armor.png` 存在时才展示前后对照。角色和技能预览由测试程序设定姿态和事件。
+
+### 地图对照页
+
+地面叠图贴在原坐标。树木、石块、井亭、拱廊、灯具、部分家具等使用专用几何体，其余墙段按方向拉伸，普通物件按轮廓生成截面。没有高度和背面信息的部分需要估算。原阴影记录不重复放置，动态环境物件目前使用简化的粒子表现。传送格上方预留 2.65 格高的开口。建筑和植被始终保持完整，遮挡时只给本地角色被挡住的外轮廓加金色描边。
 
 生成离线对照页时，先完成上面的 Release 编译，再从项目根目录执行以下命令。
 
@@ -119,6 +151,22 @@ try {
 - 用正式客户端分别登录人类、吸血鬼和魔灵。实测 960×540、1280×720、2560×1440 无边框全屏、重启记忆、技能栏点击，以及画面左侧原界面以外的点地移动。
 - 在魔灵石窟用 Shift + W 跑步，按 Esc 停下。魔灵角色的“召唤-精灵”当前不可用，界面已正确提示。此次未成功召唤。修正了技能计时未初始化及跨过有符号计数边界时可能出现的超长倒计时。
 - 回归程序使用六组显示尺寸和缩放组合验证地面反投影与选取，另测宽屏边缘角色。181 张地图通过资源读取和渲染回归。技能效果使用构造事件检查，尚未逐个技能联网施放。
+
+## 分层地表与装备验收
+
+- 181 份地图渲染 2,660 个视点。按最大和最小高程之差大于 0.05 格统计，88 份地图有明显起伏。4,787,046 个格子通过中心高度插值检查，可走格四条边的最大高差为 0.170 格。136,962 个带传送标记的格子均通过四角高度检查，未逐个联网传送。
+- 正式客户端 1280×720 用 WorldLeaf 进入魔灵石窟，检查 W 移动、Q 旋转和截图。其余两族本轮使用渲染回归检查。
+- 固定路线 800×600，预热后采集 210 帧。改动前中位数 3.69 毫秒，95 分位 4.38 毫秒。改动后两轮中位数 4.49 和 4.67 毫秒，95 分位 8.13 和 8.22 毫秒。计时只覆盖三维渲染，未计入联网和完整界面开销。
+
+## 前景遮挡与地图复测
+
+WorldOutline.inl 保存场景深度，并按完全相同的镜头和动作绘制本地角色遮罩。红色通道记录完整角色，绿色通道记录被挡住的部分。WorldFilter.inl 在合成界面之前只沿遮挡部分的外轮廓描边。浅色墙面上有一圈深色衬线。地面阴影、选中圈和法术粒子不参与描边。实际的入口开口和原贴图透明部分保持不变。
+
+WorldCrags.inl 将魔灵石窟的岩壁叠图按原像素位置合并，在阻挡格上生成连续的岩面。陶罐和灌木使用岩面高度，玩家走路、点地和传送仍读取原格子。WorldCitadel.inl 按地面层和实体层区分 LostTower 与 LustTower 的地砖、雕像和墙面。escarpment.png 包含崖壁、苔藓、大理石和镶金浮雕。部分高度、墙体厚度和造型来自推算，尚未逐房间校准。
+
+- `world-occlusion` 分别用三族测试无遮挡、半遮挡和完全遮挡。程序回读角色遮罩和最终画面，检查无遮挡时的误描边、遮挡面积和描边像素，防止把整个轮廓内部填满。可在 `d1client/bin` 运行 `../build/world-regression/Release/world-test.exe --occlusion ../build/world-regression/preview` 保存 9 张测试图。把参数换成 `--districts` 可导出 13 个实景机位。
+- 本轮三项 CTest 全部通过。181 张地图共渲染 2,660 个视点，20,483 种非空地砖读取无缺失。地图回归逐格检查原始阻挡、地砖编号和传送标记。30、60、120 帧率模拟通过，新增脚掌着地阶段位移和抬脚检查。
+- 1280×720 正式客户端使用本机魔灵角色，在魔灵石窟从 (109,28) 走至 (105,32)，再原路返回。确认树冠不消失，角色走到树后出现描边，走出后恢复正常。实体墙和巴托里地牢的遮挡使用正式渲染器离线检查，未逐图联网验证。
 
 ## 尚未覆盖
 

@@ -1,0 +1,102 @@
+﻿param([string]$Directory = "$PSScriptRoot/../../build/world-regression")
+$ErrorActionPreference = 'Stop'
+$dir = (Resolve-Path -LiteralPath $Directory).Path
+$program = Join-Path $dir 'Release/world-test.exe'
+$pass = Join-Path $dir 'painted'
+Push-Location "$PSScriptRoot/../../bin"
+try {
+    foreach ($mode in '--route','--art','--display','--districts','--occlusion') {
+        & $program $mode $pass
+        if ($LASTEXITCODE) { throw "Render failed for $mode" }
+    }
+} finally { Pop-Location }
+
+$groups = [ordered]@{
+    '本轮实景与建筑' = [ordered]@{
+        'cellar'='巴托里地牢 · 前景遮挡'
+        'ridge'='魔灵石窟 · 断崖'
+        'ridge-back'='魔灵石窟 · 回望岩壁'
+        'pass'='魔灵石窟 · 山路'
+        'mouth'='魔灵石窟 · 洞口'
+        'tower'='LostTower 一层 · 回廊'
+        'tower-back'='LostTower 一层 · 反向'
+        'gallery'='LostTower 二层'
+        'regent'='LustTower 一层'
+        'royal'='LustTower 二层'
+        'vault'='魔灵地牢 · 石室'
+        'prison'='艾森地牢 · 石柱'
+        'manor'='林宝城 · 建筑侧面'
+    }
+    '遮挡专项测试 · 同一面测试墙' = [ordered]@{
+        'wall-0-0'='人类 · 无遮挡'
+        'wall-0-1'='人类 · 半遮挡'
+        'wall-0-2'='人类 · 完全遮挡'
+        'wall-1-0'='吸血鬼 · 无遮挡'
+        'wall-1-1'='吸血鬼 · 半遮挡'
+        'wall-1-2'='吸血鬼 · 完全遮挡'
+        'wall-2-0'='魔灵 · 无遮挡'
+        'wall-2-1'='魔灵 · 半遮挡'
+        'wall-2-2'='魔灵 · 完全遮挡'
+    }
+    '地形与建筑' = [ordered]@{
+        'village'='林宝城 · 礼拜堂与传送口'
+        'wood'='魔灵石窟 · 林地'
+        'road'='埃斯洛尼安 · 广场'
+        'town'='埃斯洛尼安 · 街道'
+        'lamps'='林宝城 · 夜灯'
+        'night'='埃斯洛尼安 · 夜景'
+        'slayer-grove'='埃斯洛尼安东南 · 树冠'
+        'slayer-crypt'='巴托里地牢 · 石廊'
+        'ousters-cavern'='魔灵石窟 · 入口'
+    }
+    '角色与生物' = [ordered]@{
+        'slayer-armor'='人类 · 板甲'
+        'vampire-armor'='吸血鬼 · 翼甲'
+        'ousters-armor'='魔灵 · 叶刃甲'
+        'slayer-company'='人类 · 城区遭遇'
+        'vampire-company'='吸血鬼 · 林宝城'
+        'ousters-company'='魔灵 · 石窟'
+        'slayer-undead'='死尸、魔鬼、灵魂转换、僵尸'
+        'slayer-guard'='队长、暗影之翼、食人兽、亡灵巫师'
+        'slayer-fall'='倒地动作'
+    }
+    '技能表现' = [ordered]@{
+        'flame'='火焰'
+        'frost'='冰霜'
+        'blood'='鲜血'
+        'radiance'='圣光'
+        'venom'='毒素'
+        'arc'='近战挥击'
+    }
+}
+$out = foreach ($group in $groups.GetEnumerator()) {
+    "<h2>$($group.Key)</h2>"
+    foreach ($entry in $group.Value.GetEnumerator()) {
+        $id = $entry.Key
+        $image = "painted-$id.png"
+        if (!(Test-Path -LiteralPath (Join-Path $dir $image))) { throw "Missing $image" }
+        $old = if (Test-Path -LiteralPath (Join-Path $dir "baseline-$id.png")) { "baseline-$id.png" } elseif ($id.EndsWith('-armor')) { "current-$id.png" } else { "afterArt-$id.png" }
+        $previous = Test-Path -LiteralPath (Join-Path $dir $old)
+        "<article><h3>$($entry.Value)</h3><div>"
+        if ($previous) { "<a href='$old'><img loading='lazy' alt='$($entry.Value)' src='$old'><b>上一轮</b></a>" }
+        "<a href='$image'><img loading='lazy' alt='$($entry.Value)' src='$image'><b>当前版本</b></a></div></article>"
+    }
+}
+$header = @'
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DarkEden · 场景与角色</title>
+<style>
+*{box-sizing:border-box}body{color:#dfded7;background:#10191b;margin:0 auto;max-width:1720px;padding:3vw;font:16px/1.6 "Microsoft YaHei",sans-serif}
+header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}h1{font-size:clamp(26px,3.6vw,52px);margin:0 auto 0 0;color:#fff8e6}
+h2{border-top:1px solid #334548;margin-top:40px;padding-top:24px;color:#e8c497;font-weight:500}h3{font-size:18px;font-weight:400}p{color:#afc4c4}
+div{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}a{position:relative;color:#92d6c6}div a{flex:1 1 380px;max-width:1280px}
+img{display:block;width:100%;border-radius:6px}b{position:absolute;top:12px;left:12px;background:#0c1219de;padding:4px 10px;color:#f1e9da;font-size:13px;border-radius:4px}
+</style><header><h1>场景与角色</h1>
+'@
+if (Test-Path -LiteralPath (Join-Path $dir 'atlas/index.html')) {
+    $header += '<a href="atlas/index.html">全部地图对照 →</a>'
+}
+$header += '</header><p>场景使用本地地图。遮挡专项在测试场景中单独放置一面墙。相同地点使用对应版本的镜头设置。角色姿态、怪物和技能事件由测试程序设置。点击图片可查看原尺寸。</p>'
+$path = Join-Path $dir 'painted.html'
+[IO.File]::WriteAllText($path,$header+($out -join [Environment]::NewLine)+'</html>',[Text.UTF8Encoding]::new($false))
+Write-Output $path

@@ -21,7 +21,10 @@ constexpr int radius = 29, tileW = 48, tileH = 24, side = 64;
 constexpr float tau = PI*2;
 Scene scene;
 Camera3D camera{};
-RenderTexture2D output{}, sunMap{}, preview{};
+#include "WorldFilter.inl"
+RenderTexture2D output{}, sunMap{}, actorDepth{}, preview{}, rawScene{}, heroMask{};
+Shader silhouetteShader{};
+Shader edgeFilter{};
 DisplayViewport viewport;
 int renderScale=0, hudScale=100, canvasWidth=0, canvasHeight=0;
 std::vector<unsigned short> background;
@@ -30,12 +33,23 @@ U project(V point) {
     U pixel=GetWorldToScreenEx(point,camera,output.texture.width,output.texture.height);
     return {viewport.logicalX(pixel.x),viewport.logicalY(pixel.y)};
 }
-bool depthPass=false;
+bool depthPass=false, actorBatch=false, outlinePass=false;
 Shader lighting{};
-Texture2D materials{}, pavement{};
+Texture2D materials{}, pavement{},heath{},canopy{},reliquary{},glimmer{},highlands{},escarpment{};
+Texture2D paintSheet(const char* name) {
+    const char* path=TextFormat("Data/World3D/%s.png",name);
+    if(!FileExists(path)) path=TextFormat("../assets/World3D/%s.png",name);
+    if(!FileExists(path)) return {};
+    Texture2D t=LoadTexture(path);
+    if(t.id) {
+        GenTextureMipmaps(&t);
+        SetTextureFilter(t,TEXTURE_FILTER_TRILINEAR);
+    }
+    return t;
+}
 bool enabled = true, ready = false;
 float daylight=1, crowdLift=0;
-float yaw = .65f, pitch = .46f, zoom = 7.35f, clockTime, previousTime;
+float yaw = .65f, pitch = .693f, zoom = 7.95f, clockTime, previousTime;
 int ox, oz;
 Id target;
 V player, focus;
@@ -54,8 +68,7 @@ bool visible(float x,float z,float margin) {
 }
 std::vector<unsigned char> boundary;
 std::array<int,side*side> atlas;
-struct Soil { float moss=0,earth=0; };
-std::array<Soil,side*side> soil;
+
 std::unordered_map<unsigned, float> facing;
 struct HitNumber { V at; float start; int change; };
 std::vector<HitNumber> hits;
@@ -79,14 +92,14 @@ Color shade(Color c, float k) {
 V mix(V a,V b,float t) { return Vector3Lerp(a,b,t); }
 bool inside(int x,int z) { return x>=0 && z>=0 && x<scene.width && z<scene.height; }
 const Tile& cell(int x,int z) { return scene.cells[z*scene.width+x]; }
-// MAP has no elevation channel. Preserve a common datum for floor inlays,
-// doors, wall sections, portal triggers, actor feet and mouse picking.
-float heightAt(float,float) { return 0; }
+#include "WorldTerrain.inl"
 
 const char* vs = R"(#version 330
 in vec3 vertexPosition;
 in vec2 vertexTexCoord;
 in vec4 vertexColor;
+in vec3 vertexNormal;
+out vec3 bindPoint;
 uniform mat4 mvp;
 uniform float pass;
 uniform vec2 centre;
@@ -94,6 +107,7 @@ out vec3 pos;
 out vec2 uv;
 out vec4 tint;
 void main() {
+    bindPoint=vertexNormal;
     pos=vertexPosition; uv=vertexTexCoord; tint=vertexColor;
     gl_Position=mvp*vec4(pos,1.);
     if(pass>0.) {
@@ -102,16 +116,27 @@ void main() {
     }
 })";
 const char* fs = R"(#version 330
+in vec3 bindPoint;
 in vec3 pos;
 in vec2 uv;
 in vec4 tint;
 uniform sampler2D texture0;
 uniform sampler2D heights;
+uniform sampler2D silhouettes;
+uniform float movingShade;
 uniform sampler2D portals;
+uniform sampler2D contactMap;
+uniform sampler2D mountain;
+uniform vec4 skyline;
+uniform vec3 skyTint;
+uniform vec2 extent;
 uniform float mapGeometry;
 uniform vec2 centre;
 uniform float pass;
 uniform vec2 lamps[8];
+uniform int sparkCount;
+uniform vec3 sparks[4];
+uniform vec3 colors[4];
 uniform vec3 eye;
 uniform float night;
 uniform vec4 climate;
@@ -126,46 +151,10 @@ float brush(vec2 p) {
     vec4 n=fract(sin(h)*43758.54);
     return mix(mix(n.x,n.y,f.x),mix(n.z,n.w,f.x),f.y);
 }
-vec3 paintedGround(vec2 p,vec3 texel) {
-    // Keep the source material boundaries, reduce high-frequency RGB565 noise.
-    float broad=brush(p*.64), fleck=brush(p*vec2(4.6,7.1)+broad);
-    float light=dot(texel,vec3(.27,.59,.14));
-    float moss=smoothstep(.14,.8,tint.g+(broad-.5)*.57+(fleck-.5)*.13);
-    float earth=smoothstep(.04,.83,tint.b+.14*(broad-.5));
-    float water=smoothstep(.065,.21,min(texel.b,texel.g)-texel.r)*(1.-smoothstep(.47,.72,light));
-    vec3 green=mix(vec3(.125,.315,.185),vec3(.65,.72,.31),broad*.78+fleck*.22);
-    vec3 clay=mix(vec3(.48,.30,.19),vec3(.87,.68,.385),broad*.68+fleck*.32);
-    vec3 grey=mix(vec3(.235,.286,.33),vec3(.63,.595,.49),light);
-    // Staggered stone paving on the exposed roads. Break the courses into
-    // worn patches so soil and grass remain legible along the edges.
-    vec2 grid=p*vec2(1.73,2.62)+vec2(.1*fleck,.085*broad);
-    grid.x+=.5*mod(floor(grid.y),2.);
-    vec2 local=fract(grid);
-    vec2 inset=min(local,1.-local)*vec2(1.,.69);
-    float edge=min(inset.x,inset.y);
-    float worn=brush(floor(grid)*1.39);
-    float mortar=1.-smoothstep(.004,.036,edge);
-    float bevel=smoothstep(.015,.045,edge)*(1.-smoothstep(.043,.089,edge));
-    float pave=(1.-smoothstep(.11,.7,moss))*smoothstep(.24,.64,broad+.16*fleck+.24*worn)*(1.-smoothstep(7.,15.,length(p-eye.xz)));
-    vec3 stone=mix(grey,clay,earth*.79);
-    stone*=1.+pave*(.27*(worn-.5)-.4*mortar+.19*bevel);
-    float indoors=climate.x;
-    stone=mix(stone,vec3(.33,.37,.405)*(.81+.74*light+.16*worn-.23*mortar+.09*bevel),indoors*.83);
-    stone=mix(stone,vec3(.59,.76,.81)*(.6+.64*light+.24*fleck),climate.y*.74);
-    stone=mix(stone,clay,climate.z*.44);
-    green=mix(green,vec3(.16,.56,.33)*(.73+.65*broad),climate.w*.72);
-    vec3 ground=mix(stone,green,moss*(1.-indoors)*(1.-climate.y));
-    if(water>.01) {
-        float rip=brush(p*vec2(1.6,5.3)+vec2(timeOfWave*.37,timeOfWave*.1));
-        vec3 bay=mix(vec3(.045,.32,.48),vec3(.125,.81,.73),broad*.55+rip*.45);
-        bay+=vec3(.44,.56,.54)*smoothstep(.79,.87,rip);
-        ground=mix(ground,bay,water);
-    }
-    ground*=.79+.36*light+.22*(fleck-.5)+.15*(broad-.5);
-    // Restore dark joints, path borders and high contrast painted markings.
-    float detail=abs(light-dot(ground,vec3(.27,.59,.14)));
-    return mix(ground,texel,clamp(.22+light*.58+detail*.19,.22,.92));
-}
+)"
+#include "WorldSurfaces.inl"
+#include "WorldPigment.inl"
+R"(
 void main() {
     // Compute derivatives for the complete fragment quad before alpha cutout.
     vec3 normal=cross(dFdx(pos),dFdy(pos));
@@ -192,15 +181,9 @@ void main() {
     }
     vec3 view=eye-pos;
     float d=length(view);
-    if(mapGeometry>.5 && pos.y>.1) {
-        vec2 line=eye.xz-player.xz;
-        float t=dot(pos.xz-player.xz,line)/max(.01,dot(line,line));
-        if(t>-.035 && t<1.1 && pos.y>.13) {
-            float lateral=length((pos.xz-player.xz)-t*line);
-            if(lateral<.88+1.12*t) discard;
-        }
-    }
-    float key=max(0.,dot(n,normalize(vec3(-.56,.78,.35))));
+    bool terrain=uv.x>1.5 && !source;
+    if(terrain && n.y<0.) n=-n;
+    float key=max(0.,dot(n,normalize(vec3(-.65,.8,.52))));
     float rim=pow(max(0.,1.-abs(dot(n,normalize(view)))),3.);
     vec2 shadowUV=(pos.xz+pos.y*vec2(.74,-.48)-centre)/28.+.5;
     float shade=0.;
@@ -212,6 +195,21 @@ void main() {
         }
         shade*=1.-smoothstep(.39,.49,max(abs(shadowUV.x-.5),abs(shadowUV.y-.5)));
     }
+    // Animated silhouettes share the static projection. Only
+    // ground and scenery receive this layer, so thin cloth cannot self-shadow.
+    if(movingShade>0. && (terrain || source || uv.x< -3.5)) {
+        vec2 a=(pos.xz+pos.y*vec2(.74,-.48)-centre)/28.+.5;
+        float range=max(abs(a.x-.5),abs(a.y-.5));
+        if(range<.43) {
+            float cover=0.;
+            for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) {
+                vec2 depth=texture(silhouettes,a+vec2(i,j)/512.).rg;
+                float y=18.*dot(depth,vec2(1.,1./255.))-2.;
+                cover+=smoothstep(.012,.085,y-pos.y)/9.;
+            }
+            shade=max(shade,cover*movingShade*(1.-smoothstep(.33,.43,range)));
+        }
+    }
     vec3 light=vec3(.55,.61,.72)+vec3(.75,.57,.34)*key*(1.-.81*shade)+.12*n.y;
     light*=mix(vec3(.48,.62,.93),vec3(1.),daylight);
     for(int i=0;i<8;i++) {
@@ -219,8 +217,16 @@ void main() {
         float att=max(0.,1.-dot(delta,delta)*.072);
         light+=vec3(1.38,.78,.28)*att*att*(1.-.74*daylight)*max(.1,1.-.2*abs(pos.y-1.));
     }
-    bool terrain=uv.x>1.5 && !source;
-    vec3 texel=source?art.rgb:texture(texture0,terrain?uv-vec2(2.,0.):uv).rgb;
+    for(int i=0;i<sparkCount;i++) {
+        vec3 delta=pos-sparks[i];
+        float att=max(0.,1.-dot(delta,delta)*.27);
+        light+=colors[i]*(att*att);
+    }
+    vec3 texel=art.rgb;
+    if(!source && uv.x> -1.5) texel=texture(texture0,terrain?uv-vec2(2.,0.):uv).rgb;
+    bool heraldry=uv.x< -10.;
+    bool surface=uv.x< -3.5 && !heraldry;
+    if(surface && painted!=0) texel=finishPaint(-uv.x,n,tint.rgb);
     if(source) {
         // Retain painted motifs in the stonework and signs. Lift dark
         // RGB565 values, tint highlights ochre and recesses blue slate.
@@ -238,15 +244,84 @@ void main() {
             float joint=smoothstep(.43,.5,max(edge.y,edge.x));
             vec3 block=mix(vec3(.265,.29,.345),vec3(.86,.56,.31),.32+brick*.52-.25*climate.x);
             block*=.85+.28*brick-.33*joint;
-            texel=mix(texel,block,tint.r<.8?.79:.37);
+            if(painted!=0) {
+                vec3 rock=panel(heath,vec2(1.),wallUV(pos,n)*vec2(.28,.43));
+                block=rock*mix(vec3(.98,1.,1.04),vec3(.71,.85,1.04),climate.x);
+            }
+            texel=mix(texel,block,tint.r<.8?.86:.48);
         }
         texel*=.96+.08*brush(pos.xz*3.+pos.y);
+        if(!facade && tint.b<.95) {
+            vec2 street=vec2(pos.x+pos.z,pos.x-pos.z)*.707107;
+            vec3 paver=masonry(street*vec2(2.,3.85),vec3(.31,.252,.231),vec3(.698,.587,.448),.92);
+            if(tint.b<.3) paver=masonry(street*vec2(1.,3.85),vec3(.38,.37,.355),vec3(.72,.687,.62),.28);
+            if(painted!=0) paver=tint.b<.3 ?
+                panel(heath,vec2(1.),street*vec2(.35,.56))*.88 :
+                panel(heath,vec2(0.,1.),street*.21)*vec3(1.23,1.13,1.01);
+            texel=mix(paver,texel,.14);
+        }
     }
     if(terrain) texel=paintedGround(pos.xz,texel);
-    vec3 base=texel*(source?vec3(1.):terrain?tint.rrr:tint.rgb);
+    vec3 base=texel*(source || (surface && painted!=0)?vec3(1.):terrain?tint.rrr:tint.rgb);
     vec3 lit=base*light+rim*vec3(.095,.12,.16);
-    if (uv.x < -1.5) lit=tint.rgb;
-    float fog=smoothstep(7.,33.,d);
+    if(terrain) lit=base*light*(1.01-.13*shade)+vec3(.024,.029,.035)*rim;
+    if(uv.x<-.46 && uv.x>-.5) {
+        // A wash below each ridge, small strokes along each local panel,
+        // warm direct light and a cool rim on dark hides and layered cloth.
+        vec2 grain=bindPoint.xy+bindPoint.z*vec2(.67,.51);
+        float ridge=mix(.76,1.08,smoothstep(0.,1.,uv.y));
+        float brushwork=.89+.17*brush(grain*vec2(18.,52.))+.085*brush(grain*92.);
+        float sheen=pow(max(0.,dot(n,normalize(normalize(view)+vec3(-.47,.81,.31)))),12.);
+        lit=tint.rgb*light*(ridge*brushwork+.081)+vec3(.14,.17,.23)*rim+vec3(.15,.12,.075)*sheen;
+        lit*=mix(.72,1.,daylight);
+    }
+    if(uv.x<-.5 && uv.x>-1.) {
+        vec3 pigment=tint.rgb;
+        vec3 halfDir=normalize(normalize(view)+vec3(-.47,.81,.31));
+        float gloss=max(0.,dot(n,halfDir));
+        float edge=pow(clamp(1.-abs(dot(n,normalize(view))),0.,1.),2.);
+        float lightness=max(max(pigment.r,pigment.g),pigment.b);
+        float jewel=step(.77,pigment.g)*step(.84,pigment.b);
+        float gold=smoothstep(.59,.78,pigment.r)*step(.41,pigment.g);
+        float plate=smoothstep(.22,.54,lightness)*(.45+.54*gold);
+        float wear=brush(bindPoint.xy*112.+bindPoint.z*62.);
+        float stroke=brush(bindPoint.xy*vec2(19.,42.)+bindPoint.z*24.);
+        float cavity=.65+.31*uv.y+.129*wear+.17*stroke;
+        vec3 direct=mix(vec3(.63,.7,.91),vec3(1.34,1.14,.91),key);
+        vec3 dyed=pigment*cavity*direct*mix(vec3(.47,.59,.91),vec3(1.),daylight);
+        vec3 spec=mix(vec3(.48,.77,.94),vec3(1.,.78,.34),gold);
+        lit=dyed+spec*(.27*edge+plate*(.46*pow(gloss,9.)+.81*pow(gloss,48.)));
+        lit+=jewel*pigment*(.27+.16*sin(3.*timeOfWave+bindPoint.y*14.));
+        lit*=mix(.88,1.,1.-shade);
+    }
+    if(terrain || (source && !facade)) {
+        float ao=texture(contactMap,(pos.xz+.5)/extent).r;
+        lit*=mix(vec3(.38,.44,.51),vec3(1.),ao*ao);
+    }
+    if (uv.x < -1.5 && !surface) lit=tint.rgb;
+    if(uv.x<-.15 && uv.x>-.45) {
+        // Soft sky fill on portrait meshes preserves eye sockets and skin tones.
+        lit=tint.rgb*mix(vec3(.46,.59,.84),vec3(1.),daylight)*
+            (.82+.33*key+.084*n.y)+vec3(.073,.068,.083)*rim;
+    }
+    if(uv.x< -13. && painted!=0) {
+        vec2 p=uv+vec2(15.,0.);
+        vec3 marble=texture(escarpment,p).rgb;
+        vec3 fill=light+.21;
+        if(p.x>.5) fill+=vec3(.18,.11,.05)+vec3(.12,.39,.61)*smoothstep(.71,.96,marble.b);
+        lit=marble*fill*tint.rgb;
+        if(p.x<.5) lit*=mix(.61,1.,texture(contactMap,(pos.xz+.5)/extent).r);
+    } else if (heraldry && painted!=0) {
+        vec2 cloth=uv+vec2(12.,0.);
+        vec3 art=texture(reliquary,cloth).rgb;
+        vec3 shine=cloth.x<.5 && cloth.y<.5 ? vec3(1.3,1.15,1.) : light+vec3(.21,.18,.15);
+        lit=art*shine*tint.rgb;
+    }
+    if (surface && abs(uv.x+7.)<.1) lit=base*(light*.76+vec3(.18,.25,.22)*daylight);
+    if (mapGeometry>.5 && (facade || surface)) {
+        lit*=mix(vec3(.55,.63,.76),vec3(1.),smoothstep(-.1,.53,pos.y));
+    }
+    float fog=smoothstep(8.,25.,d);
     vec3 mist=mix(vec3(.47,.625,.64),vec3(.95,.75,.52),smoothstep(1.,13.,pos.y));
     vec3 haze=mix(vec3(.102,.16,.29),vec3(.42,.53,.61),daylight);
     mist=mix(vec3(.102,.16,.29),mist,daylight);
@@ -255,11 +330,20 @@ void main() {
     float vignette=smoothstep(9.,24.,d);
     float localLight=1.-smoothstep(0.,3.5,length(player.xz-pos.xz));
     lit+=vec3(.13,.115,.11)*(1.-daylight)*localLight;
-    vec3 scene=mix(lit,mist,fog*.8);
+    vec3 scene=mix(lit,mist,fog*.64);
     scene=mix(scene,vec3(.97,.75,.48),.085*daylight*vignette);
-    scene=mix(scene,haze,smoothstep(19.,27.,d));
+    if(d>16. && skyline.z>0.) {
+        vec2 p=(gl_FragCoord.xy-skyline.xy)/skyline.zw;
+        p.x=1.-abs(mod(p.x,2.)-1.);
+        p.y=1.-p.y;
+        if(p.y<1.) {
+            vec3 mountains=textureLod(mountain,clamp(p,.001,.999),0.).rgb*skyTint;
+            haze=mix(mountains,haze,smoothstep(.915,1.,p.y));
+        }
+    }
+    scene=mix(scene,haze,smoothstep(16.,24.,d));
     float shadow=1.-smoothstep(2.,7.,length(pos.xz-player.xz))*night;
-    color=vec4(scene*shadow,tint.a);
+    color=vec4(scene*shadow,terrain?1.:tint.a);
 })";
 
 // Procedural, seamless masonry, slate, timber and hammered metal swatches.
@@ -283,12 +367,13 @@ Texture2D makeMaterials() {
     SetTextureFilter(tex,TEXTURE_FILTER_TRILINEAR);
     return tex;
 }
-enum Finish { Stone, Slate, Wood, Plain, Lit };
+enum Finish { Stone, Slate, Wood, Plain, Lit, Leaves, Rock };
 struct Space {
     V at{};
-    float c=1,s=0,scale=1;
+    float c=1,s=0,scale=1,tilt=0,rise=1;
     V operator()(V p) const {
-        return {at.x+(p.x*c+p.z*s)*scale,at.y+p.y*scale,at.z+(p.z*c-p.x*s)*scale};
+        float z=p.z*rise+p.y*tilt;
+        return {at.x+(p.x*c+z*s)*scale,at.y+(p.y*rise-p.z*tilt)*scale,at.z+(z*c-p.x*s)*scale};
     }
 } space;
 void place(V at={},float a=0,float scale=1) { space={at,cosf(a),sinf(a),scale}; }
@@ -298,6 +383,20 @@ void vert(V p,U uv,Color color) {
     rlVertex3f(p.x,p.y,p.z);
 }
 void face(V a,V b,V c,V d, Color col,Finish finish=Plain) {
+    if(actorBatch && finish==Plain && !depthPass) {
+        auto put=[&](V p,float v) {
+            rlNormal3f(p.x,p.y,p.z);
+            vert(space(p),{-.48f,v},col);
+        };
+        put(a,0);put(b,0);put(c,1);put(d,1);
+        return;
+    }
+    if(finish==Stone || finish==Slate || finish==Wood || finish==Leaves || finish==Rock) {
+        float code=finish==Leaves?-7.f:finish==Rock?-8.f:-4.f-int(finish);
+        U uv{code,0};
+        vert(space(a),uv,col); vert(space(b),uv,col); vert(space(c),uv,col); vert(space(d),uv,col);
+        return;
+    }
     float u=finish==Lit?-2.f:(finish%2)*.5f+.002f, v=(finish/2)*.5f+.002f;
     vert(space(a),{u,v},col); vert(space(b),{u+.496f,v},col);
     vert(space(c),{u+.496f,v+.496f},col); vert(space(d),{u,v+.496f},col);
@@ -335,26 +434,39 @@ void band(float x,float z,float y,float r,Color c,float width=.04f,float span=ta
         face(point(a,r),point(b,r),point(b,r-width),point(a,r-width),c,Lit);
     }
 }
-void shadow(float x,float z,float w,float d) {
-    if(depthPass) return;
-    const float h=heightAt(x,z);
-    for(int j=1;j<=3;j++) {
-        auto point=[&](float a)->V {
-            float u=x+cosf(a)*w*(.4f+j*.2f),v=z+sinf(a)*d*(.4f+j*.2f);
-            return {u,heightAt(u,v)+.014f+j*.004f,v};
-        };
-        for(int i=0;i<14;i++) {
-            V center{x,h+.014f+j*.004f,z};
-            face(center,point(i*tau/14),point((i+1)*tau/14),center,rgb(0x090b1c,58),Lit);
-        }
+// A single feathered ellipse instead of stacked opaque discs. Its long axis
+// follows the light and each perimeter point samples the actual terrain.
+void shadow(float x,float z,float w,float d,float cast=0) {
+    if(depthPass || outlinePass) return;
+    float strength=cast!=0?.39f*daylight:w<.25f?.44f:.72f;
+    Color core=rgb(0x080f1d,(unsigned char)(strength*255));
+    Color edge=rgb(0x080f1d,0);
+    auto point=[&](float a) {
+        float u=x+cosf(a)*w+sinf(a)*cast,v=z+sinf(a)*d;
+        return V{u,heightAt(u,v)+.041f,v};
+    };
+    V center{x,heightAt(x,z)+.042f,z};
+    for(int i=0;i<14;i++) {
+        vert(center,{-2,0},core);vert(point(i*tau/14),{-2,0},edge);
+        vert(point((i+1)*tau/14),{-2,0},edge);vert(center,{-2,0},core);
     }
 }
-bool obscures(float x,float z,float w,float d);
+enum Ornament { Rose, OakDoor, Pennant, Lion };
+void decorate(V p,Ornament kind,float u,float v,Color light=WHITE) {
+    vert(space(p),{-12.f+(kind%2)*.5f+.009f+.482f*u,(kind/2)*.5f+.009f+.482f*v},light);
+}
+void relief(V a,V b,V c,V d,Ornament kind,Color light=WHITE) {
+    decorate(a,kind,0,0,light);decorate(b,kind,1,0,light);
+    decorate(c,kind,1,1,light);decorate(d,kind,0,1,light);
+}
 #include "WorldGrove.inl"
+#include "WorldWardrobe.inl"
 #include "WorldKit.inl"
 #include "WorldArchitecture.inl"
 #include "WorldLayout.inl"
 #include "WorldAtmosphere.inl"
+#include "WorldBestiary.inl"
+#include "WorldCostumes.inl"
 #include "WorldActors.inl"
 #include "WorldSpells.inl"
 
@@ -368,14 +480,6 @@ void drawGround() {
         std::array<unsigned short,tileW*tileH> pixels{};
         if(!scene.tilePixels || !scene.tilePixels(id,pixels.data()))
             pixels.fill(0x5328);
-        int sr=0,sg=0,sb=0;
-        for(int i=0;i<tileW*tileH;i+=7) {
-            unsigned c=pixels[i];
-            sr+=2*(c>>11); sg+=(c>>5)&63; sb+=2*(c&31);
-        }
-        const float sampleCount=(tileW*tileH+6)/7;
-        soil[index]={unit(((sg-sr)/sampleCount-1.f)*.38f)*unit(((sg-sb)/sampleCount-.75f)*.42f),
-                     unit((sr-sb)/sampleCount*.22f)};
         // Average small patches before upload. One pass per new cell.
         for(int j=0;j<tileH;j+=2) for(int i=0;i<tileW;i+=3) {
             int base=j*tileW+i,red=0,green=0,blue=0;
@@ -403,16 +507,16 @@ void drawGround() {
         constexpr float du=1.f/side,px=.5f/(side*tileW),py=.5f/(side*tileH);
         auto corner=[&](float a,float b,float s,float q){
             int i=int(a+.5f),j=int(b+.5f);
-            float ao=1,grass=0,dirt=0;
+            float ao=1,grass=0,dirt=0,water=0;
             for(int m=i-1;m<=i;m++) for(int n=j-1;n<=j;n++) {
                 if(!inside(m,n)) continue;
                 if(cell(m,n).block&2) ao-=.12f;
-                const auto& material=soil[(n%side)*side+m%side];
-                grass+=material.moss; dirt+=material.earth;
+                const auto& material=samples[n*scene.width+m];
+                grass+=material.grass; dirt+=material.earth; water+=material.water;
             }
             if(voidTile) {vert({a,0,b},{-2.f,0},rgb(0x141c2b));return;}
             vert({a,heightAt(a,b),b},{s,q},{(unsigned char)(255*ao),
-                (unsigned char)(63*grass),(unsigned char)(63*dirt),255});
+                (unsigned char)(63*grass),(unsigned char)(63*dirt),(unsigned char)(63*water)});
         };
         corner(l+1,t,u+du-px,v+py);corner(l,t,u+px,v+py);
         corner(l,t+1,u+px,v+du-py);corner(l+1,t+1,u+du-px,v+du-py);
@@ -420,17 +524,29 @@ void drawGround() {
     rlEnd();
     rlSetTexture(0);
 }
+// Both draws use the same interpolated coordinates, orientation, pose and
+// equipment. The mask pass must not advance the animation or target state.
+void drawLocal(const Actor& a,float turn,float dt) {
+    Actor visual=a;
+    visual.x=player.x; visual.z=player.z;
+    if(visual.pose==Run || visual.pose==Rest) visual.pose=motion.weight>.025f?Run:Rest;
+    figure(visual,turn,dt,true);
+}
 void drawActors(float dt) {
-    scene.markers.clear();
+    actorBatch=true;
+    if(!depthPass) scene.markers.clear();
     bool found=false;
     for(auto& a:scene.actors) {
-        if(distance2(a.x,a.z)>sq(22)) continue;
+        if(distance2(a.x,a.z)>sq(22) || !visible(a.x,a.z,2)) continue;
+        // Limit the second geometry pass in a crowd. Distant actors retain
+        // the inexpensive ground contact shadow.
+        if(depthPass && (a.kind>=Loot || distance2(a.x,a.z)>sq(8))) continue;
         bool prop=a.kind>=Loot;
         V root{a.x,heightAt(a.x,a.z),a.z};
         float goal=(a.direction-2)*PI/4;
         auto it=facing.emplace(a.id,goal).first;
-        float& turn=it->second;
-        turn+=remainderf(goal-turn,tau)*(1-expf(-dt*18));
+        float turn=it->second+remainderf(goal-it->second,tau)*(1-expf(-dt*18));
+        if(!depthPass) it->second=turn;
         if(prop) {
             place(root);
             if(a.kind==Loot) {
@@ -450,10 +566,7 @@ void drawActors(float dt) {
                 }
             }
         } else if(&a==&scene.actors.front()) {
-            Actor visual=a;
-            visual.x=player.x; visual.z=player.z;
-            if(visual.pose==Run || visual.pose==Rest) visual.pose=motion.weight>.025f?Run:Rest;
-            figure(visual,turn,dt,true);
+            drawLocal(a,turn,dt);
         } else figure(a,turn,dt,false);
         if(depthPass || &a==&scene.actors.front()) continue;
         if(a.id==target && !prop && a.pose!=Fall) found=true;
@@ -476,15 +589,29 @@ void drawActors(float dt) {
                                      std::max(7,int((right-left)*.5f)+1),depth});
             continue;
         }
-        root.y+=a.wolf?1.18f:a.bat?1.64f:1.83f+(a.flying?.5f:0);
+        float height=1.83f;
+        if(a.kind==Beast) {
+            Form form=creatureForm(a);
+            float top=form==Form::Veil?2.14f:form==Form::Sentinel?1.99f:form==Form::Shambler?1.61f:
+                      form==Form::Ogre?2.02f:form==Form::Bones?1.72f:1.87f;
+            height=actorScale(a,form)*top;
+        }
+        root.y+=a.wolf?1.18f:a.bat?1.64f:height+(a.flying?.5f:0);
         auto head=project(root);
         int w=std::max(7,int(foot.y-head.y)/4);
-        if(head.x<viewport.logicalX(0)-w || head.x>viewport.logicalX(output.texture.width)+w ||
+        // Perspective pushes the head further out than the feet near the
+        // edge. Keep a partly visible actor selectable over the whole body.
+        if(std::max(head.x,foot.x)<viewport.logicalX(0)-w ||
+           std::min(head.x,foot.x)>viewport.logicalX(output.texture.width)+w ||
            foot.y<viewport.logicalY(0) || head.y>=viewport.logicalY(output.texture.height)) continue;
-        scene.markers.push_back({a.id,a.kind,int(head.x),int(head.y),int(foot.y),w,depth});
+        int center=int((head.x+foot.x)*.5f);
+        scene.markers.push_back({a.id,a.kind,center,int(head.y),int(foot.y),
+            w+int(ceilf(.5f*fabsf(head.x-foot.x))),depth});
     }
+    actorBatch=false;
+    rlNormal3f(0,0,1);
     if(!depthPass && !found) target=0;
-    if(facing.size()>2048) facing.clear();
+    if(!depthPass && facing.size()>2048) facing.clear();
 }
 void drawSolids(float dt) {
     rlSetTexture(materials.id);
@@ -520,8 +647,9 @@ void drawSolids(float dt) {
     }
     rlSetTexture(0);
 }
+#include "WorldOutline.inl"
 void renderLightMap() {
-    // Cache the static world shadow in world space. Actors retain contact shadows.
+    // The cached layer contains only static scenery.
     if(ready && sunMap.id && distance2(sunCenter.x,sunCenter.y)<9.f) return;
     if(!sunMap.id) sunMap=LoadRenderTexture(1024,1024);
     if(!sunMap.id) return;
@@ -541,6 +669,33 @@ void renderLightMap() {
     EndMode3D();
     EndTextureMode();
     depthPass=false;
+}
+float renderSilhouettes(float dt) {
+    if(scene.dark || daylight<.05f || !sunMap.id) return 0;
+    if(!actorDepth.id) {
+        actorDepth=LoadRenderTexture(512,512);
+        if(actorDepth.id) SetTextureFilter(actorDepth.texture,TEXTURE_FILTER_BILINEAR);
+    }
+    if(!actorDepth.id) return 0;
+    depthPass=true;
+    BeginTextureMode(actorDepth);
+    ClearBackground(BLACK);
+    BeginMode3D(camera);
+    BeginShaderMode(lighting);
+    float pass=1;
+    SetShaderValue(lighting,GetShaderLocation(lighting,"pass"),&pass,SHADER_UNIFORM_FLOAT);
+    rlDisableBackfaceCulling();
+    rlSetTexture(materials.id);
+    rlBegin(RL_QUADS);
+    drawActors(dt);
+    rlEnd();
+    rlSetTexture(0);
+    EndShaderMode();
+    rlEnableBackfaceCulling();
+    EndMode3D();
+    EndTextureMode();
+    depthPass=false;
+    return daylight*.91f;
 }
 std::unordered_map<std::string,Texture2D> labels;
 void clearLabels() {
@@ -658,6 +813,21 @@ Frame ConsumeFrame(int width,int height) {
     if(width!=canvasWidth || height!=canvasHeight) return {};
     return {output.texture.id,output.texture.width,output.texture.height,background.data()};
 }
+float GroundHeight(float x,float z) { return heightAt(x,z); }
+unsigned HeroMaskTexture() { return heroMask.texture.id; }
+bool SurfacesLoaded() {
+    // A texture that loaded successfully can still be unused if a sampler
+    // was optimized out of a broken shader. Check both in visual regression.
+    for(auto name:{"escarpment","silhouettes","heath","canopy","reliquary","contactMap","mountain","sparks[0]"})
+        if(GetShaderLocation(lighting,name)<0) return false;
+    return heroMask.id && rawScene.depth.id && silhouetteShader.id!=rlGetShaderIdDefault() &&
+           GetShaderLocation(edgeFilter,"heroMask")>=0 && GetShaderLocation(silhouetteShader,"sceneDepth")>=0 &&
+           escarpment.id && heath.id && canopy.id && reliquary.id && glimmer.id && highlands.id && contact.id && lighting.id!=rlGetShaderIdDefault() &&
+           edgeFilter.id!=rlGetShaderIdDefault();
+}
+bool GarmentLoaded(Kind race) {
+    return race>=Slayer && race<=Ousters && !garments[int(race)].facets.empty();
+}
 Scene& Current() { return scene; }
 void SetTick(unsigned tick,float fraction) {
     tickId=tick;
@@ -672,6 +842,7 @@ void Invalidate() {
     target=0;
     crowdLift=0;
     atlas.fill(-1);
+    elevation.clear();samples.clear();
     releaseLayout();
     boundary.clear();
     facing.clear();
@@ -685,13 +856,30 @@ void Shutdown() {
     if(output.id) UnloadRenderTexture(output);
     if(sunMap.id) UnloadRenderTexture(sunMap);
     sunMap={};
+    if(actorDepth.id) UnloadRenderTexture(actorDepth);
+    actorDepth={};
     if(preview.id) UnloadRenderTexture(preview);
+    if(rawScene.id) UnloadRenderTexture(rawScene);
+    if(heroMask.id) UnloadRenderTexture(heroMask);
+    if(silhouetteShader.id) UnloadShader(silhouetteShader);
+    silhouetteShader={};heroMask={};
+    if(edgeFilter.id) UnloadShader(edgeFilter);
+    rawScene={};edgeFilter={};
     preview={}; background.clear();
     if(pavement.id) UnloadTexture(pavement);
     if(materials.id) UnloadTexture(materials);
+    if(escarpment.id) UnloadTexture(escarpment);
+    escarpment={};
+    if(heath.id) UnloadTexture(heath);
+    if(canopy.id) UnloadTexture(canopy);
+    if(reliquary.id) UnloadTexture(reliquary);
+    if(glimmer.id) UnloadTexture(glimmer);
+    if(highlands.id) UnloadTexture(highlands);
+    heath={};canopy={};reliquary={};glimmer={};highlands={};
     if(lighting.id) UnloadShader(lighting);
     kitLoaded=false;
     for(auto& mesh:kit) mesh.clear();
+    for(auto& armor:garments) armor={};
     output={};pavement={};materials={};lighting={};
 }
 void Orbit(float dx,float dy) {
@@ -770,7 +958,15 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     viewport=DisplayViewport::fit(width,height,uiW,uiH,hudScale);
     if(!materials.id) {
         lighting=LoadShaderFromMemory(vs,fs);
+        edgeFilter=LoadShaderFromMemory(nullptr,edgeShader);
+        silhouetteShader=LoadShaderFromMemory(nullptr,silhouetteSource);
         materials=makeMaterials();
+        escarpment=paintSheet("escarpment");
+        heath=paintSheet("heath");
+        canopy=paintSheet("canopy");
+        reliquary=paintSheet("reliquary");
+        glimmer=paintSheet("glimmer");
+        highlands=paintSheet("highlands");
         Image im{nullptr,side*tileW,side*tileH,1,PIXELFORMAT_UNCOMPRESSED_R5G6B5};
         pavement=LoadTextureFromImage(im);
         SetTextureFilter(pavement,TEXTURE_FILTER_BILINEAR);
@@ -779,6 +975,12 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     if(output.texture.width!=width || output.texture.height!=height) {
         if(output.id) UnloadRenderTexture(output);
         output=LoadRenderTexture(width,height);
+        if(rawScene.id) UnloadRenderTexture(rawScene);
+        if(heroMask.id) UnloadRenderTexture(heroMask);
+        rawScene=depthScene(width,height);
+        heroMask=LoadRenderTexture(width,height);
+        if(heroMask.id) SetTextureFilter(heroMask.texture,TEXTURE_FILTER_BILINEAR);
+        if(rawScene.id) SetTextureFilter(rawScene.texture,TEXTURE_FILTER_BILINEAR);
         if(output.id) SetTextureFilter(output.texture,TEXTURE_FILTER_BILINEAR);
     }
     if(!output.id || !pavement.id || !lighting.id) return false;
@@ -796,7 +998,7 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     ox=int(roundf(player.x));oz=int(roundf(player.z));
     focus=(!ready || Vector3DistanceSqr(focus,player)>4)?player:mix(focus,player,1-expf(-dt*9));
     focus.x=player.x; focus.z=player.z;
-    camera.target={focus.x,focus.y+.53f,focus.z};
+    camera.target={focus.x,focus.y+.68f,focus.z};
     // Raise the view gradually in melee so the avatar stays visible.
     int nearby=0;
     for(const auto& a:scene.actors)
@@ -806,14 +1008,24 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     float angle=pitch+crowdLift*std::max(0.f,.92f-pitch);
     float range=zoom+crowdLift*std::max(0.f,7.5f-zoom);
     camera.position=Vector3Add(camera.target,{range*sinf(yaw)*cosf(angle),range*sinf(angle),range*cosf(yaw)*cosf(angle)});
+    // Raise low orbit angles just enough to clear a convex hillside.
+    for(int step=1;step<=12;step++) {
+        float u=step/12.f;
+        V p=mix(camera.target,camera.position,u);
+        float delta=heightAt(p.x,p.z)+.17f-p.y;
+        if(delta>0) camera.position.y+=delta/u;
+    }
     camera.up={0,1,0};camera.fovy=50;camera.projection=CAMERA_PERSPECTIVE;
     forward={-sinf(yaw),-cosf(yaw)};
     viewSlope=.48f*width/height/std::max(.22f,cosf(angle));
     daylight=unit(.5f+.36f*(6.f-fabsf(scene.hour-12.f)));
     daylight=daylight*daylight*(3-2*daylight);
     renderLightMap();
-    BeginTextureMode(output);
+    float movingShade=renderSilhouettes(dt);
+    const bool filter=edgeFilter.id && rawScene.id;
+    BeginTextureMode(filter?rawScene:output);
     ClearBackground(scene.dark?BLACK:rgb(0x6b879c));
+    skyline={};
     if(!scene.dark) {
         if(climate.x>.5f) ClearBackground(rgb(0x1b2434));
         else sky(width,height);
@@ -829,6 +1041,26 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     rlEnableTexture(sunMap.texture.id);
     rlActiveTextureSlot(0);
     SetShaderValue(lighting,GetShaderLocation(lighting,"heights"),&slot,SHADER_UNIFORM_INT);
+    int painted=heath.id && canopy.id && reliquary.id;
+    SetShaderValue(lighting,GetShaderLocation(lighting,"painted"),&painted,SHADER_UNIFORM_INT);
+    auto bind=[&](int unit,const char* name,Texture2D tex) {
+        rlActiveTextureSlot(unit);
+        rlEnableTexture(tex.id);
+        rlActiveTextureSlot(0);
+        SetShaderValue(lighting,GetShaderLocation(lighting,name),&unit,SHADER_UNIFORM_INT);
+    };
+    bind(13,"escarpment",escarpment.id?escarpment:canopy);
+    bind(7,"heath",heath);
+    bind(8,"canopy",canopy);
+    bind(9,"reliquary",reliquary);
+    bind(10,"contactMap",contact.id?contact:Texture2D{rlGetTextureIdDefault()});
+    bind(11,"mountain",highlands);
+    bind(12,"silhouettes",actorDepth.id?actorDepth.texture:sunMap.texture);
+    SetShaderValue(lighting,GetShaderLocation(lighting,"movingShade"),&movingShade,SHADER_UNIFORM_FLOAT);
+    SetShaderValue(lighting,GetShaderLocation(lighting,"skyline"),&skyline,SHADER_UNIFORM_VEC4);
+    SetShaderValue(lighting,GetShaderLocation(lighting,"skyTint"),&skyTint,SHADER_UNIFORM_VEC3);
+    U extent{float(scene.width),float(scene.height)};
+    SetShaderValue(lighting,GetShaderLocation(lighting,"extent"),&extent,SHADER_UNIFORM_VEC2);
     std::array<U,8> lamps;
     lamps.fill({-999,-999});
     // Choose nearest lights independent of object iteration order.
@@ -844,6 +1076,27 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
         lamps[i]={x,z};distances[i]=d;
     };
     for(const auto& o:mapLights) lightAt(o.x,o.y);
+    // Bound the extra fragment work and prioritize spells near the camera.
+    V sparks[4]{},colors[4]{};
+    float reach[4]={256,256,256,256};
+    for(const auto& e:scene.spells) {
+        float dist=distance2(e.x,e.z);
+        if(dist>=reach[3] || !visible(e.x,e.z,2)) continue;
+        int k=3;
+        while(k && dist<reach[k-1]) {
+            colors[k]=colors[k-1];sparks[k]=sparks[k-1];reach[k]=reach[k-1];--k;
+        }
+        reach[k]=dist;
+        Color c=elementColor(e.element);
+        float f=(e.moving?.64f:1.35f)*(.91f+.09f*sinf(clockTime*7+e.x))/255.f;
+        colors[k]={c.r*f,c.g*f,c.b*f};
+        sparks[k]={e.x,heightAt(e.x,e.z)+std::max(e.lift,.46f),e.z};
+    }
+    int sparkCount=0;
+    while(sparkCount<4 && reach[sparkCount]<256) ++sparkCount;
+    SetShaderValue(lighting,GetShaderLocation(lighting,"sparkCount"),&sparkCount,SHADER_UNIFORM_INT);
+    SetShaderValueV(lighting,GetShaderLocation(lighting,"sparks[0]"),sparks,SHADER_UNIFORM_VEC3,4);
+    SetShaderValueV(lighting,GetShaderLocation(lighting,"colors[0]"),colors,SHADER_UNIFORM_VEC3,4);
     SetShaderValueV(lighting,GetShaderLocation(lighting,"lamps[0]"),lamps.data(),SHADER_UNIFORM_VEC2,8);
     SetShaderValue(lighting,GetShaderLocation(lighting,"timeOfWave"),&clockTime,SHADER_UNIFORM_FLOAT);
     SetShaderValue(lighting,GetShaderLocation(lighting,"climate"),&climate,SHADER_UNIFORM_VEC4);
@@ -856,12 +1109,23 @@ bool Draw(unsigned short* dest,int pitchBytes,int uiW,int uiH) {
     drawGround();
     drawSolids(dt);
     EndShaderMode();
-    rlActiveTextureSlot(slot);
-    rlDisableTexture();
+    for(int u:{slot,7,8,9,10,11,12,13}) {
+        rlActiveTextureSlot(u);
+        rlDisableTexture();
+    }
     rlActiveTextureSlot(0);
     drawSpellFX();
     rlEnableBackfaceCulling();
     EndMode3D();
+    if(filter) {
+        EndTextureMode();
+        renderHeroMask(local,dt);
+        BeginTextureMode(output);
+        BeginShaderMode(edgeFilter);
+        SetShaderValueTexture(edgeFilter,GetShaderLocation(edgeFilter,"heroMask"),heroMask.texture);
+        DrawTextureRec(rawScene.texture,{0,0,float(width),-float(height)},{},WHITE);
+        EndShaderMode();
+    }
     BeginMode2D({{viewport.x,viewport.y},{},0,viewport.scale});
     bars();
     EndMode2D();

@@ -25,7 +25,7 @@ void sigil(Element type,float t,float strength) {
     Color hue=elementColor(type);
     float r=.72f+.055f*sinf(t*3);
     band(0,0,.064f,r+.06f,alpha(hue,.21f*strength),.15f);
-    band(0,0,.069f,r,alpha(hue,.98f*strength),.018f);
+    band(0,0,.069f,r,alpha(hue,.65f*strength),.018f);
     int count=type==Frost?6:5;
     for(int i=0;i<count;++i) {
         float a=i*tau/count+t*.65f;
@@ -45,9 +45,9 @@ void eruption(Element type,float t) {
             for(int j=0;j<4;j++) {
                 V a0=polar(a,.49f,.08f);
                 auto base=[&](int k){return Vector3Add(a0,polar(k*PI/2,.145f,0));};
-                face(base(j),base(j+1),tip,tip,alpha(j==0?WHITE:hue,j==1?.18f:.46f),Lit);
+                face(base(j),base(j+1),tip,tip,alpha(j==0?WHITE:hue,j==1?.11f:.31f),Lit);
             }
-            shaft(polar(a,.52f,.12f),tip,.035f,0,alpha(hue,.48f),4,Lit);
+            shaft(polar(a,.52f,.12f),tip,.035f,0,alpha(hue,.26f),4,Lit);
         }
     } else if(type==Flame || type==Blood) {
         // Flames climb and narrow. Blood coils inward towards the centre.
@@ -60,9 +60,9 @@ void eruption(Element type,float t) {
             };
             for(int j=0;j<16;j++) {
                 float u=j/16.f,v=u+.0625f;
-                face(point(u,-.45f),point(v,-.45f),point(v,.45f),point(u,.45f),alpha(hue,.7f*(1-u)),Lit);
+                face(point(u,-.45f),point(v,-.45f),point(v,.45f),point(u,.45f),alpha(hue,.32f*(1-u)),Lit);
                 face(point(u,-.07f),point(v,-.07f),point(v,.07f),point(u,.07f),
-                     alpha(type==Flame?rgb(0xffdc58):rgb(0xff5770),1-u),Lit);
+                     alpha(type==Flame?rgb(0xffdc58):rgb(0xff5770),.71f*(1-u)),Lit);
             }
         }
     } else if(type==Radiance) {
@@ -85,11 +85,14 @@ void eruption(Element type,float t) {
         }
     }
 }
+#include "WorldRadiance.inl"
 void drawSpellFX() {
     BeginBlendMode(BLEND_ADDITIVE);
     rlDisableDepthMask();
+    illumination();
     rlSetTexture(rlGetTextureIdDefault());
     rlBegin(RL_QUADS);
+    motes();
     for(auto it=missiles.begin();it!=missiles.end();) {
         if(clockTime-it->second.time>.16f) it=missiles.erase(it);
         else ++it;
@@ -126,7 +129,7 @@ void drawSpellFX() {
     for(const Actor& a:scene.actors) {
         if(a.kind>=Loot || distance2(a.x,a.z)>sq(15)) continue;
         float u=unit(a.progress),pulse=sinf(u*PI);
-        V root{a.x,heightAt(a.x,a.z),a.z};
+        V root=&a==&scene.actors.front()?player:V{a.x,heightAt(a.x,a.z),a.z};
         float angle=facing.count(a.id)?facing.at(a.id):(a.direction-2)*PI/4;
         place(root,angle);
         if(a.pose==Slash && pulse>.07f) {

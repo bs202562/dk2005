@@ -6,6 +6,7 @@ bool kitLoaded=false;
 void loadKit() {
     if(kitLoaded) return;
     kitLoaded=true;
+    loadGarments();
     const char* names[]={"avenue_lamp","hydrant","pine","ember","ash","barricade","belfry","cloister",
         "warden","ranger","nocturne","verdant","ghoul","mantle","rebecca"};
     static_assert(sizeof(names)/sizeof(names[0])==KitCount,"Missing Blender model");
@@ -32,6 +33,13 @@ void loadKit() {
     }
 }
 bool model(Kit type) {
-    for(const auto& f:kit[type]) face(f.a,f.b,f.c,f.c,f.tint,f.finish);
+    bool portrait=(type>=Warden && type<=Ghoul) || type==Rebecca;
+    for(const auto& f:kit[type]) {
+        if(portrait && f.finish!=Lit) {
+            U uv={-.3f,0};
+            vert(space(f.a),uv,f.tint);vert(space(f.b),uv,f.tint);
+            vert(space(f.c),uv,f.tint);vert(space(f.c),uv,f.tint);
+        } else face(f.a,f.b,f.c,f.c,f.tint,f.finish);
+    }
     return !kit[type].empty();
 }

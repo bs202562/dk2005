@@ -53,11 +53,38 @@ void abbey(V root,float halfWidth,float height) {
                 box({cx,.23f,z},{.32f,.46f,.46f},ochre,Stone);
                 box({cx,base,z},{.31f,.18f,.38f},ochre);
             }
-            box({x,(base+bottom+r)*.5f,z+i*.109f},{.085f,base-bottom+r,.065f},trim);
-            for(float y:{base*.62f,base}) box({x,y,z+i*.117f},{r*2,.08f,.066f},trim);
+            // Continuous UVs on the rectangular panel and its arched head.
+            const float front=z+i*.103f;
+            auto pane=[&](float dx,float y) {
+                decorate({x+dx,y,front},j?Rose:OakDoor,.5f+.5f*dx/r,(base+r-y)/(base+r-bottom));
+            };
+            pane(-r,base);pane(r,base);pane(r,bottom);pane(-r,bottom);
+            for(int k=0;k<8;k++) {
+                float t=PI*k/8,u=PI*(k+1)/8;
+                pane(0,base);pane(cosf(t)*r,base+sinf(t)*r);
+                pane(cosf(u)*r,base+sinf(u)*r);pane(0,base);
+            }
             if(!j) {
-                box({x,.08f,z},{2*r,.17f,.55f},rgb(0xad9381),Stone);
-                box({x+.19f,.84f,z+i*.137f},{.09f,.12f,.08f},gold,Lit);
+                for(int k=0;k<3;k++)
+                    box({x,.035f+k*.06f,z+i*(.36f-.145f*k)},{2*r+.47f-.14f*k,.08f,.39f},rgb(0xad9381),Rock);
+                for(int sign:{-1,1}) {
+                    float u=x+sign*r*1.39f;
+                    box({u,base+.25f,z},{.075f,.076f,.95f},trim);
+                    shaft({u,base+.25f,z+i*.42f},{u,base+.37f,z+i*.42f},.058f,.015f,gold,5);
+                    // Pleats are evaluated along the leading edge of each strip.
+                    auto banner=[&](float s,float v) {
+                        float ripple=sinf(s*10.5f+v*1.9f+clockTime*1.7f)*v;
+                        decorate({u+sign*(s-.5f)*.47f,base+.21f-v*(1.18f+.29f*(1-fabsf(2*s-1))),
+                            z+i*(.211f+.08f*ripple+.064f*v)},Pennant,s,v,shade(WHITE,.84f+.135f*ripple));
+                    };
+                    for(int m=0;m<8;m++) {
+                        float b=m/8.f,e=b+.125f;
+                        banner(b,0);banner(e,0);banner(e,1);banner(b,1);
+                    }
+                }
+            } else {
+                box({x,bottom,z},{2*r+.33f,.12f,.54f},rgb(0x614034),Wood);
+                box({x,bottom+.068f,z},{2*r+.38f,.065f,.58f},ochre);
             }
         }
     }
@@ -77,6 +104,12 @@ void wallTrim(const Placement& p,bool railing) {
     }
     box({0,.18f,0},{length+.045f,.36f,thick+.115f},rgb(0x65594e),Stone);
     box({0,.4f,0},{length+.05f,.092f,thick+.15f},edge);
+    if(h>3 && length>.85f && length<2 && (swatches[p.swatch].id==773 || swatches[p.swatch].id==778)) {
+        for(int side:{-1,1}) {
+            float z=(thick*.5f+.068f)*side;
+            relief({-.32f,2.4f,z},{.32f,2.4f,z},{.32f,1.61f,z},{-.32f,1.61f,z},Lion);
+        }
+    }
     box({0,h-.14f,0},{length+.05f,.22f,thick+.08f},rgb(0x775243),Stone);
     box({0,h,0},{length+.07f,.127f,thick+.18f},edge);
     if(h>2.1f) {
@@ -94,23 +127,81 @@ void sandbags(const Placement& p) {
         for(int i=0;i<2;i++) {
             float x=length*(i-.5f)*.5f;
             Color hemp=rgb((j+i)%2?0xb09064:0xbca372);
-            box({x,y,0},{length*.49f,h*.94f,.51f},hemp,Plain);
-            box({x,y,0},{length*.42f,h,.56f},hemp,Plain);
-            box({x,y,0},{length*.48f,.025f,.57f},shade(hemp,.79f));
+            float dx=length*.244f;
+            auto point=[&](int k,float vertical,float radius) {
+                float a=tau*k/8+PI/8;
+                float u=cosf(a),v=sinf(a);
+                return V{x+dx*(1.38f*u-.4f*u*u*u)*radius,y+h*(vertical+.047f*sinf(k*3.f+j)),
+                    .289f*(1.38f*v-.4f*v*v*v)*radius};
+            };
+            for(int k=0;k<8;++k) {
+                int e=(k+1)%8;
+                Color hem=shade(hemp,.86f+rand01(k+p.key)*.09f);
+                face(point(k,-.49f,.85f),point(e,-.49f,.85f),point(e,0,1),point(k,0,1),shade(hem,.77f));
+                face(point(k,0,1),point(e,0,1),point(e,.45f,.85f),point(k,.45f,.85f),hem);
+                V peak{x,y+.54f*h,0};
+                face(point(k,.45f,.85f),point(e,.45f,.85f),peak,peak,hemp);
+            }
         }
     }
 }
+// Hammered brass guardian on a stepped porphyry pedestal. The silhouette
+// (crested sallet, fluted spaulders, shield and mantle) reads from the back.
 void sentinel(float h,float w,bool reverse) {
-    Color brass=rgb(0xd09a44),bronze=rgb(0x765237);
-    box({0,.1f,0},{w*.74f,.2f,w*.74f},rgb(0x575361),Stone);
-    box({0,.23f,0},{w*.61f,.07f,w*.61f},brass);
-    for(float i:{-1.f,1.f}) {
-        shaft({i*w*.112f,.26f,0},{i*w*.093f,h*.51f,0},w*.086f,w*.11f,bronze,6);
-        shaft({i*w*.16f,h*.74f,0},{i*w*.216f,h*.5f,reverse?-.08f:.08f},w*.112f,w*.07f,brass,6);
+    Color gold=rgb(0xcd9142),bright=rgb(0xf8ca70),shadow=rgb(0x754327);
+    Color stone=rgb(0x32415b),cloth=rgb(0x2f455b),deep=rgb(0x2e2325);
+    float r=std::min(.53f,w*.33f);
+    float scale=std::min(1.31f,std::max(.83f,h*.525f));
+    box({0,.092f,0},{r*2.13f,.21f,r*2.13f},stone,Stone);
+    box({0,.215f,0},{r*1.986f,.053f,r*1.986f},gold);
+    box({0,.29f,0},{r*1.84f,.148f,r*1.84f},stone,Slate);
+    bool fine=!depthPass && distance2(space.at.x,space.at.z)<sq(12);
+    space.at.y+=.353f;space.scale=scale;
+    shaft({0,.64f,0},{0,1.16f,0},.176f,.282f,gold,9,Plain,.71f);
+    shaft({0,.53f,0},{0,.752f,0},.274f,.172f,shadow,9,Plain,.78f);
+    shaft({0,.734f,0},{0,.791f,0},.206f,.211f,bright,9,Plain,.81f);
+    shaft({0,1.13f,0},{0,1.227f,0},.272f,.119f,shadow,8);
+    for(int i:{-1,1}) {
+        float x=.127f*i;
+        shaft({x,.474f,0},{x*.78f,.671f,0},.101f,.124f,shadow,6);
+        shaft({x,.059f,.013f},{x,.423f,.029f},.063f,.104f,gold,7);
+        shaft({x,.386f,.016f},{x,.481f,.063f},.117f,.097f,bright,6);
+        shaft({x,.106f,0},{x,.041f,.126f},.092f,.116f,shadow,7,Plain,.59f);
+        shaft({i*.28f,1.081f,0},{i*.32f,.79f,.043f},.116f,.081f,shadow,6);
+        shaft({i*.32f,.8f,.048f},{i*.248f,.656f,.224f},.101f,.064f,gold,7);
+        shaft({i*.31f,1.001f,0},{i*.274f,1.161f,0},.168f,.117f,gold,8);
+        shaft({i*.31f,.99f,0},{i*.31f,1.029f,0},.178f,.164f,bright,8);
+        V top{.215f*i,1.148f,-.117f},hem{.314f*i,.174f,-.243f};
+        face(top,hem,{0,.086f,-.336f},{0,1.186f,-.212f},cloth);
+        shaft(top,hem,.018f,.013f,gold,4);
+        shaft(hem,{0,.086f,-.336f},.014f,.012f,bright,4);
+        if(fine) {
+            V centre{0,.73f,-.289f};
+            shaft({i*.167f,.99f,-.21f},centre,.026f,.013f,bright,4);
+            shaft(centre,{i*.121f,.51f,-.304f},.016f,.004f,gold,4);
+            for(int j=0;j<3;j++) {
+                float y=1.075f-.084f*j;
+                shaft({i*(.215f-.019f*j),y,.101f},{0,y-.097f,.187f},.019f,.021f,bright,4);
+            }
+        }
     }
-    shaft({0,h*.4f,0},{0,h*.75f,0},w*.18f,w*.224f,brass,7,Plain,.67f);
-    shaft({0,h*.44f,0},{0,h*.52f,0},w*.23f,w*.17f,bronze,6);
-    clump({0,h*.86f,0},w*.128f,h*.135f,w*.126f,rgb(0xe6b961),31);
+    shaft({0,1.18f,.017f},{0,1.428f,0},.124f,.166f,gold,9);
+    shaft({0,1.42f,0},{0,1.53f,-.021f},.164f,.054f,bright,9);
+    shaft({0,1.32f,0},{0,1.369f,0},.163f,.169f,deep,9);
+    shaft({0,1.365f,0},{0,1.393f,0},.176f,.171f,bright,9);
+    shaft({0,1.502f,.019f},{0,1.637f,-.107f},.054f,.109f,shadow,6,Plain,.52f);
+    shaft({0,1.622f,-.105f},{0,1.463f,-.29f},.103f,.018f,gold,6,Plain,.56f);
+    if(fine) {
+        shaft({0,1.45f,.116f},{0,1.243f,.16f},.029f,.012f,bright,5);
+        for(int i:{-1,1}) {
+            shaft({.03f*i,1.348f,.164f},{.112f*i,1.349f,.127f},.013f,.008f,rgb(0x7febe6),5,Lit);
+            shaft({i*.12f,1.35f,.097f},{i*.102f,1.189f,.115f},.045f,.021f,shadow,5);
+        }
+        float x=reverse?-.198f:.198f;
+        inlaidPanel({x-.224f,.931f,.269f},{x+.224f,.931f,.269f},
+                    {x+.214f,.457f,.296f},{x-.214f,.457f,.296f},true,WHITE);
+        shaft({x,.462f,.28f},{x,.29f,.285f},.211f,.018f,gold,4,Plain,.21f);
+    }
 }
 
 void well(float w,float h,bool domed) {

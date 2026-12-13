@@ -79,6 +79,13 @@ struct Frame {
 };
 void ConfigureDisplay(int resolutionPercent, int hudPercent);
 Frame ConsumeFrame(int canvasWidth,int canvasHeight);
+// Sample the rendered surface without changing the sector or its collision.
+float GroundHeight(float x,float z);
+bool SurfacesLoaded();
+// Borrowed, current frame only. R is the avatar footprint, G the hidden
+// part, for verifying the composited outline without relying on art colors.
+unsigned HeroMaskTexture();
+bool GarmentLoaded(Kind race);
 Scene& Current();
 void SetTick(unsigned tick, float fraction);
 bool Enabled();
