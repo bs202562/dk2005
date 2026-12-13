@@ -339,6 +339,7 @@ private:
 	C_VS_UI_OUSTERS_SKILL_INFO *	m_pC_ousters_skill_info;
 	C_VS_UI_FINDING_MINE *			m_pC_finding_mine;
 	C_VS_UI_ARROW_TILE*				m_pC_arrow_tile;
+    bool restoreQuestTracker=false;
 	C_VS_UI_CRAZY_MINE*				m_pC_crazy_mine;
 	C_VS_UI_QUEST_INVENTORY*		m_pC_quest_inventory;
 	C_VS_UI_STATUS_CTF*				m_pC_status_ctf;

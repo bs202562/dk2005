@@ -249,18 +249,16 @@ void SweeperBonusManager::makeSweeperBonusInfo( GCSweeperBonusInfo& gcSweeperBon
 {
 	__BEGIN_TRY
 
-	SweeperBonusHashMapConstItor itr = m_SweeperBonuses.begin();
-	for ( ; itr != m_SweeperBonuses.end(); itr++ )
+	// This protocol sends just one race byte per slot. The index is the
+	// bonus type, so do not let hash-table order or a missing row shift it.
+	for (uint type = 0; type < m_Count; ++type)
 	{
-		SweeperBonusInfo* pInfo = new SweeperBonusInfo();
-		SweeperBonus* pBonus = itr->second;
-
-		pInfo->setType( pBonus->getType() );
-		pInfo->setRace( pBonus->getRace() );
-		pInfo->setOptionType( pBonus->getOptionTypeList() );
-
-		gcSweeperBonusInfo.addSweeperBonusInfo( pInfo );
-	} 
+		const auto it = m_SweeperBonuses.find(type);
+		SweeperBonusInfo* info = new SweeperBonusInfo();
+		info->setType(type);
+		info->setRace(it == m_SweeperBonuses.end() ? 3 : it->second->getRace());
+		gcSweeperBonusInfo.addSweeperBonusInfo(info);
+	}
 
 	__END_CATCH
 }
@@ -270,17 +268,12 @@ void SweeperBonusManager::makeVoidSweeperBonusInfo( GCSweeperBonusInfo& gcSweepe
 {
 	__BEGIN_TRY
 
-	SweeperBonusHashMapConstItor itr = m_SweeperBonuses.begin();
-	for ( ; itr != m_SweeperBonuses.end(); itr++ )
+	for (uint type = 0; type < m_Count; ++type)
 	{
-		SweeperBonusInfo* pInfo = new SweeperBonusInfo();
-		SweeperBonus* pBonus = itr->second;
-
-		pInfo->setType( pBonus->getType() );
-		pInfo->setRace( 3 );
-		pInfo->setOptionType( pBonus->getOptionTypeList() );
-
-		gcSweeperBonusInfo.addSweeperBonusInfo( pInfo );
+		SweeperBonusInfo* info = new SweeperBonusInfo();
+		info->setType(type);
+		info->setRace(3);
+		gcSweeperBonusInfo.addSweeperBonusInfo(info);
 	}
 
 	__END_CATCH

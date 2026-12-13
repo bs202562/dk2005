@@ -5826,12 +5826,17 @@ DWORD	C_VS_UI_GAME::GetQuestStatusID()
 
 void	C_VS_UI_GAME::RunQuestStatusWindow()
 {
+    if (m_pC_arrow_tile || m_pC_crazy_mine) {
+        restoreQuestTracker=true;
+        return;
+    }
 	if(m_pC_tribe_interface)
 		m_pC_tribe_interface->OpenQuestStatusWindow();
 }
 
 void	C_VS_UI_GAME::CloseQuestStatusWindow()
 {
+    restoreQuestTracker=false;
 	if(m_pC_tribe_interface)
 		m_pC_tribe_interface->CloseQuestStatusWindow();
 }
@@ -6254,7 +6259,11 @@ void	C_VS_UI_GAME::RunArrowTile()
 	Assert(m_pC_arrow_tile);
 
 	m_pC_tribe_interface->DoCommonActionBeforeEventOccured();
-	m_pC_arrow_tile->Start();
+	if (IsRunningQuestStatusWindow()) {
+        CloseQuestStatusWindow();
+        restoreQuestTracker=true;
+    }
+    m_pC_arrow_tile->Start();
 }
 
 void	C_VS_UI_GAME::CloseArrowTile()
@@ -6265,6 +6274,10 @@ void	C_VS_UI_GAME::CloseArrowTile()
 	m_pC_tribe_interface->DoCommonActionAfterEventOccured();
 	m_pC_arrow_tile->Finish();
 	DeleteNew(m_pC_arrow_tile);
+    if (restoreQuestTracker) {
+        restoreQuestTracker=false;
+        RunQuestStatusWindow();
+    }
 }
 
 bool	C_VS_UI_GAME::IsRunningArrowTile()	const
@@ -6286,7 +6299,11 @@ void	C_VS_UI_GAME::RunCrazyMine()
 	Assert(m_pC_crazy_mine);
 
 	m_pC_tribe_interface->DoCommonActionBeforeEventOccured();
-	m_pC_crazy_mine->Start();
+	if (IsRunningQuestStatusWindow()) {
+        CloseQuestStatusWindow();
+        restoreQuestTracker=true;
+    }
+    m_pC_crazy_mine->Start();
 }
 
 void	C_VS_UI_GAME::CloseCrazyMine()
@@ -6297,6 +6314,10 @@ void	C_VS_UI_GAME::CloseCrazyMine()
 	m_pC_tribe_interface->DoCommonActionAfterEventOccured();
 	m_pC_crazy_mine->Finish();
 	DeleteNew(m_pC_crazy_mine);
+    if (restoreQuestTracker) {
+        restoreQuestTracker=false;
+        RunQuestStatusWindow();
+    }
 }
 
 bool	C_VS_UI_GAME::IsRunningCrazyMine()	const

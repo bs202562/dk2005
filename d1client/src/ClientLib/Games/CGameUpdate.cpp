@@ -4,6 +4,7 @@
 // 실제 게임을 진행하는 부분
 //-----------------------------------------------------------------------------
 #include "Client_PCH.h"
+#include "World3D.h"
 #pragma warning(disable:4786)
 
 //-----------------------------------------------------------------------------
@@ -173,9 +174,25 @@ CGameUpdate::CGameUpdate()
 //-----------------------------------------------------------------------------
 // Init
 //-----------------------------------------------------------------------------
-void
-CGameUpdate::Init() 
+#include "WorldControls.inl"
+
+// Keep IME composition in chat and editable dialogs. Movement keys should
+// never open a composition panel over the world.
+void SetWorldKeyboardMode(bool playing)
 {
+    static HIMC saved=nullptr;
+    if (playing && !saved) saved=ImmAssociateContext(g_hWnd,nullptr);
+    else if (!playing && saved) {
+        ImmAssociateContext(g_hWnd,saved);
+        saved=nullptr;
+    }
+}
+
+void
+CGameUpdate::Init()
+{
+    worldControls=WorldControls{};
+    World3D::Invalidate();
 	g_bPreviousMove = false;
 
 	// mouse event 처리
@@ -197,6 +214,7 @@ CGameUpdate::DXMouseEvent(CWindowInput::E_MOUSE_EVENT event, int x, int y, int z
 		return;
 	}
 
+    if (worldControls.mouse(event,x,y)) return;
 	static DWORD	last_click_time;
 	static int		double_click_x, double_click_y;
 	
@@ -323,6 +341,7 @@ CGameUpdate::DXKeyboardEvent(CWindowInput::E_KEYBOARD_EVENT event, DWORD key)
 		return;
 	}
 	
+    if (worldControls.key(event,key)) return;
 	if (event==CWindowInput::KEYDOWN)
 	{
 		if(key == 0xcc) return;		// 이건 머지-_-?;;
@@ -2975,6 +2994,8 @@ CGameUpdate::Update(void)
 		bGameLoopStop = true;
 	}
 
+    SetWorldKeyboardMode(g_bActiveGame && World3D::Enabled() && !gC_vs_ui.IsInputMode() &&
+        !g_pUIDialog->IsLockInput() && !g_pUIDialog->IsRunningPCTalkDlg() && !gC_vs_ui.IsRunningInputNameWindow());
 	UpdateMouse();
 
 	//------------------------------------------
@@ -3393,7 +3414,7 @@ CGameUpdate::Update(void)
 		// Update됐으면.. 
 		// 새로운 게임 화면을 그려준다.
 		//------------------------------------------------------
-		if (g_bFrameChanged || !(*g_pUserOption).UseSmoothCursor)
+		if (World3D::Enabled() || g_bFrameChanged || !(*g_pUserOption).UseSmoothCursor)
 		{
 			g_bNewDraw = true;		
 			
@@ -3450,6 +3471,8 @@ CGameUpdate::Update(void)
 			{
 				__BEGIN_PROFILE("GameUpdateDraw")
 
+                if (World3D::Enabled() && g_UpdateDelay)
+                    World3D::SetTick(g_CurrentFrame, float(g_CurrentTime-lastTime)/g_UpdateDelay);
 				UpdateDraw();
 
 				__END_PROFILE("GameUpdateDraw")
@@ -3684,7 +3707,7 @@ ProcessInputRButtonDown(MObject* pObject, bool bForceAttack = false)
 //	UI_RunRaceWarNotice(0xFFFFFFFF);
 	
 	//bool bFreePKZone = g_pZoneTable->Get( g_pZone->GetID() )->FreePK;
-	if(NULL != pObject)
+	if(NULL != pObject && pObject->GetObjectType()==MObject::TYPE_CREATURE)
 		bForceAttack |= (g_pObjectSelector->IsWarEnemy( (MCreature*) pObject ) == TRUE);
 	//bForceAttack |= ((g_pZone->GetID() == 1303)||(g_pZone->GetID() == 1020));
 //	bForceAttack |= g_pZone->IsFreePKZone();
@@ -3839,7 +3862,8 @@ ProcessInputRButtonDown(MObject* pObject, bool bForceAttack = false)
 				//--------------------------------------------------				
 				// Zone에 특수 기술을 사용한다.
 				//--------------------------------------------------				
-				if (g_pPlayer->TraceSectorToSpecialAction( g_SelectSector.x, g_SelectSector.y ))
+				if (g_SelectSector.x!=SECTORPOSITION_NULL && g_SelectSector.y!=SECTORPOSITION_NULL &&
+                    g_pPlayer->TraceSectorToSpecialAction( g_SelectSector.x, g_SelectSector.y ))
 				{
 					// 선택된 Sector로 표시한다.
 					g_pTopView->SetSelectedSector( g_SelectSector );
@@ -3977,6 +4001,11 @@ ProcessInputRButtonDown(MObject* pObject, bool bForceAttack = false)
 void
 CGameUpdate::ProcessInput()
 {
+    if (g_CurrentTime-worldControls.castTime>175) worldControls.cast=worldControls.basic=worldControls.interact=false;
+    if (worldControls.release && !g_pInput->m_rb_down) {
+        g_pInput->m_rb_up=TRUE;
+        worldControls.release=false;
+    }
 	if(g_pEventManager->GetEventByFlag(EVENTFLAG_DENY_INPUT))
 		return;
 
@@ -4527,7 +4556,13 @@ CGameUpdate::ProcessInput()
 	// UI에서 mouse커서 입력을 잡고 있는 경우
 	// elevator 작동중..
 	//---------------------------------------------------	
-	if ((g_pUIDialog->IsLockInput() || g_bUIInput)
+	worldControls.walk();
+    // Hovering the HUD must not consume a targeted keyboard command.
+    // Never redirect a real click or an untargeted ground spell through UI.
+    const bool keyboardOrder=worldControls.available() &&
+        (worldControls.basic || worldControls.interact || (worldControls.cast && World3D::LockedTarget())) &&
+        !g_pInput->m_lb_down && !g_pInput->m_rb_down;
+    if ((g_pUIDialog->IsLockInput() || (g_bUIInput && !keyboardOrder))
 		
 		// 파티 떠있을때는 파티창의 캐릭을 선택할 수도 있다.
 		&& !bRunningParty
@@ -4717,7 +4752,7 @@ CGameUpdate::ProcessInput()
 		// inventory에서 아이템 사용했는데 기술 나갈 수가 있어서.
 		//---------------------------------------------------
 		if (partyMember==-2		// party창에 focus 된게 아니고
-			&& g_bUIInput)		// UI에 입력이 있다면..
+			&& g_bUIInput && !keyboardOrder)		// UI에 입력이 있다면..
 		{
 			#ifdef OUTPUT_DEBUG_PROCESS_INPUT
 				DEBUG_ADD("selZk1");
@@ -4729,7 +4764,7 @@ CGameUpdate::ProcessInput()
 		//---------------------------------------------------	
 		// ItemName을 선택하는 경우면..
 		//---------------------------------------------------	
-		if (g_pTopView->IsDrawItemNameList())
+		if (!World3D::Enabled() && g_pTopView->IsDrawItemNameList())
 		{
 			#ifdef OUTPUT_DEBUG_PROCESS_INPUT
 				DEBUG_ADD("drawItemNL");
@@ -4801,6 +4836,54 @@ CGameUpdate::ProcessInput()
 	//---------------------------------------------------		
 	// Watch mode
 	//---------------------------------------------------		
+    if (World3D::Enabled()) {
+        if (g_pInput->m_lb_down)
+            World3D::SetTarget(pObject && pObject->GetObjectType()==MObject::TYPE_CREATURE &&
+                !static_cast<MCreature*>(pObject)->IsNPC()?pObject->GetID():0);
+        if (worldControls.interact && keyboardOrder) {
+            worldControls.interact=false;
+            if (!g_pPlayer->IsNotDelay() || g_pPlayer->IsInCasket() || g_pPlayer->IsUndergroundCreature() ||
+                g_pPlayer->CurPernalShop() || gC_vs_ui.IsRunningPersnalShop() ||
+                g_pPlayer->HasEffectStatus(EFFECTSTATUS_INSTALL_TURRET)) return;
+            const auto* nearest=World3D::NearestInteraction();
+            if (!nearest) return;
+            g_pPlayer->UnSetRequestMode();
+            g_bPreviousMove=false;
+            if (nearest->kind==World3D::Citizen) {
+                auto* c=g_pZone->GetCreature(nearest->id);
+                if (c && c->IsNPC() && !c->IsDead() && g_pObjectSelector->CanSelect(c))
+                    g_pPlayer->TraceCreatureToBasicAction(nearest->id,false,true);
+            } else if (!g_pPlayer->HasEffectStatus(EFFECTSTATUS_GHOST) && g_pZone->GetItem(nearest->id)) {
+                g_pPlayer->TraceItem(nearest->id);
+            }
+            return;
+        }
+        if (worldControls.basic && worldControls.available()) {
+            worldControls.basic=false;
+            unsigned id=World3D::LockedTarget();
+            if (!id) id=World3D::CycleTarget();
+            auto* c=id?g_pZone->GetCreature(id):NULL;
+            if (c && !c->IsDead() && !g_pPlayer->IsUndergroundCreature() &&
+                !g_pPlayer->HasEffectStatus(EFFECTSTATUS_INSTALL_TURRET) &&
+                !g_pPlayer->CurPernalShop() && !gC_vs_ui.IsRunningPersnalShop() &&
+                g_pObjectSelector->CanSelect(c) &&
+                !c->IsNPC() && g_pObjectSelector->CanAttack(c) && g_pPlayer->IsNotDelay() &&
+                g_pPlayer->TraceCreatureToBasicAction(id,false,true)) {
+                g_pPlayer->SetRepeatAction();
+                g_bPreviousMove=false;
+                g_pTopView->SetSelectedSectorNULL();
+                return;
+            }
+        }
+        if (worldControls.cast && worldControls.available()) {
+            worldControls.cast=false;
+            MCreature* locked=World3D::LockedTarget()?g_pZone->GetCreature(World3D::LockedTarget()):NULL;
+            if (locked && !locked->IsDead() && g_pObjectSelector->CanSelect(locked)) pObject=locked;
+            else if (g_bUIInput || World3D::LockedTarget()) return;
+            g_pInput->m_rb_down=TRUE;
+            worldControls.release=true;
+        }
+    }
 	if (g_bWatchMode)
 	{
 		int cx = 0, cy = 0;
@@ -5030,8 +5113,7 @@ CGameUpdate::ProcessInput()
 			else if (pObject->GetObjectType()==MObject::TYPE_ITEM)
 			{
 				MItem* pItem = (MItem*)pObject;
-				MCorpse* pCorpse = (MCorpse*) pItem;
-				MCreature* pCreature = pCorpse->GetCreature();
+                // Ground loot includes ordinary MItem instances as well as corpses.
 				
 				if(g_pZone != NULL && pItem != NULL )
 				{
@@ -5355,7 +5437,7 @@ CGameUpdate::ProcessInput()
 								// 2004, 9, 14, sobeit add end - 총슬 130 skill 관련
 								)
 							{
-								if (g_pPlayer->SetMovePosition(g_SelectSector.x, g_SelectSector.y))
+								if (g_SelectSector.x!=SECTORPOSITION_NULL && g_SelectSector.y!=SECTORPOSITION_NULL && g_pPlayer->SetMovePosition(g_SelectSector.x, g_SelectSector.y))
 								{
 									//if (g_pPlayer->IsStop())
 									{
@@ -5376,7 +5458,7 @@ CGameUpdate::ProcessInput()
 							// 다음 목표위치로 설정한다
 							g_pPlayer->TraceNULL();
 							
-							if (g_pPlayer->SetMovePosition(g_SelectSector.x, g_SelectSector.y))
+							if (g_SelectSector.x!=SECTORPOSITION_NULL && g_SelectSector.y!=SECTORPOSITION_NULL && g_pPlayer->SetMovePosition(g_SelectSector.x, g_SelectSector.y))
 							{
 								g_pPlayer->SetNextAction( ACTION_MOVE );
 							}
@@ -5556,7 +5638,7 @@ CGameUpdate::ProcessInput()
 							// 다음 목표위치로 설정한다
 							g_pPlayer->TraceNULL();
 							
-							if (g_pPlayer->SetMovePosition(g_SelectSector.x, g_SelectSector.y))
+							if (g_SelectSector.x!=SECTORPOSITION_NULL && g_SelectSector.y!=SECTORPOSITION_NULL && g_pPlayer->SetMovePosition(g_SelectSector.x, g_SelectSector.y))
 							{
 								g_pPlayer->SetNextActionToMove();
 							}

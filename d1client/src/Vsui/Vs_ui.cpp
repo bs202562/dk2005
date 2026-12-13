@@ -1,6 +1,7 @@
 // VS_UI.cpp
 
 #include "client_PCH.h"
+#include "World3D.h"
 #include "VS_UI.h"
 #include "VS_UI_Mouse_pointer.h"
 #include "VS_UI_Message.h"
@@ -1066,8 +1067,8 @@ void C_VS_UI::DIKeyboardControl(CWindowInput::E_KEYBOARD_EVENT event, DWORD scan
 
 	if(!IsAccelMode() && 
 		(
-			!g_pUserOption->UseEnterChat && !ACCEL_HAS_CONTROL(pressed_key) && !ACCEL_HAS_ALT(pressed_key)
-			|| g_pUserOption->UseEnterChat && gC_vs_ui.IsInputMode() &&  !ACCEL_HAS_CONTROL(pressed_key) && !ACCEL_HAS_ALT(pressed_key)
+			!(World3D::Enabled() || g_pUserOption->UseEnterChat) && !ACCEL_HAS_CONTROL(pressed_key) && !ACCEL_HAS_ALT(pressed_key)
+			|| (World3D::Enabled() || g_pUserOption->UseEnterChat) && gC_vs_ui.IsInputMode() &&  !ACCEL_HAS_CONTROL(pressed_key) && !ACCEL_HAS_ALT(pressed_key)
 			|| gpC_window_manager->GetWindowbyName("FriendAddInput")
 			|| gpC_window_manager->GetWindowbyName("FriendInfo")
 		))
@@ -1115,7 +1116,7 @@ void C_VS_UI::DIKeyboardControl(CWindowInput::E_KEYBOARD_EVENT event, DWORD scan
 		// 채팅모드가 아닐때는 채팅 단축키 안먹게! 
 		if(accel !=0 /*&& 
 			(
-				(!g_pUserOption->UseEnterChat || g_pUserOption->UseEnterChat && gC_vs_ui.IsInputMode()) || // 채팅 모드일때
+				(!(World3D::Enabled() || g_pUserOption->UseEnterChat) || (World3D::Enabled() || g_pUserOption->UseEnterChat) && gC_vs_ui.IsInputMode()) || // 채팅 모드일때
 				(accel != ACCEL_CHAT && accel != ACCEL_GUILD_CHAT && accel != ACCEL_ZONE_CHAT && accel != ACCEL_WHISPER && accel != ACCEL_PARTY_CHAT ) // 채팅 단축키가 아니고,
 			)*/
 		)

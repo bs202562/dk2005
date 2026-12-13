@@ -295,101 +295,19 @@ void C_VS_UI_PROGRESS::InitEventProgress()
 {
 	m_progress_type = TYPE_EVENT;
 
-	m_Draw_Num = 0;
-	int iEventStartID = 0 ; int iEventCount = 0; 
-
-// 	if(bHighResolution)
-// 		m_pC_event_progress = new C_SPRITE_PACK(SPK_PROGRESS_EVENT_1024);
-// 	else
-// 		m_pC_event_progress = new C_SPRITE_PACK(SPK_PROGRESS_EVENT);
-// 
-// 	do{
-// 		m_Draw_Num = (rand() % (m_pC_event_progress->GetSize() - 4)) / 2; // -4는 티포쥬 로딩 이미지 개수.
-// 	}while(m_Draw_Num == EVENT_REVENGE_OF_THE_MASTERS ||
-// 			m_Draw_Num == EVENT_REVENGE_OF_THE_MASTERS_2);		// 피 나오는거 그냥 빼기로 했다.
-
-	m_pC_event_progress = new C_SPRITE_PACK(SPK_PROGRESS_EVENT);
-
-	do 
-	{
-		m_Draw_Num = (rand() % (EVENT_MAX_DEFAULT*2 - 4));	// 총 로딩 이미지 개수 - 티포쥬 로딩 이미지 개수.
-	} while(m_Draw_Num % 2 == 1);
-
-	bool bHighResolution = g_pUserInformation->iResolution_x > 800;
-
-	if(bHighResolution)
-	{
-		if(g_pUserInformation->iResolution_x <= 1024)
-			m_Draw_Num = m_Draw_Num + EVENT_MAX_DEFAULT *2*RESOLUTION_1024_768;
-		else // if(g_pUserInformation->iResolution_x > 1024)
-		{
-			if(g_pUserInformation->iResolution_y < 960)
-				m_Draw_Num = m_Draw_Num + EVENT_MAX_DEFAULT *2*RESOLUTION_1280_720;
-			else if(g_pUserInformation->iResolution_y < 1024)
-				m_Draw_Num = m_Draw_Num + EVENT_MAX_DEFAULT *2*RESOLUTION_1280_960;
-			else
-				m_Draw_Num = m_Draw_Num + EVENT_MAX_DEFAULT *2*RESOLUTION_1280_1024;
-		}
-	}
-
-// 	//while(	!g_pUserInformation->GoreLevel   && 
-// 	//		( m_Event_Num == 1 || m_Event_Num == 2 ) ); // 틴버전을 사용하는데 피가 나오면 다시 뽑는다.
-	
+    // The 800x600 pack contains one frame pair. The 1024x768 pack
+    // contains six. Neither includes extra siege or widescreen pages.
+    const bool high=g_pUserInformation->iResolution_x>=1024 && g_pUserInformation->iResolution_y>=768;
+    m_pC_event_progress=new C_SPRITE_PACK(high?SPK_PROGRESS_EVENT_1024:SPK_PROGRESS_EVENT);
+    const int pairs=m_pC_event_progress->GetSize()/2;
+    m_Draw_Num=pairs>1?2*(rand()%pairs):0;
 	Set(0, 0, m_pC_event_progress->GetWidth(), m_pC_event_progress->GetHeight());
 }
 
 #if __CONTENTS(__TIPOJYU_CASTLE)
 void	C_VS_UI_PROGRESS::SetZoneID(WORD wZoneID)
 {
-	m_wZoneID = wZoneID;
-
-	bool bHighResolution = g_pUserInformation->iResolution_x > 800;
-	
-	switch(m_wZoneID)
-	{
-	case 1801:	case 1803:
-		{
-			m_Draw_Num	= PROGREES_LIFE_IMAGE;
-			
-			if(bHighResolution)
-			{
-				if(g_pUserInformation->iResolution_x <= 1024)
-					m_Draw_Num = m_Draw_Num + EVENT_MAX_DEFAULT *2*RESOLUTION_1024_768;
-				else // if(g_pUserInformation->iResolution_x > 1024)
-				{
-					if(g_pUserInformation->iResolution_y < 960)
-						m_Draw_Num = m_Draw_Num + EVENT_MAX_DEFAULT *2*RESOLUTION_1280_720;
-					else if(g_pUserInformation->iResolution_y < 1024)
-						m_Draw_Num = m_Draw_Num + EVENT_MAX_DEFAULT *2*RESOLUTION_1280_960;
-					else
-						m_Draw_Num = m_Draw_Num + EVENT_MAX_DEFAULT *2*RESOLUTION_1280_1024;
-				}
-			}
-			break;
-		}
-		
-	
-	case 1802:	case 1804:
-		{
-			m_Draw_Num	= PROGREES_HADES_IMAGE;
-
-			if(bHighResolution)
-			{
-				if(g_pUserInformation->iResolution_x <= 1024)
-					m_Draw_Num = m_Draw_Num + EVENT_MAX_DEFAULT *2*RESOLUTION_1024_768;
-				else // if(g_pUserInformation->iResolution_x > 1024)
-				{
-					if(g_pUserInformation->iResolution_y < 960)
-						m_Draw_Num = m_Draw_Num + EVENT_MAX_DEFAULT *2*RESOLUTION_1280_720;
-					else if(g_pUserInformation->iResolution_y < 1024)
-						m_Draw_Num = m_Draw_Num + EVENT_MAX_DEFAULT *2*RESOLUTION_1280_960;
-					else
-						m_Draw_Num = m_Draw_Num + EVENT_MAX_DEFAULT *2*RESOLUTION_1280_1024;
-				}
-			}
-			break;
-		}
-	}
+    m_wZoneID = wZoneID;
 }
 
 
@@ -555,7 +473,7 @@ void C_VS_UI_PROGRESS::Show()
 #if __CONTENTS(__MOVE_ZONE)
 	if(gpC_mouse_pointer->IsMoveZoneEffect())
 	{
-		string namecc  = "존이동 중입니다.";
+        string namecc = gC_ci->IsChinese()?"\325\375\324\332\307\320\273\273\265\330\315\274\241\255": "존이동 중입니다.";
 		
 		for(int i=-1; i<=1; i++)
 		for(int j=-1; j<=1; j++)
@@ -722,9 +640,37 @@ void C_VS_UI_PROGRESS::Show()
 	}
 
 	//현재 서버이름 표시
+    // The original two-frame 800px pack has lettering baked into the
+    // right side. Keep its illustration and use a localized reading panel.
+    const bool chineseCard=gC_ci->IsChinese() && m_progress_type==TYPE_EVENT &&
+        g_pUserInformation->iResolution_x==800 && m_Draw_Num==0;
+    if(chineseCard) {
+        auto panel=[](int l,int t,int r,int b,WORD color) {
+            RECT bounds={l,t,r,b};
+            gpC_base->m_p_DDSurface_back->FillRect(&bounds,color);
+        };
+        panel(361,227,800,501,CFrameBuffer::Color(3,6,6));
+        panel(361,227,363,501,CFrameBuffer::Color(24,35,11));
+        panel(396,300,759,301,CFrameBuffer::Color(12,19,9));
+        panel(396,455,759,460,CFrameBuffer::Color(9,14,10));
+        panel(396,455,396+363*m_percent/100,460,CFrameBuffer::Color(27,43,18));
+        const char* lore[]={
+            "\304\247\301\351",
+            "\260\353\310\313\260\353\316\374\321\252\271\355\265\304\304\247\301\351\264\323\276\370\315\373\326\320\326\330\311\372\241\243",
+            "\325\342\270\366\324\332\264\253\313\265\326\320\263\301\313\257\265\304\326\326\327\345\243\254\310\347\275\361\324\331\264\316\313\325\320\321\241\243",
+            "\321\307\265\261\312\245\265\330\265\304\312\330\273\244\325\337\303\307\243\254\310\245\276\273\273\257\304\307\306\254\261\273\323\373\315\373",
+            "\275\376\310\276\265\304\315\301\265\330\260\311\241\243"
+        };
+        g_PrintColorStr(395,262,lore[0],gpC_base->m_desc_menu_pi,RGB(249,204,129));
+        for(int i=1;i<5;++i)
+            g_PrintColorStr(396,315+23*(i-1),lore[i],gpC_base->m_char_name_pi,RGB(236,229,214));
+        char percent[64];
+        wsprintf(percent,"\325\375\324\332\274\323\324\330\265\330\315\274\040\040\040\045\144\045\045",int(m_percent));
+        g_PrintColorStr(396,429,percent,gpC_base->m_char_name_pi,RGB(249,204,129));
+    }
 	COLORREF focus_color;
 	focus_color = RGB_BLACK;
-	if(m_pC_event_progress != NULL)
+	if(m_pC_event_progress != NULL && !chineseCard)
 		focus_color = RGB_WHITE;
 	
 	std::string name = GetWorldName();

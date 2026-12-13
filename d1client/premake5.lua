@@ -89,7 +89,7 @@ group "Client"
       language "C++"
       targetdir (libraryDir)
       includedirs { "./src/Utils", "build/raylib/_deps/raylib-src/src" }
-      files { "./src/ClientPlatform/**.h", "./src/ClientPlatform/**.cpp" }
+      files { "./src/ClientPlatform/**.h", "./src/ClientPlatform/**.cpp", "./src/ClientPlatform/**.inl" }
 
    -- SpriteLib
    project "SpriteLib"
@@ -164,7 +164,8 @@ group "Client"
       links { "libjpeg", "raylib", "opengl32", "gdi32", "shell32", "ole32", "Imm32", "Winmm", "Ws2_32", "Netapi32" }
       libdirs { "build/raylib/lib/%{cfg.buildcfg}" }
 
-      files { "./src/Client/**.h", "./src/Client/**.cpp" }
+      files { "./src/Client/**.h", "./src/Client/**.cpp", "./src/ClientLib/Games/World*.inl" }
+      postbuildcommands { "{COPYDIR} %{wks.location}/../../assets/World3D %{cfg.targetdir}/Data/World3D" }
 -- Tools
 group "Tools"
    project "DpkUnpacker"

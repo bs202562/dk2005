@@ -3934,7 +3934,7 @@ void C_VS_UI_CHAR_MANAGER::Run(id_t id)
 				break;
 			}
 
-			if (m_slot[m_stSelect_Slot].bl_set)
+			if (m_stSelect_Slot >= SLOT_LEFT && m_stSelect_Slot < SLOT && m_slot[m_stSelect_Slot].bl_set)
 				gpC_base->SendMessage(UI_CONNECT, m_stSelect_Slot, 0);
 			else
 				g_msg_not_select_char->Start();
@@ -3946,7 +3946,7 @@ void C_VS_UI_CHAR_MANAGER::Run(id_t id)
 			break;
 
 		case DELETE_ID:
-			if (m_slot[m_stSelect_Slot].bl_set == true)
+			if (m_stSelect_Slot >= SLOT_LEFT && m_stSelect_Slot < SLOT && m_slot[m_stSelect_Slot].bl_set)
 			{
 				DeleteNew(m_pC_char_delete);
 				

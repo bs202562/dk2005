@@ -405,6 +405,33 @@ DrawTitleLoading()
 //---------------------------------------------------------------------------
 // End TitleLoading
 //---------------------------------------------------------------------------
+// Dev launcher supplies a disposable test identity to this process only.
+// Use the normal version check, password login and server selection.
+static bool localPlaytest = false;
+void SelectLocalPlaytest()
+{
+    // Only auto-select the expected test character after the PC list arrives.
+    static int step=0;
+    if (!localPlaytest || !gpC_base || !g_pUserInformation ||
+        strcmp(g_pUserInformation->UserID.GetString(),"qaworld3")!=0) return;
+    if (step==0 && g_Mode==MODE_WAIT_SELECT_WORLD) {
+        ++step;
+        gpC_base->SendMessage(UI_CONNECT_SERVER,1,2);
+    } else if (step==1 && g_Mode==MODE_WAIT_SELECT_SERVER) {
+        ++step;
+        gpC_base->SendMessage(UI_CONNECT_SERVER,0,0);
+    } else if (step==2 && g_Mode==MODE_WAIT_SELECTPC) {
+        ++step;
+        char requested[4]={};
+        GetEnvironmentVariableA("DK_LOCAL_SLOT",requested,sizeof(requested));
+        SetEnvironmentVariableA("DK_LOCAL_SLOT",NULL);
+        int index=requested[0]-'1';
+        const char* expected[]={"WorldScout","WorldNight","WorldLeaf"};
+        if (index>=0 && index<3 && g_pUserInformation->Character[index].GetLength()>0 &&
+            !strcmp(g_pUserInformation->Character[index].GetString(),expected[index]))
+            gpC_base->SendMessage(UI_CONNECT,index,0);
+    }
+}
 void
 EndTitleLoading(bool SendLogin)
 {
@@ -421,7 +448,24 @@ EndTitleLoading(bool SendLogin)
 	}
 	// 2004, 7, 15, sobeit modify start
 	
-	if(SendLogin && true == g_pUserInformation->IsAutoLogIn) // 자동 로그인
+	if (SendLogin && !g_pUserInformation->IsAutoLogIn && !localPlaytest)
+    {
+        char secret[13]={};
+        DWORD n=GetEnvironmentVariableA("DK_LOCAL_PLAYTEST",secret,sizeof(secret));
+        SetEnvironmentVariableA("DK_LOCAL_PLAYTEST",NULL);
+        if (n>=6 && n<sizeof(secret))
+        {
+            localPlaytest=true;
+            static LOGIN testLogin;
+            testLogin.sz_id=new char[9];
+            strcpy(testLogin.sz_id,"qaworld3");
+            testLogin.sz_password=new char[n+1];
+            memcpy(testLogin.sz_password,secret,n+1);
+            SecureZeroMemory(secret,sizeof(secret));
+            gpC_base->SendMessage(UI_LOGIN,0,0,&testLogin);
+        }
+    }
+    if(SendLogin && true == g_pUserInformation->IsAutoLogIn) // 자동 로그인
 	{
 		static LOGIN	login;
 		login.sz_id = new char[  g_pUserInformation->UserID.GetLength() + 1 ];
@@ -1798,7 +1842,9 @@ InitSocket()
 				}
 
 				// domain으로 된 주소인 경우..
-				if (ServerAddress[0] < '0' || ServerAddress[0] > '9')
+				if (localPlaytest && (ServerAddress!="127.0.0.1" || port!=9909))
+                    throw ConnectException("Local playtest requires the local login service.");
+                if (ServerAddress[0] < '0' || ServerAddress[0] > '9')
 				{
 					struct hostent* h;
 

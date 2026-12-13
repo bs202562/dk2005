@@ -1,6 +1,7 @@
 // VS_UI_GameCommon.cpp
 
 #include "client_PCH.h"
+#include "World3D.h"
 #include "MTopView.h"
 #include "VS_UI_GameCommon.h"
 #include "VS_UI_GameCommon2.h"
@@ -9,6 +10,7 @@
 #include "VS_UI_Mouse_pointer.h"
 //#include "VS_UI_Item.h"
 #include "VS_UI.h"
+#include "SkillResources.h"
 
 #include "MPriceManager.h"
 #include "MCreatureTable.h"
@@ -5450,7 +5452,7 @@ bool C_VS_UI_CHATTING::MouseControl(UINT message, int _x, int _y)
 					// 2004, 5, 10 sobeit add end - 클릭 위치 보정
 					if(m_sub_selected.x < 0 || m_sub_selected.x > 8 || m_sub_selected.y < 0 || m_sub_selected.y >= MARK_MAX)
 						m_sub_selected.x = -1;
-					if(m_sub_selected.x != -1 && !(g_pUserOption->UseEnterChat && m_bl_input_mode == false))
+					if(m_sub_selected.x != -1 && !((World3D::Enabled() || g_pUserOption->UseEnterChat) && m_bl_input_mode == false))
 					{
 						char_t ch;
 						memcpy(&ch, g_mark[m_sub_selected.y][m_sub_selected.x], 2);
@@ -5497,7 +5499,7 @@ bool C_VS_UI_CHATTING::MouseControl(UINT message, int _x, int _y)
 	re &= m_pC_button_group->MouseControl(message, _x, h-_y);
 	re &= m_pC_scroll_bar->MouseControl(message, _x, _y);
 	
-	if(!g_pUserOption->UseEnterChat || m_bl_input_mode == true)
+	if(!(World3D::Enabled() || g_pUserOption->UseEnterChat) || m_bl_input_mode == true)
 	{
 		re &= m_pC_input_button_group->MouseControl(message, _x, h-_y);
 		re &= m_pC_input_right_button_group->MouseControl(message, w-_x, h-_y);
@@ -5887,7 +5889,7 @@ int pixelY = (g_HISTORY_LINE - HISTORY_LINE) * FONT_GAP;
 -----------------------------------------------------------------------------*/
 void C_VS_UI_CHATTING::KeyboardControl(UINT message, UINT key, long extra)
 {
-	if(g_pUserOption->UseEnterChat && m_bl_input_mode == false)
+	if((World3D::Enabled() || g_pUserOption->UseEnterChat) && m_bl_input_mode == false)
 	{
 		if(message == WM_KEYDOWN && key == VK_RETURN)
 		{
@@ -5903,7 +5905,7 @@ void C_VS_UI_CHATTING::KeyboardControl(UINT message, UINT key, long extra)
 	}
 	
 	// Hiding 중에는 키보드 입력 안받음
-	if((x < 0 || x+w > RESOLUTION_X || y < 0 || y+h > RESOLUTION_Y) && g_pUserOption->UseEnterChat)
+	if((x < 0 || x+w > RESOLUTION_X || y < 0 || y+h > RESOLUTION_Y) && (World3D::Enabled() || g_pUserOption->UseEnterChat))
 		return;
 
 	// 스크롤중에 엔터를 안받는건 왜냐-ㅅ- 입력되면 스크롤 돌리구 입력해야지-_-;
@@ -6162,13 +6164,13 @@ void C_VS_UI_CHATTING::KeyboardControl(UINT message, UINT key, long extra)
 				RestoreHistoryTemp();
 				ResetScroll();	// by larosel
 				
-				if(!g_pUserOption->UseEnterChat)
+				if(!(World3D::Enabled() || g_pUserOption->UseEnterChat))
 					TimerHide(true);
 			}
 			// 입력된 것이 없을때
 			else
 			{
-				if(g_pUserOption->UseEnterChat && m_bl_input_mode)
+				if((World3D::Enabled() || g_pUserOption->UseEnterChat) && m_bl_input_mode)
 					m_bl_input_mode = false;
 			}
 			break;
@@ -6393,7 +6395,7 @@ void C_VS_UI_CHATTING::Show()
 	int gap = 0;
 	if(gpC_base->m_p_DDSurface_back->Lock())
 	{
-		if(!g_pUserOption->UseEnterChat || m_bl_input_mode == true) gap = m_pC_chatting_spk->GetHeight(INPUT_RIGHT);
+		if(!(World3D::Enabled() || g_pUserOption->UseEnterChat) || m_bl_input_mode == true) gap = m_pC_chatting_spk->GetHeight(INPUT_RIGHT);
 		Rect rect(0, 0, w-10, h-gap);
 		if(GetAttributes()->alpha)
 		{
@@ -6542,7 +6544,7 @@ void C_VS_UI_CHATTING::Show()
 	// 타이머에 맞게 헬프 메시지 추가해주는 부분. process 로 옮김  by sonee
 	
 	
-	if(!g_pUserOption->UseEnterChat || m_bl_input_mode)
+	if(!(World3D::Enabled() || g_pUserOption->UseEnterChat) || m_bl_input_mode)
 	{
 		// 걸려있는 스킬중에 뮤트 스킬이 있으면 말할 수 없다
 		bool bFoundMute = false;
@@ -6728,7 +6730,7 @@ void C_VS_UI_CHATTING::Show()
 	
 	g_FL2_ReleaseDC();
 	
-	if(m_bl_whisper_mode && (!g_pUserOption->UseEnterChat || m_bl_input_mode))
+	if(m_bl_whisper_mode && (!(World3D::Enabled() || g_pUserOption->UseEnterChat) || m_bl_input_mode))
 	{
 		if(m_bl_spreadID)
 		{
@@ -8046,7 +8048,7 @@ bool C_VS_UI_CHATTING::IsPixel(int _x, int _y)
 	{
 		RECT alpha_rect;
 		int gap = 0;
-		if(!g_pUserOption->UseEnterChat || m_bl_input_mode == true)
+		if(!(World3D::Enabled() || g_pUserOption->UseEnterChat) || m_bl_input_mode == true)
 			gap = m_pC_chatting_spk->GetHeight(INPUT_RIGHT);
 		
 		switch(g_eRaceInterface)
@@ -12243,6 +12245,38 @@ C_VS_UI_SKILL::~C_VS_UI_SKILL()
 //
 // 
 //-----------------------------------------------------------------------------
+static bool SkillHasIcon(int id)
+{
+    if (!SkillResources::Named(id)) return false;
+    const int sprite = (*g_pSkillInfoTable)[id].GetSpriteID();
+    return sprite >= 0 && sprite < C_VS_UI_SKILL::m_C_spk.GetSize() &&
+           C_VS_UI_SKILL::m_C_spk[sprite].IsInit();
+}
+
+// Use the same ordered set for drawing, hit testing and keyboard selection.
+// The server also has combat actions in these ranges. Only the bonus flags
+// can expose these passive icons, never a received combat action ID.
+static std::vector<int> SkillBarIds()
+{
+    std::vector<int> ids;
+    ids.reserve(g_pSkillAvailable->size());
+    for (const auto& entry : *g_pSkillAvailable)
+    {
+        const int id = entry.second.SkillID;
+        if (!SkillResources::Bonus(id) && SkillHasIcon(id) && (*g_pSkillInfoTable)[id].IsEnable())
+            ids.push_back(id);
+    }
+    auto addPassive = [&](int id) {
+        if (SkillHasIcon(id) && (*g_pSkillInfoTable)[id].IsPassive())
+            ids.push_back(id);
+    };
+    for (int i = 0; i < HOLYLAND_BONUS_MAX; ++i)
+        if (g_abHolyLandBonusSkills[i]) addPassive(SkillResources::BibleFirst + i);
+    for (int i = 0; i < SWEEPER_BONUS_MAX; ++i)
+        if (g_abSweeperBonusSkills[i]) addPassive(SkillResources::SweeperFirst + i);
+    return ids;
+}
+
 void	C_VS_UI_SKILL::ChangeSkillByHotkey(HOTKEY hotkey)
 {
 	if(m_current_skill_set != hotkey)
@@ -12263,7 +12297,7 @@ void	C_VS_UI_SKILL::ChangeSkillByHotkey(HOTKEY hotkey)
 	}
 	int id = m_skill_hotkey_buf[m_current_skill_set][m_current_skill_grade];
 	
-	if (id != NOT_SELECTED)
+	if (IsEnableSkill(id) && !(*g_pSkillInfoTable)[id].IsPassive())
 	{
 		MSkillSet::SKILLID_MAP::iterator iNode = g_pSkillAvailable->begin();
 		while (iNode != g_pSkillAvailable->end())
@@ -12291,80 +12325,19 @@ void	C_VS_UI_SKILL::ChangeSkillByHotkey(HOTKEY hotkey)
 //-----------------------------------------------------------------------------
 void	C_VS_UI_SKILL::ChangeSkillWheel(bool direct)
 {
-	int id = m_selected_skillid;
-	
-	if(g_pSkillAvailable->empty())return;
-	
-	MSkillSet::SKILLID_MAP::iterator iNode = g_pSkillAvailable->begin();
-	
-	//	if (id != NOT_SELECTED)
-	{
-		while (iNode != g_pSkillAvailable->end())
-		{
-			if(((*iNode).second).SkillID == id)break;
-			iNode++;
-		}
-		
-		if(iNode != g_pSkillAvailable->end())
-		{
-			if(direct)
-			{
-				do
-				{
-					iNode++;
-					if(g_pSkillAvailable->end() == iNode)
-						iNode = g_pSkillAvailable->begin();
-				}while((*g_pSkillInfoTable)[(ACTIONINFO)((*iNode).second).SkillID].IsPassive() && id != ((*iNode).second).SkillID);
-			}
-			else 
-			{
-				do
-				{
-					if(g_pSkillAvailable->begin() == iNode)
-						iNode = g_pSkillAvailable->end();
-					iNode--;
-				}while((*g_pSkillInfoTable)[(ACTIONINFO)((*iNode).second).SkillID].IsPassive() && id != ((*iNode).second).SkillID);
-			}
-		}
-		else
-		{
-			if(direct)
-			{
-				iNode = g_pSkillAvailable->begin();
-				while((*g_pSkillInfoTable)[(ACTIONINFO)((*iNode).second).SkillID].IsPassive())
-				{
-					iNode++;
-					if(g_pSkillAvailable->end() == iNode)
-						break;
-				}
-			}
-			else 
-			{
-				do
-				{
-					if(g_pSkillAvailable->begin() == iNode)
-					{
-						iNode = g_pSkillAvailable->end();
-						break;
-					}
-					iNode--;
-				}while((*g_pSkillInfoTable)[(ACTIONINFO)((*iNode).second).SkillID].IsPassive());
-			}
-		}
-		
-		Timer(true);
-	}
-	
-	if(iNode != g_pSkillAvailable->end())
-		m_selected_skillid = ((*iNode).second).SkillID;
-	else
-		m_selected_skillid = NOT_SELECTED;
-	
-	gpC_base->SendMessage(UI_SELECT_SKILL, m_selected_skillid);
-	
-	EMPTY_MOVE;
-	
-	
+    const auto ids = SkillBarIds();
+    const int count = static_cast<int>(ids.size());
+    int current = direct ? -1 : 0;
+    for (int i = 0; i < count; ++i)
+        if (ids[i] == m_selected_skillid) current = i;
+    for (int i = 0; i < count; ++i)
+    {
+        current = (current + (direct ? 1 : count - 1)) % count;
+        if ((*g_pSkillInfoTable)[ids[current]].IsPassive()) continue;
+        Timer(true);
+        SelectSkill(ids[current]);
+        break;
+    }
 }
 
 void	C_VS_UI_SKILL::SelectSkill(int id)
@@ -12477,7 +12450,7 @@ void	C_VS_UI_SKILL::ToggleWindow()
 	
 	m_bl_open = !m_bl_open;
 	
-	if(g_pSkillAvailable->size() == 0) m_bl_open = false;
+	if (m_bl_open && SkillBarIds().empty()) m_bl_open = false;
 	
 	ResetSize();
 	
@@ -12537,7 +12510,7 @@ bool C_VS_UI_SKILL::AbleToUse(int id) const
 //-----------------------------------------------------------------------------
 bool C_VS_UI_SKILL::IsEnableSkill(int id) const
 {
-	return (*g_pSkillInfoTable)[id].IsEnable();
+	return SkillHasIcon(id) && (*g_pSkillInfoTable)[id].IsEnable();
 }
 
 //-----------------------------------------------------------------------------
@@ -12586,33 +12559,9 @@ int C_VS_UI_SKILL::GetDelay(int id) const
 //-----------------------------------------------------------------------------
 int C_VS_UI_SKILL::GetSkillID(int n)
 {
-	if (n > 0)
-	{
-		int i = 0;
-		MSkillSet::SKILLID_MAP::iterator iNode = g_pSkillAvailable->begin();
-		while (iNode != g_pSkillAvailable->end())
-		{
-			// skill의 id와 status
-			ACTIONINFO id = ((*iNode).second).SkillID;
-			
-			// 다음
-			iNode++;
-			// 2004, 11, 26, sobeit add start - 사용 불가 스킬은 아예 표시하지 말아달라고 요청이 와서..^^
-			if(IsEnableSkill(id))
-			// 2004, 11, 26, sobeit add end
-				i++;
-			
-			if (n == i)
-			{
-//				if(findSkillAvailable(id))
-					return id;
-//				else
-//					return NOT_SELECTED;
-			}
-		}
-	}
-	
-	return NOT_SELECTED;
+    if (n <= 0) return NOT_SELECTED;
+    const auto ids = SkillBarIds();
+    return n <= static_cast<int>(ids.size()) ? ids[n-1] : NOT_SELECTED;
 }
 
 
@@ -12630,7 +12579,8 @@ int C_VS_UI_SKILL::GetFocusSlot(int _x, int _y) const
 {
 	if (m_bl_open == true)
 	{
-		for (int i=0; i < g_pSkillAvailable->size()+1; i++)
+		const int count = static_cast<int>(SkillBarIds().size());
+		for (int i=0; i <= count; i++)
 		{
 			int px = m_skill_start_x-(m_skill_guard_x*(i%SPREAD_X_MAX));
 			int py = m_skill_start_y-(m_skill_guard_y*(i/SPREAD_X_MAX));
@@ -12675,19 +12625,20 @@ void C_VS_UI_SKILL::ResetSize()
 {
 	if (m_bl_open == true)
 	{
-		if (g_pSkillAvailable->size() > (SPREAD_X_MAX-1))
+		const int count = static_cast<int>(SkillBarIds().size());
+		if (count > (SPREAD_X_MAX-1))
 		{
 			x = m_skill_start_x-m_skill_guard_x*(SPREAD_X_MAX-1);
 			w = m_skill_guard_x*SPREAD_X_MAX;
 		}
 		else
 		{
-			x = m_skill_start_x-m_skill_guard_x*g_pSkillAvailable->size();
-			w = m_skill_guard_x*(g_pSkillAvailable->size()+1);
+			x = m_skill_start_x-m_skill_guard_x*count;
+			w = m_skill_guard_x*(count+1);
 		}
 		
-		y = m_skill_start_y-m_skill_guard_y*(g_pSkillAvailable->size()/SPREAD_X_MAX);
-		h = m_skill_guard_y+m_skill_guard_y*(g_pSkillAvailable->size()/SPREAD_X_MAX);
+		y = m_skill_start_y-m_skill_guard_y*(count/SPREAD_X_MAX);
+		h = m_skill_guard_y+m_skill_guard_y*(count/SPREAD_X_MAX);
 	}
 	else
 	{
@@ -12864,8 +12815,9 @@ bool C_VS_UI_SKILL::MouseControl(UINT message, int _x, int _y)
 			// select skill
 			if (m_bl_open == true && m_focused_slot != 0)
 			{
-				m_selected_skillid = GetSkillID(m_focused_slot);
-				gpC_base->SendMessage(UI_SELECT_SKILL, m_selected_skillid);
+                const int id = GetSkillID(m_focused_slot);
+                if (IsEnableSkill(id) && !(*g_pSkillInfoTable)[id].IsPassive())
+                    SelectSkill(id);
 			}
 			
 			ToggleWindow();
@@ -12908,9 +12860,8 @@ bool C_VS_UI_SKILL::MouseControl(UINT message, int _x, int _y)
 //-----------------------------------------------------------------------------
 bool C_VS_UI_SKILL::DrawSkillIcon(CPoint ptPos, int nSkillID, int slot)
 {
-	const SPRITE_ID spriteID = (*g_pSkillInfoTable)[nSkillID].GetSpriteID();
-	if (spriteID >= m_C_spk.GetSize())
-		return false;
+    if (!SkillHasIcon(nSkillID)) return false;
+    const SPRITE_ID spriteID = (*g_pSkillInfoTable)[nSkillID].GetSpriteID();
 	CSprite* p_sprite = &m_C_spk[spriteID];
 
 	if (m_bl_pushed && m_focused_slot == slot)
@@ -13030,12 +12981,8 @@ void C_VS_UI_SKILL::Show2()
 	if (m_bl_open)
 	{
 		int slot = 0;
-		for (auto it = g_pSkillAvailable->begin(); it != g_pSkillAvailable->end(); ++it)
+		for (int id : SkillBarIds())
 		{
-			const ACTIONINFO id = it->second.SkillID;
-			if (!IsEnableSkill(id))
-				continue;
-
 			const Point origin = GetIconPoint(++slot);
 			const CPoint point(origin.x + 2, origin.y + 1);
 			if (!DrawSkillIcon(point, id, slot))
@@ -39144,12 +39091,17 @@ void	C_VS_UI_QUEST_STATUS::Start()
 	AttrAlpha(gpC_vs_ui_window_manager->IsAlpha(C_VS_UI_WINDOW_MANAGER::QUEST_STATUS_WINDOW));
 	AttrAutoHide(gpC_vs_ui_window_manager->GetAutoHide(C_VS_UI_WINDOW_MANAGER::QUEST_STATUS_WINDOW));
 	Rect &rect = gpC_vs_ui_window_manager->GetRect(C_VS_UI_WINDOW_MANAGER::QUEST_STATUS_WINDOW);
-	if(rect.w != -1)
-	{ 
-		x = rect.x;
-		y = rect.y;
-	}
-	PI_Processor::Start();
+    int screenW=g_pUserInformation->iResolution_x;
+    int screenH=g_pUserInformation->iResolution_y;
+    if(rect.w==-1 || (rect.x==screenW/2-w/2 && rect.y==screenH/2-h/2)) {
+        // The old centred default covers both the avatar and quest dialogue.
+        x=screenW-w-8;
+        y=142;
+    } else {
+        x=rect.x;
+        y=rect.y;
+    }
+    PI_Processor::Start();
 	gpC_window_manager->AppearWindow(this);
 	m_pC_button_group->Init();
 	AttrTopmost(false);	

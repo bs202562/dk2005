@@ -425,7 +425,11 @@ UpdateSocketOutput()
 void		
 SetMode(enum CLIENT_MODE mode)
 {
-	g_Mode = mode;
+	if (g_Mode==MODE_GAME && mode!=MODE_GAME) {
+        extern void SetWorldKeyboardMode(bool);
+        SetWorldKeyboardMode(false);
+    }
+    g_Mode = mode;
 
 	// ÀÔ·ÂÀ» ÃÊ±âÈ­ÇÑ´Ù.
 	if (g_pInput!=NULL)
@@ -3634,7 +3638,6 @@ MakeScreenShot()
 //			g_pBack->SaveToBMP(str);
 			SaveSurfaceToImage(str, *g_pBack);
 			
-			_close(fd);
 			g_ScreenShotNumber++;
 			g_lGameRunBreakTime	= timeGetTime() - g_CurrentTime;
 			return;	

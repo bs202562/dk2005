@@ -7335,7 +7335,10 @@ void	C_VS_UI_ARROW_TILE::Show()
 		Rect rt(startX-1, startY-1, rect.right - rect.left +2, rect.bottom - rect.top +2);
 		
 		m_SPK.BltLocked( startX-10, startY-5, SPK_GOAL );	
-		m_SPK.BltLocked( startX-10+6, startY+2, SPK_START );
+		if(gC_ci->IsChinese()) {
+            RECT slot={startX-6,startY+1,startX+34,startY+37};
+            gpC_base->m_p_DDSurface_back->FillRect(&slot,CFrameBuffer::Color(7,9,6));
+        } else m_SPK.BltLocked( startX-10+6, startY+2, SPK_START );
 		m_SPK.BltLocked( startX + ArrowSizeX*GetMapSize()+m_SPK.GetWidth(SPK_GOAL)+10, startY + ArrowSizeY*(GetMapSize()-1)-6, SPK_GOAL);
 
 		if(GetMapSize() > 0 )
@@ -7466,7 +7469,20 @@ void	C_VS_UI_ARROW_TILE::Show()
 	gpC_base->m_p_DDSurface_back->FillRect(&rect, CFrameBuffer::Color(3,3,3));
 	gpC_global_resource->DrawOutBox(Rect(rect.left-2, rect.top-2, rect.right-rect.left+4, rect.bottom-rect.top+4) );
 
-	rect.left = x+400;
+	const bool chinese=gC_ci->IsChinese();
+    const int goalX=startX+m_SPK.GetWidth(SPK_ARROW_BACK_1)*GetMapSize()+m_SPK.GetWidth(SPK_GOAL)+10;
+    const int goalY=startY+m_SPK.GetHeight(SPK_ARROW_BACK_1)*(GetMapSize()-1)-6;
+    if(chinese) {
+        // Replace only lettering inside each frame, leaving the original
+        // borders, hover states and button hit areas in place.
+        auto panel=[](int l,int t,int w,int h) {
+            RECT box={l,t,l+w,t+h};
+            gpC_base->m_p_DDSurface_back->FillRect(&box,CFrameBuffer::Color(7,9,6));
+        };
+        panel(x+445,y+216,40,37);
+        panel(goalX+4,goalY+6,40,36);
+    }
+    rect.left = x+400;
 	rect.top = y+50;
 	rect.right = rect.left + 85;
 	rect.bottom = rect.top + 20;
@@ -7478,7 +7494,15 @@ void	C_VS_UI_ARROW_TILE::Show()
 	if(g_FL2_GetDC()) 
 	{
 		char szTemp[256];
-		m_pC_button_group->ShowDescription();
+		if(chinese) {
+            auto caption=[](int l,int t,const char* text) {
+                g_PrintColorStrOut(l,t,text,gpC_base->m_item_name_pi,RGB_WHITE,RGB_BLACK);
+            };
+            caption(x+451,y+227,"\322\306\266\257");
+            caption(goalX+10,goalY+16,"\326\325\265\343");
+            if(m_Player.X!=-1) caption(startX,startY+11,"\306\360\265\343");
+        }
+        m_pC_button_group->ShowDescription();
 		g_PrintColorStrOut(x+20, y+53,gC_ci->IsChinese() ? "\323\303\312\261" : "TIME ", gpC_base->m_item_name_pi,RGB_WHITE,RGB_BLACK);
 //		g_PrintColorStrOut(x+280, y+53,"My Best Score ",gpC_base->m_item_name_pi,RGB_WHITE,RGB_BLACK);
 
@@ -7490,12 +7514,12 @@ void	C_VS_UI_ARROW_TILE::Show()
 		{
 			if( m_Player.Status == PLAYER_STATUS_DIE || m_Player.Status == PLAYER_STATUS_FINISH )
 			{
-				wsprintf(szTemp,"%5d.%2d",(m_Player.EndTime - m_Player.StartTime)/1000,
+				wsprintf(szTemp,"%5d.%02d",(m_Player.EndTime - m_Player.StartTime)/1000,
 					((m_Player.EndTime - m_Player.StartTime)%1000 )/10);
 				g_PrintColorStrOut(x+80,y+53,szTemp, gpC_base->m_item_name_pi, RGB_WHITE, RGB_BLACK);
 			} else
 			{
-				wsprintf(szTemp,"%5d.%2d",(timeGetTime() - m_Player.StartTime)/1000,
+				wsprintf(szTemp,"%5d.%02d",(timeGetTime() - m_Player.StartTime)/1000,
 					((timeGetTime() - m_Player.StartTime)%1000)/10);
 				g_PrintColorStrOut(x+80,y+53,szTemp, gpC_base->m_item_name_pi, RGB_WHITE, RGB_BLACK);
 			}

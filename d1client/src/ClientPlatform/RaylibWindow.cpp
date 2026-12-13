@@ -1,4 +1,5 @@
 #include "RaylibWindow.h"
+#include "World3D.h"
 
 #include <raylib.h>
 
@@ -35,6 +36,7 @@ void CloseWindow()
 
     if (IsTextureValid(frameTexture))
         UnloadTexture(frameTexture);
+    World3D::Shutdown();
     frameTexture = {};
     packedFrame.clear();
     ::CloseWindow();

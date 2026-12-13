@@ -397,7 +397,7 @@ end
 
 function SendRemainTime(Creature, remainTime, timerDesc)
 	if timerDesc == nil then
-		timerDesc = "魔宫狼 矫埃"
+		timerDesc = "沉默时间"
 	end
 			
 	DEScriptZone:SendSystemMessage(Creature, 7, timerDesc.." ["..remainTime.."]")
@@ -408,19 +408,19 @@ function OnBeforeEnterZone(Creature)
 --	return false
 	
 	if CanEntrance == false then
-		DEScriptZone:SendSystemMessage(Creature, 0, "涝厘 且 荐 乐绰 矫埃捞 酒凑聪促.") 
+		DEScriptZone:SendSystemMessage(Creature, 0, "当前不在开放时间内。")
 	end
 	
 	if SlayerCount > JoinRaceMax -1 and CanEntrance == true then
-		DEScriptZone:SendSystemMessage(Creature, 0, "浇饭捞绢 涝厘 倾侩 牢盔荐甫 逞菌嚼聪促. ") 
+		DEScriptZone:SendSystemMessage(Creature, 0, "人类入场人数已达上限。")
 		return false		
 	end
 	if VampireCount > JoinRaceMax -1 and CanEntrance == true then
-		DEScriptZone:SendSystemMessage(Creature, 0, "轨颇捞绢 涝厘 倾侩 牢盔荐甫 逞菌嚼聪促. ") 
+		DEScriptZone:SendSystemMessage(Creature, 0, "吸血鬼入场人数已达上限。")
 		return false
 	end
 	if OustersCount > JoinRaceMax -1 and CanEntrance == true then
-		DEScriptZone:SendSystemMessage(Creature, 0, "酒快胶磐令 涝厘 倾侩 牢盔荐甫 逞菌嚼聪促.") 
+		DEScriptZone:SendSystemMessage(Creature, 0, "魔灵入场人数已达上限。")
 		return false
 	end
 	
@@ -725,12 +725,12 @@ function EndBossStage()
 	DEScript:WriteFileLog(LogFileName, "Finish Onibla Dungeon")
 	WriteCurrentUser()
 		
-	DEScriptZone:BroadcastSystemMessageInZone(4, "酒捞季 带怜 涝备肺狼 免备啊 凯啡嚼聪促.")
+	DEScriptZone:BroadcastSystemMessageInZone(4, "返回艾森地牢入口的出口已开启。")
 	OpenBossRoomExit()
 end
 
 function IcenSendRemainTime(CreatureInfo)
-	SendRemainTime(CreatureInfo, 10 * IcenDungeonRaceWarTime, "酒捞季 带傈 瘤窍 4摸")
+	SendRemainTime(CreatureInfo, 10 * IcenDungeonRaceWarTime, "艾森地牢地下四层")
 end
 
 function OnTimer(TimerID)
@@ -753,7 +753,7 @@ function OnTimer(TimerID)
 		CanEntrance = true
 		DEScriptZone:SetPKZone(false)
 		
-		DEScriptZone:BroadcastSystemMessage(0, "酒捞季 瘤窍  4摸捞 坷锹 登菌嚼聪促.")
+		DEScriptZone:BroadcastSystemMessage(0, "艾森地牢地下四层已开放。")
 		
 		DoungeonStartTime = DEScript:GetCurrentTime()
 		DEScriptZone:SetTimer(2, 1000 * DoungeonWaitTime, 1)
@@ -778,7 +778,7 @@ function OnTimer(TimerID)
 		DEScript:WriteFileLog(LogFileName, "Start RaceWar")
 		WriteCurrentUser()
 				
-		DEScriptZone:BroadcastSystemMessageInZone(4, "粮犁甫 刘疙秦 焊芭扼! 滚矾瘤甸!")
+		DEScriptZone:BroadcastSystemMessageInZone(4, "证明你们存在的价值吧，蝼蚁们！")
 		
 		OnTraverseCreature = IcenSendRemainTime
 		DEScriptZone:TraverseCreature()
@@ -795,7 +795,7 @@ function OnTimer(TimerID)
 			DEScript:WriteFileLog(LogFileName, "Appear Onibla")
 			WriteCurrentUser()
 			
-			DEScriptZone:BroadcastSystemMessageInZone(4, "坷聪喉扼啊 殿厘 沁嚼聪促.")
+			DEScriptZone:BroadcastSystemMessageInZone(4, "奥尼布拉出现了！")
 		
 			BossRoomMonsterStanding()
 		end
@@ -829,7 +829,7 @@ function OnTimer(TimerID)
 	if TimerID == 100 then
 	
 		if StageStat == STAGE_STATE_WAIT_TIME then
-			DEScriptZone:BroadcastSystemMessage(0, "酒捞季 瘤窍  4摸捞 坷锹 登菌嚼聪促.")
+			DEScriptZone:BroadcastSystemMessage(0, "艾森地牢地下四层已开放。")
 		end
 	end
 end
@@ -850,7 +850,7 @@ function OnSay(CreatureInfo, Mesg)
 		ItemCount = 1
 	}
 	
-	if Mesg == "乔客 腊眉啊 窍唱狼 临扁甫 捞烽促" then	
+	if Mesg == "乔客 腊眉啊 窍唱狼 临扁甫 捞烽促" or Mesg == "鲜血与肉体融为一体" then
 		if IsOpenLeftSecretRoom == false and DEScriptZone:HaveItem(CreatureInfo, HaveItemInfo1) and CanDoorOpen(LeftDoorPosX, LeftDoorPosY, CreatureInfo.X, CreatureInfo.Y) then
 			TakeItemInfo1 = {}
 			TakeItemInfo1 = HaveItemInfo1
@@ -861,7 +861,7 @@ function OnSay(CreatureInfo, Mesg)
 		end
 	end
 	
-	if Mesg == "鞠孺苞 绢狄狼 厚剐捞 弊措甫 厚冕促" then		
+	if Mesg == "鞠孺苞 绢狄狼 厚剐捞 弊措甫 厚冕促" or Mesg == "黑暗与阴影的秘密照耀着你" then
 		if IsOpenRightSecretRoom == false and DEScriptZone:HaveItem(CreatureInfo, HaveItemInfo2) and CanDoorOpen(RightDoorPosX, RightDoorPosY, CreatureInfo.X, CreatureInfo.Y) then
 			TakeItemInfo2 = {}
 			TakeItemInfo2 = HaveItemInfo2
@@ -974,7 +974,7 @@ function CheckMissionAllKill(DeadCreatureObjectID, MissionMonsterList)
 end
 
 function BossRoomAction()
-	DEScriptZone:BroadcastSystemMessageInZone(4, "坷聪喉扼啊 梆 阿己钦聪促.")
+	DEScriptZone:BroadcastSystemMessageInZone(4, "奥尼布拉即将觉醒。")
 	DEScriptZone:SetTimer(3, 1000 * EntranceStageBoss, 1)
 end
 
@@ -1053,7 +1053,7 @@ function LeftSecretRoomAction()
 	DEScript:WriteFileLog(LogFileName, "Open BlackAstral Room")
 	WriteCurrentUser()
 	
-	DEScriptZone:BroadcastSystemMessageInZone(4, "喉发 酒胶飘饿狼 规捞 凯啡嚼聪促.")
+	DEScriptZone:BroadcastSystemMessageInZone(4, "黑色星界之室已开启。")
 		
 	EffectCreateInfo =
 	{
@@ -1101,7 +1101,7 @@ function RightSecretRoomAction()
 	DEScript:WriteFileLog(LogFileName, "Open WhiteAstral Room")
 	WriteCurrentUser()
 
-	DEScriptZone:BroadcastSystemMessageInZone(4, "拳捞飘 酒胶飘饿狼 规捞 凯啡嚼聪促.")
+	DEScriptZone:BroadcastSystemMessageInZone(4, "白色星界之室已开启。")
 	
 	EffectCreateInfo =
 	{
@@ -1198,7 +1198,7 @@ function IsAbleToUseItem(Creature, ItemClass, ItemType)
 	end
 	
 	if Result == false then
-		DEScriptZone:SendSystemMessage(Creature, 4, "捞镑俊辑绰 酒捞袍 荤侩捞 力茄邓聪促.")
+		DEScriptZone:SendSystemMessage(Creature, 4, "这里限制使用道具。")
 	end
 			
 	return Result
@@ -1220,7 +1220,7 @@ function IsAbleToUseSkill(Creature, SkillType)
 	end
 		
 	if Result == false then
-		DEScriptZone:SendSystemMessage(Creature, 4, "力茄等 胶懦 涝聪促.")
+		DEScriptZone:SendSystemMessage(Creature, 4, "这里不能使用该技能。")
 	end
 	
 	return Result

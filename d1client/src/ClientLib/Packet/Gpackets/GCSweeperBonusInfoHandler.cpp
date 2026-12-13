@@ -23,103 +23,25 @@ void GCSweeperBonusInfoHandler::execute ( GCSweeperBonusInfo * pPacket , Player 
 	if( g_pPlayer == NULL || g_pSkillAvailable == NULL )
 		return;
 	
-	SweeperBonusInfo *pInfo = pPacket->popFrontSweeperBonusInfoList();
+	// A packet replaces all owners, including any slots omitted by a new zone.
+	for (bool& enabled : g_abSweeperBonusSkills) enabled = false;
+	const int race = g_pPlayer->GetRace();
+	const int value = race == RACE_SLAYER
+		? g_char_slot_ingame.STR_PURE + g_char_slot_ingame.DEX_PURE + g_char_slot_ingame.INT_PURE
+		: g_pPlayer->GetLEVEL();
+	int grade = -1;
+	if (race == RACE_SLAYER && value > 0 && value <= 300)
+		grade = value <= 150 ? 0 : value <= 210 ? 1 : value <= 260 ? 2 : 3;
+	else if ((race == RACE_VAMPIRE || race == RACE_OUSTERS) && value > 0 && value <= 90)
+		grade = value <= 30 ? 0 : value <= 50 ? 1 : value <= 70 ? 2 : 3;
 
-	int i=0;
-
-	while( pInfo != NULL )
+	int slot = 0;
+	while (SweeperBonusInfo* info = pPacket->popFrontSweeperBonusInfoList())
 	{
-		if( g_pPlayer->GetRace() == pInfo->getRace() )
-		{			
-			switch( g_pPlayer->GetRace() )
-			{
-			case RACE_SLAYER :
-				{
-					int allstatsum = g_char_slot_ingame.STR_PURE + g_char_slot_ingame.DEX_PURE + g_char_slot_ingame.INT_PURE;
-					
-					switch( i )
-					{
-					case 0 :
-					case 1 :
-					case 2 :
-						if( allstatsum >= 1 && allstatsum <= 150 )
-							g_abSweeperBonusSkills[i] = true;							
-						break;
-
-					case 3 :
-					case 4 :
-					case 5 :
-						if( allstatsum >= 151 && allstatsum <= 210 )
-							g_abSweeperBonusSkills[i] = true;
-						break;
-
-					case 6 :
-					case 7 :
-					case 8 :
-						if( allstatsum >= 211 && allstatsum <= 260 )
-							g_abSweeperBonusSkills[i] = true;
-						break;
-
-					case 9 :
-					case 10 :
-					case 11 :
-						if (allstatsum >= 261 && allstatsum <= 300 )
-							g_abSweeperBonusSkills[i] = true;
-						break;
-					}
-				}
-				break;
-			
-			case RACE_VAMPIRE :
-			case RACE_OUSTERS :
-				{
-					int myLevel = g_pPlayer->GetLEVEL();
-					
-					switch( i )
-					{
-					case 0 :
-					case 1 :
-					case 2 :
-						if( myLevel >= 1 && myLevel <= 30 )
-							g_abSweeperBonusSkills[i] = true;
-						break;
-
-					case 3 :
-					case 4 :
-					case 5 :
-						if( myLevel >= 31 && myLevel <= 50 )
-							g_abSweeperBonusSkills[i] = true;
-						break;
-
-					case 6 :
-					case 7 :
-					case 8 :
-						if( myLevel >= 51 && myLevel <= 70 )
-							g_abSweeperBonusSkills[i] = true;
-						break;
-
-					case 9 :
-					case 10 :
-					case 11 :
-						if( myLevel >= 71 && myLevel <= 90 )
-							g_abSweeperBonusSkills[i] = true;
-						break;
-					}
-				}
-				break;	
-			
-			default :
-				g_abSweeperBonusSkills[i] = false;
-				break;
-			}			
-		}
-		else
-			g_abSweeperBonusSkills[i] = false;
-		
-		delete pInfo;
-
-		pInfo = pPacket->popFrontSweeperBonusInfoList();		
-		i++;
+		if (slot < SWEEPER_BONUS_MAX)
+			g_abSweeperBonusSkills[slot] = grade == slot / 3 && race == info->getRace();
+		++slot;
+		delete info;
 	}
 
 	g_pSkillAvailable->SetAvailableSkills();

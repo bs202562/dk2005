@@ -221,6 +221,8 @@ CWaitUIUpdate::Update()
 		#endif
 
 		gC_vs_ui.Process();
+        extern void SelectLocalPlaytest();
+        SelectLocalPlaytest();
 	
 		#ifdef OUTPUT_DEBUG_UPDATE_LOOP
 			DEBUG_ADD("UP2");

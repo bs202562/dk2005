@@ -112,6 +112,9 @@ void CWindowInput::UpdateInput()
             if (pressed && (flags & KF_REPEAT))
                 break;
             DWORD scanCode = (flags & 0x7f) | ((flags & KF_EXTENDED) ? 0x80 : 0);
+            if (!scanCode)
+                scanCode = MapVirtualKeyW(static_cast<UINT>(input.wParam), MAPVK_VK_TO_VSC);
+            if (scanCode >= 256) break;
             if (input.wParam == VK_SNAPSHOT)
                 scanCode = DIK_SYSRQ;
             m_key[scanCode] = pressed;

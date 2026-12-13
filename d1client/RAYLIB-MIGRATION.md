@@ -1,6 +1,6 @@
 # raylib 客户端
 
-默认 Windows 构建生成 `bin/Client.exe`，使用固定版本的 [raylib 6.0](https://github.com/raysan5/raylib/releases/tag/6.0)。raylib 负责窗口、OpenGL 帧输出和 WASAPI 音频。地图、精灵、天气、阴影和 UI 沿用原版资源及已有的 RGB565 绘制逻辑，在内存中合成后交给 raylib 显示。Windows 消息负责网络、键鼠与中文输入法，字体继续使用原来的 Windows 字体绘制。
+默认 Windows 构建生成 `bin/Client.exe`，使用固定版本的 [raylib 6.0](https://github.com/raysan5/raylib/releases/tag/6.0)。raylib 负责窗口、OpenGL 帧输出和 WASAPI 音频。进图默认使用 [3D 模式](WORLD3D.md)。三维场景渲染后与原版 RGB565 界面合成，Ctrl+F11 可以切换回原版地图、精灵和天气绘制。Windows 消息负责网络、键鼠与中文输入法，字体继续使用原来的 Windows 字体绘制。
 
 ## 构建和启动
 

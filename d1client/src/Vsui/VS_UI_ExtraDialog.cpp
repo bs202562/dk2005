@@ -11,6 +11,7 @@
 #include "MMoneyManager.h"
 #include "MItemOptionTable.h"
 #include "VS_UI.h"
+#include "SkillResources.h"
 #include "MPriceManager.h"
 #include "MCreatureTable.h"
 #include "UtilityFunction.h"
@@ -2420,17 +2421,18 @@ C_VS_UI_DESC_DIALOG::C_VS_UI_DESC_DIALOG(id_t type, void* void_ptr, void* void_p
 	
 	case DID_SKILL:
 		{
-			m_pack_file.SetRAR(RPK_SKILL, RPK_PASSWORD);
-			
-			CSpritePack *temp;
-			temp = new CSpritePack;
-			temp->Init( 1 );		// 임시로 1개만 loading.. - -;;
-
-			int id = (int)void_ptr;
-			int sprID = (*g_pSkillInfoTable)[id].GetSpriteID();
-
-			bool re = temp->LoadFromFileData( 0, sprID, SPK_SKILL_ICON, SPKI_SKILL_ICON );
-			Assert(re);
+            const int id = (int)void_ptr;
+            if (!SkillResources::Named(id)) break;
+            const int sprID = (*g_pSkillInfoTable)[id].GetSpriteID();
+            if (sprID < 0 || sprID >= C_VS_UI_SKILL::m_C_spk.GetSize()) break;
+            m_pack_file.SetRAR(RPK_SKILL, RPK_PASSWORD);
+            CSpritePack *temp = new CSpritePack;
+            temp->Init(1);
+            if (!temp->LoadFromFileData(0, sprID, SPK_SKILL_ICON, SPKI_SKILL_ICON))
+            {
+                delete temp;
+                break;
+            }
 
 			m_pC_inpicture.push_back(temp);
 
@@ -2465,6 +2467,24 @@ C_VS_UI_DESC_DIALOG::C_VS_UI_DESC_DIALOG(id_t type, void* void_ptr, void* void_p
 //		SetSprite(0, sprID, 0);
 	
 	if(LoadDesc(filename.c_str(), 60, 17, bl_title,corezapID)==false)Run(CLOSE_ID);
+    else if (filename=="arrowtiles.txt") {
+        SetDescTitle((*g_pGameStringTable)[UI_STRING_MESSAGE_QUEST_STATUS_ARROW_TILES].GetString());
+        if (gC_ci->IsChinese()) {
+            // The START sprite labels a cell. MOVE starts the timer.
+            m_desc.clear();
+            m_desc.push_back("\265\343\273\367\323\322\262\340\265\304\241\270\322\306\266\257\241\271\275\370\310\353\306\345\305\314\243\254\274\306\312\261\313\346\274\264\277\252\312\274\241\243");
+            m_desc.push_back("\321\330\274\375\315\267\307\260\275\370\243\254\310\306\271\375\271\326\316\357\243\254\265\326\264\357\323\322\317\302\267\275\265\304\326\325\265\343\241\243");
+            m_desc.push_back("");
+            m_desc.push_back("\303\277\264\316\322\306\266\257\272\363\243\254\277\311\322\324\313\263\312\261\325\353\273\362\304\346\312\261\325\353\320\375\327\252\322\273\264\316\241\243");
+            m_desc.push_back("\320\375\327\252\312\261\243\254\313\371\323\320\270\361\327\323\265\304\274\375\315\267\315\254\312\261\270\304\261\344\267\275\317\362\241\243");
+            m_desc.push_back("\303\277\271\375\322\273\273\330\272\317\243\254\271\326\316\357\322\262\273\341\321\330\275\305\317\302\265\304\274\375\315\267\307\260\275\370\322\273\262\275\241\243");
+            m_desc.push_back("");
+            m_desc.push_back("\300\266\311\253\274\375\315\267\273\341\310\303\275\307\311\253\265\364\302\344\243\254\272\354\311\253\274\375\315\267\273\341\310\303\275\307\311\253\315\243\322\273\273\330\272\317\241\243");
+            m_desc.push_back("\323\366\265\275\271\326\316\357\273\362\316\336\267\250\274\314\320\370\307\260\275\370\312\261\243\254\261\276\302\326\312\247\260\334\241\243");
+        }
+    }
+    else if (filename=="crazymine.txt")
+        SetDescTitle((*g_pGameStringTable)[UI_STRING_MESSAGE_QUEST_STATUS_CRAZY_MINE].GetString());
 
 //	if(m_ori_string.empty() && !m_rep_string.empty())
 //	{

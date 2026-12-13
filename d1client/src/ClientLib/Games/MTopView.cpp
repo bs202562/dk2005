@@ -15,6 +15,7 @@
 // 
 //----------------------------------------------------------------------
 #include "Client_PCH.h"
+#include "World3D.h"
 #pragma warning(disable:4786)
 
 #include <time.h>
@@ -7789,6 +7790,12 @@ MTopView::MapToScreen(int sX, int sY)
 POINT
 MTopView::GetSelectedSector(int x, int y)
 {
+    if (World3D::Enabled())
+    {
+        int sx,sy;
+        if (World3D::Ground(x,y,sx,sy)) return POINT{sx,sy};
+        return POINT{SECTORPOSITION_NULL,SECTORPOSITION_NULL};
+    }
 	POINT point;
 
 	//-------------------------------------------------
@@ -8113,6 +8120,8 @@ MTopView::DrawFade()
 // 화면 좌표 (x,y)가 가리키는 위치를 선택하면 
 // Zone의 어떤(sX,sY) Object가 선택될까?
 //----------------------------------------------------------------------
+#include "WorldView.inl"
+
 MObject*
 MTopView::GetSelectedObject(int x, int y, BYTE_ATTRIBUTE actionTarget)
 {
@@ -8216,7 +8225,7 @@ MTopView::GetSelectedObject(int x, int y, BYTE_ATTRIBUTE actionTarget)
 	//--------------------------------------------------------------
 	// (x,y)의 Zone에서의 sector좌표를 구한다.
 	//--------------------------------------------------------------						
-	sectorPoint = PixelToMap(pixelPoint.x, pixelPoint.y);
+	sectorPoint = World3D::Enabled()?GetSelectedSector(x,y):PixelToMap(pixelPoint.x, pixelPoint.y);
 
 	g_MouseSector = sectorPoint;
 
@@ -8383,7 +8392,16 @@ MTopView::GetSelectedObject(int x, int y, BYTE_ATTRIBUTE actionTarget)
 	//
 	//--------------------------------------------------------------
 	
-	MObject*	pObject = NULL;	
+    if (World3D::Enabled())
+    {
+        const auto* hit=World3D::Pick(x,y);
+        if (!hit) return NULL;
+        if (hit->kind>=World3D::Loot) return g_pZone->GetItem(hit->id);
+        MCreature* c=g_pZone->GetCreature(hit->id);
+        return VisibleInWorld(c) && IsAbleToActionTarget(c,actionTarget) &&
+            g_pObjectSelector->CanSelect(c)?c:NULL;
+    }
+	MObject*	pObject = NULL;
 	MCreature*	pCreature = NULL;
 	MItem*		pItem	= NULL;
 	CFrame			frame;
@@ -12383,6 +12401,7 @@ MTopView::Draw(int firstPointX,int firstPointY)
 			DrawZone(firstPointX, firstPointY);		
 
 			__END_PROFILE("DrawZone")
+            DrawWorldView(*m_pSurface,m_TileSPK,m_ImageObjectSPK);
 
 			//------------------------------------------------
 			// Fade

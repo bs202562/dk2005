@@ -20,6 +20,7 @@
 #include "MTimeItemManager.h"
 #include "SystemAvailabilities.h"
 #include "VS_UI.h"
+#include "SkillResources.h"
 #include "VS_UI_GameCommon2.h"
 #include "UserInformation.h"
 
@@ -2628,6 +2629,7 @@ void	_Item_Description_Show(Rect rect, void * void_ptr, long left, long right)
 //-----------------------------------------------------------------------------
 void	_Skill_Description_Show(Rect rect, void * void_ptr, long left, long right)
 {
+	if (!SkillResources::Named(left)) return;
 //#ifdef _LIB // Client에서는 3D용으로 사용할 수 있다. -.-
 	RECT _rect;
 	SetRect(&_rect, rect.x, rect.y, rect.x+rect.w, rect.y+rect.h);
@@ -2823,14 +2825,14 @@ void	_Skill_Description_Show(Rect rect, void * void_ptr, long left, long right)
 	{
 
 
-		if(left >= SKILL_HOLYLAND_BLOOD_BIBLE_ARMEGA && left <= SKILL_HOLYLAND_BLOOD_BIBLE_CHASPA)
+		if(left >= SkillResources::BibleFirst && left <= SkillResources::BibleLast)
 		{
-			g_PrintColorStr(px, py, (*g_pGameStringTable)[STRING_MESSAGE_BLOOD_BIBLE_BONUS_ARMEGA+left-SKILL_HOLYLAND_BLOOD_BIBLE_ARMEGA].GetString(), gpC_base->m_item_desc_pi, ITEM_DESC_RGB);
+			g_PrintColorStr(px, py, (*g_pGameStringTable)[STRING_MESSAGE_BLOOD_BIBLE_BONUS_ARMEGA+left-SkillResources::BibleFirst].GetString(), gpC_base->m_item_desc_pi, ITEM_DESC_RGB);
 		}
 
 		else
-		if(left >= SKILL_SWEEPER_BONUS_1 && left <= SKILL_SWEEPER_BONUS_12 )
-			g_PrintColorStr(px, py, (*g_pGameStringTable)[UI_STRING_MESSAGE_SWEEPER_BONUS_1+(left-SKILL_SWEEPER_BONUS_1)].GetString(), gpC_base->m_item_desc_pi, ITEM_DESC_RGB);
+		if(left >= SkillResources::SweeperFirst && left <= SkillResources::SweeperLast )
+			g_PrintColorStr(px, py, (*g_pGameStringTable)[UI_STRING_MESSAGE_SWEEPER_BONUS_1+(left-SkillResources::SweeperFirst)].GetString(), gpC_base->m_item_desc_pi, ITEM_DESC_RGB);
 		else
 			g_PrintColorStr(px, py, (*g_pGameStringTable)[UI_STRING_MESSAGE_HAN_PASSIVE].GetString(), gpC_base->m_item_desc_pi, ITEM_DESC_RGB);
 		py += SMALL_FONT_Y_GAP;
@@ -4284,6 +4286,7 @@ void _Item_Description_Calculator(void (*fp_show)(Rect, void *, long, long), int
 //-----------------------------------------------------------------------------
 void _Skill_Description_Calculator(void (*fp_show)(Rect, void *, long, long), int x, int y, void * void_ptr, long left, long right, int z_order)
 {
+	if (!SkillResources::Named(left)) return;
 	Rect rect;
 
 	int line_count = 3;
@@ -4369,10 +4372,10 @@ void _Skill_Description_Calculator(void (*fp_show)(Rect, void *, long, long), in
 		}
 	}
 
-	if(left >= SKILL_HOLYLAND_BLOOD_BIBLE_ARMEGA && left <= SKILL_HOLYLAND_BLOOD_BIBLE_CHASPA)
-		rect.w = g_GetStringWidth((*g_pGameStringTable)[STRING_MESSAGE_BLOOD_BIBLE_BONUS_ARMEGA+left-SKILL_HOLYLAND_BLOOD_BIBLE_ARMEGA].GetString(), gpC_base->m_item_desc_pi.hfont);
-	else if(left >= SKILL_SWEEPER_BONUS_1 && left <= SKILL_SWEEPER_BONUS_12 )
-		rect.w = g_GetStringWidth((*g_pGameStringTable)[UI_STRING_MESSAGE_SWEEPER_BONUS_1+left-SKILL_SWEEPER_BONUS_1].GetString(), gpC_base->m_item_desc_pi.hfont);
+	if(left >= SkillResources::BibleFirst && left <= SkillResources::BibleLast)
+		rect.w = g_GetStringWidth((*g_pGameStringTable)[STRING_MESSAGE_BLOOD_BIBLE_BONUS_ARMEGA+left-SkillResources::BibleFirst].GetString(), gpC_base->m_item_desc_pi.hfont);
+	else if(left >= SkillResources::SweeperFirst && left <= SkillResources::SweeperLast )
+		rect.w = g_GetStringWidth((*g_pGameStringTable)[UI_STRING_MESSAGE_SWEEPER_BONUS_1+left-SkillResources::SweeperFirst].GetString(), gpC_base->m_item_desc_pi.hfont);
 	else if(left == SKILL_LOVE_CHAIN)
 		rect.w = g_GetStringWidth((*g_pGameStringTable)[UI_STRING_MESSAGE_LOVE_CHAIN].GetString(), gpC_base->m_item_desc_pi.hfont);
 	else

@@ -196,7 +196,7 @@
 #define SPK_PROGRESS_CHARACTER			_ROOT"spk\\ProgressChar.spk"
 #define SPKI_PROGRESS_CHARACTER			_ROOT"spk\\ProgressChar.spki"
 #define SPK_PROGRESS_EVENT				_ROOT"spk\\ProgressEvent.spk"
-#define SPK_PROGRESS_EVENT_1024			_ROOT"spk\\ProgressEvent1024.spk"
+#define SPK_PROGRESS_EVENT_1024			_ROOT"spk\\ProgressEvent_1024.spk"
 #define SPK_PROGRESS_PPL				_ROOT"spk\\ProgressPPL.spk"
 #define SPK_PROGRESS_PPL_1024			_ROOT"spk\\ProgressPPL1024.spk"
 #define SPK_PROGRESS_CI					_ROOT"spk\\ProgressCI.spk"

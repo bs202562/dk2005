@@ -70,17 +70,6 @@ private:
 		PROGRESS_ICON,
 	};
 
-	enum PROGRESS_EVENT
-	{
-		EVENT_OUSTERS,
-		EVENT_REVENGE_OF_THE_MASTERS,
-		EVENT_REVENGE_OF_THE_MASTERS_2,
-		EVENT_SLAYER_2005,
-		EVENT_VAMPIRE_2005,
-		EVENT_OUSTERS_2005,
-        EVENT_MAX_DEFAULT = 8,
-	};
-
 	enum PROGRESS_PPL
 	{
 		PPL_IVY_CLUB,
@@ -94,12 +83,6 @@ private:
 	};
 
 #if __CONTENTS(__TIPOJYU_CASTLE)
-	enum PROGRESS_EVENT_TIPOJYU
-	{
-		PROGREES_LIFE_IMAGE		= 6,			//현세 이미지	(이미지를 그리는 부분에서 *2해준다.) 그러므로 인덱스의 반값
-		PROGREES_HADES_IMAGE	= 7,			//과거 이미지
-	};
-
 	WORD				m_wZoneID;
 #endif // __TIPOJYU_CASTLE
 	
