@@ -1,4 +1,5 @@
 #include <algorithm>
+#include "ClientPlatform/RaylibWindow.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -16,6 +17,19 @@
 using namespace Sprite32;
 
 bool checkWindow();
+bool beginHD();
+bool measureHD(const char*,const Pixel*,int,int,const Art4::Sample*);
+static bool hd=false;
+static void saveHD(const char* file,CPixelSurface& surface)
+{
+    if (!hd) return;
+    if (!ClientPlatform::ExportHD(file,surface.Resolve32(),surface.GetWidth(),surface.GetHeight(),
+                                  surface.MaterialData()))
+    {
+        std::fprintf(stderr,"Failed to render %s\n",file);
+        std::exit(1);
+    }
+}
 bool writeRgba(const char*, const Pixel*, int, int);
 
 #define CHECK(condition) do { if (!(condition)) { std::fprintf(stderr, "Line %d failed: %s\n", __LINE__, #condition); std::exit(1); } } while (false)
@@ -145,6 +159,91 @@ struct Layer
     }
 };
 
+// Replay distinct frames rather than counting repeated timing holds as motion.
+static void motion(Layer& vampire, Layer& gear, Layer& ousters)
+{
+    CSpriteSurface scene;
+    CHECK(scene.InitOffsurface(8*74,4*108));
+    scene.FillSurface(0x1083);
+    const int types[]={6,7,1,1};
+    for (int row=0;row<4;row++)
+    {
+        Layer& layer=row<2 ? vampire : row==2 ? ousters : gear;
+        auto& actions=layer.frames[types[row]];
+        const BYTE d=BYTE(row==0 ? 1 : row==2 ? 3 : 2);
+        CHECK(actions.GetSize()>1 && actions[1].GetSize()>d);
+        auto& move=actions[1][d];
+        unsigned previous=~0u;
+        int number=0;
+        for (int f=0;f<move.GetSize() && number<8;f++)
+        {
+            const auto id=move[f].GetSpriteID();
+            if (previous==id) continue;
+            previous=id;
+            auto draw=[&](int t) {
+                auto& sequence=layer.frames[t][1][d];
+                CHECK(f<sequence.GetSize());
+                const auto& pose=sequence[f];
+                CHECK(pose.GetSpriteID()<layer.images.GetSize());
+                POINT p{number*74+13+pose.GetCX(),row*108+75+pose.GetCY()};
+                scene.BltIndexSprite(&p,&layer.images[pose.GetSpriteID()]);
+            };
+            CIndexSprite::SetUsingColorSet(405,row%2 ? 750 : 120);
+            if (row==3) draw(2);
+            draw(types[row]);
+            if (row==2) draw(0);
+            if (row==3) draw(11);
+            ++number;
+        }
+        CHECK(number==8);
+    }
+    const auto* m=scene.MaterialData();
+    CHECK(m);
+    int heads=0;
+    for (int row=0;row<4;row++)
+        for (int i=0;i<8;i++)
+        {
+            int count=0;
+            for(int y=row*108;y<(row+1)*108;y++)
+                for(int x=i*74;x<(i+1)*74;x++)
+                {
+                    const auto id=m[y*scene.GetWidth()+x].id;
+                    if (id>=Art4::Head && id<Art4::Chest) ++count;
+                }
+            if (count>=12) ++heads;
+        }
+    std::printf("HD4 moving head coverage %d/32\n",heads);
+    CHECK(heads>=28);
+    saveHD("Motion4x.png",scene);
+}
+
+static void spells(const std::string& root)
+{
+    CTypePack<CAlphaSpritePal> frames;
+    MPalettePack colors;
+    CHECK(frames.LoadFromFileRunning((root+"Effect.aspk").c_str()));
+    CHECK(colors.LoadFromFileRunning((root+"Effect.ppk").c_str()));
+    CSpriteSurface scene;
+    CHECK(scene.InitOffsurface(4*112,3*112));
+    scene.FillSurface(0x1083);
+    const WORD ids[]={38,750,2210,3755,5282,6017,7488,8397,9977,10538,12916,14417};
+    const WORD palettes[]={316,425,444,475};
+    for (int i=0;i<12;++i)
+    {
+        CHECK(ids[i]<frames.GetSize() && palettes[i%4]<colors.GetSize());
+        auto& frame=frames[ids[i]];
+        POINT p{i%4*112+(112-frame.GetWidth())/2,i/4*112+(112-frame.GetHeight())/2};
+        scene.BltAlphaSpritePal(&p,&frame,colors[palettes[i%4]]);
+    }
+    const auto* m=scene.MaterialData();
+    CHECK(m);
+    int effects=0;
+    for (int i=0;i<scene.GetWidth()*scene.GetHeight();++i)
+        if (m[i].id>=Art4::Fire && m[i].id<=Art4::Arcane) ++effects;
+    CHECK(effects>100);
+    saveHD("Spells4x.png",scene);
+}
+
 static void layers(const std::string& root, bool verifyArchive)
 {
     CSpriteSurface scene;
@@ -229,7 +328,10 @@ static void layers(const std::string& root, bool verifyArchive)
     std::printf("Pixels beyond RGB565: %d\n",precise);
     CHECK(writeRgba("Sprite32Layers.png",pixels,scene.GetWidth(),scene.GetHeight()));
     CHECK(scene.SaveToBMP("Sprite32Layers.bmp"));
+    saveHD("Layers4x.png",scene);
+    if (hd) CHECK(measureHD("Heroes.png",pixels,scene.GetWidth(),scene.GetHeight(),scene.MaterialData()));
 
+    if (hd && vampire) motion(*vampire,gear,ousters);
     CSpriteSurface clipped;
     CHECK(clipped.InitOffsurface(45,79));
     clipped.FillSurface(0xf81f);
@@ -260,6 +362,134 @@ static void layers(const std::string& root, bool verifyArchive)
     CHECK(preview(dye,blue));
     CHECK(!std::equal(red.begin(),red.end(),blue.begin(),same));
     for (size_t i=0; i<red.size(); ++i) CHECK(red[i].a == blue[i].a);
+}
+
+// Regression fixture for the bundled vampire village map. Its object list
+// contains static buildings and shadows only. Exercise real tile scrolling,
+// split walls and view order, including sprites clipped by the viewport.
+static void village(std::ifstream& map, const std::vector<WORD>& cells, CSpritePack& tiles,
+                    const std::string& root)
+{
+    struct Object { int type,id,x,y,depth; };
+    auto read=[&](int bytes) {
+        int n=0;
+        CHECK(map.read(reinterpret_cast<char*>(&n),bytes));
+        return n;
+    };
+    int count=read(4);
+    CHECK(count>=0 && count<=65535);
+    std::vector<Object> objects;
+    for (int i=0;i<count;i++)
+    {
+        int type=read(1);
+        CHECK(type==3 || type==4);
+        map.seekg(13,std::ios::cur);
+        Object o{type,read(2),read(4),read(4),read(2)};
+        read(2);
+        int cellsUsed=read(2);
+        map.seekg(cellsUsed*4,std::ios::cur);
+        objects.push_back(o);
+    }
+    std::stable_sort(objects.begin(),objects.end(),[](Object a,Object b) {
+        return a.depth<b.depth;
+    });
+    CSpritePack walls;
+    CShadowSpritePack shadows;
+    CHECK(walls.LoadFromFileRunning((root+"ImageObject.spk").c_str(),true));
+    CHECK(shadows.LoadFromFileRunning((root+"ImageObject.sspk").c_str()));
+    CSpriteSurface ground, scene;
+    const int w=480,h=288, tx=56,ty=28;
+    CSpritePack misc;
+    CHECK(misc.LoadFromFileRunning((root+"Etc.spk").c_str(),true));
+    CHECK(ground.InitOffsurface(w+48,h+24) && scene.InitOffsurface(w,h));
+    for(int y=0;y<=h/24;++y)
+        for(int x=0;x<=w/48;++x)
+        {
+            WORD id=cells[((ty+y)*128+tx+x)*2];
+            CHECK(id==0xffff || id<tiles.GetSize());
+            POINT p{x*48,y*24};
+            ground.SetTerrainOrigin((tx+x)*48,(ty+y)*24);
+            ground.BltSprite(&p,id==0xffff ? &misc[2] : &tiles[id]);
+        }
+    RECT src{8,4,w+8,h+4};
+    POINT p{0,0};
+    scene.BltNoColorkey(&p,&ground,&src);
+    CHECK(ground.MaterialData() && scene.MaterialData());
+    CHECK(!std::memcmp(scene.MaterialData(),ground.MaterialData()+4*(w+48)+8,w*sizeof(Art4::Sample)));
+    for (auto o:objects)
+    {
+        POINT point{o.x-tx*48-8,o.y-ty*24-4};
+        scene.SetTerrainOrigin(o.x,o.y);
+        if (o.type==3 && o.id<walls.GetSize()) scene.BltSprite(&point,&walls[WORD(o.id)]);
+        if (o.type==4 && o.id<shadows.GetSize()) scene.BltShadowSpriteDarkness(&point,&shadows[WORD(o.id)],1);
+    }
+    CHECK(writeRgba("Village.png",scene.Resolve32(),w,h));
+    saveHD("Village4x.png",scene);
+}
+
+static void interfaceArt(const std::string& images)
+{
+    const auto root=images+"../Ui/spk/";
+    CSpritePack title,buttons,hover,faces,npcs,skills,pets;
+    auto open=[&](CSpritePack& p,const char* name) {
+        CHECK(p.LoadFromFileRunning((root+name+".spk").c_str(),true));
+    };
+    open(title,"Title"); open(buttons,"TitleMenuDefault"); open(hover,"TitleMenuSelect");
+    open(faces,"Face"); open(npcs,"NpcFace"); open(skills,"SkillIcon");
+    open(pets,"PetFace");
+    CSpriteSurface menu, portraits;
+    CHECK(menu.InitOffsurface(800,600));
+    POINT origin{};
+    menu.BltSprite(&origin,&title[0]);
+    CHECK(menu.MaterialData() && menu.MaterialData()[500].id==Art4::Title);
+    for (int i=0;i<4;++i)
+    {
+        POINT p{327,310+i*52};
+        menu.BltSprite(&p,i==0 ? &hover[0] : &buttons[WORD(i)]);
+        CHECK(menu.MaterialData()[(p.y+22)*800+p.x+70].id==Art4::Button+8+(i==0?4:i));
+    }
+    saveHD("Title4x.png",menu);
+    CHECK(measureHD("Menu.png",menu.Resolve32(),800,600,menu.MaterialData()));
+    CHECK(portraits.InitOffsurface(366,324));
+    portraits.FillSurface(0x1063);
+    for(int i=0;i<9;++i)
+    {
+        POINT p{8+57*(i%3),8+72*(i/3)};
+        portraits.BltSprite(&p,&faces[WORD(i)]);
+        CHECK(portraits.MaterialData()[(p.y+35)*366+p.x+27].id==Art4::Party+i);
+    }
+    for(int i=1;i<=90;++i)
+    {
+        POINT p{190,8};
+        portraits.BltSprite(&p,&npcs[WORD(i)]);
+        CHECK(portraits.MaterialData()[78*366+244].id==Art4::Npc+i-1);
+    }
+    portraits.FillSurface(0x1063);
+    for(int i=0;i<9;++i)
+    {
+        POINT p{8+57*(i%3),8+72*(i/3)};
+        portraits.BltSprite(&p,&faces[WORD(i)]);
+    }
+    POINT npc{190,8};
+    portraits.BltSprite(&npc,&npcs[WORD(37)]);
+    for(int i=0;i<2;++i)
+    {
+        POINT pet{305,22+58*i};
+        portraits.BltSprite(&pet,&pets[WORD(i*4)]);
+        CHECK(portraits.MaterialData()[(pet.y+26)*366+pet.x+26].id==133+i*4);
+    }
+    for(int i=0;i<4;++i)
+        for(int j=0;j<4;++j)
+        {
+            POINT p{194+i*41,156+j*41};
+            portraits.BltSprite(&p,&skills[WORD(i*96+j)]);
+        }
+    for(int i=0;i<2;++i)
+    {
+        POINT p{18,226+i*44};
+        portraits.BltSprite(&p,i==0 ? &buttons[WORD(2)] : &hover[WORD(0)]);
+    }
+    saveHD("Interface4x.png",portraits);
 }
 
 // Compare the original blitters and block lighting with the new renderer
@@ -296,6 +526,7 @@ static void night(const std::string& root)
             CHECK(tile.GetWidth()==48 && tile.GetHeight()==24);
             POINT pos{x*48,y*24};
             tile.Blt(&original[pos.y*w+pos.x],w*2);
+            scene.SetTerrainOrigin((61+x)*48,(35+y)*24);
             scene.BltSprite(&pos,&tile);
         }
 
@@ -346,6 +577,8 @@ static void night(const std::string& root)
         std::transform(original.begin()+y*w,original.begin()+(y+1)*w,line,expand);
         std::copy_n(rgba+y*w,w,line+w+4);
     }
+    saveHD("Night4x.png",scene);
+    if (hd) village(map,cells,tiles,root);
     CHECK(writeRgba("Sprite32Night.png",comparison.data(),w*2+4,h));
 }
 
@@ -380,17 +613,61 @@ static void expansion(const std::string& root)
     checkGap(shadows,31360,35555);
 }
 
+static void sheet(const std::string& file, int count, int columns, int start)
+{
+    CSpritePack pack;
+    CHECK(pack.LoadFromFileRunning(file.c_str(),true));
+    int w=0,h=0;
+    count=(std::min)(count,int(pack.GetSize())-start);
+    CHECK(start>=0 && count>0 && columns>0);
+    std::printf("%s: %d sprites\n",file.c_str(),int(pack.GetSize()));
+    for(int i=start; i<start+count; ++i)
+    {
+        auto& s=pack[WORD(i)];
+        w=(std::max)(w,int(s.GetWidth()));
+        h=(std::max)(h,int(s.GetHeight()));
+    }
+    CHECK(w>0 && h>0 && w*columns<=4096 && h*((count+columns-1)/columns)<=4096);
+    CSpriteSurface scene;
+    CHECK(scene.InitOffsurface(w*columns,h*((count+columns-1)/columns)));
+    scene.FillSurface(0x2105);
+    for(int i=0;i<count;++i)
+    {
+        auto& s=pack[WORD(start+i)];
+        POINT p{(i%columns)*w+(w-s.GetWidth())/2,(i/columns)*h+(h-s.GetHeight())/2};
+        scene.BltSprite(&p,&s);
+        std::printf("%d %dx%d %016llx\n",start+i,int(s.GetWidth()),int(s.GetHeight()),s.image32.key);
+    }
+    saveHD("Sheet4x.png",scene);
+    CHECK(writeRgba("Sheet.png",scene.Resolve32(),scene.GetWidth(),scene.GetHeight()));
+}
+
 int main(int argc,char** argv)
 {
     CFrameBuffer::InitMask(true);
     CIndexSprite::SetColorSet();
+    hd=std::getenv("DK_TEST_HD")!=nullptr;
+    if (hd) CHECK(beginHD());
+    if (argc>=5 && !std::strcmp(argv[1],"--sheet"))
+    {
+        sheet(argv[2],std::atoi(argv[3]),std::atoi(argv[4]),argc>=6 ? std::atoi(argv[5]) : 0);
+        if (hd) ClientPlatform::CloseWindow();
+        return 0;
+    }
+    if (argc>=3 && !std::strcmp(argv[1],"--dataset"))
+    {
+        extern int dataset(int, char**);
+        return dataset(argc-2,argv+2);
+    }
     decoder();
     surfaces();
     const std::string root = argc>1 ? argv[1] : "../client/Data/Image/";
     assets(root);
     layers(root,argc>2 && !std::strcmp(argv[2],"--archive"));
     night(root);
+    if (hd) { interfaceArt(root); spells(root); }
     if (argc>2 && !std::strcmp(argv[2],"--archive")) expansion(root);
+    if (hd) ClientPlatform::CloseWindow();
     if (argc>3 && !std::strcmp(argv[3],"--window")) CHECK(checkWindow());
     std::puts("Sprite32 checks passed.");
 }

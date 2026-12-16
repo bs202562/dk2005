@@ -45,6 +45,8 @@ struct Record
 
 constexpr unsigned Format = 0x01323344; // D32, version 1
 
+constexpr unsigned MaterialFormat = 0x01344448; // HD4, version 1
+
 class Archive
 {
 public:
@@ -52,10 +54,12 @@ public:
     Archive(const Archive&) = delete;
     Archive& operator=(const Archive&) = delete;
     ~Archive();
-    bool open(const char* path);
+    bool open(const char* path, unsigned format=Format);
+    bool readMask(Key key, unsigned pixels, std::vector<Byte>& mask);
     bool read(Key key, unsigned pixels, Frame& frame);
     size_t size() const { return records.size(); }
 private:
+    bool unpack(Key key, unsigned pixels, Byte* out, unsigned bytes);
     std::FILE* file = nullptr;
     std::unordered_map<Key, Record> records;
 };

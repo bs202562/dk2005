@@ -9,6 +9,27 @@ bool writeRgba(const char* path, const Rgba32::Pixel* pixels, int width, int hei
     return ExportImage(image,path);
 }
 
+bool beginHD()
+{
+    SetConfigFlags(FLAG_WINDOW_HIDDEN);
+    return ClientPlatform::OpenWindow(127,83,"HD4 test")!=nullptr;
+}
+
+bool measureHD(const char* path,const Rgba32::Pixel* pixels,int w,int h,const Art4::Sample* mask)
+{
+    SetWindowSize(1200,900);
+    for (int i=0;i<3;++i) if (!ClientPlatform::PresentRgba32(pixels,w,h,mask)) return false;
+    const double t=GetTime();
+    for (int i=0;i<24;++i) if (!ClientPlatform::PresentRgba32(pixels,w,h,mask)) return false;
+    Image img=LoadImageFromScreen();
+    std::printf("HD4 GPU presentation %dx%d -> %dx%d: %.2f ms/frame including final readback\n",
+        w,h,img.width,img.height,(GetTime()-t)*1000./24.);
+    if (!IsImageValid(img)) return false;
+    bool ok=ExportImage(img,path);
+    UnloadImage(img);
+    return ok;
+}
+
 bool checkWindow()
 {
     SetTraceLogLevel(LOG_WARNING);

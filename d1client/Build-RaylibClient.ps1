@@ -29,6 +29,12 @@ try {
     & $msbuild build/raylib-client/D1Solution.sln /maxCpuCount:4 /verbosity:minimal /property:Configuration=$Configuration /property:Platform=Win32
     if ($LASTEXITCODE) { throw 'Client and tools build failed.' }
 
+    New-Item -ItemType Directory -Force -Path bin/HD | Out-Null
+    Copy-Item -Path art/HD/* -Destination bin/HD -Force
+    if ($RebuildSprites -or !(Test-Path -LiteralPath 'bin/Sprites.hd4')) {
+        & .\bin\UpgradeSprites.exe client/Data bin/Sprites.hd4 bin/Data
+        if ($LASTEXITCODE) { throw 'HD4 material conversion or verification failed.' }
+    }
     if ($RebuildSprites -or !(Test-Path -LiteralPath 'bin/Sprites.d32')) {
         & .\bin\UpgradeSprites.exe client/Data bin/Sprites.d32 bin/Data
         if ($LASTEXITCODE) { throw 'RGBA32 conversion or verification failed.' }

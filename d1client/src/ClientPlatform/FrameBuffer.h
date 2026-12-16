@@ -14,6 +14,7 @@ public:
     static bool Init(HWND window, WORD width, WORD height, SCREENMODE mode);
     static void ReleaseAll();
     static void Flip();
+    static void WindowToGame(HWND window, POINT* point);
     static void SetFullscreen(bool fullscreen);
     static void SetGammaRamp(WORD step = 0xffff);
     static void RestoreGammaRamp();

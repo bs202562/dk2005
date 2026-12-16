@@ -14353,6 +14353,7 @@ MTopView::DrawZone(int firstPointX,int firstPointY)
 //							POINT pointTempTemp = point;
 //							m_pTileSurface->BltSprite(&pointTempTemp, &m_EtcSPK[SPRITEID_TILE_NULL]);
 
+							m_pTileSurface->SetTerrainOrigin(x*TILE_X,y*TILE_Y);
 							m_pTileSurface->BltSprite(&point, &sprite);
 						//}
 						//m_pTileSurface->BltSprite(&point, &m_SpritePack[ 3 ]);
@@ -18271,6 +18272,7 @@ MTopView::DrawImageObject(POINT* pPoint, MImageObject* pImageObject)
 	#endif
 
 	__BEGIN_PROFILE("DrawImageObject")
+	m_pSurface->SetTerrainOrigin(pImageObject->GetPixelX(),pImageObject->GetPixelY());
 
 	#if defined(OUTPUT_DEBUG) && defined(_DEBUG)
 		if (g_pInput->KeyDown(DIK_T) && g_pInput->KeyDown(DIK_LCONTROL))

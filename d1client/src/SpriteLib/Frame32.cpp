@@ -182,7 +182,7 @@ Archive::~Archive()
     if (file) std::fclose(file);
 }
 
-bool Archive::open(const char* path)
+bool Archive::open(const char* path, unsigned format)
 {
     if (file) std::fclose(file);
     records.clear();
@@ -190,7 +190,7 @@ bool Archive::open(const char* path)
     if (fopen_s(&file, path, "rb") != 0) return false;
     unsigned magic, count;
     std::uint64_t index;
-    if (std::fread(&magic, 4, 1, file) != 1 || magic != Format ||
+    if (std::fread(&magic, 4, 1, file) != 1 || magic != format ||
         std::fread(&count, 4, 1, file) != 1 || count > 2000000 ||
         std::fread(&index, 8, 1, file) != 1 || index < 16 ||
         _fseeki64(file, 0, SEEK_END) || index > std::uint64_t(_ftelli64(file)) ||
@@ -213,16 +213,31 @@ bool Archive::open(const char* path)
 
 bool Archive::read(Key key, unsigned pixels, Frame& out)
 {
+    const auto found=records.find(key);
+    if (found==records.end() || pixels!=found->second.pixels || pixels>MaxPixels) return false;
+    out.resize(pixels);
+    return unpack(key,pixels,reinterpret_cast<Byte*>(out.data()),pixels*sizeof(Pixel));
+}
+
+bool Archive::readMask(Key key, unsigned pixels, std::vector<Byte>& mask)
+{
+    if (!pixels || pixels>MaxPixels) return false;
+    mask.resize(pixels+3); // material IDs followed by head X, top + 16 and chest X
+    if (unpack(key,pixels,mask.data(),pixels+3)) return true;
+    mask.clear();
+    return false;
+}
+
+bool Archive::unpack(Key key, unsigned pixels, Byte* out, unsigned bytes)
+{
     const auto it = records.find(key);
     if (it == records.end() || pixels != it->second.pixels) return false;
     const auto rec = it->second;
     std::vector<Byte> packed(rec.length);
     if (_fseeki64(file, rec.offset, SEEK_SET) ||
         std::fread(packed.data(), 1, packed.size(), file) != packed.size()) return false;
-    out.resize(pixels);
-    uLongf length = pixels * sizeof(Pixel);
-    return uncompress(reinterpret_cast<Byte*>(out.data()), &length, packed.data(),
-                      rec.length) == Z_OK && length == pixels * sizeof(Pixel);
+    uLongf length = bytes;
+    return uncompress(out,&length,packed.data(),rec.length)==Z_OK && length==bytes;
 }
 
 } // namespace Sprite32

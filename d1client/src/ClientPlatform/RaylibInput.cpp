@@ -1,4 +1,5 @@
 #include "WindowInput.h"
+#include "Viewport.h"
 #include "ClientPlatform/FrameBuffer.h"
 
 #include <windowsx.h>
@@ -140,8 +141,9 @@ void CWindowInput::DispatchMouseMessage(const WindowMessage& input)
     if (!GetClientRect(m_window, &bounds) || bounds.right <= 0 || bounds.bottom <= 0)
         return;
 
-    SetMousePosition(MulDiv(point.x, m_limit_x, bounds.right),
-                     MulDiv(point.y, m_limit_y, bounds.bottom));
+    const auto view=ClientPlatform::Viewport::fit(bounds.right,bounds.bottom,m_limit_x,m_limit_y);
+    SetMousePosition(MulDiv(point.x-view.x,m_limit_x,view.w),
+                     MulDiv(point.y-view.y,m_limit_y,view.h));
 
     E_MOUSE_EVENT event = MOVE;
     switch (input.message)

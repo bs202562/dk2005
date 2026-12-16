@@ -1,5 +1,7 @@
 #include "SpriteLib/Frame32.h"
 #include "MZLib/zlib.h"
+#include "Materials.h"
+#include "Actors.h"
 #include <algorithm>
 #include <cstring>
 #include <filesystem>
@@ -111,14 +113,19 @@ struct Writer
     std::vector<Record> records;
     unsigned packs = 0, entries = 0, empty = 0;
 
-    explicit Writer(const fs::path& path)
+    bool hd;
+    unsigned format;
+    std::uint64_t pixels=0;
+    unsigned groups[256]{}, fitted=0;
+    explicit Writer(const fs::path& path, bool details)
+        : hd(details),format(details ? MaterialFormat : Format)
     {
         out.exceptions(std::ios::badbit | std::ios::failbit);
         out.open(path, std::ios::binary | std::ios::trunc);
         out.write("                ", 16);
     }
 
-    void add(const Source& src)
+    void add(const Source& src, const std::string& name, bool ui, unsigned i,const Art4::Poses& poses)
     {
         ++entries;
         if (!src.width || !src.height) { ++empty; return; }
@@ -126,10 +133,22 @@ struct Writer
         if (!keys.insert(key).second) return;
         Frame frame;
         if (!convert(src, frame)) throw std::runtime_error("invalid RLE");
-        const unsigned length = unsigned(frame.size()) * sizeof(Pixel);
+        const Byte group=Art4::group(name,ui,i,src);
+        ++groups[group];
+        pixels+=frame.size();
+        std::vector<Byte> mask;
+        if (hd)
+        {
+            Art4::bake(frame,group,mask);
+            mask.resize(frame.size()+3);
+            if (i<poses.size() && Art4::registerPose(poses[i],src.width,src.height,mask))
+                ++fitted;
+        }
+        const unsigned length = hd ? unsigned(mask.size()) : unsigned(frame.size())*sizeof(Pixel);
+        const auto* data=hd ? mask.data() : reinterpret_cast<Byte*>(frame.data());
         uLongf size = compressBound(length);
         std::vector<Byte> compressed(size);
-        if (compress2(compressed.data(), &size, reinterpret_cast<Byte*>(frame.data()),
+        if (compress2(compressed.data(), &size, data,
                       length, Z_BEST_SPEED) != Z_OK)
             throw std::runtime_error("compression failed");
         records.push_back({key, std::uint64_t(out.tellp()), size, unsigned(frame.size())});
@@ -143,7 +162,7 @@ struct Writer
         const unsigned count = unsigned(records.size());
         out.write(reinterpret_cast<const char*>(records.data()), count * sizeof(Record));
         out.seekp(0);
-        out.write(reinterpret_cast<const char*>(&Format), 4);
+        out.write(reinterpret_cast<const char*>(&format), 4);
         out.write(reinterpret_cast<const char*>(&count), 4);
         out.write(reinterpret_cast<const char*>(&index), 8);
         out.close();
@@ -173,7 +192,9 @@ void process(Writer& writer, fs::path dir, bool supplemental)
         else if (ext == ".aspk" && lower(dir.filename().string()) == "image") kind = Kind::PalAlpha;
         else if (ext == ".ppk") kind = Kind::Palette;
         else continue;
-        Pack pack(path, lower(dir.filename().string()) == "spk");
+        const bool ui=lower(dir.filename().string())=="spk";
+        Pack pack(path,ui);
+        const auto poses=writer.hd && !ui ? Art4::poses(path,name,pack.count) : Art4::Poses{};
         for (unsigned i = 0; i < pack.count; ++i)
         {
             // A supplemental release can have an incomplete tail. Never
@@ -184,7 +205,7 @@ void process(Writer& writer, fs::path dir, bool supplemental)
                     << pack.count-i << " declared entries absent.\n";
                 break;
             }
-            try { writer.add(pack.read(kind,i)); }
+            try { writer.add(pack.read(kind,i),name,ui,i,poses); }
             catch (const std::exception& error)
             {
                 throw std::runtime_error(path.string() + " frame " + std::to_string(i) + ": " + error.what());
@@ -205,13 +226,14 @@ int main(int argc, char** argv)
     {
         if (argc < 3 || argc > 4)
         {
-            std::cerr << "Usage: UpgradeSprites <Data directory> <output.d32> [additional Data directory]\n";
+            std::cerr << "Usage: UpgradeSprites <Data directory> <output.d32|output.hd4> [additional Data directory]\n";
             return 2;
         }
         const fs::path root = argv[1], target = argv[2];
-        if (lower(target.extension().string()) != ".d32") throw std::runtime_error("expected .d32");
+        const auto extension=lower(target.extension().string());
+        if (extension!=".hd4" && extension!=".d32") throw std::runtime_error("expected .hd4 or .d32");
         const auto temp = target.string() + ".tmp";
-        Writer writer(temp);
+        Writer writer(temp,extension==".hd4");
         process(writer, root / "Image",false);
         process(writer, root / "Ui" / "spk",false);
         if (argc == 4)
@@ -223,17 +245,26 @@ int main(int argc, char** argv)
         writer.finish();
         {
             Archive check;
-            if (!check.open(temp.c_str()) || check.size() != writer.records.size())
+            if (!check.open(temp.c_str(),writer.format) || check.size() != writer.records.size())
                 throw std::runtime_error("index verification failed");
             Frame frame;
+            std::vector<Byte> mask;
             for (const auto& record : writer.records)
-                if (!check.read(record.key, record.pixels, frame))
+                if (!(writer.hd ? check.readMask(record.key, record.pixels, mask) :
+                                  check.read(record.key, record.pixels, frame)))
                     throw std::runtime_error("frame verification failed");
         }
         fs::rename(temp, target);
+        if (writer.hd)
+        {
+            std::cout<<"Directional layers: "<<writer.fitted<<std::endl;
+            for (int i=0;i<256;++i)
+                if (writer.groups[i]) std::cout<<"Group "<<i<<" frames "<<writer.groups[i]<<'\n';
+            std::cout<<"Logical pixels: "<<writer.pixels<<"   4x pixels: "<<writer.pixels*16<<'\n';
+        }
         std::cout << "Verified " << writer.packs << " packs, " << writer.entries
             << " entries, " << writer.empty << " empty, " << writer.records.size()
-            << " distinct RGBA32 records, " << fs::file_size(target) << " bytes.\n";
+            << (writer.hd ? " distinct HD4 masks, " : " distinct RGBA32 records, ") << fs::file_size(target) << " bytes.\n";
         return 0;
     }
     catch (const std::exception& error)

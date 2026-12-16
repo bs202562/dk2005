@@ -1,4 +1,5 @@
 #include "FrameBuffer.h"
+#include "Viewport.h"
 #include "PixelSurface.h"
 #include "RaylibWindow.h"
 
@@ -30,11 +31,23 @@ void CFrameBuffer::ReleaseAll()
     m_window = nullptr;
 }
 
+void CFrameBuffer::WindowToGame(HWND window, POINT* point)
+{
+    ScreenToClient(window,point);
+    RECT r{};
+    if (m_width && m_height && GetClientRect(window,&r) && r.right && r.bottom)
+    {
+        const auto view=ClientPlatform::Viewport::fit(r.right,r.bottom,m_width,m_height);
+        point->x=MulDiv(point->x-view.x,m_width,view.w);
+        point->y=MulDiv(point->y-view.y,m_height,view.h);
+    }
+}
+
 void CFrameBuffer::Flip()
 {
     if (m_backSurface)
         ClientPlatform::PresentRgba32(m_backSurface->Resolve32(),
-            m_backSurface->GetWidth(), m_backSurface->GetHeight());
+            m_backSurface->GetWidth(), m_backSurface->GetHeight(), m_backSurface->MaterialData());
 }
 
 void CFrameBuffer::SetFullscreen(bool fullscreen)

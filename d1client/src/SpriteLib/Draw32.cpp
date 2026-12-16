@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <list>
+#include <cstdlib>
 #include "Draw32.h"
 #include "CAlphaSprite.h"
 #include "CIndexSprite.h"
@@ -30,13 +31,23 @@ unsigned length(CAlphaSpritePal& sprite, unsigned y) { return sprite.GetLineLeng
 class Cache
 {
     using Order = std::list<Key>;
-    struct Item { Frame frame; Order::iterator position; };
-    Archive archive;
+    struct Item { Frame frame; std::vector<Byte> mask; Order::iterator position; };
+    Archive archive, masks;
     std::unordered_map<Key, Item> entries;
     Order order;
     size_t bytes = 0;
 public:
-    Cache() { archive.open("Sprites.d32"); }
+    Cache()
+    {
+        archive.open("Sprites.d32");
+        if (!std::getenv("DK_CLASSIC")) masks.open("Sprites.hd4",MaterialFormat);
+    }
+
+    const Byte* mask(Key key) const
+    {
+        const auto it=entries.find(key);
+        return it!=entries.end() && !it->second.mask.empty() ? it->second.mask.data() : nullptr;
+    }
 
     const Frame* find(Key key)
     {
@@ -53,16 +64,18 @@ public:
         Frame decoded;
         if (!archive.read(key, src.width * src.height, decoded) && !convert(src, decoded))
             return nullptr;
-        bytes += decoded.size() * sizeof(Pixel);
+        std::vector<Byte> materials;
+        if (masks.size()) masks.readMask(key,unsigned(decoded.size()),materials);
+        bytes += decoded.size() * sizeof(Pixel)+materials.size();
         while (bytes > 48 * 1024 * 1024 && !order.empty())
         {
             auto it = entries.find(order.back());
-            bytes -= it->second.frame.size() * sizeof(Pixel);
+            bytes -= it->second.frame.size() * sizeof(Pixel)+it->second.mask.size();
             entries.erase(it);
             order.pop_back();
         }
         order.push_front(key);
-        return &entries.emplace(key, Item{std::move(decoded), order.begin()}).first->second.frame;
+        return &entries.emplace(key, Item{std::move(decoded), std::move(materials), order.begin()}).first->second.frame;
     }
 };
 
@@ -230,6 +243,9 @@ bool draw(CSpriteSurface& surface, POINT origin, T& sprite, Mode mode, int value
     const int x0 = (std::max)(left, int(origin.x)), y0 = (std::max)(top, int(origin.y));
     const int x1 = (std::min)(right,int(origin.x)+width), y1 = (std::min)(bottom,int(origin.y)+height);
     const bool shadow = type(sprite) == Kind::Shadow;
+    const auto* materials=cache().mask(sprite.image32.key);
+    auto* dst=materials || surface.MaterialData() ? surface.Materials() : nullptr;
+    const int tileX=surface.TerrainX(), tileY=surface.TerrainY();
     for (int y = y0; y < y1; ++y)
     {
         const auto* row = frame->data() + (y - origin.y) * width;
@@ -284,6 +300,30 @@ bool draw(CSpriteSurface& surface, POINT origin, T& sprite, Mode mode, int value
             if (mode == Mode::Darkness || (mode == Mode::Filter && value))
                 c = darken(shadow ? resolve(target, word) : c, value);
             if (op >= 0) c = applyEffect(op, c, resolve(target, word), value);
+            if (dst && !shadow && c.a>=48)
+            {
+                Byte id=materials ? materials[(y-origin.y)*width+sx] : Art4::None;
+                // Evaluate palette-dependent materials after the original dye and FX tables.
+                if (id==Art4::Dye)
+                    id=c.r>c.b+43 && c.g>c.b+29 ? Art4::Gold :
+                       c.g>104 && std::abs(c.r-c.b)<29 ? Art4::Steel : Art4::Cloth;
+                if (id==Art4::Arcane)
+                    id=c.r>c.b+24 ? (c.g>128 ? Art4::Sparks : Art4::Fire) :
+                       c.b>c.r+9 ? Art4::Mist : Art4::Arcane;
+                if (id>=Art4::Title && (id<Art4::Head || id>=Art4::Button) && (c.a!=255 || (mode!=Mode::Normal && mode!=Mode::NoClip)))
+                    id=Art4::Interface;
+                // Retain the title below the cut-outs of the eight new button states.
+                if (id>=Art4::Button && id<Art4::Button+8 && dst[y*stride+x].id==Art4::Title)
+                    id+=8;
+                if (id>=Art4::Head && id<Art4::Button && (mode==Mode::Normal || mode==Mode::NoClip))
+                {
+                    const Byte* anchor=materials+width*height;
+                    dst[y*stride+x]={Byte(128+sx-anchor[id<Art4::Chest ? 0 : 2]),
+                        Byte(16+y-origin.y-anchor[1]),Byte((c.r*27+c.g*61+c.b*12)/100),id};
+                }
+                else dst[y*stride+x]=Art4::sample(id>=Art4::Head && id<Art4::Button ? Art4::Body : id,
+                    sx,y-origin.y,width,height,tileX,tileY);
+            }
             target = c.a == 255 ? c : blend(c, resolve(target,word));
             word = pack(target);
         }

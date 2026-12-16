@@ -4790,7 +4790,7 @@ UpdateMouse()
 	// CursorÀÇ positionÀ» ¾ò¾î³½´Ù.
 	POINT point;
 	GetCursorPos(&point);
-	ScreenToClient(g_hWnd, &point);
+	CFrameBuffer::WindowToGame(g_hWnd, &point);
 	g_x = point.x;
 	g_y = point.y;
 	

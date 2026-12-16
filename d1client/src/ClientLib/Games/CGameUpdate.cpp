@@ -3490,7 +3490,7 @@ CGameUpdate::Update(void)
 
 			POINT cursorPoint;
 			GetCursorPos(&cursorPoint);
-			ScreenToClient(g_hWnd, &cursorPoint);
+			CFrameBuffer::WindowToGame(g_hWnd, &cursorPoint);
 
 
 			// UI에 마우스 좌표 설정
@@ -4168,7 +4168,7 @@ CGameUpdate::ProcessInput()
 	//---------------------------------------------------	
 	POINT cursorPoint;
 	GetCursorPos(&cursorPoint);
-	ScreenToClient(g_hWnd, &cursorPoint);
+	CFrameBuffer::WindowToGame(g_hWnd, &cursorPoint);
 
 	#ifdef OUTPUT_DEBUG_PROCESS_INPUT
 		DEBUG_ADD("UIMM");
@@ -6024,7 +6024,7 @@ CGameUpdate::UpdateDraw()
 	// 마우스 좌표 다시 설정
 	//-----------------------------------------------------------------
 	GetCursorPos(&point);
-	ScreenToClient(g_hWnd, &point);
+	CFrameBuffer::WindowToGame(g_hWnd, &point);
 		
 	// ui에 mouse좌표 설정
 	gC_vs_ui.MouseControl(M_MOVING, point.x, point.y);
@@ -6410,7 +6410,7 @@ CGameUpdate::UpdateDraw()
 		if (CFrameBuffer::IsFullscreen() && g_FrameRate > LIMIT_FPS_FOR_CURSOR)
 		{
 			GetCursorPos(&point);
-			ScreenToClient(g_hWnd, &point);
+			CFrameBuffer::WindowToGame(g_hWnd, &point);
 			
 			// ui에 mouse좌표 설정
 			gC_vs_ui.MouseControl(M_MOVING, point.x, point.y);
