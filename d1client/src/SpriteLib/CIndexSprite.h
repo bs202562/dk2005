@@ -54,6 +54,8 @@
 #ifndef	__CINDEXSPRITE_H__
 #define	__CINDEXSPRITE_H__
 
+#include "FrameHandle32.h"
+#include "ClientPlatform/Rgba32.h"
 #include <Windows.h>
 #include "vfstream.h"
 
@@ -84,6 +86,7 @@ class CIndexSprite {
 	public :
 		CIndexSprite();
 		~CIndexSprite();
+        Sprite32::Handle image32;
 		
 		bool		IsNotInit() const	{ return !m_bInit; }
 		bool		IsInit() const		{ return m_bInit; }
@@ -99,7 +102,7 @@ class CIndexSprite {
 		static	void	SetUsingColorSet(int set1, int set2);
 		static	void	SetUsingColorSetOnly(BYTE setNumber, int colorSet);
 		static	int		GetUsingColorSet(BYTE n)	{ return s_IndexValue[n]; }		
-		static	void	GetIndexColor(WORD* pColor, int step, int r0, int g0, int b0, int r1, int g1, int b1);
+		static	void	GetIndexColor(WORD* pColor, Rgba32::Pixel* ramp, int step, int r0, int g0, int b0, int r1, int g1, int b1);
 		
 
 
@@ -229,7 +232,8 @@ class CIndexSprite {
 		// ColorSet Table
 		//--------------------------------------------------------
 		// 25 Set ,  13 Gradation
-		static WORD		ColorSet[MAX_COLORSET][MAX_COLORGRADATION];			// 실제 색
+		static Rgba32::Pixel ColorSet32[MAX_COLORSET][MAX_COLORGRADATION];
+        static WORD		ColorSet[MAX_COLORSET][MAX_COLORGRADATION];			// 실제 색
 		static WORD		GradationValue[MAX_COLORGRADATION];					// 각 gradation의 값 - IndexEditor에서 계산을 위한 값
 		static WORD		ColorSetDarkness[MAX_DARKBIT][MAX_COLORSET][MAX_COLORGRADATION];	// 어둡게 했을 때의 색깔 값
 		static BYTE		ColorToGradation[MAX_COLOR_TO_GRADATION];			// R+G+B의 값으로 Gradation값을 얻어낸다.
@@ -268,7 +272,14 @@ class CIndexSprite {
 			MAX_EFFECT
 		};
 
-		static void		SetEffect(enum FUNCTION_EFFECT func)	{ s_pMemcpyEffectFunction = s_pMemcpyEffectFunctionTable[func]; }
+		static int CurrentEffect()
+        {
+            for (int i = 0; i < MAX_EFFECT; ++i)
+                if (s_pMemcpyEffectFunction == s_pMemcpyEffectFunctionTable[i]) return i;
+            return -1;
+        }
+
+        static void		SetEffect(enum FUNCTION_EFFECT func)	{ s_pMemcpyEffectFunction = s_pMemcpyEffectFunctionTable[func]; }
 		static void		memcpyEffect(WORD* pDest, WORD* pSource, WORD pixels)
 		{
 			(*s_pMemcpyEffectFunction)(pDest, pSource, pixels);

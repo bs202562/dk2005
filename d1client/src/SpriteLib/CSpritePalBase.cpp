@@ -27,6 +27,7 @@ CSpritePalBase::~CSpritePalBase()
 
 void CSpritePalBase::Release()
 {
+    image32 = {};
 	m_Width = 0;		// 가로 pixel수
 	m_Height = 0;		// 세로 pixel수		
 	m_Size = 0;			// 스프라이트의 size

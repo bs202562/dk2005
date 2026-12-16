@@ -5,6 +5,7 @@
 #ifndef	__CALPHASPRITE_H__
 #define	__CALPHASPRITE_H__
 
+#include "FrameHandle32.h"
 #include <Windows.h>
 #include "vfstream.h"
 
@@ -43,6 +44,7 @@ class CAlphaSprite
 	public :
 		CAlphaSprite();
 		~CAlphaSprite();
+        Sprite32::Handle image32;
 
 		bool		IsNotInit() const	{ return !m_bInit; }
 		bool		IsInit() const		{ return m_bInit; }

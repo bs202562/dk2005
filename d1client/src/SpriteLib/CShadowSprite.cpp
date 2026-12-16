@@ -2,6 +2,7 @@
 // CShadowSprite.cpp
 //----------------------------------------------------------------------
 
+#include "LoadRows32.h"
 #include <stdio.h>
 #include "CSpriteSurface.h"
 #include "CFilter.h"
@@ -54,6 +55,7 @@ CShadowSprite::~CShadowSprite()
 void	
 CShadowSprite::Release()
 {
+    image32 = {};
 	if (m_Pixels!=NULL)
 	{		
 		m_bInit		= false;
@@ -147,44 +149,9 @@ CShadowSprite::SaveToFile(std::ofstream& file)
 bool	
 CShadowSprite::LoadFromFile(ivfstream& file)
 {
-	// 이미 잡혀있는 memory를 release한다.
-	Release();
-
-	// width와 height를 Load한다.
-	file.read((char*)&m_Width , 2);
-	file.read((char*)&m_Height, 2);	
-
-	// 길이가 0이면 더 Load할게 없겠지..
-	if (m_Width==0 || m_Height==0) 
-	{	
-		m_bInit = true;
-
-		return true;
-	}
-
-	m_Pixels = NULL;
-	m_Pixels = new WORD* [m_Height];	
-	//m_Pixels = (WORD**)malloc(sizeof(WORD*)*m_Height);
-
-	WORD len;
-
-	//--------------------------------
-	// 5:6:5
-	//--------------------------------
-	for (int i=0; i<m_Height; i++)
-	{
-		// byte수와 실제 data를 Load한다.
-		file.read((char*)&len, 2);
-		
-		m_Pixels[i] = NULL;
-		m_Pixels[i] = new WORD [len];		
-	
-		file.read((char*)m_Pixels[i], len<<1);
-	}	
-	
-	m_bInit = true;
-
-	return true;
+    Release();
+    m_bInit = Sprite32::loadRows(file, m_Width, m_Height, m_Pixels, image32);
+    return m_bInit;
 }
 
 //----------------------------------------------------------------------

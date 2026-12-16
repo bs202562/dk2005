@@ -45,6 +45,7 @@ CAlphaSprite::~CAlphaSprite()
 void	
 CAlphaSprite::Release()
 {
+    image32 = {};
 	if (m_Pixels!=NULL)
 	{		
 		m_bInit		= false;

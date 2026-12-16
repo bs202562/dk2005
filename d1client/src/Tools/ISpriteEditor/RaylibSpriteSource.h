@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstdint>
+#include "ClientPlatform/Rgba32.h"
 #include <memory>
 #include <vector>
 
@@ -11,7 +11,8 @@ public:
     ~SpriteSource();
     bool Open(const char* path);
     int Count() const;
-    bool Read(int index, int& width, int& height, std::vector<std::uint16_t>& pixels);
+    int Colors() const;
+    bool Read(int index, int& width, int& height, std::vector<Rgba32::Pixel>& pixels, int color = 0);
 
 private:
     struct Pack;

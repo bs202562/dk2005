@@ -1,6 +1,7 @@
 #ifndef __CSPRITEPALBASE_H__
 #define __CSPRITEPALBASE_H__
 
+#include "FrameHandle32.h"
 #include "MPalette.h"
 #include <windows.h>
 
@@ -9,6 +10,7 @@ class CSpritePalBase
 public:
 	CSpritePalBase();
 	virtual ~CSpritePalBase();
+        Sprite32::Handle image32;
 	
 	void SetEmptySprite();
 	bool IsEmptySprite() const		{ if(IsInit() && m_Size == 0) return true; return false; }
@@ -37,7 +39,13 @@ public:
 	WORD	GetWidth() const	{ return m_Width; }
 	WORD	GetHeight() const	{ return m_Height; }
 	
-	static void	SetColorKey(BYTE color)		{ s_Colorkey = color; }
+	const BYTE* GetPixelLine(WORD y) const { return m_pPixels[y]; }
+    unsigned GetLineLength(WORD y) const
+    {
+        return unsigned((y + 1 == m_Height ? m_pData + m_Size : m_pPixels[y + 1]) - m_pPixels[y]);
+    }
+
+    static void	SetColorKey(BYTE color)		{ s_Colorkey = color; }
 	static BYTE	GetColorKey()				{ return s_Colorkey; }
 	
 	//--------------------------------------------------------

@@ -2,6 +2,8 @@
 
 #include "BasicData.h"
 #include "FrameBuffer.h"
+#include "Rgba32.h"
+#include <memory>
 
 struct SurfacePixels
 {
@@ -35,6 +37,9 @@ public:
 
     void* GetSurfacePointer() const { return m_ddsd.lpSurface; }
     long GetSurfacePitch() const { return m_ddsd.lPitch; }
+    // RGBA row stride is exactly GetWidth(), even for odd widths.
+    Rgba32::Pixel* Canvas32();
+    const Rgba32::Pixel* Resolve32();
     CPixelSurface* GetSurface() { return m_bitmap ? this : nullptr; }
     SurfacePixels* GetDDSD() { return &m_ddsd; }
     int GetWidth() const { return m_Width; }
@@ -84,6 +89,7 @@ protected:
     bool m_bLock = false;
 
 private:
+    std::unique_ptr<Rgba32::Pixel[]> m_canvas;
     void Reset();
     bool CopyBitmap(HBITMAP bitmap);
     void DrawPixels(const RECT& destination, const CPixelSurface& source, const RECT& sourceRect, bool useColorKey);

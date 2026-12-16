@@ -5,6 +5,7 @@
 #ifndef	__CSPRITE_H__
 #define	__CSPRITE_H__
 
+#include "FrameHandle32.h"
 #include <Windows.h>
 #include "CSpriteSurface.h"
 #include "CSpriteDef.h"
@@ -44,6 +45,7 @@ class CSprite
 	public :
 		CSprite();
 		~CSprite();
+        Sprite32::Handle image32;
 
 		bool		IsNotInit() const	{ return !m_bInit; }
 		bool		IsInit() const		{ return m_bInit; }

@@ -11,8 +11,8 @@ namespace ClientPlatform {
 namespace {
 
 Texture2D frameTexture{};
-std::vector<std::uint16_t> packedFrame;
-std::array<std::uint16_t, 65536> gammaTable;
+std::vector<Rgba32::Pixel> packedFrame;
+std::array<Rgba32::Pixel, 256> gammaTable;
 bool applyGamma = false;
 
 }
@@ -62,30 +62,21 @@ void SetFrameGamma(int level, int red, int green, int blue)
         return intensity <= 100 ? value * intensity / 100 :
             value + (maximum - value) * (intensity - 100) / 100;
     };
-    for (unsigned pixel = 0; pixel < gammaTable.size(); ++pixel)
-        gammaTable[pixel] = static_cast<std::uint16_t>((adjust(pixel >> 11, 31, r) << 11) |
-            (adjust((pixel >> 5) & 63, 63, g) << 5) | adjust(pixel & 31, 31, b));
+    for (unsigned i = 0; i < gammaTable.size(); ++i)
+        gammaTable[i] = {Rgba32::Byte(adjust(i, 255, r)), Rgba32::Byte(adjust(i, 255, g)),
+                         Rgba32::Byte(adjust(i, 255, b)), 255};
 }
 
-bool PresentRgb565(const std::uint16_t* pixels, int width, int height, int pitch)
+bool PresentRgba32(const Rgba32::Pixel* pixels, int width, int height)
 {
-    if (!IsWindowReady() || !pixels || width <= 0 || height <= 0 ||
-        pitch < width * static_cast<int>(sizeof(*pixels)) || pitch % sizeof(*pixels) != 0)
+    if (!IsWindowReady() || !pixels || width <= 0 || height <= 0)
         return false;
-
-    const auto stride = pitch / sizeof(*pixels);
-    if (applyGamma || stride != static_cast<std::size_t>(width))
+    if (applyGamma)
     {
         packedFrame.resize(static_cast<std::size_t>(width) * height);
-        for (int y = 0; y < height; ++y)
-        {
-            const auto row = pixels + y * stride;
-            auto* dest = packedFrame.data() + y * static_cast<std::size_t>(width);
-            if (applyGamma)
-                std::transform(row, row + width, dest, [](std::uint16_t pixel) { return gammaTable[pixel]; });
-            else
-                std::copy_n(row, width, dest);
-        }
+        std::transform(pixels, pixels + packedFrame.size(), packedFrame.begin(), [](Rgba32::Pixel p) {
+            return Rgba32::Pixel{gammaTable[p.r].r, gammaTable[p.g].g, gammaTable[p.b].b, p.a};
+        });
         pixels = packedFrame.data();
     }
 
@@ -97,7 +88,7 @@ bool PresentRgb565(const std::uint16_t* pixels, int width, int height, int pitch
 
     if (!IsTextureValid(frameTexture))
     {
-        const Image frame{const_cast<std::uint16_t*>(pixels), width, height, 1, PIXELFORMAT_UNCOMPRESSED_R5G6B5};
+        const Image frame{const_cast<Rgba32::Pixel*>(pixels), width, height, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
         frameTexture = LoadTextureFromImage(frame);
         if (!IsTextureValid(frameTexture))
             return false;

@@ -30,7 +30,7 @@ public:
     static void InitMask(bool rgb565);
     static DWORD Get_R_Bitmask() { return Is565() ? 0xf800 : 0x7c00; }
     static DWORD Get_G_Bitmask() { return Is565() ? 0x07e0 : 0x03e0; }
-    static constexpr DWORD Get_BPP() { return 16; }
+    static constexpr DWORD Get_BPP() { return 32; } // RGBA output. The masks describe the WORD mirror.
     static DWORD Get_B_Bitmask() { return 0x001f; }
 
 protected:

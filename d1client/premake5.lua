@@ -167,6 +167,26 @@ group "Client"
       files { "./src/Client/**.h", "./src/Client/**.cpp" }
 -- Tools
 group "Tools"
+   project "Sprite32Tests"
+      kind "ConsoleApp"
+      language "C++"
+      targetdir "bin"
+      debugdir "bin"
+      includedirs { "./src/Utils", "./src/VFS", "./src/SpriteLib", "./src/ClientLib/Defs",
+                    "./src/ClientPlatform", "build/raylib/_deps/raylib-src/src" }
+      libdirs { "build/raylib/lib/%{cfg.buildcfg}" }
+      links { "ClientPlatform", "FrameLib", "SpriteLib", "Utils", "VFS", "MZLib", "MiniLZO",
+              "raylib", "opengl32", "gdi32", "shell32", "winmm" }
+      files { "./src/Tools/Sprite32Tests/**.cpp", "./src/Tools/ISpriteEditor/RaylibSpriteSource.cpp" }
+
+   project "UpgradeSprites"
+      kind "ConsoleApp"
+      language "C++"
+      cppdialect "C++17"
+      targetdir "bin"
+      links { "SpriteLib", "MZLib" }
+      files { "./src/Tools/UpgradeSprites/**.cpp" }
+
    project "DpkUnpacker"
       kind "ConsoleApp"
       language "C++"

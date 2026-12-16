@@ -33,8 +33,8 @@ void CFrameBuffer::ReleaseAll()
 void CFrameBuffer::Flip()
 {
     if (m_backSurface)
-        ClientPlatform::PresentRgb565(static_cast<const WORD*>(m_backSurface->GetSurfacePointer()),
-            m_width, m_height, m_backSurface->GetSurfacePitch());
+        ClientPlatform::PresentRgba32(m_backSurface->Resolve32(),
+            m_backSurface->GetWidth(), m_backSurface->GetHeight());
 }
 
 void CFrameBuffer::SetFullscreen(bool fullscreen)

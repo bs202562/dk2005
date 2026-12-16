@@ -10,6 +10,8 @@
 #include <vector>
 #include <io.h>
 
+namespace Sprite32 { bool alignPack(const char* path, int* offsets, unsigned count); }
+
 class ITypePackBase
 {
 public:
@@ -248,7 +250,8 @@ Type &CTypePack<Type>::Get(WORD n)
 		}
 		else
 		{
-			m_file->seekg(m_file_index[n]);
+			if (m_file_index[n] < 0) return m_pData[n];
+            m_file->seekg(m_file_index[n]);
 			m_pData[n].LoadFromFile(*m_file);	// Sprite 읽어오기
 		}
 	}
@@ -428,6 +431,11 @@ bool CTypePack<Type>::LoadFromFileRunning(LPCTSTR lpszFilename)
 			Release();
 			return false;
 		}
+        if (!Sprite32::alignPack(lpszFilename, m_file_index, m_Size))
+        {
+            Release();
+            return false;
+        }
 	}
 
 	m_bRunningLoad = true;
@@ -1006,7 +1014,8 @@ TypeBase &CTypePack2<TypeBase, Type1, Type2>::Get(WORD n)
 		}
 		else
 		{
-			m_file->seekg(m_file_index[n]);
+			if (m_file_index[n] < 0) return m_pData[n];
+            m_file->seekg(m_file_index[n]);
 			m_pData[n].LoadFromFile(*m_file);	// Sprite 읽어오기
 		}
 	}
@@ -1216,6 +1225,11 @@ bool CTypePack2<TypeBase, Type1, Type2>::LoadFromFileRunning(LPCTSTR lpszFilenam
 			}
 			m_Size = indexSize;
 		}
+        if (!Sprite32::alignPack(lpszFilename, m_file_index, m_Size))
+        {
+            Release();
+            return false;
+        }
 	}
 
 	m_bRunningLoad = true;

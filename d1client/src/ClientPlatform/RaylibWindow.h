@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstdint>
+#include "Rgba32.h"
 
 namespace ClientPlatform {
 
@@ -8,6 +8,6 @@ void* OpenWindow(int width, int height, const char* title);
 void CloseWindow();
 void SetFullscreen(bool fullscreen);
 void SetFrameGamma(int level, int red, int green, int blue);
-bool PresentRgb565(const std::uint16_t* pixels, int width, int height, int pitch);
+bool PresentRgba32(const Rgba32::Pixel* pixels, int width, int height);
 
 }

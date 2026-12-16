@@ -603,45 +603,17 @@ SaveSurfaceToImage(const char* pFilename, CPixelSurface& surface)
 	}
 	else if (bJpg)
 	{
-		int width = surface.GetWidth(), height = surface.GetHeight(), bpp = surface.Get_BPP();
-		int out_bpp = 24;
-		if(surface.Lock())
-		{
-			int surfacePitch = surface.GetSurfacePitch();
-
-			WORD *pSurfacePoint = (WORD *)surface.GetSurfacePointer();
-			BYTE* p_data = new BYTE[width*height*out_bpp/8];
-			BYTE* p_dataTemp = p_data;
-
-			for (register int y = 0; y < height; y++)
-			{
-				WORD *pSurfacePointTemp = pSurfacePoint;
-
-				for (register int x = 0; x < width; x++)
-				{
-					WORD color = *pSurfacePointTemp;
-					p_dataTemp[0] = CFrameBuffer::Blue(*pSurfacePointTemp)<<3;
-					p_dataTemp[1] = CFrameBuffer::Green(*pSurfacePointTemp)<<3;
-					p_dataTemp[2] = CFrameBuffer::Red(*pSurfacePointTemp)<<3;
-				
-					pSurfacePointTemp++;
-					p_dataTemp += 3;
-				}
-				
-				pSurfacePoint += surfacePitch/2;
-			}
-			surface.Unlock();
-
-			if (!SaveJPG(pFilename, width, height, out_bpp, p_data))
-			{
-				delete []p_data;
-				return false;
-			}
-			bOK = true;
-			delete []p_data;
-
-		}
-
+		int width = surface.GetWidth(), height = surface.GetHeight(), bpp = 24;
+        const auto* pixels = surface.Resolve32();
+        if (!pixels) return false;
+        std::vector<BYTE> bgr(size_t(width) * height * 3);
+        for (size_t i = 0; i < size_t(width) * height; ++i)
+        {
+            bgr[i * 3] = pixels[i].b;
+            bgr[i * 3 + 1] = pixels[i].g;
+            bgr[i * 3 + 2] = pixels[i].r;
+        }
+        bOK = SaveJPG(pFilename, width, height, bpp, bgr.data());
 	}
 
 	return bOK;

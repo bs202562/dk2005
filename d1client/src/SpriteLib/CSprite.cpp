@@ -108,6 +108,7 @@ CSprite::ReleaseBuffer()
 void	
 CSprite::Release()
 {
+    image32 = {};
 	if (m_Pixels!=NULL)
 	{		
 		for (int i=0; i<m_Height; i++)

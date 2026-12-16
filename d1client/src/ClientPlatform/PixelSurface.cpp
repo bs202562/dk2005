@@ -53,6 +53,7 @@ void CPixelSurface::Reset()
     if (m_bitmap)
         DeleteObject(m_bitmap);
     m_bitmap = nullptr;
+    m_canvas.reset();
     m_dc = nullptr;
     m_previousBitmap = nullptr;
     m_ddsd = {};
@@ -106,6 +107,29 @@ bool CPixelSurface::InitBacksurface()
     return true;
 }
 
+Rgba32::Pixel* CPixelSurface::Canvas32()
+{
+    if (!m_bitmap) return nullptr;
+    if (!m_canvas)
+        m_canvas.reset(new Rgba32::Pixel[size_t(m_Width) * m_Height]{});
+    return m_canvas.get();
+}
+
+const Rgba32::Pixel* CPixelSurface::Resolve32()
+{
+    auto* canvas = Canvas32();
+    if (!canvas) return nullptr;
+    const auto* mirror = static_cast<const WORD*>(m_ddsd.lpSurface);
+    for (int y = 0; y < m_Height; ++y)
+    {
+        for (int x = 0; x < m_Width; ++x)
+            canvas[x] = Rgba32::resolve(canvas[x], mirror[x]);
+        canvas += m_Width;
+        mirror += m_ddsd.lPitch / sizeof(WORD);
+    }
+    return m_canvas.get();
+}
+
 bool CPixelSurface::InitFromBMP(LPCSTR filename)
 {
     HBITMAP image = LoadBitmapImage(filename);
@@ -141,6 +165,7 @@ bool CPixelSurface::CopyBitmap(HBITMAP image)
         StretchBlt(m_dc, 0, 0, m_Width, m_Height, sourceDc, 0, 0,
             dimensions.bmWidth, dimensions.bmHeight, SRCCOPY);
     GdiFlush();
+    m_canvas.reset();
     if (oldBitmap && oldBitmap != HGDI_ERROR)
         SelectObject(sourceDc, oldBitmap);
     DeleteDC(sourceDc);
@@ -218,7 +243,12 @@ void CPixelSurface::FillRect(RECT* rectangle, WORD color)
     const int stride = m_ddsd.lPitch / sizeof(WORD);
     auto* pixels = static_cast<WORD*>(m_ddsd.lpSurface);
     for (long y = area.top; y < area.bottom; ++y)
+    {
         std::fill_n(pixels + y * stride + area.left, area.right - area.left, color);
+        if (m_canvas)
+            std::fill_n(m_canvas.get() + y * m_Width + area.left, area.right - area.left,
+                        Rgba32::expand(color));
+    }
 }
 
 void CPixelSurface::Blt(POINT* point, CPixelSurface* source, RECT* sourceRect)
@@ -258,6 +288,8 @@ void CPixelSurface::DrawPixels(const RECT& dest, const CPixelSurface& source, co
     const auto width = dest.right - dest.left;
     const auto height = dest.bottom - dest.top;
     const bool keyed = useColorKey && source.m_hasColorKey;
+    const auto* rgba = source.m_canvas.get();
+    auto* target = rgba || m_canvas ? Canvas32() : nullptr;
 
     if (width == sourceWidth && height == sourceHeight && !keyed)
     {
@@ -270,6 +302,15 @@ void CPixelSurface::DrawPixels(const RECT& dest, const CPixelSurface& source, co
         for (long row = 0; row < area.bottom - area.top; ++row)
         {
             const long y = reverse ? area.bottom - 1 - row : area.top + row;
+            if (target)
+            {
+                auto* dest32 = target + y * m_Width + area.left;
+                if (rgba)
+                    std::memmove(dest32, rgba + (src.top + y - dest.top) * source.m_Width +
+                        src.left + area.left - dest.left, (area.right - area.left) * sizeof(*rgba));
+                else
+                    std::fill_n(dest32, area.right - area.left, Rgba32::Pixel{});
+            }
             std::memmove(pixels + y * stride + area.left,
                 start + (src.top + y - dest.top) * sourceStride + src.left + area.left - dest.left, count);
         }
@@ -277,10 +318,16 @@ void CPixelSurface::DrawPixels(const RECT& dest, const CPixelSurface& source, co
     }
 
     std::vector<WORD> original;
+    std::vector<Rgba32::Pixel> original32;
     if (this == &source)
     {
         original.assign(start, start + sourceStride * source.m_Height);
         start = original.data();
+        if (rgba)
+        {
+            original32.assign(rgba, rgba + m_Width * m_Height);
+            rgba = original32.data();
+        }
     }
     for (long y = area.top; y < area.bottom; ++y)
     {
@@ -294,7 +341,11 @@ void CPixelSurface::DrawPixels(const RECT& dest, const CPixelSurface& source, co
                 continue;
             const WORD color = start[sy * sourceStride + sx];
             if (!keyed || color != source.m_colorKey)
+            {
                 pixels[y * stride + x] = color;
+                if (target)
+                    target[y * m_Width + x] = rgba ? rgba[sy * source.m_Width + sx] : Rgba32::expand(color);
+            }
         }
     }
 }
@@ -332,16 +383,26 @@ bool CPixelSurface::SaveToBMP(const char* filename)
 {
     if (!m_bitmap)
         return false;
-    Bitmap565 info(m_Width, m_Height);
+    const auto* frame = Resolve32();
+    BITMAPINFOHEADER info{};
+    info.biSize = sizeof(info);
+    info.biWidth = m_Width;
+    info.biHeight = -m_Height;
+    info.biPlanes = 1;
+    info.biBitCount = 32;
+    info.biCompression = BI_RGB;
+    info.biSizeImage = m_Width * m_Height * 4;
+    std::vector<Rgba32::Pixel> bgra(frame, frame + m_Width * m_Height);
+    for (auto& pixel : bgra) std::swap(pixel.r, pixel.b);
     BITMAPFILEHEADER fileHeader{};
     fileHeader.bfType = 0x4d42;
     fileHeader.bfOffBits = sizeof(fileHeader) + sizeof(info);
-    fileHeader.bfSize = fileHeader.bfOffBits + info.header.biSizeImage;
+    fileHeader.bfSize = fileHeader.bfOffBits + info.biSizeImage;
     FILE* file = nullptr;
     if (fopen_s(&file, filename, "wb") != 0)
         return false;
     const bool written = std::fwrite(&fileHeader, sizeof(fileHeader), 1, file) == 1 &&
         std::fwrite(&info, sizeof(info), 1, file) == 1 &&
-        std::fwrite(m_ddsd.lpSurface, info.header.biSizeImage, 1, file) == 1;
+        std::fwrite(bgra.data(), info.biSizeImage, 1, file) == 1;
     return std::fclose(file) == 0 && written;
 }

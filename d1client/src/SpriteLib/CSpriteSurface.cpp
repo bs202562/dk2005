@@ -8,6 +8,7 @@
 #include "CSpriteOutlineManager.h"
 #include "CFilter.h"
 #include "CSpriteSurface.h"
+#include "Draw32.h"
 
 
 //----------------------------------------------------------------------
@@ -1605,377 +1606,22 @@ CSpriteSurface::BltColorAlpha(RECT* pRect, WORD color, BYTE alpha2)
 	if (pRect->left >= pRect->right || pRect->top >= pRect->bottom)
 		return;
 
-	QWORD	*lpTargetTemp;
-	QWORD	*lpTargetSurface	= (QWORD*)m_ddsd.lpSurface;
-	WORD	Pitch			= m_ddsd.lPitch;
-	
-	// 출력 시작 위치
-	lpTargetSurface = (QWORD*)((BYTE*)lpTargetSurface + pRect->top*Pitch + (pRect->left<<1));
-
-	register int i;
-	//register int j;
-
-	DWORD	srcColor2, destColor2;
-	DWORD	first2, second2;
-
-	QWORD	srcColor, destColor;
-	QWORD	first, second;
-
-	int rectBottom = pRect->bottom;
-
-	int width = pRect->right - pRect->left;
-	int qTimes = width >> 2;	//  / 4
-	
-	DWORD dwColor = ((DWORD)color << 16) | color;
-	QWORD qwColor = ((QWORD)dwColor << 32) | dwColor;
-
-	// 31 - alpha2
-	BYTE alpha = 31 - alpha2;
-		
-	//-----------------------------------------------------
-	// Surface의 정해진 영역을 alpha blending				
-	//-----------------------------------------------------
-	switch ( width & 0x03 )
-	{
-		//-----------------------------------------------------
-		// 정확히 4의 배수가 되는 경우..
-		//-----------------------------------------------------
-		case 0 :
-			for (i=pRect->top; i<rectBottom; i++)
-			{
-				lpTargetTemp = lpTargetSurface;	
-
-				int qTimesTemp = qTimes;
-
-				//-----------------------------------
-				// 4점씩...
-				//-----------------------------------
-				while (qTimesTemp--)
-				{
-					destColor = *lpTargetTemp;
-				
-					first   =   qwColor & CFrameBuffer::s_qwMASK_ALPHA0;
-					first   >>= 5;
-					first   *=  alpha;
-					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
-					
-					second  =   qwColor & CFrameBuffer::s_qwMASK_ALPHA1;
-					second  *=  alpha;
-					second  >>= 5;
-					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
-					
-					srcColor =  first | second;
-
-					first   =   destColor & CFrameBuffer::s_qwMASK_ALPHA0;
-					first   >>= 5;
-					first   *=  alpha2;
-					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
-
-					second  =   destColor & CFrameBuffer::s_qwMASK_ALPHA1;
-					second  *=  alpha2;
-					second  >>= 5;
-					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
-
-					destColor=  first | second;
-					
-					*lpTargetTemp = srcColor + destColor;
-
-					lpTargetTemp++;					
-				}
-
-				// 다음 줄
-				lpTargetSurface = (QWORD*)((BYTE*)lpTargetSurface + Pitch);
-			}
-		break;
-
-		//-----------------------------------------------------
-		// 1점 찍고  4점씩...
-		//-----------------------------------------------------
-		case 1 :
-			for (i=pRect->top; i<rectBottom; i++)
-			{
-				lpTargetTemp = lpTargetSurface;	
-
-				//-----------------------------------
-				// 한 점 찍기...
-				//-----------------------------------
-				destColor2 = *(WORD*)lpTargetTemp;
-
-				first2   =   color & CFrameBuffer::s_wMASK_ALPHA1;
-				first2   >>= 5;
-				first2   *=  alpha;
-				first2   &=  CFrameBuffer::s_wMASK_ALPHA1;
-
-				second2  =   color & CFrameBuffer::s_wMASK_ALPHA0;
-				second2  *=  alpha;
-				second2  >>= 5;
-				second2  &=  CFrameBuffer::s_wMASK_ALPHA0;
-
-				srcColor2 =  first2 | second2;
-
-				first2   =   destColor2 & CFrameBuffer::s_wMASK_ALPHA1;
-				first2   >>= 5;
-				first2   *=  alpha2;
-				first2   &=  CFrameBuffer::s_wMASK_ALPHA1;
-
-				second2  =   destColor2 & CFrameBuffer::s_wMASK_ALPHA0;
-				second2  *=  alpha2;
-				second2  >>= 5;
-				second2  &=  CFrameBuffer::s_wMASK_ALPHA0;
-
-				destColor2=  first2 | second2;
-
-				*(WORD*)lpTargetTemp = (WORD)(srcColor2 + destColor2);		
-					
-				lpTargetTemp = (QWORD*)((WORD*)lpTargetTemp + 1);	
-
-
-				int qTimesTemp = qTimes;
-				
-				//-----------------------------------
-				// 4점씩..
-				//-----------------------------------
-				while (qTimesTemp--)
-				{
-					destColor = *lpTargetTemp;
-				
-					first   =   qwColor & CFrameBuffer::s_qwMASK_ALPHA0;
-					first   >>= 5;
-					first   *=  alpha;
-					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
-					
-					second  =   qwColor & CFrameBuffer::s_qwMASK_ALPHA1;
-					second  *=  alpha;
-					second  >>= 5;
-					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
-					
-					srcColor =  first | second;
-
-					first   =   destColor & CFrameBuffer::s_qwMASK_ALPHA0;
-					first   >>= 5;
-					first   *=  alpha2;
-					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
-
-					second  =   destColor & CFrameBuffer::s_qwMASK_ALPHA1;
-					second  *=  alpha2;
-					second  >>= 5;
-					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
-
-					destColor=  first | second;
-					
-					*lpTargetTemp = srcColor + destColor;
-
-					lpTargetTemp++;					
-				}
-
-				// 다음 줄
-				lpTargetSurface = (QWORD*)((BYTE*)lpTargetSurface + Pitch);
-			}
-		break;
-
-		//-----------------------------------------------------
-		// 2점찍고.. 4점씩...
-		//-----------------------------------------------------
-		case 2 :
-			for (i=pRect->top; i<rectBottom; i++)
-			{
-				lpTargetTemp = lpTargetSurface;	
-			
-				//-----------------------------------
-				// 두 점 찍기..
-				//-----------------------------------
-				destColor2 = *(DWORD*)lpTargetTemp;
-
-				first2   =   dwColor & CFrameBuffer::s_dwMASK_ALPHA0;
-				first2   >>= 5;
-				first2   *=  alpha;
-				first2   &=  CFrameBuffer::s_dwMASK_ALPHA0;
-
-				second2  =   dwColor & CFrameBuffer::s_dwMASK_ALPHA1;
-				second2  *=  alpha;
-				second2  >>= 5;
-				second2  &=  CFrameBuffer::s_dwMASK_ALPHA1;
-
-				srcColor2 =  first2 | second2;
-
-				first2   =   destColor2 & CFrameBuffer::s_dwMASK_ALPHA0;
-				first2   >>= 5;
-				first2   *=  alpha2;
-				first2   &=  CFrameBuffer::s_dwMASK_ALPHA0;
-
-				second2  =   destColor2 & CFrameBuffer::s_dwMASK_ALPHA1;
-				second2  *=  alpha2;
-				second2  >>= 5;
-				second2  &=  CFrameBuffer::s_dwMASK_ALPHA1;
-
-				destColor2=  first2 | second2;
-
-				*(DWORD*)lpTargetTemp = srcColor2 + destColor2;
-					
-				lpTargetTemp = (QWORD*)((DWORD*)lpTargetTemp + 1);
-
-
-				int qTimesTemp = qTimes;
-				
-				//-----------------------------------
-				// 4점씩..
-				//-----------------------------------
-				while (qTimesTemp--)
-				{
-					destColor = *lpTargetTemp;
-				
-					first   =   qwColor & CFrameBuffer::s_qwMASK_ALPHA0;
-					first   >>= 5;
-					first   *=  alpha;
-					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
-					
-					second  =   qwColor & CFrameBuffer::s_qwMASK_ALPHA1;
-					second  *=  alpha;
-					second  >>= 5;
-					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
-					
-					srcColor =  first | second;
-
-					first   =   destColor & CFrameBuffer::s_qwMASK_ALPHA0;
-					first   >>= 5;
-					first   *=  alpha2;
-					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
-
-					second  =   destColor & CFrameBuffer::s_qwMASK_ALPHA1;
-					second  *=  alpha2;
-					second  >>= 5;
-					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
-
-					destColor=  first | second;
-					
-					*lpTargetTemp = srcColor + destColor;
-
-					lpTargetTemp++;					
-				}
-
-				// 다음 줄
-				lpTargetSurface = (QWORD*)((BYTE*)lpTargetSurface + Pitch);
-			}
-		break;
-
-		//-----------------------------------------------------
-		// 1점 찍고 2점찍고.. 4점씩...
-		//-----------------------------------------------------
-		case 3 :
-			for (i=pRect->top; i<rectBottom; i++)
-			{
-				lpTargetTemp = lpTargetSurface;	
-
-				//-----------------------------------
-				// 한 점 찍기...
-				//-----------------------------------
-				destColor2 = *(WORD*)lpTargetTemp;
-
-				first2   =   color & CFrameBuffer::s_wMASK_ALPHA1;
-				first2   >>= 5;
-				first2   *=  alpha;
-				first2   &=  CFrameBuffer::s_wMASK_ALPHA1;
-
-				second2  =   color & CFrameBuffer::s_wMASK_ALPHA0;
-				second2  *=  alpha;
-				second2  >>= 5;
-				second2  &=  CFrameBuffer::s_wMASK_ALPHA0;
-
-				srcColor2 =  first2 | second2;
-
-				first2   =   destColor2 & CFrameBuffer::s_wMASK_ALPHA1;
-				first2   >>= 5;
-				first2   *=  alpha2;
-				first2   &=  CFrameBuffer::s_wMASK_ALPHA1;
-
-				second2  =   destColor2 & CFrameBuffer::s_wMASK_ALPHA0;
-				second2  *=  alpha2;
-				second2  >>= 5;
-				second2  &=  CFrameBuffer::s_wMASK_ALPHA0;
-
-				destColor2=  first2 | second2;
-
-				*(WORD*)lpTargetTemp = (WORD)(srcColor2 + destColor2);		
-					
-				lpTargetTemp = (QWORD*)((WORD*)lpTargetTemp + 1);	
-
-				//-----------------------------------
-				// 두 점 찍기..
-				//-----------------------------------
-				destColor2 = *(DWORD*)lpTargetTemp;
-
-				first2   =   dwColor & CFrameBuffer::s_dwMASK_ALPHA0;
-				first2   >>= 5;
-				first2   *=  alpha;
-				first2   &=  CFrameBuffer::s_dwMASK_ALPHA0;
-
-				second2  =   dwColor & CFrameBuffer::s_dwMASK_ALPHA1;
-				second2  *=  alpha;
-				second2  >>= 5;
-				second2  &=  CFrameBuffer::s_dwMASK_ALPHA1;
-
-				srcColor2 =  first2 | second2;
-
-				first2   =   destColor2 & CFrameBuffer::s_dwMASK_ALPHA0;
-				first2   >>= 5;
-				first2   *=  alpha2;
-				first2   &=  CFrameBuffer::s_dwMASK_ALPHA0;
-
-				second2  =   destColor2 & CFrameBuffer::s_dwMASK_ALPHA1;
-				second2  *=  alpha2;
-				second2  >>= 5;
-				second2  &=  CFrameBuffer::s_dwMASK_ALPHA1;
-
-				destColor2=  first2 | second2;
-
-				*(DWORD*)lpTargetTemp = srcColor2 + destColor2;
-					
-				lpTargetTemp = (QWORD*)((DWORD*)lpTargetTemp + 1);
-
-
-				int qTimesTemp = qTimes;
-				
-				//-----------------------------------
-				// 4점씩..
-				//-----------------------------------
-				while (qTimesTemp--)
-				{
-					destColor = *lpTargetTemp;
-				
-					first   =   qwColor & CFrameBuffer::s_qwMASK_ALPHA0;
-					first   >>= 5;
-					first   *=  alpha;
-					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
-					
-					second  =   qwColor & CFrameBuffer::s_qwMASK_ALPHA1;
-					second  *=  alpha;
-					second  >>= 5;
-					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
-					
-					srcColor =  first | second;
-
-					first   =   destColor & CFrameBuffer::s_qwMASK_ALPHA0;
-					first   >>= 5;
-					first   *=  alpha2;
-					first   &=  CFrameBuffer::s_qwMASK_ALPHA0;
-
-					second  =   destColor & CFrameBuffer::s_qwMASK_ALPHA1;
-					second  *=  alpha2;
-					second  >>= 5;
-					second  &=  CFrameBuffer::s_qwMASK_ALPHA1;
-
-					destColor=  first | second;
-					
-					*lpTargetTemp = srcColor + destColor;
-
-					lpTargetTemp++;					
-				}
-
-				// 다음 줄
-				lpTargetSurface = (QWORD*)((BYTE*)lpTargetSurface + Pitch);
-			}
-		break;
-	}
+    auto* canvas = Canvas32();
+    if (!canvas) return;
+    auto* mirror = static_cast<WORD*>(GetSurfacePointer());
+    const int stride = GetSurfacePitch() / sizeof(WORD);
+    auto overlay = Rgba32::expand(color);
+    overlay.a = Rgba32::alpha32(alpha2 >= 31 ? 0 : 31 - alpha2);
+    for (int y = pRect->top; y < pRect->bottom; ++y)
+    {
+        for (int x = pRect->left; x < pRect->right; ++x)
+        {
+            auto& pixel = canvas[y * m_Width + x];
+            auto& word = mirror[y * stride + x];
+            pixel = Rgba32::blend(overlay, Rgba32::resolve(pixel,word));
+            word = Rgba32::pack(pixel);
+        }
+    }
 }
 
 //----------------------------------------------------------------------
@@ -1986,6 +1632,7 @@ CSpriteSurface::BltColorAlpha(RECT* pRect, WORD color, BYTE alpha2)
 void	
 CSpriteSurface::BltSprite(POINT* pPoint, CSprite* pSprite)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -2225,6 +1872,7 @@ CSpriteSurface::BltSprite(POINT* pPoint, CSprite* pSprite)
 void	
 CSpriteSurface::BltSpriteNoClip(POINT* pPoint, CSprite* pSprite)
 {
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::NoClip)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -2251,6 +1899,7 @@ CSpriteSurface::BltSpriteNoClip(POINT* pPoint, CSprite* pSprite)
 void	
 CSpriteSurface::BltSpriteHalf(POINT* pPoint, CSprite* pSprite)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Alpha, 16)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -2493,6 +2142,7 @@ CSpriteSurface::BltSpriteHalf(POINT* pPoint, CSprite* pSprite)
 void	
 CSpriteSurface::BltSpriteAlpha(POINT* pPoint, CSprite* pSprite, BYTE alpha)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Alpha, alpha)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -2736,6 +2386,7 @@ CSpriteSurface::BltSpriteAlpha(POINT* pPoint, CSprite* pSprite, BYTE alpha)
 void	
 CSpriteSurface::BltSpriteColor(POINT* pPoint, CSprite* pSprite, BYTE rgb)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Channels, rgb)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -2979,6 +2630,7 @@ CSpriteSurface::BltSpriteColor(POINT* pPoint, CSprite* pSprite, BYTE rgb)
 void	
 CSpriteSurface::BltSpriteColorSet(POINT* pPoint, CSprite* pSprite, WORD colorSet)
 {
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Tint, colorSet)) return;
 	if (colorSet >= MAX_COLORSET)
 		colorSet = 377;
 	// Sprite가 아직 생성되지 않은 경우..
@@ -3223,6 +2875,7 @@ CSpriteSurface::BltSpriteColorSet(POINT* pPoint, CSprite* pSprite, WORD colorSet
 void	
 CSpriteSurface::BltSpriteDarkness(POINT* pPoint, CSprite* pSprite, BYTE DarkBits)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Darkness, DarkBits)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -3465,6 +3118,7 @@ CSpriteSurface::BltSpriteDarkness(POINT* pPoint, CSprite* pSprite, BYTE DarkBits
 void	
 CSpriteSurface::BltSpriteEffect(POINT* pPoint, CSprite* pSprite)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Effect)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -3707,6 +3361,7 @@ CSpriteSurface::BltSpriteEffect(POINT* pPoint, CSprite* pSprite)
 void	
 CSpriteSurface::BltSpritePalEffect(POINT* pPoint, CSpritePal* pSprite, MPalette &pal)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Effect, 0, &pal)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -4194,6 +3849,7 @@ CSpriteSurface::BltSpriteScale(POINT* pPoint, CSprite* pSprite, BYTE scale)
 void	
 CSpriteSurface::BltAlphaSprite(POINT* pPoint, CAlphaSprite* pSprite)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -4437,6 +4093,7 @@ CSpriteSurface::BltAlphaSprite(POINT* pPoint, CAlphaSprite* pSprite)
 void	
 CSpriteSurface::BltAlphaSpritePal(POINT* pPoint, CAlphaSpritePal* pSprite, MPalette &pal)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Normal, 0, &pal)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -4682,6 +4339,7 @@ CSpriteSurface::BltAlphaSpritePal(POINT* pPoint, CAlphaSpritePal* pSprite, MPale
 void	
 CSpriteSurface::BltAlphaSpriteAlpha(POINT* pPoint, CAlphaSprite* pSprite, BYTE alpha)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Alpha, alpha)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -4925,6 +4583,7 @@ CSpriteSurface::BltAlphaSpriteAlpha(POINT* pPoint, CAlphaSprite* pSprite, BYTE a
 void	
 CSpriteSurface::BltAlphaSpritePalAlpha(POINT* pPoint, CAlphaSpritePal* pSprite, BYTE alpha, MPalette &pal)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Alpha, alpha, &pal)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -6628,6 +6287,7 @@ CSpriteSurface::BltAlphaSpritePal4444SmallNotTrans(POINT* pPoint, CAlphaSpritePa
 void	
 CSpriteSurface::BltIndexSprite(POINT* pPoint, CIndexSprite* pSprite)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -6870,6 +6530,7 @@ CSpriteSurface::BltIndexSprite(POINT* pPoint, CIndexSprite* pSprite)
 void	
 CSpriteSurface::BltIndexSpriteDarkness(POINT* pPoint, CIndexSprite* pSprite, BYTE DarkBits)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Darkness, DarkBits)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -7113,6 +6774,7 @@ CSpriteSurface::BltIndexSpriteDarkness(POINT* pPoint, CIndexSprite* pSprite, BYT
 void	
 CSpriteSurface::BltIndexSpriteAlpha(POINT* pPoint, CIndexSprite* pSprite, BYTE alpha)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Alpha, alpha)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -7358,6 +7020,7 @@ CSpriteSurface::BltIndexSpriteAlpha(POINT* pPoint, CIndexSprite* pSprite, BYTE a
 void	
 CSpriteSurface::BltIndexSpriteColor(POINT* pPoint, CIndexSprite* pSprite, BYTE rgb)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Channels, rgb)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -7601,6 +7264,7 @@ CSpriteSurface::BltIndexSpriteColor(POINT* pPoint, CIndexSprite* pSprite, BYTE r
 void	
 CSpriteSurface::BltIndexSpriteColorSet(POINT* pPoint, CIndexSprite* pSprite, WORD colorSet)
 {
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Tint, colorSet)) return;
 	if (colorSet >= MAX_COLORSET)
 		colorSet = 377;
 	// Sprite가 아직 생성되지 않은 경우..
@@ -7847,6 +7511,7 @@ CSpriteSurface::BltIndexSpriteColorSet(POINT* pPoint, CIndexSprite* pSprite, WOR
 void	
 CSpriteSurface::BltIndexSpriteEffect(POINT* pPoint, CIndexSprite* pSprite)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Effect)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -8119,6 +7784,7 @@ CSpriteSurface::BltSpriteAlphaFilter(POINT* pPoint, CSprite* pSprite, CFilter* p
 void	
 CSpriteSurface::BltSpriteAlphaFilter(POINT* pPoint, CSprite* pSprite)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Filter)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit() || CSprite::GetFilter()->IsNotInit())
 		return;
@@ -8377,6 +8043,7 @@ CSpriteSurface::BltSpriteAlphaFilter(POINT* pPoint, CSprite* pSprite)
 void	
 CSpriteSurface::BltSpriteAlphaFilterDarkness(POINT* pPoint, CSprite* pSprite, BYTE DarkBits)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Filter, DarkBits)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit() || CSprite::GetFilter()->IsNotInit())
 		return;
@@ -10346,6 +10013,7 @@ CSpriteSurface::BltSpriteDarkerFilter(POINT* pPoint, CSprite* pSprite)
 void	
 CSpriteSurface::BltShadowSprite(POINT* pPoint, CShadowSprite* pSprite)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;
@@ -10590,6 +10258,7 @@ CSpriteSurface::BltShadowSprite(POINT* pPoint, CShadowSprite* pSprite)
 void	
 CSpriteSurface::BltShadowSpriteDarkness(POINT* pPoint, CShadowSprite* pSprite, BYTE DarkBits)
 {	
+    if (Sprite32::draw(*this, *pPoint, *pSprite, Sprite32::Mode::Darkness, DarkBits)) return;
 	// Sprite가 아직 생성되지 않은 경우..
 	if (pSprite->IsNotInit())
 		return;

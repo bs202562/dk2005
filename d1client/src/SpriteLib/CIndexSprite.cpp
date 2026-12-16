@@ -5,12 +5,14 @@
 #include <stdio.h>
 #include <fstream>
 #include "CSprite.h"
+#include <algorithm>
 #include "CSpriteSurface.h"
 #include "CIndexSprite.h"
 
 //-----------------------------------------------------------------------------
 // Static Member
 //-----------------------------------------------------------------------------
+Rgba32::Pixel CIndexSprite::ColorSet32[MAX_COLORSET][MAX_COLORGRADATION];
 WORD	CIndexSprite::ColorSet[MAX_COLORSET][MAX_COLORGRADATION];
 WORD	CIndexSprite::GradationValue[MAX_COLORGRADATION];
 WORD	CIndexSprite::ColorSetDarkness[MAX_DARKBIT][MAX_COLORSET][MAX_COLORGRADATION];
@@ -272,7 +274,7 @@ CIndexSprite::SetColorSet()
 			// 첫줄만
 			if (j==MAX_COLORGRADATION_HALF)
 			{
-				GetIndexColor(ColorSet[set], j, 
+				GetIndexColor(ColorSet[set], ColorSet32[set], j,
 							31, 31, 31, 
 							r,g,b);
 			}
@@ -283,12 +285,12 @@ CIndexSprite::SetColorSet()
 				int g0 = CFrameBuffer::Green( color );
 				int b0 = CFrameBuffer::Blue( color );
 
-				GetIndexColor(ColorSet[set], j, 
+				GetIndexColor(ColorSet[set], ColorSet32[set], j,
 							r0, g0, b0, 
 							r,g,b);
 			}
 
-			GetIndexColor(ColorSet[set]+j, MAX_COLORGRADATION-j, 
+			GetIndexColor(ColorSet[set]+j, ColorSet32[set]+j, MAX_COLORGRADATION-j,
 						r,g,b,
 						0, 0, 0);
 
@@ -505,9 +507,9 @@ CIndexSprite::SetUsingColorSet(int set1, int set2)
 {
 // 20090120 아래 값이 들어 올때는 기본적으로 의미가 없는 값이다. 하지만 이 값을 토대로 배열 접근 하는 경우가 있어 강종 위험이 있다.
 // 따라서 셋값을 0으로 재설정 해준다.
-	if(set1 > MAX_COLORSET)
+	if(set1 < 0 || set1 >= MAX_COLORSET)
 		set1 = 0;
-	else if(set2 > MAX_COLORSET)
+	if(set2 < 0 || set2 >= MAX_COLORSET)
 		set2 = 0;
 
 	s_IndexValue[0] = set1;
@@ -521,7 +523,7 @@ void
 CIndexSprite::SetUsingColorSetOnly(BYTE setNumber, int colorSet)
 {
 //20090120 상동
-	if(colorSet > MAX_COLORSET)
+	if(colorSet < 0 || colorSet >= MAX_COLORSET)
 	{
 		colorSet = 0;
 	}
@@ -534,7 +536,7 @@ CIndexSprite::SetUsingColorSetOnly(BYTE setNumber, int colorSet)
 // pColor에 넣어준다.
 //----------------------------------------------------------------------
 void
-CIndexSprite::GetIndexColor(WORD* pColor, int step, 
+CIndexSprite::GetIndexColor(WORD* pColor, Rgba32::Pixel* ramp, int step,
 							int r0, int g0, int b0, 
 							int r1, int g1, int b1)
 {
@@ -542,7 +544,7 @@ CIndexSprite::GetIndexColor(WORD* pColor, int step,
 	float g = (float)g0;
 	float b = (float)b0;
 
-	float step_1 = (float)step - 1.0f;
+	float step_1 = step > 1 ? float(step - 1) : 1.0f;
 	float sr = (r1-r0) / (float)step_1;
 	float sg = (g1-g0) / (float)step_1;
 	float sb = (b1-b0) / (float)step_1;
@@ -556,6 +558,9 @@ CIndexSprite::GetIndexColor(WORD* pColor, int step,
 		blue	= (BYTE)b;
 		
 		*pColor++ = CFrameBuffer::Color(red, green, blue);
+        // Preserve the fractional ramp before the compatibility palette rounds to 5 bits.
+        const auto channel = [](float v) { return BYTE((std::min)(31.f, (std::max)(0.f, v)) * 255.f / 31.f + .5f); };
+        *ramp++ = {channel(r), channel(g), channel(b), 255};
 		
 		r += sr;
 		g += sg;
@@ -595,6 +600,7 @@ CIndexSprite::~CIndexSprite()
 void	
 CIndexSprite::Release()
 {
+    image32 = {};
 	if (m_Pixels!=NULL)
 	{		
 		m_bInit		= false;

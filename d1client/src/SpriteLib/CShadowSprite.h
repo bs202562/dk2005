@@ -5,6 +5,7 @@
 #ifndef	__CSHADOWSPRITE_H__
 #define	__CSHADOWSPRITE_H__
 
+#include "FrameHandle32.h"
 #include <Windows.h>
 #include "CSpriteDef.h"
 #include "CIndexSprite.h"
@@ -43,6 +44,7 @@ class CShadowSprite
 	public :
 		CShadowSprite();
 		~CShadowSprite();
+        Sprite32::Handle image32;
 
 		bool		IsNotInit() const	{ return !m_bInit; }
 		bool		IsInit() const		{ return m_bInit; }

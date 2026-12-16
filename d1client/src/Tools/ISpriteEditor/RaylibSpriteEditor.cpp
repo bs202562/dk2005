@@ -13,11 +13,13 @@ constexpr int rowHeight = 26;
 
 std::vector<std::string> FindPacks(const char* directory)
 {
-    const FilePathList paths = LoadDirectoryFilesEx(directory, ".spk", true);
+    const FilePathList paths = LoadDirectoryFilesEx(directory, ".spk;.ispk;.sspk;.aspk", true);
     std::vector<std::string> result;
     result.reserve(paths.count);
     for (unsigned i = 0; i < paths.count; ++i)
-        result.emplace_back(paths.paths[i]);
+        if (!IsFileExtension(paths.paths[i], ".aspk") ||
+            TextIsEqual(TextToLower(GetFileName(paths.paths[i])), "effect.aspk"))
+            result.emplace_back(paths.paths[i]);
     UnloadDirectoryFiles(paths);
     std::sort(result.begin(), result.end());
     return result;
@@ -36,7 +38,7 @@ bool Button(const Rectangle& bounds, const char* label, bool enabled)
 
 int main(int argc, char** argv)
 {
-    const bool openSinglePack = argc > 1 && IsFileExtension(argv[1], ".spk");
+    const bool openSinglePack = argc > 1 && IsFileExtension(argv[1], ".spk;.ispk;.sspk;.aspk");
     const auto paths = openSinglePack ? std::vector<std::string>{argv[1]} :
         FindPacks(argc > 1 ? argv[1] : "Data/Image");
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
@@ -48,7 +50,8 @@ int main(int argc, char** argv)
 
     SpriteSource source;
     Texture2D preview{};
-    std::vector<std::uint16_t> pixels;
+    std::vector<Rgba32::Pixel> pixels;
+    int color = 0, zoom = 3;
     int scroll = 0, selected = openSinglePack ? 0 : -1, frame = 0, displayedFrame = -1;
     bool opened = openSinglePack && source.Open(paths.front().c_str());
 
@@ -64,7 +67,7 @@ int main(int argc, char** argv)
         ClearBackground(Color{22, 24, 28, 255});
         DrawText("Sprite packs", 14, 13, 22, RAYWHITE);
         if (paths.empty())
-            DrawText("No .spk files found", 14, 50, 18, LIGHTGRAY);
+            DrawText("No sprite packs found", 14, 50, 18, LIGHTGRAY);
         for (int row = 0; row < rows && scroll + row < static_cast<int>(paths.size()); ++row)
         {
             const int index = scroll + row;
@@ -77,6 +80,7 @@ int main(int argc, char** argv)
                 selected = index;
                 opened = source.Open(paths[index].c_str());
                 frame = 0;
+                color = 0;
                 displayedFrame = -1;
             }
             DrawText(GetFileName(paths[index].c_str()), 14, static_cast<int>(bounds.y) + 4, 17, RAYWHITE);
@@ -100,15 +104,23 @@ int main(int argc, char** argv)
                 ++frame;
             DrawText(TextFormat("Frame %d / %d", frame, source.Count() - 1), left + 195, 50, 18, RAYWHITE);
 
+            const int change = int(IsKeyPressed(KEY_UP)) - int(IsKeyPressed(KEY_DOWN));
+            if (source.Colors() && change)
+            {
+                color = (color + change + source.Colors()) % source.Colors();
+                displayedFrame = -1;
+            }
+            if (IsKeyPressed(KEY_EQUAL)) zoom = std::min(8, zoom + 1);
+            if (IsKeyPressed(KEY_MINUS)) zoom = std::max(1, zoom - 1);
             if (displayedFrame != frame)
             {
                 if (IsTextureValid(preview))
                     UnloadTexture(preview);
                 preview = {};
                 int width = 0, height = 0;
-                if (source.Read(frame, width, height, pixels))
+                if (source.Read(frame, width, height, pixels, color))
                 {
-                    const Image image{pixels.data(), width, height, 1, PIXELFORMAT_UNCOMPRESSED_R5G6B5};
+                    const Image image{pixels.data(), width, height, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
                     preview = LoadTextureFromImage(image);
                     SetTextureFilter(preview, TEXTURE_FILTER_POINT);
                 }
@@ -116,14 +128,21 @@ int main(int argc, char** argv)
             }
             if (IsTextureValid(preview))
             {
-                const float scale = std::min({1.0f, (GetScreenWidth() - left - 15.0f) / preview.width,
+                const float scale = std::min({float(zoom), (GetScreenWidth() - left - 15.0f) / preview.width,
                     (GetScreenHeight() - 122.0f) / preview.height});
-                DrawText(TextFormat("%d x %d", preview.width, preview.height), left, 87, 17, LIGHTGRAY);
+                DrawText(TextFormat("%d x %d   RGBA32   +/- zoom", preview.width, preview.height), left, 87, 16, LIGHTGRAY);
+                if (source.Colors())
+                    DrawText(TextFormat("Up/Down   Palette %d", color), left + 265, 87, 16, LIGHTGRAY);
+                const int w = int(scale * preview.width), h = int(scale * preview.height);
+                for (int y = 0; y < h; y += 12)
+                    for (int x = 0; x < w; x += 12)
+                        DrawRectangle(left + x, 113 + y, std::min(12,w-x), std::min(12,h-y),
+                            ((x+y)/12)%2 ? Color{54,58,66,255} : Color{72,76,84,255});
                 DrawTextureEx(preview, {static_cast<float>(left), 113}, 0, scale, WHITE);
             }
             else
             {
-                DrawText("Frame has no RGB565 preview", left, 87, 17, LIGHTGRAY);
+                DrawText("Empty or unsupported frame", left, 87, 17, LIGHTGRAY);
             }
         }
         EndDrawing();

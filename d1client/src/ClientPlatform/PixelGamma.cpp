@@ -1,4 +1,5 @@
 #include "PixelSurface.h"
+#include "Shade32.h"
 
 #define GAMMA_MASK565_1PIXEL1				00000000000000001111100000011111b
 #define GAMMA_MASK565_1PIXEL2				00000000000000000000011111100000b
@@ -55,33 +56,21 @@ void CPixelSurface::GammaBox555(RECT* pRect, int p)
 -----------------------------------------------------------------------------*/
 void CPixelSurface::GammaBox565(RECT* pRect, int p)
 {
-	if (pRect->bottom < m_ClipTop
-		|| pRect->top > m_ClipBottom
-		|| pRect->right < m_ClipLeft
-		|| pRect->left > m_ClipRight) return;
-
-	if (pRect->left < m_ClipLeft) pRect->left=m_ClipLeft;
-	if (pRect->right > m_ClipRight) pRect->right=m_ClipRight;
-	if (pRect->top < m_ClipTop) pRect->top=m_ClipTop;
-	if (pRect->bottom > m_ClipBottom) pRect->bottom=m_ClipBottom;
-
-
-	long pitch = m_ddsd.lPitch;
-    WORD* lpDest = (WORD*)((BYTE*)m_ddsd.lpSurface +
-						pRect->top*pitch + (pRect->left<<1));
-
-    int dLen=pRect->right - pRect->left;
-
-	int i= pRect->bottom - pRect->top;
-
-	if (i > 0)
-	{
-		do
-		{
-			Gamma4Pixel565(lpDest, dLen, p);
-			lpDest = (WORD*)((BYTE*)lpDest + pitch);
-		} while (--i);
-	}
+    RECT clip{m_ClipLeft,m_ClipTop,m_ClipRight,m_ClipBottom}, area{};
+    if (!IntersectRect(&area, pRect, &clip)) return;
+    auto* canvas = Canvas32();
+    if (!canvas) return;
+    auto* mirror = static_cast<WORD*>(GetSurfacePointer());
+    const int stride = GetSurfacePitch()/sizeof(WORD);
+    const unsigned level = p <= 0 ? 0 : (p >= 32 ? 32 : p) * 256;
+    for (int y = area.top; y < area.bottom; ++y)
+        for (int x = area.left; x < area.right; ++x)
+        {
+            auto& pixel = canvas[y*m_Width+x];
+            auto& word = mirror[y*stride+x];
+            pixel = Rgba32::shade(Rgba32::resolve(pixel,word),level);
+            word = Rgba32::pack(pixel);
+        }
 }
 
 /*-----------------------------------------------------------------------------

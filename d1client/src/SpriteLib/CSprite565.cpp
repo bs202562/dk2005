@@ -2,6 +2,7 @@
 // CSprite565.cpp
 //----------------------------------------------------------------------
 
+#include "LoadRows32.h"
 #include "CSprite.h"
 #include "CSprite565.h"
 #include <fstream>
@@ -72,90 +73,12 @@ CSprite565::SaveToFile(std::ofstream& file)
 bool	
 CSprite565::LoadFromFile(ivfstream& file)
 {
-	// 이거를 하나로 묶어야 하는데..
-	if (m_bLoading) 
-	{	
-		return false;
-	}
-	m_bLoading = true;
-
-	// F --> T
-	/*
-	bool*	pCheck = &m_bLoading;
-
-	bool	T = true;
-	bool	F = false;
-
-	// Loading하고 있지 않은 상태인 경우
-	// Loading할려는 상태로 만든다.
-	void* pOld = InterlockedCompareExchange( 
-						(PVOID *)&pCheck,  // pointer to the destination pointer
-						&T,      // the exchange value
-						&F		// the value to compare
-					);
- 
-	bool old = *(bool*)pOld;
-
-	// 지금 loading할것이 아니면 return
-	*/
-
-	// loadind중이라고 표시
-	m_bLoading = true;
-	
-
-	// 이미 잡혀있는 memory를 release한다.
-	Release();
-
-	//long start = file.tellg();
-
-	// width와 height를 Load한다.
-	file.read((char*)&m_Width , 2);
-	file.read((char*)&m_Height, 2);	
-
-
-	// 길이가 0이면 더 Load할게 없겠지..
-	if (m_Width==0 || m_Height==0) 
-	{	
-		m_bInit = true;
-
-		m_bLoading = false;
-
-		return true;
-	}
-
-	//---------------------------------
-	// for OLD version of CSprite
-	//---------------------------------
-	//BOOL dummy;
-	//file.read((char*)&dummy, 1);	
-	//---------------------------------
-	
-	m_Pixels = NULL;
-	m_Pixels = new WORD* [m_Height];	
-	//m_Pixels = (WORD**)malloc(sizeof(WORD*)*m_Height);
-
-	WORD len;
-
-	//--------------------------------
-	// 5:6:5
-	//--------------------------------
-	for (int i=0; i<m_Height; i++)
-	{
-		// byte수와 실제 data를 Load한다.
-		file.read((char*)&len, 2);
-		
-		m_Pixels[i] = NULL;
-		m_Pixels[i] = new WORD [len];		
-		//m_Pixels[i] = (WORD*)malloc(sizeof(WORD)*len);		
-
-		file.read((char*)m_Pixels[i], len<<1);		
-	}	
-	
-	m_bInit = true;
-
-	m_bLoading = false;
-
-	return true;
+    if (m_bLoading) return false;
+    m_bLoading = true;
+    Release();
+    m_bInit = Sprite32::loadRows(file, m_Width, m_Height, m_Pixels, image32);
+    m_bLoading = false;
+    return m_bInit;
 }
 
 

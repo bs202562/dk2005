@@ -3,7 +3,8 @@ param(
     [Parameter(Mandatory)]
     [string] $Premake,
     [ValidateSet('Debug', 'Release')]
-    [string] $Configuration = 'Release'
+    [string] $Configuration = 'Release',
+    [switch] $RebuildSprites
 )
 
 $ErrorActionPreference = 'Stop'
@@ -27,6 +28,11 @@ try {
 
     & $msbuild build/raylib-client/D1Solution.sln /maxCpuCount:4 /verbosity:minimal /property:Configuration=$Configuration /property:Platform=Win32
     if ($LASTEXITCODE) { throw 'Client and tools build failed.' }
+
+    if ($RebuildSprites -or !(Test-Path -LiteralPath 'bin/Sprites.d32')) {
+        & .\bin\UpgradeSprites.exe client/Data bin/Sprites.d32 bin/Data
+        if ($LASTEXITCODE) { throw 'RGBA32 conversion or verification failed.' }
+    }
 }
 finally {
     Pop-Location
